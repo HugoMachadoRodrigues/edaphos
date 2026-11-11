@@ -162,8 +162,8 @@ exposures_list <- list(
        label = "MAP (mm/a)",
        units = "g/kg per mm"),
   list(col   = "wc_landcover_trees",
-       label = "Tree cover (%)",
-       units = "g/kg per %"),
+       label = "Tree cover (fraction)",   # WorldCover tree share, 0 to 1
+       units = "g/kg per unit fraction"),
   list(col   = "soilgrids_clay",
        label = "Clay (%)",
        units = "g/kg per %")
@@ -1023,6 +1023,20 @@ for (.slot in names(R_out)) {
   }
 }
 
+# RECORD-LEVEL SLOTS STAY LOCAL. Three slots carry WoSIS coordinates,
+# measured SOC or an upstream profile id. The full bundle goes to the record
+# cache (paper/assets/figures.R reads piml_profile_obs from there); the
+# shipped bundle keeps the aggregates. Before this block a re-run put them
+# back into inst/extdata, which tests/testthat/test-no-third-party-data.R
+# exists to catch.
+RECORD_SLOTS <- c("wosis_profiles", "piml_profile_obs", "piml_profile_id")
+saveRDS(R_out, records_path("capstone_campaign_results"), compress = "xz")
+R_out[RECORD_SLOTS] <- NULL
+R_out$strip_note <- paste(
+  "Record-level elements (", paste(RECORD_SLOTS, collapse = ", "), ") are",
+  "kept in the local record cache, not shipped: they carry third-party",
+  "coordinates, measurements or identifiers.")
+R_out$provenance <- edaphos_provenance()
 saveRDS(R_out, OUT_PATH, compress = "xz")
 sz_kb <- file.size(OUT_PATH) / 1024
 message(sprintf("=== DONE | %s | %.1f KB ===", OUT_PATH, sz_kb))
