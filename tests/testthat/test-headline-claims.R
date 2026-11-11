@@ -295,9 +295,9 @@ test_that("README's six-pillar figures match the shipped bundle", {
 
   # Ranking as published. Update the README and these together.
   expect_gt(get("p1"), get("p5"))
-  expect_gt(get("p5"), get("p7"))
-  expect_gt(get("p7"), get("p4"))
-  expect_gt(get("p4"), get("p6"))
+  expect_gt(get("p5"), get("p4"))
+  expect_gt(get("p4"), get("p7"))
+  expect_gt(get("p7"), get("p6"))
 
   # The qualitative claims the README makes.
   expect_gt(get("p1"), 0)          # the best method beats the achievable null

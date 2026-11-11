@@ -252,14 +252,18 @@ would be an oracle over the very rows being scored:
 |:---|---:|---:|---:|---:|
 | P1 OLS (DAG-selected covariates)  | 0.586 | +0.162 | **+0.204** | 300 |
 | P5 QRF                            | 0.597 | +0.131 | +0.174 | 99 |
-| P7 BHS                            | 0.613 | +0.084 | +0.130 | 200 |
-| P4 Foundation embeddings + QRF    | 0.618 | +0.070 | +0.117 | 99 |
+| P4 Foundation embeddings + QRF    | 0.599 | +0.124 | +0.168 | 99 |
+| P7 BHS                            | 0.613 | +0.084 | +0.130 | 150 |
 | P6 Quantum KRR                    | 0.663 | −0.073 | −0.019 | 100 |
 | P10 GAT (trained attention)       | 0.672 | −0.101 | −0.046 | **8** |
 
 RMSE is in `log1p(g/kg)` and is not comparable to a g/kg figure. The
 `draws` column is the ensemble each method actually got: they are not
-equal, and a ranking that ignores that is comparing budgets.
+equal, and a ranking that ignores that is comparing budgets. The P4
+encoder sees a stack whose first channel is SoilGrids' own estimate of
+topsoil carbon; on its own that layer has no skill for this label
+(`inst/extdata/p4_leakage_check.rds`), and a control encoder trained
+without it is in progress.
 
 These folds carry a **68 km buffer**: training rows within that distance
 of any test row are discarded, which cost 88 training rows across the five
@@ -1701,8 +1705,8 @@ answered against it.
 
 | Proposed test | Status | Result |
 |:--------------|:-------|:-------|
-| **1.** Real covariate stack instead of synthetic | **Run** | Negative. The six-method benchmark (`inst/extdata/benchmark_wosis_6pillar.rds`) scores quantum KRR on the real SoilGrids / WorldClim / SRTM covariates over 1,095 WoSIS profiles and 5 spatially blocked folds with a 68 km buffer: RMSE 0.663 against 0.583 for DAG-restricted OLS, **NSE −0.024** — below the achievable null of the training-fold mean — and PICP90 0.663 against a nominal 0.90. It is also the most expensive method by a factor of 337 (762 s against 2.3 s). |
-| **2.** Encoder trained 10× longer (`moco-v2`, 200k steps) | **Run** | Negative, indirectly. Foundation embeddings do reach the benchmark, as P4, and rank **fourth of six** (RMSE 0.616, NSE 0.118) — below both plain OLS and a quantile forest on raw covariates. The embedding route does not carry information the covariates lack; see the instrumental-variable result, where those embeddings are extremely *relevant* and decisively *invalid*. |
+| **1.** Real covariate stack instead of synthetic | **Run** | Negative. The six-method benchmark (`inst/extdata/benchmark_wosis_6pillar.rds`) scores quantum KRR on the real SoilGrids / WorldClim / SRTM covariates over 1,095 WoSIS profiles and 5 spatially blocked folds with a 68 km buffer: RMSE 0.663 against 0.583 for DAG-restricted OLS, **NSE −0.024** — below the achievable null of the training-fold mean — and PICP90 0.663 against a nominal 0.90. It is also the most expensive method by a factor of about 300 (1,057 s against 3.4 s of wall-clock time in the latest run; the ratio moves with machine load, the ranking does not). |
+| **2.** Encoder trained 10× longer (`moco-v2`, 200k steps) | **In progress** | Not yet run. An earlier version of this table marked it run and quoted the v1 encoder's benchmark row as its result; the 200k-step encoder was still training. With v1, the embeddings rank third of six in the benchmark above (pooled NSE 0.168), level with a quantile forest on raw covariates. |
 | **3.** 8–10 qubits instead of 6 | **Not run** | Open. We do not claim it would fail; we claim nothing about it, which is the honest position for an experiment nobody has done. |
 
 **The contribution is infrastructure.** `qf_*` functions formalise
