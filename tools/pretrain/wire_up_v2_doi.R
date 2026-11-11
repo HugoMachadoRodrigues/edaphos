@@ -99,11 +99,17 @@ new <- .set_in_field(new, "url",          URL)
 new <- .set_in_field(new, "sha256",       SHA256)
 new <- .set_in_field(new, "doi",          DOI)
 new <- .set_in_field(new, "published_at", PUB_AT)
+# The training statistics travel in the deposit's metadata.json, and
+# foundation_weights_norm_stats() reads them from this URL.
+NORM_URL <- sub("encoder_q\\.pt$", "metadata.json", URL)
+new <- .set_in_field(new, "norm_stats_url", NORM_URL)
+new <- .set_in_field(new, "norm_stats_status", "published", placeholder = '"pending"')
+new <- .set_in_field(new, "status", "published", placeholder = '"planned"')
 
 # ASSERT THE END STATE. The original script could complete having changed
 # nothing, or having written the right value into the wrong field, and exit 0
 # either way.
-for (f in c("url", "sha256", "doi", "published_at")) {
+for (f in c("url", "sha256", "doi", "published_at", "norm_stats_url")) {
   b <- .field_bounds(new, f)
   if (any(grepl("NA_character_", new[b[1]:b[2]], fixed = TRUE)))
     stop(sprintf("'%s' still holds NA_character_ after the rewrite", f),
