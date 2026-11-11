@@ -948,11 +948,26 @@ We report this rather than quietly adopting a graph that passes. The constructiv
 
 Backdoor adjustment buys identification only at the price of causal sufficiency. Instrumental-variable estimation offers a different bargain: identification without that assumption, provided the instrument reaches the outcome only through the exposure. Modern representation learning makes an appealing candidate — an encoder trained on landscape imagery, never shown the soil measurement, that summarises terrain and climate context in a handful of components.
 
-We trained such an encoder for real: a MoCo-v2 contrastive model over `r CAU$encoder$channels` covariate channels and `r format(CAU$encoder$tiles, big.mark=',')` raster tiles for `r format(CAU$encoder$epochs, big.mark=',')` epochs on the graphics processor, reaching an InfoNCE loss of `r fmt(CAU$encoder$min_loss, 2)`. We then embedded each profile's landscape and used the leading principal components of that embedding as instruments for precipitation. The encoder.s weights were not archived. `data-raw/foundation_encoder_iv.R` (S2 File) retrains it, but training on the graphics processor is not bitwise deterministic, so a rerun is not expected to reproduce the statistics below to the digit.
+We trained such an encoder for real: a MoCo-v2 contrastive model over `r CAU$encoder$channels` covariate channels and `r format(CAU$encoder$tiles, big.mark=',')` raster tiles for `r format(CAU$encoder$epochs, big.mark=',')` epochs on the graphics processor, reaching an InfoNCE loss of `r fmt(CAU$encoder$min_loss, 2)`. We then embedded each profile's landscape and used the leading principal components of that embedding as instruments for precipitation. The encoder's weights were not archived. `data-raw/foundation_encoder_iv.R` (S2 File) retrains it, but training on the graphics processor is not bitwise deterministic, so a rerun is not expected to reproduce the statistics below to the digit.
 
 The instruments are extraordinarily relevant. The first-stage F statistic is `r round(CAU$iv$first_stage_F)`, against a conventional weak-instrument threshold of 10 — the embedding predicts precipitation almost perfectly, which is unsurprising given that climate is among the things it encodes. And that is exactly the problem. The Sargan over-identification test rejects decisively (chi-squared `r fmt(CAU$iv$sargan_stat,1)` on `r CAU$iv$sargan_df` degrees of freedom, p `r ifelse(CAU$iv$sargan_p < 1e-12, "< 10^-12^", paste("=", formatC(CAU$iv$sargan_p, format='e', digits=1)))`): the instruments do not satisfy the exclusion restriction.
 
 The interpretation is general, and we think it is the most transferable result in this article. The property that makes an embedding an excellent predictor — that it compresses everything about a location — is the property that makes it an invalid instrument, because it necessarily reaches the outcome through paths other than the exposure. Representation learning cannot supply the exogenous variation that identification requires; only a design can. We report the failed test rather than the estimate it invalidates.
+
+```{r iv-v1, include = FALSE}
+IVR <- ex("causal_iv_cerrado_real.rds")   # data-raw/causal_iv_benchmark_real.R
+ivt <- IVR$benchmark_table
+ivr <- ivt[grepl("^2SLS", ivt$estimator), ]
+ivb <- ivt[ivt$estimator == "Backdoor OLS", ]
+iv_rej <- ivr$exposure[ivr$sargan_p < 0.05]
+iv_keep <- ivr$exposure[ivr$sargan_p >= 0.05]
+stopifnot(identical(IVR$normalisation_source, "training"), length(iv_keep) == 1L)
+iv_ratio <- ivr$beta[ivr$exposure == iv_keep] / ivb$beta[ivb$exposure == iv_keep]
+short <- function(x) { y <- tolower(sub(" \\(.*", "", x))
+  ifelse(y == "map", "mean annual precipitation", y) }
+```
+
+The conclusion does not rest on that one encoder. Repeating the analysis with the published encoder `edaphos-cerrado-moco-v1` (S2 File; weights and training statistics on Zenodo), on `r format(IVR$n_profiles_extracted, big.mark = ",")` profiles and three exposures, gives first-stage F statistics from `r round(min(ivr$stage1_F), 1)` to `r round(max(ivr$stage1_F))`, and the over-identification test rejects for `r paste(short(iv_rej), collapse = " and ")` (p = `r paste(formatC(ivr$sargan_p[ivr$sargan_p < 0.05], format = "e", digits = 1), collapse = " and ")`). It does not reject for `r short(iv_keep)`, but that estimate is `r round(iv_ratio)` times the backdoor one, and a test that fails to reject does not establish validity.
 
 # Discussion
 
