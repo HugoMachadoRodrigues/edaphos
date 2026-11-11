@@ -10,8 +10,51 @@
   interval), `ranger()` with `quantreg = TRUE`, and, mean only, `glm()` and
   any model whose `predict()` returns one number per location. The
   getting-started vignette now ends with a map.
+* `foundation_weights_norm_stats()` returns the per-channel training mean
+  and sd an encoder was standardised with, from the `metadata.json`
+  published next to its weights (or from a local encoder directory). An
+  encoder is only used correctly on inputs standardised this way.
+* `llm_annotation_vocabulary()` has 48 terms, each with a definition
+  (`definitions = TRUE`): soil properties and, above all, management
+  practices with a defined direction (`native_vegetation_conversion`,
+  `no_tillage`, `cover_crops`, `integrated_systems`, ...), so a claim such
+  as "converting native Cerrado to pasture lowered carbon" has an
+  unambiguous sign. The extraction prompt of `causal_llm_extract()` now
+  lists the vocabulary with its definitions and asks for a polarity, which
+  the returned data frame carries.
+* A second LLM-extraction gold standard on real text:
+  `cerrado_gold_v2_corpus.jsonl` holds 260 open-licence abstracts (CC BY or
+  public domain, each with its DOI and licence), and
+  `cerrado_gold_standard_v2.jsonl` 350 causal claims read and decided by
+  the author, with every decision in `cerrado_gold_v2_review_audit.csv`.
+  The first gold standard's 30 abstracts were synthetic.
+* `dm_fit()` gains `batch_size` for the torch backend, which now runs one
+  batched forward pass instead of a loop over patches, so it trains on
+  thousands of patches.
 
 ## Corrections
+
+* **The v1 encoder's training normalisation was never lost.** The weights
+  registry, the README and the documentation said its per-channel mean and
+  sd were "never persisted" and "unrecoverable", and the real-stack IV and
+  Pillar 4 benchmark standardised over their own area instead. The
+  statistics are in the `metadata.json` deposited with the weights on
+  Zenodo in April 2026. The registry now points to it, and both analyses
+  were re-run with them: the Pillar 4 embeddings move from fourth to
+  second by skill in the six-method benchmark (NSE 0.125 to 0.182), and in
+  the real-stack IV the over-identification test now rejects the
+  instruments for mean annual precipitation (p = 5.8e-8) as well as clay.
+* `foundation_build_cerrado_stack()` snaps its box to the resolution grid,
+  so a stack coincides cell for cell with the encoders' training stack
+  (it used to sit half a cell off it).
+* Tree cover is a fraction from 0 to 1; the IV, sensitivity and capstone
+  results labelled it "%".
+* `llm_preannotate()` no longer gives a claim polarity `"+"` when the
+  model returned none, and the annotation app reads the package
+  vocabulary instead of a stale 22-term copy.
+* `data-raw/capstone_campaign_run.R` keeps its record-level slots in the
+  local record cache, so re-running it no longer puts third-party
+  coordinates back into `inst/extdata`.
 
 * The Cinelli–Hazlett robustness table (`causal_sensitivity_cerrado.rds`,
   the README and `vignette("pillar1-pillar4-iv")`) is rebuilt from the
