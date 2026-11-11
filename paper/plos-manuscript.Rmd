@@ -837,6 +837,33 @@ The operator is beaten by the mean value at each depth node, on every node separ
 
 Undertraining is the obvious objection and it is not the explanation. Sweeping the budget on one fold, the training loss falls monotonically from 0.568 at 200 epochs to 0.457 at 4,000 while the held-out error *rises* from 13.28 to 13.92 — the operator is overfitting six covariates and seven nodes, not failing to learn them. What Fig 10 shows on synthetic profiles is that the architecture can represent a depth function it was given cleanly; what this table shows is that on real soil, with the covariates this archive supports, it has nothing to add over a depth-wise mean. We report the pillar as implemented and evaluated rather than as demonstrated.
 
+### Quantum kernels over embeddings of the real covariate stack
+
+```{r p6-real}
+q_files <- c(v1 = "quantum_foundation_real_moco-v1.rds",
+             v2 = "quantum_foundation_real_moco-v2.rds")
+q_files <- q_files[nzchar(vapply(q_files, function(f) system.file("extdata", f, package = "edaphos"), ""))]
+Q6 <- lapply(q_files, ex)
+q6 <- do.call(rbind, lapply(names(Q6), function(e) {
+  d <- as.data.frame(Q6[[e]]$cv_summary)
+  data.frame(encoder = e, method = d$method, r2_pooled = d$r2_pooled,
+             rmse_pooled = d$rmse_pooled, stringsAsFactors = FALSE)
+}))
+q6v1 <- q6[q6$encoder == "v1", ]
+r2q <- function(m, e = "v1") q6$r2_pooled[q6$encoder == e & q6$method == m]
+# the text below claims both of these for v1
+stopifnot(all(q6v1$r2_pooled < 0),
+          r2q("Quantum KRR on foundation PCs") <= r2q("Quantum KRR on raw covariates"))
+knitr::kable(data.frame(
+  Encoder = q6$encoder, Method = q6$method,
+  `Pooled R²` = fmt(q6$r2_pooled, 3), `Pooled RMSE (g/kg)` = fmt(q6$rmse_pooled, 2),
+  check.names = FALSE), align = "llrr")
+```
+
+**Table P6. Quantum kernel ridge regression over foundation embeddings of the real stack.** `r Q6[[1]]$n_profiles_used` profiles; five k-means spatial folds, each training set subsampled to 250 profiles because the quantum Gram matrix grows with its square; `r Q6[[1]]$n_pcs` principal components of the embedding, one per qubit. All four methods in a row group see the same folds and subsamples. Pooled R² is against the test-fold mean.
+
+Earlier versions of this comparison ran the encoder over white noise, which made it a negative control and nothing more. Here the encoder sees the real SoilGrids / WorldClim / SRTM stack on its training grid, standardised with its own training statistics. The embeddings carry no advantage: the quantum kernel over them (pooled R² `r fmt(r2q("Quantum KRR on foundation PCs"), 3)`) does not beat the same kernel over the raw covariates (`r fmt(r2q("Quantum KRR on raw covariates"), 3)`), and every method falls below the test-fold mean at this training size. The training cap is part of the result rather than a detail of it: a method whose kernel costs the square of the sample can only be compared, in this harness, on samples small enough to make every method weak, and at full size the six-method benchmark already places the quantum kernel below the achievable null.
+
 ### Generating a soil map patch where none was trained on
 
 ```{r p9-real}
