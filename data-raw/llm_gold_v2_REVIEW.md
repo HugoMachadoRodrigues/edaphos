@@ -67,3 +67,11 @@ llm_annotation_validate("inst/extdata/cerrado_gold_standard_v2.jsonl")
 
 `data-raw/llm_benchmark_v2_run.R` then scores the local models against the
 exported file.
+
+## Outcome (2026-11-11)
+
+The author read every abstract and decided every claim. Of Claude's 442
+proposals, 270 were accepted, 38 edited and 134 rejected, and 42 claims
+were added: 350 gold claims over 260 abstracts
+(`inst/extdata/cerrado_gold_standard_v2.jsonl`). Each decision and the
+reason for it is in `inst/extdata/cerrado_gold_v2_review_audit.csv`.
