@@ -47,6 +47,7 @@ tools/case_cerrado/*.log
 # Pillar 3 real-data cube build tree (MODIS + POWER caches; rebuildable)
 tools/temporal_cerrado/
 tools/pretrain/edaphos-cerrado-moco-v2/
+tools/pretrain/edaphos-cerrado-moco-nosoc/
 
 # Environment files
 .Renviron
