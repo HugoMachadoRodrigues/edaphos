@@ -36,6 +36,7 @@
 if (!requireNamespace("devtools", quietly = TRUE)) install.packages("devtools")
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 source("data-raw/records.R")  # record-level inputs, not shipped
+source("data-raw/encoder.R")
 suppressMessages({
   library(dplyr)
   library(terra)
@@ -43,15 +44,18 @@ suppressMessages({
 })
 set.seed(20260425L)
 
-OUT_PATH    <- file.path("inst", "extdata", "causal_iv_cerrado_real.rds")
+OUT_PATH    <- Sys.getenv("EDAPHOS_IV_OUT",
+                          file.path("inst", "extdata", "causal_iv_cerrado_real.rds"))
 USE_REAL    <- identical(Sys.getenv("EDAPHOS_IV_REAL_STACK", ""), "1")
-ENCODER_TAG <- "edaphos-cerrado-moco-v1"
+# A registry name, or a local encoder directory (encoder_q.pt +
+# metadata.json) for an encoder not yet published.
+ENCODER_TAG <- Sys.getenv("EDAPHOS_ENCODER", "edaphos-cerrado-moco-v1")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Load encoder (from Zenodo cache)
 # ─────────────────────────────────────────────────────────────────────────────
 message(sprintf("=== [1/5] Loading encoder: %s ===", ENCODER_TAG))
-moco <- foundation_weights_load(ENCODER_TAG, verbose = TRUE)
+moco <- load_encoder(ENCODER_TAG)
 # The weights-registry record for v1 does not carry patch_size / means /
 # sds (those were added to the schema only from v1.3.x onwards).  We
 # supply them from the known training config of the v1 encoder.
@@ -62,19 +66,11 @@ message(sprintf(
   moco$feature_dim, moco$n_channels, ENCODER_PATCH_SIZE
 ))
 
-# NORMALISATION.  The v1 encoder's training means / sds were never
-# persisted -- the weights registry has no such fields -- so the exact
-# training normalisation is unrecoverable, by anyone, including the
-# author.  Passing means = 0 / sds = 1, as this script did through
-# v1.9.3, feeds raw geophysical magnitudes (SoilGrids g/kg, WorldClim
-# mm, SRTM m) straight into a network trained on standardised inputs.
-# Measured consequence: ~46 % of the 64 backbone channels die (post-ReLU
-# average-pooled output is exactly zero), against ~5 % for correctly
-# standardised input.  Half the encoder's capacity is switched off.
-#
-# We therefore standardise each channel over the AoI itself.  This is an
-# APPROXIMATION of the training normalisation, not a reconstruction of
-# it, and the bundle records that fact so no reader can mistake the two.
+# NORMALISATION. The encoder's own training means / sds, from the
+# metadata.json published with its weights. Until November 2026 this script
+# standardised over its own area instead, on the belief that v1's
+# statistics had never been saved; they had been, in the Zenodo deposit.
+NORM <- foundation_weights_norm_stats(ENCODER_TAG)
 dataset_meta <- NULL   # filled in section 2, once the stack exists
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -176,22 +172,17 @@ if (is.null(stack_to_use)) {
                    terra::nlyr(stk), res_deg))
 }
 
-# Per-channel standardisation computed over the AoI (see the note above).
-ch_stats <- terra::global(stack_to_use, fun = c("mean", "sd"), na.rm = TRUE)
+stopifnot(length(NORM$means) == terra::nlyr(stack_to_use))
 dataset_meta <- list(
   patch_size = ENCODER_PATCH_SIZE,
   n_channels = moco$n_channels,
-  means      = as.numeric(ch_stats[, "mean"]),
-  sds        = pmax(as.numeric(ch_stats[, "sd"]), .Machine$double.eps),
-  normalisation_source = "aoi",   # NOT the encoder's training statistics
-  normalisation_note   = paste(
-    "Per-channel mean/sd computed over this AoI. The v1 encoder's training",
-    "statistics were never persisted and cannot be recovered, so these",
-    "embeddings are not bit-identical to the ones the encoder saw in",
-    "training and the results are not directly comparable to any figure",
-    "published before this note existed.")
+  means      = NORM$means,
+  sds        = NORM$sds,
+  normalisation_source = if (STACK_SOURCE == "real") "training" else "training (synthetic stack)",
+  normalisation_note   = paste("Per-channel mean/sd of the encoder's training",
+                               "stack, read from", NORM$source)
 )
-message(sprintf("  Normalisation: AoI-derived, %d channels, mean range [%.3g, %.3g]",
+message(sprintf("  Normalisation: training statistics, %d channels, mean range [%.3g, %.3g]",
                 length(dataset_meta$means),
                 min(dataset_meta$means), max(dataset_meta$means)))
 
@@ -247,7 +238,7 @@ message("=== [4/5] Running 2SLS benchmark with REAL embeddings ===")
 
 exposures <- list(
   list(col = "map",   label = "MAP (mm/a)"),
-  list(col = "trees", label = "Tree cover (%)"),
+  list(col = "trees", label = "Tree cover (fraction)"),
   list(col = "clay",  label = "Clay (%)")
 )
 
@@ -301,9 +292,10 @@ print(benchmark_table)
 message("=== [5/5] Saving bundle ===")
 
 R_out <- list(
+  provenance             = edaphos_provenance(encoder = ENCODER_TAG),
   version                = packageVersion("edaphos"),
-  date_computed          = Sys.time(),
-  encoder_tag            = ENCODER_TAG,
+  date_computed          = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+  encoder_tag            = basename(ENCODER_TAG),
   encoder_feature_dim    = moco$feature_dim,
   encoder_n_channels     = moco$n_channels,
   # What actually happened, not what was requested.  Through v1.9.3 this

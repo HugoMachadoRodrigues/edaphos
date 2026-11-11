@@ -85,23 +85,23 @@
     # all. NA, like every other field of that row that describes a publication
     # which has not happened.
     edaphos_version = c("1.2.0", NA_character_),
-    # Path to an RDS holding the per-channel training mean / sd vectors the
-    # encoder was standardised with.  WITHOUT THESE THE ENCODER CANNOT BE
+    # Where the per-channel training mean / sd vectors the encoder was
+    # standardised with are published.  WITHOUT THESE THE ENCODER CANNOT BE
     # USED CORRECTLY: feeding it raw geophysical magnitudes kills roughly
     # half of its 64 backbone channels (measured), and any downstream result
-    # is then produced by half a network.
+    # is then produced by half a network.  foundation_weights_norm_stats()
+    # reads them.
     #
-    # v1 was published before this field existed and its training statistics
-    # were never written down, so they are unrecoverable.  Consumers must
-    # standardise over their own area of interest and say so.  Every future
-    # encoder MUST populate this; tools/pretrain/package_v2_for_zenodo.R is
-    # responsible for writing the file next to the weights.
+    # v1's statistics are in the metadata.json deposited next to its
+    # weights on 2026-04-22. Until November 2026 this registry called them
+    # "unrecoverable" -- nobody had looked in the deposit -- and every
+    # analysis that used v1 standardised over its own area instead.
     norm_stats_url = c(
-      NA_character_,          # v1: never persisted, unrecoverable
-      NA_character_           # v2: to be written by the packaging script
+      "https://zenodo.org/records/19701276/files/metadata.json",
+      NA_character_           # v2: written next to the weights at packaging
     ),
     norm_stats_status = c(
-      "unrecoverable",
+      "published",
       "pending"
     ),
     # Whether the encoder exists. "planned" rows describe a deposit that has
@@ -144,10 +144,9 @@
 #' all_reg <- foundation_weights_list(include_planned = TRUE)
 #' print(all_reg[, c("name", "status")])
 #'
-#' # `norm_stats_status` is not cosmetic. v1's per-channel training
-#' # mean / sd were never written down and are unrecoverable, so an
-#' # exact reproduction of its training-time inputs is not possible:
-#' # standardise over your own area of interest, and say that you did.
+#' # `norm_stats_status` is not cosmetic: an encoder is only used
+#' # correctly on inputs standardised with its own training statistics,
+#' # which foundation_weights_norm_stats() returns.
 #' @export
 foundation_weights_list <- function(include_planned = FALSE) {
   stopifnot(is.logical(include_planned), length(include_planned) == 1L,
@@ -245,11 +244,10 @@ foundation_weights_list <- function(include_planned = FALSE) {
 #'   # to pre-warm a shared cache_dir.
 #'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
 #'
-#'   # Check what you got before you trust it. v1 predates the
-#'   # normalisation-statistics field, so its training mean / sd are
-#'   # unrecoverable: standardise your own inputs over your AoI and
-#'   # report that you did so.
-#'   print(loc$entry$norm_stats_status)   # "unrecoverable"
+#'   # Check what you got before you trust it, and standardise your
+#'   # inputs with the encoder's own training statistics.
+#'   print(loc$entry$norm_stats_status)   # "published"
+#'   ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
 #' }
 #' @export
 foundation_weights_download <- function(name,
@@ -371,9 +369,8 @@ foundation_weights_download <- function(name,
 #' \dontrun{
 #'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
 #'   # v1 expects 31 channels in the registry's band order; `patches`
-#'   # must be a numeric (N, 31, 16, 16) array, standardised over your
-#'   # own AoI (v1's training mean / sd are unrecoverable — see
-#'   # foundation_weights_list()$norm_stats_status).
+#'   # must be a numeric (N, 31, 16, 16) array, standardised with the
+#'   # encoder's training mean / sd (foundation_weights_norm_stats()).
 #'   emb <- foundation_moco_embed(moco, patches)
 #' }
 #'
@@ -478,4 +475,72 @@ foundation_weights_load <- function(source,
     ),
     class = "edaphos_foundation_moco"
   )
+}
+
+
+#' Training normalisation statistics of a pretrained encoder
+#'
+#' An encoder sees its inputs standardised, channel by channel, with the
+#' mean and standard deviation of the stack it was trained on. Using it on
+#' inputs standardised any other way changes what it computes. This
+#' function returns those statistics so they can be passed to
+#' [foundation_embed_at_coords()] (as `dataset`) or applied by hand.
+#'
+#' @param source A registry name from [foundation_weights_list()] (the
+#'   statistics are read from the published `metadata.json` and cached), or
+#'   the path to a local encoder directory holding a `metadata.json`
+#'   written by the training script.
+#' @param cache_dir Where to cache the downloaded file. Defaults to the
+#'   package's user cache.
+#' @return A list with `means`, `sds` and `layer_names` (one entry per
+#'   input channel), `patch_size`, `n_channels`, the training `aoi` and
+#'   `target_res`, `normalisation_source = "training"`, and `source`.
+#' @export
+#' @examples
+#' \donttest{
+#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
+#' head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
+#' }
+foundation_weights_norm_stats <- function(source,
+                                          cache_dir = NULL) {
+  stopifnot(is.character(source), length(source) == 1L, !is.na(source))
+  if (dir.exists(source)) {
+    path <- file.path(source, "metadata.json")
+    if (!file.exists(path))
+      stop("no metadata.json in '", source, "'.", call. = FALSE)
+  } else {
+    reg <- .foundation_weights_registry()
+    row <- reg[reg$name == source, , drop = FALSE]
+    if (!nrow(row))
+      stop("'", source, "' is neither a directory nor a registered encoder; ",
+           "see foundation_weights_list().", call. = FALSE)
+    if (!identical(row$norm_stats_status, "published") ||
+        is.na(row$norm_stats_url))
+      stop("the training statistics of '", source, "' are not published (",
+           "norm_stats_status = '", row$norm_stats_status, "').",
+           call. = FALSE)
+    cache_dir <- cache_dir %||% file.path(
+      tools::R_user_dir("edaphos", which = "cache"), "weights", source)
+    if (!dir.exists(cache_dir)) dir.create(cache_dir, recursive = TRUE)
+    path <- file.path(cache_dir, "metadata.json")
+    if (!file.exists(path)) {
+      ok <- tryCatch(utils::download.file(row$norm_stats_url, path,
+                                          mode = "wb", quiet = TRUE),
+                     error = function(e) 1L)
+      if (!identical(ok, 0L)) {
+        unlink(path)
+        stop("could not download ", row$norm_stats_url, call. = FALSE)
+      }
+    }
+  }
+  m <- jsonlite::fromJSON(path, simplifyVector = TRUE)
+  if (is.null(m$means) || is.null(m$sds) ||
+      length(m$means) != length(m$sds))
+    stop("'", path, "' carries no usable means / sds.", call. = FALSE)
+  list(means = as.numeric(m$means),
+       sds = pmax(as.numeric(m$sds), .Machine$double.eps),
+       layer_names = m$layer_names, patch_size = as.integer(m$patch_size),
+       n_channels = as.integer(m$n_channels), aoi = m$aoi,
+       target_res = m$target_res, normalisation_source = "training",
+       source = path)
 }

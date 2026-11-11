@@ -41,8 +41,7 @@ print(reg[, c("name", "n_channels", "feature_dim", "proj_dim",
 all_reg <- foundation_weights_list(include_planned = TRUE)
 print(all_reg[, c("name", "status")])
 
-# `norm_stats_status` is not cosmetic. v1's per-channel training
-# mean / sd were never written down and are unrecoverable, so an
-# exact reproduction of its training-time inputs is not possible:
-# standardise over your own area of interest, and say that you did.
+# `norm_stats_status` is not cosmetic: an encoder is only used
+# correctly on inputs standardised with its own training statistics,
+# which foundation_weights_norm_stats() returns.
 }

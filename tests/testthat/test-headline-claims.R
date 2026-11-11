@@ -44,6 +44,9 @@ test_that("the IV bundle records honest provenance", {
   expect_true(b$normalisation_source %in% c("aoi", "training"))
   if (identical(b$normalisation_source, "aoi"))
     expect_match(b$normalisation_note, "never persisted|cannot be recovered")
+  # the encoder's own statistics are published, so a real-stack run must use them
+  if (identical(b$stack_source, "real"))
+    expect_identical(b$normalisation_source, "training")
 
   # channel contract and encoder grid
   expect_equal(b$stack_nlyr, 31L)
@@ -61,9 +64,9 @@ test_that("the IV figures in README match the shipped bundle", {
 
   # Values as published in the README table.  Update both together.
   expected <- data.frame(
-    exposure = c("MAP (mm/a)", "Tree cover (%)", "Clay (%)"),
-    stage1_F = c(862, 8.4, 11.0),
-    sargan_p = c(0.250, 0.042, 0.0030),
+    exposure = c("MAP (mm/a)", "Tree cover (fraction)", "Clay (%)"),
+    stage1_F = c(815, 15.5, 14.5),
+    sargan_p = c(5.8e-8, 0.47, 8.8e-8),
     stringsAsFactors = FALSE
   )
   expect_equal(iv$exposure, expected$exposure)
@@ -71,14 +74,16 @@ test_that("the IV figures in README match the shipped bundle", {
   expect_equal(signif(iv$sargan_p, 2), signif(expected$sargan_p, 2),
                tolerance = 0.02)
 
-  # The qualitative claim the README makes: exactly one exposure survives
-  # over-identification at the 5 % level.
-  expect_equal(sum(iv$sargan_p > 0.05), 1L)
-  expect_true(iv$sargan_p[iv$exposure == "MAP (mm/a)"] > 0.05)
-
-  # and only that one has strong instruments
-  expect_gt(iv$stage1_F[iv$exposure == "MAP (mm/a)"], 10)
-  expect_lt(iv$stage1_F[iv$exposure == "Tree cover (%)"], 10)
+  # The qualitative claims the README makes: every first stage clears
+  # F = 10, the test rejects for MAP and clay, and the one exposure it does
+  # not reject for has an estimate eleven times the backdoor one.
+  expect_true(all(iv$stage1_F > 10))
+  expect_equal(iv$exposure[iv$sargan_p > 0.05], "Tree cover (fraction)")
+  bd <- bt[bt$estimator == "Backdoor OLS", ]
+  ratio <- iv$beta[iv$exposure == "Tree cover (fraction)"] /
+    bd$beta[bd$exposure == "Tree cover (fraction)"]
+  expect_equal(round(ratio), 11)
+  expect_identical(b$normalisation_source, "training")
 })
 
 test_that("README does not re-publish the withdrawn Sargan figures", {
@@ -90,8 +95,8 @@ test_that("README does not re-publish the withdrawn Sargan figures", {
   # The withdrawn table claimed all three exposures passed.
   expect_false(grepl("\\*\\*0\\.343\\*\\*\\s*✅", txt))
   expect_false(grepl("The decisive test passes", txt, fixed = TRUE))
-  # and the limitations must still be stated
-  expect_match(txt, "normalisation.*never persisted|never persisted")
+  # and the normalisation actually used must be stated
+  expect_match(txt, "training normalisation")
 })
 
 # ---------------------------------------------------------------------------

@@ -238,16 +238,16 @@ stk <- foundation_build_cerrado_stack(bbox = bbox, target_res = 0.01,
                                        schema = "v1_encoder")
 stopifnot(terra::nlyr(stk) == moco$n_channels)
 
-# The v1 encoder's training means / sds were never persisted (the weights
-# registry records norm_stats_status = "unrecoverable"), so standardise
-# per channel over this AoI and record that this is an approximation of
-# the training normalisation, not a reconstruction of it.
-ch_stats <- terra::global(stk, fun = c("mean", "sd"), na.rm = TRUE)
+# Standardise with the encoder's own training statistics, published in the
+# metadata.json next to its weights. (Until November 2026 this script used
+# per-channel statistics of its own area, on the belief that v1's had never
+# been saved.)
+NORM <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
+stopifnot(length(NORM$means) == terra::nlyr(stk))
 dataset_meta <- list(
   patch_size = 16L, n_channels = moco$n_channels,
-  means = as.numeric(ch_stats[, "mean"]),
-  sds   = pmax(as.numeric(ch_stats[, "sd"]), .Machine$double.eps),
-  normalisation_source = "aoi"
+  means = NORM$means, sds = NORM$sds,
+  normalisation_source = "training"
 )
 message(sprintf("  real stack: %d x %d x %d at %.3f deg",
                 terra::nrow(stk), terra::ncol(stk), terra::nlyr(stk),

@@ -535,10 +535,8 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
 #' # pretrained encoder give one instrument row per soil profile.  Note
 #' # that foundation_tile_dataset() derives the normalisation
 #' # statistics from the stack you just built, not from the encoder's
-#' # training run -- v1's training means / sds were never persisted
-#' # (`foundation_weights_list()` reports `norm_stats_status` as
-#' # "unrecoverable"), so this is the documented substitute, not a
-#' # match.
+#' # training run; foundation_weights_norm_stats() returns the training
+#' # ones, which is what the encoder expects.
 #' tiles <- foundation_tile_dataset(stk, patch_size = 16L,
 #'                                  n_patches = 2000L, seed = 1)
 #' moco  <- foundation_weights_load("edaphos-cerrado-moco-v1")
@@ -577,6 +575,14 @@ foundation_build_cerrado_stack <- function(
   schema <- match.arg(schema)
 
   if (!dir.exists(cache_dir)) dir.create(cache_dir, recursive = TRUE)
+  # Snap the box outward to multiples of the resolution. The encoders were
+  # trained on a grid anchored at whole multiples of 0.01 deg; a box that is
+  # not puts every cell half a cell off that grid, and the resampled values
+  # then differ from the training stack's (measured: slope r = 0.95 instead
+  # of 0.97, the other 30 layers r = 0.99 instead of 1.000).
+  snap <- function(x, f) f(round(x / target_res, 6)) * target_res
+  bbox <- c(snap(bbox[1], floor), snap(bbox[2], floor),
+            snap(bbox[3], ceiling), snap(bbox[4], ceiling))
   tag <- sprintf("cerrado_stack_%s_%s.tif",
                   schema,
                   digest::digest(c(bbox, target_res), algo = "md5"))

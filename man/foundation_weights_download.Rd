@@ -70,11 +70,10 @@ from a quota-limited home directory.
   # to pre-warm a shared cache_dir.
   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
 
-  # Check what you got before you trust it. v1 predates the
-  # normalisation-statistics field, so its training mean / sd are
-  # unrecoverable: standardise your own inputs over your AoI and
-  # report that you did so.
-  print(loc$entry$norm_stats_status)   # "unrecoverable"
+  # Check what you got before you trust it, and standardise your
+  # inputs with the encoder's own training statistics.
+  print(loc$entry$norm_stats_status)   # "published"
+  ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
 }
 }
 \seealso{

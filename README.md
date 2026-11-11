@@ -1004,52 +1004,38 @@ Using the Zenodo-published `edaphos-cerrado-moco-v1` encoder on the
 
 | Exposure | Stage-1 F | Sargan p | Over-identification |
 |:---|---:|---:|:---|
-| MAP → SOC        | **862** | **0.250** | not rejected |
-| Tree cover → SOC | 8.4     | 0.042     | rejected |
-| Clay → SOC       | 11.0    | 0.0030    | rejected |
+| MAP → SOC        | 815  | 5.8 × 10⁻⁸ | rejected |
+| Tree cover → SOC | 15.5 | 0.47       | not rejected |
+| Clay → SOC       | 14.5 | 8.8 × 10⁻⁸ | rejected |
 
-**On this run the result is partial.** For mean annual precipitation
-the instruments are strong (F = 862) and the over-identification
-restriction is not rejected, and the 2SLS estimate
-(β = 0.0126) is 64 % larger than the backdoor-OLS estimate
-(β = 0.0077), the direction expected when attenuation from covariate
-measurement error is corrected.
+**The instruments fail for two of the three exposures.** Every first
+stage clears the conventional F = 10, so the embeddings are relevant;
+the over-identification test rejects exclusion for MAP and for clay.
+For tree cover it does not reject, but a test that does not reject does
+not establish validity, and the 2SLS estimate (β = 73.4 g/kg per unit of
+tree-cover fraction) is eleven times the backdoor-OLS estimate (6.54).
+It should not be read as an effect.
 
-For tree cover and clay the same instruments fail. Tree cover also has
-a first-stage F of 8.4, below the conventional threshold of 10, so its
-2SLS estimate should not be read as identified at all. Clay's Sargan
-p = 0.003 rejects exclusion outright.
+**Three things to know about these numbers.**
 
-**Three limitations that bound every number above.**
-
-1. *The encoder's training normalisation was never persisted.* The
-   weights registry has no per-channel mean/sd for
-   `edaphos-cerrado-moco-v1`, so the exact standardisation it was
-   trained under is unrecoverable. The figures above use per-channel
-   statistics computed over this area of interest, which is an
-   approximation, not a reconstruction. The bundle records this as
-   `normalisation_source = "aoi"`. Every future encoder must publish
-   its statistics; the registry now carries a `norm_stats_status`
-   field so the gap is visible rather than assumed away.
+1. *They use the encoder's own training normalisation*, read from the
+   `metadata.json` published with its weights
+   (`foundation_weights_norm_stats()`). Until November 2026 this README
+   said that normalisation had never been saved, and the run standardised
+   each channel over this area instead. It had been saved, in the Zenodo
+   deposit. Under that approximation MAP had passed the Sargan test
+   (p = 0.25); with the training normalisation it is rejected.
 2. *The area of interest exceeds the training region.* The WoSIS
    profiles span 18.4° × 21.9°; the encoder was trained on the Cerrado
    core, 10° × 13°. The bundle records `aoi_exceeds_training = TRUE`.
-   21.8 % of the encoder's 64 backbone channels are dead (exactly zero
-   after post-ReLU average pooling) on this input, against roughly 5 %
-   for input drawn from the distribution it was trained on.
-3. *These are single-run values.* Sargan p = 0.042 for tree cover sits
-   close enough to 0.05 that it should not be treated as a sharp
-   verdict without a resampling study.
+   23.5 % of the encoder's 64 backbone channels are dead (exactly zero
+   after post-ReLU average pooling) on this input.
+3. *These are single-run values* of one encoder, with no resampling.
 
-**The MAP pass does not survive the larger analysis.** With the encoder
-retrained on the real covariate stack and 3,020 profiles
-(`inst/extdata/causal_iv_cerrado.rds`, the analysis
-`vignette("pillar1-pillar4-iv")` reports), the Sargan test rejects for
-all three exposures, MAP included (p ≈ 3 × 10⁻¹³; section above). The
-1,095-profile table is kept because it is measured, not because it shows
-valid instruments: a single test that is not rejected, on a smaller
-sample with the limitations listed, is weak evidence against a rejection
-that is decisive on the larger one.
+**The larger analysis agrees.** With the encoder retrained on the real
+covariate stack and 3,020 profiles (`inst/extdata/causal_iv_cerrado.rds`,
+the analysis `vignette("pillar1-pillar4-iv")` reports), the Sargan test
+rejects for all three exposures (p ≈ 3 × 10⁻¹³; section above).
 
 Earlier releases of this README reported Sargan p of 0.343 / 0.283 /
 0.424 for the three exposures and concluded that the test passed for
@@ -1093,25 +1079,29 @@ real SoilGrids/WorldClim/SRTM stack):
 |:---|:---|---:|---:|---:|
 | MAP (mm/a) | Naive OLS | 0.0072 | **9.2%** | 3.7% |
 | MAP (mm/a) | Backdoor OLS | 0.0077 | **8.3%** | 2.6% |
-| MAP (mm/a) | Real MoCo v1 IV | 0.0126 | **11.9%** | 6.4% |
+| MAP (mm/a) | Real MoCo v1 IV | 0.0080 | **7.7%** | 2.0% |
 | Tree cover | Naive OLS | 0.898 | **1.5%** | 0.0% |
 | Tree cover | Backdoor OLS | 6.54 | **6.3%** | 0.5% |
-| Tree cover | Real MoCo v1 IV | 47.7 | **8.1%** | 2.5% |
-| **Clay (%)** | Naive OLS | 0.526 | **24.4%** | 19.8% |
+| Tree cover | Real MoCo v1 IV | 73.4 | **14.5%** | 9.2% |
+| Clay (%) | Naive OLS | 0.526 | **24.4%** | 19.8% |
 | Clay (%) | Backdoor OLS | 0.192 | **5.0%** | 0.0% |
-| Clay (%) | Real MoCo v1 IV | −0.533 | **3.0%** | 0.0% |
+| Clay (%) | Real MoCo v1 IV | −0.153 | **1.0%** | 0.0% |
+
+Tree cover is a fraction from 0 to 1, so its effects are per unit of
+fraction (per 100 percentage points).
 
 **Scientific finding.** *The largest robustness value in the Cerrado
 stack is Clay → SOC under Naive OLS* (RV = 24%), but it shrinks to 5%
 once the backdoor set is adjusted for, so most of it is confounding
 rather than effect. MAP → SOC is the most stable across estimators
-(RV 8–12%). The IV rows need reading next to their instrument tests:
-for MAP the first stage is strong (F ≈ 862) and Sargan does not reject
-(p = 0.25); for tree cover and clay the instruments are weak (F ≈ 8 and
-11) and Sargan rejects (p = 0.04 and 0.003), so those two IV estimates
-should not be read as effects. An earlier version of this table used a
-synthetic covariate stack for the IV rows; the real-stack refit is
-`data-raw/causal_iv_benchmark_real.R` with `EDAPHOS_IV_REAL_STACK=1`.
+(RV 8–9%). The IV rows need reading next to the instrument tests above:
+for MAP and clay the Sargan test rejects the instruments, and for tree
+cover the estimate is eleven times the backdoor one, so none of the
+three IV rows should be read as an effect. An earlier version of this
+table used IV rows from a synthetic covariate stack, and a later one
+used the real stack with an approximate normalisation; both were
+rebuilt with `data-raw/causal_iv_benchmark_real.R`
+(`EDAPHOS_IV_REAL_STACK=1`).
 
 The package was validated against the published Cinelli-Hazlett
 Theorem 4.4 example to four decimal places (RV = 0.1810 expected,

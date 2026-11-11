@@ -164,10 +164,8 @@ terra::global(stk[[c("elev", "slope")]], "isNA")
 # pretrained encoder give one instrument row per soil profile.  Note
 # that foundation_tile_dataset() derives the normalisation
 # statistics from the stack you just built, not from the encoder's
-# training run -- v1's training means / sds were never persisted
-# (`foundation_weights_list()` reports `norm_stats_status` as
-# "unrecoverable"), so this is the documented substitute, not a
-# match.
+# training run; foundation_weights_norm_stats() returns the training
+# ones, which is what the encoder expects.
 tiles <- foundation_tile_dataset(stk, patch_size = 16L,
                                  n_patches = 2000L, seed = 1)
 moco  <- foundation_weights_load("edaphos-cerrado-moco-v1")

@@ -55,9 +55,8 @@ without any additional plumbing.
 \dontrun{
   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
   # v1 expects 31 channels in the registry's band order; `patches`
-  # must be a numeric (N, 31, 16, 16) array, standardised over your
-  # own AoI (v1's training mean / sd are unrecoverable — see
-  # foundation_weights_list()$norm_stats_status).
+  # must be a numeric (N, 31, 16, 16) array, standardised with the
+  # encoder's training mean / sd (foundation_weights_norm_stats()).
   emb <- foundation_moco_embed(moco, patches)
 }
 
