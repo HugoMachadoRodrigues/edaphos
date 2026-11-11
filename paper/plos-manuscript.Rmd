@@ -42,6 +42,7 @@ GAT <- ex("pillar10_gat_tuning.rds")
 # aggregates only.
 PRA <- ex("paper_record_aggregates.rds")
 UV  <- ex("piml_unvisited_site.rds")
+P4L <- ex("p4_leakage_check.rds")   # data-raw/p4_leakage_check.R
 # S2 File's script counts, read from its own RUN-ORDER rather than typed.
 .ro <- readLines(unz("S2_File_pipeline.zip", "S2_File_pipeline/RUN-ORDER.md"))
 .ro <- grep("^\\| [0-9]+ \\|", .ro, value = TRUE)
@@ -530,9 +531,9 @@ The contrastive loss falls well below the uninformative reference of log(1 + K) 
 
 **The encoder is shown a prediction of its own label.** The 31-channel stack the pre-trained encoder consumes begins with SoilGrids organic carbon, alongside clay, sand, pH and bulk density, and that stack is cut into a patch centred on each profile at *inference* time as well as during pre-training. The embeddings handed to the downstream head are therefore a nonlinear function of another product's published estimate of the quantity being predicted, evaluated at the coordinate being predicted, and SoilGrids is itself fitted partly to WoSIS. Spatial blocking does not break this path: the raster is global and fold-independent. This is feature leakage, and it must be declared for any embedding number in this paper to be read correctly.
 
-We measured what it is worth rather than reasoning about it. Extracting the SoilGrids 0–5 cm carbon layer at all 1,095 profile coordinates gives a correlation with the WoSIS topsoil measurement of only $r = 0.25$ (Spearman 0.26), and a linear model using that leaked layer *alone*, scored on the same buffered blocks, reaches an NSE of $-0.012$ — below the achievable null. The leaked channel carries essentially no skill for this label, most likely for the same reason as in the causal analysis: it is a 2020 estimate of a 1982 measurement. So the leakage cannot account for the embeddings' position in the benchmark, and correcting it would not rescue them.
+We measured what it is worth rather than reasoning about it. Extracting the SoilGrids 0–5 cm carbon layer at the `r format(P4L$n_with_layer, big.mark = ",")` profile coordinates where it is defined gives a correlation with the WoSIS topsoil measurement of only $r = `r fmt(P4L$pearson_r, 2)`$ (Spearman `r fmt(P4L$spearman_rho, 2)`), and a linear model using that leaked layer *alone*, scored on the same buffered blocks, reaches an NSE of `r fmt(P4L$nse_mean, 3)` — no better than the achievable null. The leaked channel carries essentially no skill for this label, most likely for the same reason as in the causal analysis: it is a 2020 estimate of a 1982 measurement. On its own, then, the leaked layer is not a shortcut to the label.
 
-If anything the finding runs the other way, and it is worth stating plainly: the foundation embeddings rank fourth of six *even with a prediction of the label inside their input*, behind an ordinary least-squares fit on ten covariates that never sees it. The clean experiment — an encoder pre-trained on a stack with the carbon channel removed — requires retraining and is not reported here; we flag it as the fix rather than claim to have performed it.
+Measured skill of the leaked layer alone is not the same as its contribution inside the encoder, however, and the embeddings sit near the top of the benchmark reported in Results, behind an ordinary least-squares fit on ten covariates that never sees the leaked layer. The clean experiment — an encoder pre-trained on a stack with the carbon channel removed — requires retraining and is not reported here; we flag it as the fix rather than claim to have performed it.
 
 ### Active learning
 
@@ -757,9 +758,14 @@ knitr::kable(data.frame(
 ba <- B6$cv_aggregate[order(B6$cv_aggregate$rmse_mean), ]
 n_below_nse <- sum(ba$nse_mean < 0); n_below_r2 <- sum(ba$r2_mean < 0)
 below_nse <- sub(" .*", "", ba$method[ba$nse_mean < 0])
+ord_word <- function(i) c("first", "second", "third", "fourth", "fifth", "sixth")[i]
+p4_rank_rmse <- which(grepl("^P4", ba$method))
+p4_rank_nse  <- rank(-ba$nse_mean)[grepl("^P4", ba$method)]
+last_two <- sub(" .*", "", tail(ba$method, 2))
+stopifnot(setequal(last_two, c("P6", "P10")))
 ```
 
-Ordinary least squares restricted to the covariates in the backdoor adjustment set has the lowest error (`r fmt(ba$rmse_mean[1],3)`) and the highest skill against both nulls (NSE `r fmt(ba$nse_mean[1],3)`), and its coverage (`r fmt(ba$picp90_mean[1],3)`) is close to nominal. The quantile random forest is a close second at a comparable cost. The three methods with the greatest representational capacity — foundation-model embeddings, the graph attention network, and the quantum kernel — rank last. `r n_below_r2` of them fall below the oracle null and `r n_below_nse` below the achievable one (`r paste(below_nse, collapse = " and ")`): on spatially blocked folds those two explain less of the variation than predicting each training partition's mean. The quantum kernel is simultaneously among the least accurate and, at `r fmt(max(ba$elapsed_sum),0)` s against `r fmt(ba$elapsed_sum[1],1)` s for the baseline, several hundred times the most expensive.
+Ordinary least squares restricted to the covariates in the backdoor adjustment set has the lowest error (`r fmt(ba$rmse_mean[1],3)`) and the highest skill against both nulls (NSE `r fmt(ba$nse_mean[1],3)`), and its coverage (`r fmt(ba$picp90_mean[1],3)`) is close to nominal. The quantile random forest is a close second at a comparable cost. The foundation-model embeddings sit with them, `r ord_word(p4_rank_rmse)` by error and `r ord_word(p4_rank_nse)` by skill, a position that has to be read with the leakage declared in Materials and methods. The graph attention network and the quantum kernel rank last. `r n_below_r2` of them fall below the oracle null and `r n_below_nse` below the achievable one (`r paste(below_nse, collapse = " and ")`): on spatially blocked folds those two explain less of the variation than predicting each training partition's mean. The quantum kernel is simultaneously among the least accurate and, at `r fmt(max(ba$elapsed_sum),0)` s against `r fmt(ba$elapsed_sum[1],1)` s for the baseline, several hundred times the most expensive.
 
 **What the buffer is worth, re-measured.** An earlier version of this paper reported that the buffer changed the ranking — that the graph attention network reached RMSE 0.621 and sat fifth without it against 0.686 and last with it. That comparison was made by hand, was never scripted, and does not reproduce against the current code; it also predated the correction of the Pillar-10 graph to great-circle distance, so it compared two different models. We report the re-measurement rather than the sentence.
 
