@@ -6,20 +6,24 @@
 #   * Anthropic — hosted; requires ANTHROPIC_API_KEY.
 #
 # Every backend returns the same tidy data.frame:
-#   cause | effect | evidence | confidence
+#   cause | effect | polarity | evidence | confidence
 # so downstream code in R/causal_kg.R and R/causal_augment.R is
 # backend-agnostic.
 
 .causal_llm_prompt <- function() {
+  voc <- .llm_vocabulary_table()
+  voc_lines <- paste0("  ", voc$term, ": ", voc$definition, collapse = "\n")
   paste0(
 "You are a causal-inference expert annotating pedology and soil-science ",
 "literature.\n",
 "\n",
 "Your task: extract the explicit causal claims made by the passage ",
 "below. Return a JSON object with a single key \"claims\" whose value ",
-"is an array. Each array element must be an object with four fields:\n",
+"is an array. Each array element must be an object with five fields:\n",
 "  - cause      : the causal variable (lower snake_case)\n",
 "  - effect     : the effect variable (lower snake_case)\n",
+"  - polarity   : \"+\" if increasing the cause (or adopting the named ",
+"practice) increases the effect, \"-\" if it decreases it\n",
 "  - evidence   : a short (max 180 characters) quotation from the ",
 "passage that supports the claim\n",
 "  - confidence : a number in [0, 1] reflecting how definitive the ",
@@ -28,10 +32,8 @@
 "\n",
 "Only extract claims that are EXPLICITLY SUPPORTED by the passage. ",
 "Do not invent relationships. Return an empty array if none are ",
-"present. Use canonical pedometric vocabulary when possible:\n",
-"  precipitation, mean_annual_precipitation, temperature, elevation,\n",
-"  slope, aspect, twi, clay, sand, silt, soc, ph, cec, bulk_density,\n",
-"  parent_material, land_use, vegetation, ndvi, erosion, weathering.\n",
+"present. Use these canonical variable names whenever one fits:\n",
+voc_lines, "\n",
 "\n",
 "Output JSON object only, no prose, no markdown fences."
   )
@@ -126,7 +128,8 @@
   if (first < 1L || last < first) {
     return(data.frame(
       cause = character(0), effect = character(0),
-      evidence = character(0), confidence = numeric(0),
+      polarity = character(0), evidence = character(0),
+      confidence = numeric(0),
       stringsAsFactors = FALSE
     ))
   }
@@ -140,7 +143,8 @@
       length(claims) == 0L) {
     return(data.frame(
       cause = character(0), effect = character(0),
-      evidence = character(0), confidence = numeric(0),
+      polarity = character(0), evidence = character(0),
+      confidence = numeric(0),
       stringsAsFactors = FALSE
     ))
   }
@@ -152,6 +156,7 @@
       data.frame(
         cause      = r$cause      %||% NA_character_,
         effect     = r$effect     %||% NA_character_,
+        polarity   = r$polarity   %||% NA_character_,
         evidence   = r$evidence   %||% NA_character_,
         confidence = r$confidence %||% NA_real_,
         stringsAsFactors = FALSE
@@ -159,18 +164,21 @@
     }))
   }
   # Normalise column presence & types.
-  for (col in c("cause", "effect", "evidence", "confidence")) {
+  for (col in c("cause", "effect", "polarity", "evidence", "confidence")) {
     if (is.null(df[[col]])) df[[col]] <- if (col == "confidence") NA_real_
                                          else NA_character_
   }
   df$confidence <- suppressWarnings(as.numeric(df$confidence))
+  df$polarity <- trimws(as.character(df$polarity))
+  df$polarity[!df$polarity %in% c("+", "-")] <- NA_character_
   df$cause    <- tolower(trimws(df$cause))
   df$effect   <- tolower(trimws(df$effect))
   # Drop empty / self-loops.
   ok <- !is.na(df$cause) & !is.na(df$effect) &
         nzchar(df$cause) & nzchar(df$effect) &
         df$cause != df$effect
-  df[ok, c("cause", "effect", "evidence", "confidence"), drop = FALSE]
+  df[ok, c("cause", "effect", "polarity", "evidence", "confidence"),
+     drop = FALSE]
 }
 
 .causal_llm_default_model <- function(backend) {
@@ -213,7 +221,8 @@
 #' @param timeout_sec Request timeout in seconds.
 #' @param api_key Optional API key overriding the environment variable.
 #'
-#' @return A data frame with columns `cause`, `effect`, `evidence`,
+#' @return A data frame with columns `cause`, `effect`, `polarity`
+#'   (`"+"`, `"-"`, or `NA` when the model gave none), `evidence` and
 #'   `confidence`. Empty (zero rows) when the model returns no claims
 #'   or the response cannot be parsed.
 #' @export
@@ -516,7 +525,8 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
           failed <- c(failed, src)
           claims <- data.frame(
             cause = character(0), effect = character(0),
-            evidence = character(0), confidence = numeric(0),
+            polarity = character(0), evidence = character(0),
+            confidence = numeric(0),
             stringsAsFactors = FALSE
           )
           break

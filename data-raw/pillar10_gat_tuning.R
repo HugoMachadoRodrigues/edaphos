@@ -190,12 +190,13 @@ cat(sprintf("\nGAT - QRF pooled NSE difference: %+.4f  [95%% block-bootstrap CI 
 cat(sprintf("P(GAT beats QRF) = %.3f\n", mean(d_boot > 0, na.rm = TRUE)))
 
 saveRDS(list(
+  provenance = edaphos_provenance(),
   protocol = "nested CV: outer = 5 spatially blocked folds (never tuned on), inner = 3 k-means blocks within each outer training set",
   response_scale = "log1p(g/kg)",
   n_profiles = nrow(prof), cov_cols = cov_cols,
   gat_grid = gat_grid, qrf_grid = qrf_grid, gat_n_ensemble = N_ENSEMBLE,
   chosen_per_fold = chosen, fold_table = fold_tbl, pooled = pooled,
   boot_diff_ci = ci, p_gat_beats_qrf = mean(d_boot > 0, na.rm = TRUE),
-  date_computed = Sys.time()
+  date_computed = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 ), OUT_PATH, compress = "xz")
 message(sprintf("\n=== DONE | %s ===", OUT_PATH))

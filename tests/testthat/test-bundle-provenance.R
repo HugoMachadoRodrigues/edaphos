@@ -139,7 +139,7 @@ LEGACY_UNPROVENANCED <- c(
   "al_policy_benchmark.rds", "buffer_effect.rds",
   "causal_discovery_results.rds", "causal_iv_cerrado.rds",
   "causal_iv_cerrado_real.rds",
-  "llm_benchmark_results.rds", "pillar10_gat_tuning.rds"
+  "llm_benchmark_results.rds"
 )
 
 test_that("no bundle outside the legacy list ships without provenance", {

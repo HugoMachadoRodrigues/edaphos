@@ -201,6 +201,10 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #'   `"torch"`. The R path emits a one-time note when used.
 #' @param device `"cpu"` (default), `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
+#' @param batch_size For `backend = "torch"`: patches per training step.
+#'   `NULL` (default) uses every patch at every step, which suits the
+#'   dozens of patches of a demonstration; set it (for example 64) when
+#'   training on thousands. Ignored by the R backend.
 #' @return An `edaphos_dm_fit` fit.
 #'
 #' @references
@@ -293,7 +297,8 @@ dm_fit <- function(stack, conditioning = NULL,
                      T = 50L, epochs = 100L,
                      hidden = 32L, lr = 0.01, seed = NULL,
                      backend = c("auto", "r", "torch"),
-                     device = c("cpu", "mps", "cuda")) {
+                     device = c("cpu", "mps", "cuda"),
+                     batch_size = NULL) {
   device  <- match.arg(device)
   # Input validation is backend-independent: a bad `stack`/`conditioning` must
   # raise the same helpful error whether the torch or R path runs. (The torch
@@ -328,7 +333,7 @@ dm_fit <- function(stack, conditioning = NULL,
                     "samples."))
   if (backend == "torch")
     return(.torch_ddpm_fit(stack, conditioning, T, epochs, hidden,
-                              lr, seed, device))
+                              lr, seed, device, batch_size = batch_size))
   cond_dim <- if (!is.null(conditioning)) ncol(conditioning) else 0L
   if (is.null(conditioning)) conditioning <- matrix(0, n_patches, 0L)
   if (!is.null(seed)) set.seed(seed)

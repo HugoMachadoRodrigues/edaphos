@@ -4,10 +4,16 @@
 \alias{llm_annotation_vocabulary}
 \title{Canonical pedometric vocabulary for LLM-KG claims}
 \usage{
-llm_annotation_vocabulary()
+llm_annotation_vocabulary(definitions = FALSE)
+}
+\arguments{
+\item{definitions}{If \code{TRUE}, return a data frame with each term's
+group, definition and the gold-standard version that introduced it.}
 }
 \value{
-Character vector of canonical variable names.
+Character vector of canonical variable names, or, with
+\code{definitions = TRUE}, a data frame with columns \code{term}, \code{group},
+\code{definition} and \code{since}.
 }
 \description{
 Controlled list of variable names used by the prompt template in
@@ -18,6 +24,21 @@ standard: free-form labels like \code{"tree_cover"} vs \code{"tree cover"}
 vs \code{"vegetation_cover"} would artificially depress matching
 accuracy.
 }
+\details{
+The first 22 terms are the vocabulary of the first (synthetic) gold
+standard. The second gold standard, built on published abstracts,
+added soil properties and, above all, management terms with a defined
+direction: a claim such as "converting native Cerrado to pasture
+lowered carbon stocks" is \code{native_vegetation_conversion -> soc} with
+polarity \code{"-"}, which the generic \code{land_use} cannot express without an
+ambiguous sign.
+
+Polarity is always read as: increasing the cause (or moving to the
+named practice, relative to its usual alternative) increases (\code{"+"})
+or decreases (\code{"-"}) the effect.
+}
 \examples{
 head(llm_annotation_vocabulary(), 10)
+voc <- llm_annotation_vocabulary(definitions = TRUE)
+voc[voc$group == "management", c("term", "definition")]
 }

@@ -28,15 +28,10 @@ if (is.null(.draft_path) || !file.exists(.draft_path)) {
         call. = FALSE)
 }
 
-VOCAB <- c(
-  "precipitation", "mean_annual_precipitation",
-  "temperature",   "mean_annual_temperature",
-  "elevation", "slope", "aspect", "twi",
-  "clay", "sand", "silt", "bulk_density",
-  "soc", "ph", "cec", "parent_material",
-  "vegetation", "ndvi", "land_use", "fire_frequency",
-  "erosion", "weathering"
-)
+# The package's vocabulary, never a copy: a hard-coded list here once lagged
+# the package by 26 terms, so a reviewer editing or adding a claim could not
+# choose any of them.
+VOCAB <- edaphos::llm_annotation_vocabulary()
 POLARITY <- c("+", "-")
 
 # Read JSONL

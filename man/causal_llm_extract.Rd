@@ -31,7 +31,8 @@ reproducibility.}
 \item{api_key}{Optional API key overriding the environment variable.}
 }
 \value{
-A data frame with columns \code{cause}, \code{effect}, \code{evidence},
+A data frame with columns \code{cause}, \code{effect}, \code{polarity}
+(\code{"+"}, \code{"-"}, or \code{NA} when the model gave none), \code{evidence} and
 \code{confidence}. Empty (zero rows) when the model returns no claims
 or the response cannot be parsed.
 }

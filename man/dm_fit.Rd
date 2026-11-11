@@ -13,7 +13,8 @@ dm_fit(
   lr = 0.01,
   seed = NULL,
   backend = c("auto", "r", "torch"),
-  device = c("cpu", "mps", "cuda")
+  device = c("cpu", "mps", "cuda"),
+  batch_size = NULL
 )
 }
 \arguments{
@@ -44,6 +45,11 @@ incoherent (see the Pillar 9 vignette), so publication figures must use
 
 \item{device}{\code{"cpu"} (default), \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}
+
+\item{batch_size}{For \code{backend = "torch"}: patches per training step.
+\code{NULL} (default) uses every patch at every step, which suits the
+dozens of patches of a demonstration; set it (for example 64) when
+training on thousands. Ignored by the R backend.}
 }
 \value{
 An \code{edaphos_dm_fit} fit.

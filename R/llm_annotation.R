@@ -36,25 +36,86 @@
 #' vs `"vegetation_cover"` would artificially depress matching
 #' accuracy.
 #'
-#' @return Character vector of canonical variable names.
+#' The first 22 terms are the vocabulary of the first (synthetic) gold
+#' standard. The second gold standard, built on published abstracts,
+#' added soil properties and, above all, management terms with a defined
+#' direction: a claim such as "converting native Cerrado to pasture
+#' lowered carbon stocks" is `native_vegetation_conversion -> soc` with
+#' polarity `"-"`, which the generic `land_use` cannot express without an
+#' ambiguous sign.
+#'
+#' Polarity is always read as: increasing the cause (or moving to the
+#' named practice, relative to its usual alternative) increases (`"+"`)
+#' or decreases (`"-"`) the effect.
+#'
+#' @param definitions If `TRUE`, return a data frame with each term's
+#'   group, definition and the gold-standard version that introduced it.
+#' @return Character vector of canonical variable names, or, with
+#'   `definitions = TRUE`, a data frame with columns `term`, `group`,
+#'   `definition` and `since`.
 #' @export
 #' @examples
 #' head(llm_annotation_vocabulary(), 10)
-llm_annotation_vocabulary <- function() {
-  c(
-    # Climate
-    "precipitation", "mean_annual_precipitation",
-    "temperature",   "mean_annual_temperature",
-    # Topography
-    "elevation", "slope", "aspect", "twi",
-    # Texture / physics
-    "clay", "sand", "silt", "bulk_density",
-    # Chemistry
-    "soc", "ph", "cec", "parent_material",
-    # Biological / land-use
-    "vegetation", "ndvi", "land_use", "fire_frequency",
-    # Processes
-    "erosion", "weathering"
+#' voc <- llm_annotation_vocabulary(definitions = TRUE)
+#' voc[voc$group == "management", c("term", "definition")]
+llm_annotation_vocabulary <- function(definitions = FALSE) {
+  v <- .llm_vocabulary_table()
+  if (isTRUE(definitions)) v else v$term
+}
+
+.llm_vocabulary_table <- function() {
+  row <- function(term, group, definition, since = "v1")
+    data.frame(term = term, group = group, definition = definition,
+               since = since, stringsAsFactors = FALSE)
+  rbind(
+    row("precipitation", "climate", "rainfall amount, any period"),
+    row("mean_annual_precipitation", "climate", "long-term mean annual rainfall"),
+    row("temperature", "climate", "air or soil temperature, any period"),
+    row("mean_annual_temperature", "climate", "long-term mean annual air temperature"),
+    row("elevation", "topography", "height above sea level"),
+    row("slope", "topography", "slope gradient"),
+    row("aspect", "topography", "slope orientation"),
+    row("twi", "topography", "topographic wetness index, or landscape position that accumulates water"),
+    row("clay", "texture and physics", "clay content"),
+    row("sand", "texture and physics", "sand content"),
+    row("silt", "texture and physics", "silt content"),
+    row("bulk_density", "texture and physics", "soil bulk density; compaction raises it"),
+    row("porosity", "texture and physics", "total, macro- or microporosity", "v2"),
+    row("aggregate_stability", "texture and physics", "aggregate stability or mean weight diameter", "v2"),
+    row("soil_moisture", "texture and physics", "soil water content or water retention", "v2"),
+    row("infiltration", "texture and physics", "water infiltration rate or hydraulic conductivity", "v2"),
+    row("runoff", "texture and physics", "surface runoff volume", "v2"),
+    row("penetration_resistance", "texture and physics", "penetration resistance or soil strength", "v2"),
+    row("soil_depth", "texture and physics", "depth in the profile; as a cause, deeper versus shallower", "v2"),
+    row("soc", "chemistry", "soil organic carbon or organic matter: content, stock or a fraction of it"),
+    row("ph", "chemistry", "soil pH; acidity lowers it"),
+    row("cec", "chemistry", "cation exchange capacity"),
+    row("parent_material", "chemistry", "parent rock or sediment"),
+    row("nitrogen", "chemistry", "soil total or mineral nitrogen", "v2"),
+    row("phosphorus", "chemistry", "soil available or total phosphorus", "v2"),
+    row("exchangeable_bases", "chemistry", "exchangeable Ca, Mg or K, or base saturation", "v2"),
+    row("vegetation", "biology", "native vegetation cover, biomass or density"),
+    row("ndvi", "biology", "a vegetation index from remote sensing"),
+    row("root_biomass", "biology", "root biomass or root length", "v2"),
+    row("litter_input", "biology", "litter, residue or straw added to the soil", "v2"),
+    row("microbial_biomass", "biology", "soil microbial biomass or a microbial community measure", "v2"),
+    row("soil_respiration", "biology", "soil CO2 efflux or respiration", "v2"),
+    row("enzyme_activity", "biology", "soil enzyme activity", "v2"),
+    row("greenhouse_gas_emissions", "biology", "soil N2O or CH4 emission (CH4 uptake counts as negative emission)", "v2"),
+    row("crop_yield", "biology", "crop or pasture yield or productivity", "v2"),
+    row("land_use", "management", "a land-use contrast no directional term below covers; avoid when one does. Polarity: the later or more intensive use relative to the earlier or less intensive one"),
+    row("fire_frequency", "management", "burning: its frequency, or burnt versus unburnt"),
+    row("native_vegetation_conversion", "management", "clearing native vegetation for crops, pasture or plantations: converted versus native", "v2"),
+    row("pasture_degradation", "management", "degraded versus productive pasture", "v2"),
+    row("no_tillage", "management", "no-till or direct seeding versus conventional tillage", "v2"),
+    row("cover_crops", "management", "cover crops or crop rotation with them versus without", "v2"),
+    row("integrated_systems", "management", "integrated crop-livestock(-forest) or agroforestry versus a single use", "v2"),
+    row("fertilization", "management", "mineral or organic fertiliser, manure, sludge, vinasse, biochar or other amendment: more versus less", "v2"),
+    row("liming", "management", "lime or gypsum applied versus not", "v2"),
+    row("grazing_intensity", "management", "stocking rate or grazing pressure", "v2"),
+    row("irrigation", "management", "irrigated versus rain-fed", "v2"),
+    row("erosion", "processes", "soil loss by water or wind"),
+    row("weathering", "processes", "degree of mineral weathering")
   )
 }
 
@@ -289,7 +350,8 @@ llm_preannotate <- function(corpus,
       } else {
         # Normalise to schema
         ext <- extracted
-        if (!"polarity"  %in% names(ext)) ext$polarity  <- "+"
+        # no polarity from the model is no polarity, not "+"
+        if (!"polarity"  %in% names(ext)) ext$polarity  <- NA_character_
         if (!"rationale" %in% names(ext)) ext$rationale <- NA_character_
         ext$status <- "draft"
         claims <- ext[, c("cause", "effect", "polarity",
