@@ -27,6 +27,7 @@ OUT_PATH <- file.path("inst", "extdata", "pillar10_gat_tuning.rds")
 # a far smaller ensemble, and the residual asymmetry favours QRF -- recorded
 # rather than quietly equalised in the GAT's favour.
 N_ENSEMBLE <- 10L
+N_WORKERS  <- as.integer(Sys.getenv("EDAPHOS_WORKERS", "4"))
 set.seed(20260726L)
 
 # ---------------------------------------------------------------------------
@@ -124,7 +125,10 @@ for (of in sort(unique(outer_folds))) {
   inner <- inner_blocks(tr_i, seed = of)
 
   score_grid <- function(grid, fitter, label) {
-    sc <- vapply(seq_len(nrow(grid)), function(g_i) {
+    # Configurations run in parallel. Every fit sets its own seed, and the
+    # refits and the bootstrap below run in this process, so the result
+    # does not depend on the number of workers.
+    sc <- unlist(parallel::mclapply(seq_len(nrow(grid)), function(g_i) {
       cfg <- grid[g_i, , drop = FALSE]
       v <- vapply(sort(unique(inner)), function(inf) {
         i_te <- tr_i[inner == inf]; i_tr <- tr_i[inner != inf]
@@ -133,7 +137,7 @@ for (of in sort(unique(outer_folds))) {
         nse(prof$soc[i_te], p, rep(mean(prof$soc[i_tr]), length(i_te)))
       }, numeric(1))
       mean(v, na.rm = TRUE)
-    }, numeric(1))
+    }, mc.cores = N_WORKERS))
     best <- which.max(sc)
     message(sprintf("  %s: best inner NSE = %+.4f", label, sc[best]))
     list(cfg = grid[best, , drop = FALSE], inner_nse = sc[best], all = sc)

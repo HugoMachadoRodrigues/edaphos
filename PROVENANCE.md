@@ -156,6 +156,25 @@ checked directly and both have had their payload removed: `$profiles` and
 `$emb_cols` are absent from each, and both carry the strip note. The manifest
 under-reports what was removed; it does not over-report it.
 
+### 3.1 Published abstracts: the second LLM gold standard
+
+`inst/extdata/cerrado_gold_v2_corpus.jsonl` ships the text of 260 published
+abstracts, the corpus of the LLM-extraction benchmark
+(`data-raw/llm_gold_corpus.R`). They are the one place where the package
+ships third-party text, and they were selected so that it may:
+
+- retrieved from OpenAlex, and kept only when the work's open-access licence
+  allows redistribution with attribution: CC BY 4.0 (258) or public domain
+  (2), as OpenAlex records it for the work's best open-access location;
+- each record carries its DOI, its OpenAlex id and that licence, which is the
+  attribution;
+- the text is the authors', unchanged apart from whitespace and a leading
+  "Abstract" label.
+
+`cerrado_gold_v2_draft.jsonl` and the reviewed gold standard add the
+package's own annotations (causal claims in a controlled vocabulary) to those
+records. The annotations are not third-party data.
+
 ---
 
 ## 4. Geographic extent
