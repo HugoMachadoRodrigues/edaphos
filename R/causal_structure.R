@@ -159,7 +159,7 @@ causal_structure_learn <- function(data,
                                      score = "bic-g",
                                      alpha = 0.05,
                                      bootstrap = FALSE,
-                                     R_boot = 20L,
+                                     R_boot = 200L,
                                      seed = NULL,
                                      verbose = FALSE) {
   .causal_structure_require_bnlearn()

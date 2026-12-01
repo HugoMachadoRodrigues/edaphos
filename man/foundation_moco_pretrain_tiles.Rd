@@ -145,7 +145,7 @@ print(identical(run2$loss_history[1:4], run1$loss_history))
 unlink(ck, recursive = TRUE)
 }
 }
-\dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
 # The real target: a multi-source mosaic that does not fit in RAM.
 # Every source below downloads several large rasters, so this only
 # runs in an interactive session -- but it is the working pipeline.

@@ -702,7 +702,7 @@ foundation_moco_embed <- function(object, patches, projection = FALSE) {
 #' unlink(ck, recursive = TRUE)
 #' }
 #' }
-#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE) && torch::torch_is_installed()
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
 #' # The real target: a multi-source mosaic that does not fit in RAM.
 #' # Every source below downloads several large rasters, so this only
 #' # runs in an interactive session -- but it is the working pipeline.

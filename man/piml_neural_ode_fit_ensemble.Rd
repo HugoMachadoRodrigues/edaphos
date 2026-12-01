@@ -8,7 +8,7 @@ piml_neural_ode_fit_ensemble(
   depths,
   values,
   y_surface = NULL,
-  K = 2L,
+  K = 5L,
   hidden = c(16L, 16L),
   n_steps = 4L,
   epochs = 500L,
