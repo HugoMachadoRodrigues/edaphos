@@ -1,6 +1,37 @@
 ## Resubmission
 
-This is the second resubmission of 2.0.0.
+This is the third resubmission of 2.0.0. It answers the manual review by
+Leonore Hochhauser.
+
+* **References in DESCRIPTION.** Years are now in parentheses:
+  `Cinelli and Hazlett (2020) <doi:...>`, `Velickovic and others (2018)
+  <doi:...>`, `McBratney, Mendonca Santos and Minasny (2003) <doi:...>`.
+* **`:::` in documentation.** Removed from the three help pages named and from
+  one vignette. The examples use exported functions: `predict(fit, Inf)`
+  returns what the internal function did.
+* **`\dontrun{}`.** Removed everywhere; no help page contains it.
+  * Examples that can run now run. `temporal_kalman_update()` runs plainly.
+    `causal_structure_learn()`, `causal_ontology_envo()`,
+    `piml_neural_ode_fit_ensemble()` and the SciELO, OpenAlex and AGROVOC
+    queries (five examples, short time-outs) are in `\donttest{}`.
+  * Examples that need software or access a check machine lacks use roxygen2's
+    `@examplesIf` with the condition stated: an Ollama server or an API key,
+    a Python stack (qiskit, pyscf, IBM Quantum), a libtorch runtime plus a
+    download, downloads of national or global rasters, a source checkout, or
+    a Shiny app. All of these conditions start with `interactive()`.
+* **Writing to the user's filespace.** `llm_preannotate()` and
+  `llm_annotation_launch()` had a default `output_path` (the working directory,
+  and the draft file itself). The argument is now required in both. The Shiny
+  app no longer proposes an output directory. Examples that wrote to the
+  working directory or the user cache directory now write to `tempdir()`.
+* **`par()` in `inst/shiny-apps/annotation/app.R`.** The old value is saved and
+  restored with `on.exit()`.
+
+One correction not asked for: the help pages of the pretrained-encoder registry
+said its training statistics were unrecoverable. They are published, and the
+registry now gives their address.
+
+Earlier resubmissions of 2.0.0:
 
 ### Pretest of 2026-11-08: 2 NOTEs on Windows, 2 on Debian
 
@@ -31,7 +62,7 @@ This is the second resubmission of 2.0.0.
     CRAN-mode check (`NOT_CRAN` unset, no libtorch, no manual or remote
     incoming checks, no `--run-donttest` pass): 504 s for the previous
     submission, 342 s for this one. Examples 128 s to 53 s, tests 81 s to
-    59 s, vignette rebuild 124 s to 54 s. The local check below took 283 s,
+    59 s, vignette rebuild 124 s to 54 s. The local check of that tree took 283 s,
     against 652 s for the previous submission.
 * **Invalid URL (timeout) for `proceedings.neurips.cc` in README.md.** The
   link to Ho, Jain and Abbeel (2020) now points to the same paper on arXiv.

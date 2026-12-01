@@ -289,12 +289,14 @@ doc_facts <- safe({
   ex_aliases <- unique(unlist(lapply(with_ex, function(f)
     sub("^\\\\alias\\{(.*)\\}$", "\\1",
         grep("^\\\\alias\\{", readLines(f, warn = FALSE), value = TRUE)))))
-  runnable <- setdiff(with_ex, union(dontrun, donttest))
+  condl     <- with_ex[vapply(with_ex, has, logical(1), "# examplesIf")]
+  runnable <- setdiff(with_ex, Reduce(union, list(dontrun, donttest, condl)))
   list(
     rd_count            = length(rd_files),
     rd_with_examples    = length(with_ex),
     rd_examples_dontrun = length(dontrun),
     rd_examples_donttest= length(donttest),
+    rd_examples_conditional = length(condl),
     rd_examples_runnable= length(runnable),
     exports_without_examples   = setdiff(code_facts$exports, ex_aliases),
     n_exports_without_examples = length(setdiff(code_facts$exports, ex_aliases)),

@@ -59,14 +59,13 @@
 #' try(if (!chk$model_present) "missing")  # error: invalid argument type
 #' isFALSE(chk$model_present)              # FALSE -- the safe idiom,
 #'                                         # and the one the pipeline uses
-#' \dontrun{
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
 #' # Against a live `ollama serve` the result gains the two extra
 #' # elements; `models_available` is what you print when the model
 #' # check fails, so the user knows what was actually pulled.
 #' chk <- llm_kg_ollama_check(model = "gemma4:latest")
 #' chk$model_present
 #' chk$models_available
-#' }
 llm_kg_ollama_check <- function(host = "http://localhost:11434",
                                    model = NULL,
                                    timeout_sec = 1) {
@@ -180,7 +179,7 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #'   `n_errors`, and the final `kg` object.
 #' @export
 #' @examples
-#' # Everything outside \dontrun{} below runs offline: the corpus is
+#' # Everything before the networked path at the end runs offline: the corpus is
 #' # arranged so that no record ever reaches an LLM.  The pipeline
 #' # opens an `edaphos_causal_kg` on every path, so it needs igraph
 #' # (a Suggests) even when it extracts nothing -- and R CMD check
@@ -272,8 +271,7 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #'   # before the run; the pipeline will not do it for you.
 #'   unlink(c(corpus, paste0(out, ".errors")))
 #' }
-#'
-#' \dontrun{
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
 #' # The networked path.  No key is ever passed as an argument: each
 #' # backend reads its own environment variable, and `host` reaches
 #' # exactly one of them.
@@ -285,9 +283,11 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' # when it is non-NULL, so leaving it NULL starts the run happily
 #' # and then fails on every single abstract if the default
 #' # "gemma4:latest" was never pulled.
+#' corpus <- tempfile(fileext = ".jsonl")      # {source, abstract} per line
+#' writeLines('{"source":"silva2021","abstract":"MAP raised SOC."}', corpus)
 #' res <- llm_kg_pipeline_run(
-#'   corpus_path    = "cerrado_10k.jsonl",   # {source, abstract} per line
-#'   output_path    = "cerrado_claims.jsonl",
+#'   corpus_path    = corpus,
+#'   output_path    = tempfile(fileext = ".jsonl"),
 #'   backend        = "ollama",
 #'   model          = "gemma4:latest",
 #'   min_confidence = 0.6,
@@ -301,7 +301,6 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' # it does not revisit what is already in `.done`: delete
 #' # <output_path>.done to re-extract a corpus at a new threshold.
 #' causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")]
-#' }
 llm_kg_pipeline_run <- function(corpus_path,
                                    output_path,
                                    backend = c("ollama", "openai", "anthropic"),

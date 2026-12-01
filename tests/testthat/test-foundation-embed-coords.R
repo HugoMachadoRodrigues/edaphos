@@ -183,10 +183,10 @@ test_that("the weights registry records whether normalisation stats exist", {
   expect_true(all(c("norm_stats_url", "norm_stats_status") %in% names(reg)))
   expect_true(all(reg$norm_stats_status %in%
                     c("unrecoverable", "pending", "published")))
-  # v1's training statistics were never persisted; the registry must say so
-  # rather than leave a consumer to assume mean 0 / sd 1.
+  # v1's training statistics are in the metadata.json deposited with its
+  # weights; the registry must point at them.
   v1 <- reg[reg$name == "edaphos-cerrado-moco-v1", ]
-  expect_identical(v1$norm_stats_status, "unrecoverable")
+  expect_identical(v1$norm_stats_status, "published")
   # a row claiming "published" must carry a URL
   pub <- reg[reg$norm_stats_status == "published", ]
   if (nrow(pub)) expect_true(all(!is.na(pub$norm_stats_url)))

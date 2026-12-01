@@ -121,7 +121,8 @@ llm_annotation_vocabulary <- function() {
 #'   `gemma4:latest`.
 #' @param model Optional model id.  Defaults to `"gemma4:latest"` for
 #'   Ollama.
-#' @param output_path Path to write the draft JSONL.
+#' @param output_path Path to write the draft JSONL. Required: there is
+#'   no default location.
 #' @param cache_dir Optional directory for per-record JSON caches.
 #'   When set, re-running the function over the same corpus
 #'   short-circuits to cached extractions, so interrupted jobs resume
@@ -206,12 +207,13 @@ llm_preannotate <- function(corpus,
                               backend = c("ollama", "openai",
                                            "anthropic", "simulator"),
                               model = NULL,
-                              output_path = "cerrado_draft_gold.jsonl",
+                              output_path,
                               cache_dir = NULL,
                               max_abstracts = NULL,
                               verbose = TRUE,
                               ...) {
   backend <- match.arg(backend)
+  force(output_path)                 # fail before any extraction, not after
   # Load corpus
   if (is.character(corpus) && length(corpus) == 1L) {
     records <- .jsonl_read(corpus)
@@ -864,15 +866,15 @@ llm_annotation_to_zenodo <- function(reviewed_path,
 #'
 #' @param draft_path Path to the draft JSONL produced by
 #'   [`llm_preannotate()`].
-#' @param output_path Where to write the reviewed JSONL.  Defaults to
-#'   `draft_path` (in-place review).
+#' @param output_path Where to write the reviewed JSONL.  Required: there
+#'   is no default location.  Pass the same path as `draft_path` to review
+#'   in place.
 #' @param keyboard_shortcuts Logical; enable keyboard bindings.
 #' @param port Optional integer port for the Shiny app.
 #' @return Called for its side-effect (launches app); invisibly
 #'   returns the path of the reviewed JSONL.
 #' @export
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
 #' # Phase 2.  This blocks until the browser tab is closed, so it only
 #' # makes sense from an interactive session, and it needs shiny, DT,
 #' # bslib and shinyjs installed.
@@ -883,10 +885,9 @@ llm_annotation_to_zenodo <- function(reviewed_path,
 #' draft <- file.path(tempdir(), "cerrado_draft.jsonl")
 #' llm_preannotate(corpus, backend = "simulator", output_path = draft)
 #'
-#' # In-place review: `output_path` defaults to `draft_path`, and the
-#' # app rewrites the file after every abstract, so an interrupted
-#' # session loses at most the abstract you were on.
-#' llm_annotation_launch(draft)
+#' # In-place review: the app rewrites the file after every abstract, so
+#' # an interrupted session loses at most the abstract you were on.
+#' llm_annotation_launch(draft, output_path = draft)
 #'
 #' # Better for anything you will publish: keep the machine draft
 #' # pristine and write the human verdicts elsewhere.  In-place review
@@ -905,13 +906,11 @@ llm_annotation_to_zenodo <- function(reviewed_path,
 #' # treating the result as a finished gold standard.
 #' llm_annotation_export(reviewed, file.path(tempdir(), "cerrado_gold.jsonl"))
 #' llm_annotation_validate(file.path(tempdir(), "cerrado_gold.jsonl"))
-#' }
 llm_annotation_launch <- function(draft_path,
-                                    output_path = NULL,
+                                    output_path,
                                     keyboard_shortcuts = TRUE,
                                     port = NULL) {
   stopifnot(file.exists(draft_path))
-  if (is.null(output_path)) output_path <- draft_path
   app_dir <- system.file("shiny-apps", "annotation", package = "edaphos")
   if (!nzchar(app_dir) || !dir.exists(app_dir)) {
     # dev mode -- running via devtools::load_all

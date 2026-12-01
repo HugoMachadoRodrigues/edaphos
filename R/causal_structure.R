@@ -134,7 +134,9 @@
 #' @seealso [causal_kg_new()], [causal_augment_dag()],
 #'   [causal_kg_to_dagitty()], [causal_kg_to_turtle()].
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' if (requireNamespace("bnlearn", quietly = TRUE) &&
+#'     requireNamespace("igraph", quietly = TRUE)) {
 #'   data(br_cerrado)
 #'   kg_learned <- causal_structure_learn(
 #'     br_cerrado,
@@ -142,9 +144,10 @@
 #'     method    = "hc",
 #'     whitelist = data.frame(from = c("elev", "map_mm"),
 #'                             to   = c("twi",  "soc")),
-#'     bootstrap = TRUE, R_boot = 200L, seed = 1L
+#'     bootstrap = TRUE, R_boot = 20L, seed = 1L
 #'   )
 #'   print(kg_learned)
+#' }
 #' }
 #' @export
 causal_structure_learn <- function(data,

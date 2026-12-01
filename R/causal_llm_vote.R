@@ -198,20 +198,18 @@
 #'   supporting backend ids), `evidence` (concatenated quotations).
 #' @seealso [causal_llm_ingest_abstract_voted()] for the KG-insertion
 #'   wrapper; [causal_llm_extract()] for the single-backend call.
-#' @examples
-#' \dontrun{
-#'   backends <- list(
-#'     list(backend = "ollama",    model = "gemma4:latest"),
-#'     list(backend = "openai",    model = "gpt-4o-mini"),
-#'     list(backend = "anthropic", model = "claude-sonnet-4-6")
-#'   )
-#'   cons <- causal_llm_vote(
-#'     abstract = "In Cerrado Oxisols, precipitation drives SOC...",
-#'     backends = backends,
-#'     voting   = "majority"
-#'   )
-#'   cons
-#' }
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY")) && nzchar(Sys.getenv("ANTHROPIC_API_KEY"))
+#' backends <- list(
+#'   list(backend = "ollama",    model = "gemma4:latest"),
+#'   list(backend = "openai",    model = "gpt-4o-mini"),
+#'   list(backend = "anthropic", model = "claude-sonnet-4-6")
+#' )
+#' cons <- causal_llm_vote(
+#'   abstract = "In Cerrado Oxisols, precipitation drives SOC...",
+#'   backends = backends,
+#'   voting   = "majority"
+#' )
+#' cons
 #' @export
 causal_llm_vote <- function(abstract,
                              backends,
@@ -268,21 +266,19 @@ causal_llm_vote <- function(abstract,
 #'   carries the tidy consensus data frame that was actually
 #'   inserted, and a `per_backend` attribute carries the raw
 #'   per-backend claims for audit / debugging.
-#' @examples
-#' \dontrun{
-#'   backends <- list(
-#'     list(backend = "ollama",    model = "gemma4:latest"),
-#'     list(backend = "openai",    model = "gpt-4o-mini")
-#'   )
-#'   kg <- causal_kg_new()
-#'   kg <- causal_llm_ingest_abstract_voted(
-#'     kg,
-#'     abstract = "Higher MAP drives SOC accumulation in Cerrado...",
-#'     source   = "Ferreira 2021",
-#'     backends = backends,
-#'     voting   = "majority"
-#'   )
-#' }
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY"))
+#' backends <- list(
+#'   list(backend = "ollama",    model = "gemma4:latest"),
+#'   list(backend = "openai",    model = "gpt-4o-mini")
+#' )
+#' kg <- causal_kg_new()
+#' kg <- causal_llm_ingest_abstract_voted(
+#'   kg,
+#'   abstract = "Higher MAP drives SOC accumulation in Cerrado...",
+#'   source   = "Ferreira 2021",
+#'   backends = backends,
+#'   voting   = "majority"
+#' )
 #' @export
 causal_llm_ingest_abstract_voted <- function(kg,
                                                abstract,

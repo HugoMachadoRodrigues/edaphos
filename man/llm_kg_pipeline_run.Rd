@@ -79,7 +79,7 @@ retried up to \code{max_retries} times with exponential back-off
 }
 
 \examples{
-# Everything outside \dontrun{} below runs offline: the corpus is
+# Everything before the networked path at the end runs offline: the corpus is
 # arranged so that no record ever reaches an LLM.  The pipeline
 # opens an `edaphos_causal_kg` on every path, so it needs igraph
 # (a Suggests) even when it extracts nothing -- and R CMD check
@@ -171,8 +171,7 @@ if (requireNamespace("igraph", quietly = TRUE) &&
   # before the run; the pipeline will not do it for you.
   unlink(c(corpus, paste0(out, ".errors")))
 }
-
-\dontrun{
+\dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)) withAutoprint(\{ # examplesIf}
 # The networked path.  No key is ever passed as an argument: each
 # backend reads its own environment variable, and `host` reaches
 # exactly one of them.
@@ -184,9 +183,11 @@ if (requireNamespace("igraph", quietly = TRUE) &&
 # when it is non-NULL, so leaving it NULL starts the run happily
 # and then fails on every single abstract if the default
 # "gemma4:latest" was never pulled.
+corpus <- tempfile(fileext = ".jsonl")      # {source, abstract} per line
+writeLines('{"source":"silva2021","abstract":"MAP raised SOC."}', corpus)
 res <- llm_kg_pipeline_run(
-  corpus_path    = "cerrado_10k.jsonl",   # {source, abstract} per line
-  output_path    = "cerrado_claims.jsonl",
+  corpus_path    = corpus,
+  output_path    = tempfile(fileext = ".jsonl"),
   backend        = "ollama",
   model          = "gemma4:latest",
   min_confidence = 0.6,
@@ -200,5 +201,5 @@ res$n_processed
 # it does not revisit what is already in `.done`: delete
 # <output_path>.done to re-extract a corpus at a new threshold.
 causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")]
-}
+\dontshow{\}) # examplesIf}
 }

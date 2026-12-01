@@ -111,27 +111,27 @@ gate-folding noise scales, mapped to IBM runtime
 }
 }
 \examples{
-\dontrun{
-  ham <- quantum_hamiltonian_h2()
+\dontshow{if (interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")) withAutoprint(\{ # examplesIf}
+ham <- quantum_hamiltonian_h2()
 
-  # 1) Exact noiseless reference (fast).
-  fit <- quantum_vqe_fit(ham, backend = "aer_statevector", seed = 1L)
+# 1) Exact noiseless reference (fast).
+fit <- quantum_vqe_fit(ham, backend = "aer_statevector", seed = 1L)
 
-  # 2) Shot-based simulation with SPSA (honest to finite sampling).
-  fit_s <- quantum_vqe_fit(ham, backend = "aer_shots",
-                            shots = 4096L, optimizer = "SPSA",
-                            max_iter = 100L, seed = 1L)
+# 2) Shot-based simulation with SPSA (honest to finite sampling).
+fit_s <- quantum_vqe_fit(ham, backend = "aer_shots",
+                          shots = 4096L, optimizer = "SPSA",
+                          max_iter = 100L, seed = 1L)
 
-  # 3) Real IBM Quantum hardware with M3 readout mitigation.
-  if (quantum_ibmq_available()) {
-    fit_q <- quantum_vqe_fit(ham, backend = "ibmq",
-                              shots = 4096L,
-                              mitigation = "m3",
-                              ibmq_backend = "ibm_brisbane",
-                              optimizer = "SPSA",
-                              max_iter = 50L)
-  }
+# 3) Real IBM Quantum hardware with M3 readout mitigation.
+if (quantum_ibmq_available()) {
+  fit_q <- quantum_vqe_fit(ham, backend = "ibmq",
+                            shots = 4096L,
+                            mitigation = "m3",
+                            ibmq_backend = "ibm_brisbane",
+                            optimizer = "SPSA",
+                            max_iter = 50L)
 }
+\dontshow{\}) # examplesIf}
 }
 \references{
 Peruzzo, A. et al. (2014). A variational eigenvalue solver on a

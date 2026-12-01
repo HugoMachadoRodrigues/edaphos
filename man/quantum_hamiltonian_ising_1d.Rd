@@ -21,7 +21,7 @@ An \code{edaphos_quantum_hamiltonian}.
 Classic condensed-matter benchmark with a well-known ground state.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")) withAutoprint(\{ # examplesIf}
 # The chain is OPEN: n - 1 couplings plus n field terms = 2n - 1.
 h <- quantum_hamiltonian_ising_1d(4)
 h$pauli_terms     # IIZZ IZZI ZZII IIIX IIXI IXII XIII
@@ -55,5 +55,5 @@ round(quantum_vqe_exact(quantum_hamiltonian_ising_1d(4, J = -1)), 6)
 # 3-site chain (5 terms).  Only n < 2 is rejected.
 length(quantum_hamiltonian_ising_1d(3.7)$pauli_terms)     # 5
 try(quantum_hamiltonian_ising_1d(1))
-}
+\dontshow{\}) # examplesIf}
 }

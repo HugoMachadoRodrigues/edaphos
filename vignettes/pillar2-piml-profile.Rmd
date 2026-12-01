@@ -192,7 +192,7 @@ ggplot() +
             linewidth = 1, colour = "steelblue") +
   geom_point(data = pedon, aes(soc_g_kg, depth_mid),
              size = 3, colour = "firebrick") +
-  geom_vline(xintercept = edaphos:::.piml_asymptote(fit_pedon$params),
+  geom_vline(xintercept = predict(fit_pedon, Inf),
              linetype = 2, colour = "grey40") +
   scale_y_reverse() +
   labs(x = expression(paste("Organic carbon (g kg"^-1, ")")),
@@ -221,7 +221,7 @@ tab <- do.call(rbind, lapply(names(fits), function(k) {
     y0       = signif(p$y0,      3),
     # the value the profile reaches -- NOT y_inf, which is reported
     # alongside it to show how far apart the two can be
-    y_attain = signif(edaphos:::.piml_asymptote(p), 3),
+    y_attain = signif(unname(predict(fits[[k]], Inf)), 3),
     y_inf    = signif(p$y_inf,   3),
     rmse     = signif(fits[[k]]$rmse, 3)
   )

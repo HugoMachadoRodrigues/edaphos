@@ -8,8 +8,8 @@ Authors@R:
 Description: Digital soil mapping methods beyond regression trees,
     organised as ten pillars: causal inference with backdoor
     adjustment on pedogenetic directed acyclic graphs, instrumental
-    variables and sensitivity analysis (Cinelli and Hazlett, 2020,
-    <doi:10.1111/rssb.12348>); physics-informed learning with a
+    variables and sensitivity analysis following Cinelli and Hazlett (2020)
+    <doi:10.1111/rssb.12348>; physics-informed learning with a
     pedogenetic ordinary differential equation and a differentiable
     neural ordinary differential equation; four-dimensional pedometry
     with stacked convolutional long short-term memory networks and an
@@ -21,11 +21,11 @@ Description: Digital soil mapping methods beyond regression trees,
     a Gibbs sampler ('RcppArmadillo' backend); neural operators
     ('DeepONet' and the Fourier neural operator) over depth-function
     space; denoising diffusion probabilistic models for soil-property
-    maps; and graph attention networks (Velickovic and others, 2018,
-    <doi:10.48550/arXiv.1710.10903>). A shared calibration class scores
+    maps; and graph attention networks following Velickovic and others
+    (2018) <doi:10.48550/arXiv.1710.10903>. A shared calibration class scores
     seven of the ten with the same uncertainty diagnostics. A synthesised
     Cerrado dataset is bundled so vignettes run offline. See McBratney,
-    Mendonca Santos and Minasny (2003, <doi:10.1016/S0016-7061(03)00223-4>)
+    Mendonca Santos and Minasny (2003) <doi:10.1016/S0016-7061(03)00223-4>
     for the digital soil mapping framework.
 License: MIT + file LICENSE
 Encoding: UTF-8

@@ -31,12 +31,12 @@ crops it to the AoI. Optionally derives \code{slope} and \code{aspect} via
 \code{terra::terrain()}.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 aoi <- c(-50, -48, -16, -14)
 
 topo <- foundation_tile_source_srtm(
   aoi = aoi, derive = c("slope", "TPI"), country = "BRA",
-  path = tools::R_user_dir("edaphos", "cache")
+  path = tempdir()
 )
 names(topo)   # "elev" "slope" "TPI"
 
@@ -66,5 +66,5 @@ terra::global(topo, "isNA")
 terra::res(topo)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 # Slope computed from that is a kilometre-scale gradient and will not
 # match a slope map derived from a fine LiDAR DEM over the same field.
-}
+\dontshow{\}) # examplesIf}
 }

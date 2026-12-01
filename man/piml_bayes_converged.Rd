@@ -46,12 +46,19 @@ and this function reads them without \code{na.rm}.
 }
 
 \examples{
-# A frozen chain: R-hat is undefined, and the verdict says so rather than
-# letting an empty-set reduction turn it into a pass.
-frozen <- lapply(1:4, function(k) matrix(rep(k, 400), 200, 2))
-dg <- edaphos:::.piml_rhat_ess(frozen)
-dg$rhat          # Inf, not NA
-max(dg$rhat, na.rm = TRUE) > 1.01   # TRUE -- this used to be FALSE
+# The diagnostics a fit carries when its chains never moved: R-hat is
+# undefined and encoded as Inf, not NA, and the verdict says so rather
+# than letting an empty-set reduction turn it into a pass.
+frozen <- list(diagnostics = list(rhat = c(Inf, Inf), ess = c(0, 0),
+                                  status = rep("degenerate: frozen", 2)),
+               accept_rate = rep(0, 4))
+piml_bayes_converged(frozen)
+
+# The same call on diagnostics that pass.
+good <- list(diagnostics = list(rhat = c(1.002, 1.004), ess = c(900, 850),
+                                status = c("ok", "ok")),
+             accept_rate = rep(0.25, 4))
+piml_bayes_converged(good)$ok
 }
 \references{
 Vehtari A, Gelman A, Simpson D, Carpenter B, Bürkner P-C (2021).

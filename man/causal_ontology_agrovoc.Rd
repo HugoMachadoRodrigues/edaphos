@@ -33,7 +33,9 @@ Thin wrapper around the FAO AGROVOC SPARQL endpoint
 keyless} and returns RDF/JSON.
 }
 \examples{
-\dontrun{
-  causal_ontology_agrovoc("soil organic carbon", limit = 5)
+\donttest{
+# A live query; try() keeps an unreachable endpoint from being an error.
+try(causal_ontology_agrovoc("soil organic carbon", limit = 5,
+                            timeout_sec = 10))
 }
 }
