@@ -49,18 +49,19 @@ object is ready to feed into \code{\link[=foundation_moco_embed]{foundation_moco
 without any additional plumbing.
 }
 \examples{
-# The registry route needs a network download from Zenodo, so it is
-# not run here. It fills the three shapes from the registry row, so
+# The registry route needs a network download from Zenodo, so it only
+# runs in an interactive session. It fills the three shapes from the registry row, so
 # they are the one thing you do not have to pass.
-\dontrun{
-  moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
-  # v1 expects 31 channels in the registry's band order; `patches`
-  # must be a numeric (N, 31, 16, 16) array, standardised over your
-  # own AoI (v1's training mean / sd are unrecoverable — see
-  # foundation_weights_list()$norm_stats_status).
-  emb <- foundation_moco_embed(moco, patches)
-}
-
+\dontshow{if (interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
+moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+# v1 expects 31 channels in the registry's band order; `patches`
+# must be a numeric (N, 31, 16, 16) array, standardised with the
+# encoder's training mean / sd (foundation_weights_list()$norm_stats_url).
+# Noise stands in for patches here.
+patches <- array(rnorm(4 * 31 * 16 * 16), dim = c(4, 31, 16, 16))
+emb <- foundation_moco_embed(moco, patches)
+\dontshow{\}) # examplesIf}
 \donttest{
 # The local-path route is offline, and is also how you reload your
 # own encoders. It is shown here end to end on a throwaway model.

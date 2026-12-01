@@ -91,7 +91,7 @@ test_that("README does not re-publish the withdrawn Sargan figures", {
   expect_false(grepl("\\*\\*0\\.343\\*\\*\\s*✅", txt))
   expect_false(grepl("The decisive test passes", txt, fixed = TRUE))
   # and the limitations must still be stated
-  expect_match(txt, "normalisation.*never persisted|never persisted")
+  expect_match(txt, "do not use the encoder's training normalisation", fixed = TRUE)
 })
 
 # ---------------------------------------------------------------------------

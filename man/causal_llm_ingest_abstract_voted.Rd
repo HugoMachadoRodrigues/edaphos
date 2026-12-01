@@ -40,18 +40,18 @@ provenance of every edge records both the underlying abstract and
 the backends that agreed on the claim.
 }
 \examples{
-\dontrun{
-  backends <- list(
-    list(backend = "ollama",    model = "gemma4:latest"),
-    list(backend = "openai",    model = "gpt-4o-mini")
-  )
-  kg <- causal_kg_new()
-  kg <- causal_llm_ingest_abstract_voted(
-    kg,
-    abstract = "Higher MAP drives SOC accumulation in Cerrado...",
-    source   = "Ferreira 2021",
-    backends = backends,
-    voting   = "majority"
-  )
-}
+\dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY"))) withAutoprint(\{ # examplesIf}
+backends <- list(
+  list(backend = "ollama",    model = "gemma4:latest"),
+  list(backend = "openai",    model = "gpt-4o-mini")
+)
+kg <- causal_kg_new()
+kg <- causal_llm_ingest_abstract_voted(
+  kg,
+  abstract = "Higher MAP drives SOC accumulation in Cerrado...",
+  source   = "Ferreira 2021",
+  backends = backends,
+  voting   = "majority"
+)
+\dontshow{\}) # examplesIf}
 }

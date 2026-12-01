@@ -105,15 +105,15 @@ applied). The helper \code{\link[=quantum_nature_total_energy]{quantum_nature_to
 this reconstruction on a fit object.
 }
 \examples{
-\dontrun{
-  # H2 at equilibrium bond length, 2 qubits after parity tapering:
-  h2 <- quantum_hamiltonian_from_pyscf(
-    atom = "H 0 0 0; H 0 0 0.735",
-    basis = "sto3g", charge = 0, spin = 0
-  )
-  fit <- quantum_vqe_fit(h2, seed = 1L)
-  fit$energy + attr(h2, "nuclear_repulsion_energy")
-}
+\dontshow{if (interactive() && quantum_nature_available()) withAutoprint(\{ # examplesIf}
+# H2 at equilibrium bond length, 2 qubits after parity tapering:
+h2 <- quantum_hamiltonian_from_pyscf(
+  atom = "H 0 0 0; H 0 0 0.735",
+  basis = "sto3g", charge = 0, spin = 0
+)
+fit <- quantum_vqe_fit(h2, seed = 1L)
+fit$energy + attr(h2, "nuclear_repulsion_energy")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sun, Q. et al. (2018). PySCF: the Python-based simulations of

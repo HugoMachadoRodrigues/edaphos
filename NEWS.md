@@ -40,6 +40,24 @@ development entry. Live, measured status (test counts, check
 result, install size) is generated into `STATUS.md` and `cran-comments.md` by the
 scripts in `tools/status/`, not written by hand.
 
+## The v1 encoder's training statistics are published
+
+* The weights registry and the help pages said the training mean and sd of
+  `edaphos-cerrado-moco-v1` were unrecoverable. They are in the
+  `metadata.json` deposited with the weights; `foundation_weights_list()` now
+  reports `norm_stats_status = "published"` and the address. The shipped
+  instrumental-variable figures were computed with area-of-interest
+  statistics and still say so.
+
+## Output paths are the caller's choice
+
+* `llm_preannotate()` and `llm_annotation_launch()` no longer have a default
+  `output_path`: it must be given, and neither writes anywhere the caller did
+  not name. To review a draft in place, pass its path twice.
+* No help page uses `\dontrun{}` or `:::`. Examples that need Python, an
+  Ollama server, an API key or a large download run in interactive sessions;
+  the rest run.
+
 ## English throughout; "pilar" renamed to "pillar"
 
 * Every vignette, figure, comment and label is now in English. Five

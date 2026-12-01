@@ -1,7 +1,7 @@
 {
   "schema": "edaphos-status-facts/1",
   "environment": {
-    "measured_at_utc": "2026-11-09T03:51:27Z",
+    "measured_at_utc": "2026-12-01T18:28:57Z",
     "r_version": "4.6.2",
     "r_nickname": "Diversified Portfolio",
     "platform": "aarch64-apple-darwin23",
@@ -9,16 +9,16 @@
     "os_release": "27.2.0"
   },
   "git": {
-    "head_sha": "3f3181ab6efb799ac7b90b87bc626afa033ca7bc",
-    "head_sha_short": "3f3181a",
-    "branch": "Hugo/cran-comments-resubmission",
+    "head_sha": "5d63c55c410bed919ada394a1920e32642818ac8",
+    "head_sha_short": "5d63c55",
+    "branch": "Hugo/cran-resubmit-3",
     "remote_url": "https://github.com/HugoMachadoRodrigues/edaphos.git",
-    "commit_count": 260,
+    "commit_count": 262,
     "first_commit": "2026-04-20T23:44:43-04:00",
     "first_subject": "Initial release of edaphos 0.1.0",
-    "last_commit": "2026-11-08T22:21:55-05:00",
-    "last_subject": "CRAN check time: measured cuts to examples, tests and vignettes",
-    "span_days": 201.984166666667,
+    "last_commit": "2026-11-08T23:46:39-05:00",
+    "last_subject": "Merge pull request #21 from HugoMachadoRodrigues/Hugo/cran-comments-resubmission",
+    "span_days": 202.043009259259,
     "active_days": 31,
     "commits_per_day": {
       "2026-04-20": 1,
@@ -51,15 +51,15 @@
       "2026-11-04": 24,
       "2026-11-06": 5,
       "2026-11-07": 4,
-      "2026-11-08": 8
+      "2026-11-08": 10
     },
-    "days_since_last": 0.0205165226840311,
+    "days_since_last": 22.57105224515,
     "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "v1.4.0", "v1.5.0", "v1.6.0", "v2.0.0"],
     "tag_count": 18,
     "worktree_clean": false,
-    "ahead_behind_origin_main": "0\t48",
+    "ahead_behind_origin_main": "0\t59",
     "remote_tag_count": 18,
-    "commits_since_last_tag": 15,
+    "commits_since_last_tag": 17,
     "last_tag": "v2.0.0"
   },
   "description": {
@@ -103,17 +103,17 @@
   },
   "code": {
     "r_file_count": 75,
-    "r_loc": 31635,
+    "r_loc": 31608,
     "src_file_count": 3,
     "src_loc": 434,
     "largest_r_files": [
       {
         "file": "piml_bayesian.R",
-        "lines": 1148
+        "lines": 1155
       },
       {
         "file": "foundation_moco.R",
-        "lines": 1110
+        "lines": 1108
       },
       {
         "file": "pillar10_graph_nn.R",
@@ -125,7 +125,7 @@
       },
       {
         "file": "llm_annotation.R",
-        "lines": 942
+        "lines": 941
       },
       {
         "file": "pillar8_neural_operators.R",
@@ -133,7 +133,7 @@
       },
       {
         "file": "causal_ontology.R",
-        "lines": 843
+        "lines": 857
       },
       {
         "file": "causal_iv.R",
@@ -141,7 +141,7 @@
       },
       {
         "file": "quantum_vqe.R",
-        "lines": 802
+        "lines": 790
       },
       {
         "file": "foundation_embed_coords.R",
@@ -162,9 +162,10 @@
   "docs": {
     "rd_count": 190,
     "rd_with_examples": 179,
-    "rd_examples_dontrun": 41,
-    "rd_examples_donttest": 45,
-    "rd_examples_runnable": 95,
+    "rd_examples_dontrun": 0,
+    "rd_examples_donttest": 53,
+    "rd_examples_conditional": 32,
+    "rd_examples_runnable": 96,
     "exports_without_examples": [],
     "n_exports_without_examples": 0,
     "exports_without_rd": [],
@@ -217,7 +218,7 @@
         "says_ten": 1
       }
     ],
-    "readme_bytes": 116892,
+    "readme_bytes": 116865,
     "readme_mentions_getting_started": 1
   },
   "rd_portability": {
@@ -225,39 +226,39 @@
     "n_rd_files_with_non_latin1": 67,
     "non_latin1_chars": [
       {
-        "char": "<U+2014>",
+        "char": "—",
         "codepoint": "U+2014",
-        "occurrences": 198
+        "occurrences": 197
       },
       {
-        "char": "<U+2013>",
+        "char": "–",
         "codepoint": "U+2013",
         "occurrences": 21
       },
       {
-        "char": "<U+0107>",
+        "char": "ć",
         "codepoint": "U+0107",
         "occurrences": 3
       },
       {
-        "char": "<U+010D>",
+        "char": "č",
         "codepoint": "U+010D",
         "occurrences": 3
       },
       {
-        "char": "<U+2026>",
+        "char": "…",
         "codepoint": "U+2026",
         "occurrences": 1
       }
     ],
     "latex_breaking_chars": [
       {
-        "char": "<U+0107>",
+        "char": "ć",
         "codepoint": "U+0107",
         "occurrences": 3
       },
       {
-        "char": "<U+010D>",
+        "char": "č",
         "codepoint": "U+010D",
         "occurrences": 3
       }
@@ -266,17 +267,17 @@
       {
         "file": "man/edaphos-package.Rd",
         "line": 189,
-        "text": "(Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN"
+        "text": "(Veli\\enc{č}{c}kovi\\enc{ć}{c} et al., 2018) over a k-NN"
       },
       {
         "file": "man/edaphos-roadmap.Rd",
         "line": 24,
-        "text": "10. Graph Neural Networks \\tab \\verb{gnn_*} \\tab implemented \\tab Graph Attention Network (Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN co-location graph of profiles (\\code{\\link[=gnn_build_graph]{gnn_build_graph()}}, with \\code{edges = \"spatial\"}, \\code{\"feature\"} or \\code{\"hybrid\"} and optional self-loops). \\code{\\link[=gnn_fit]{gnn_fit()}} trains multi-head attention \\eqn{\\alpha_{ij} = \\mathrm{softmax}_j(\\mathrm{LeakyReLU}(a^\\top [Wh_i \\Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax <U+2014> verified against central finite differences <U+2014> with residual connections, head averaging, a transductive \\code{train_mask} and a closed-form ridge readout. \\code{\\link[=gnn_fit_ensemble]{gnn_fit_ensemble()}} averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; \\code{\\link[=gnn_embed]{gnn_embed()}} exposes the learned node embeddings and \\code{\\link[=gnn_causal_discovery]{gnn_causal_discovery()}} feeds them to Pillar 1's structure learner. \\cr"
+        "text": "10. Graph Neural Networks \\tab \\verb{gnn_*} \\tab implemented \\tab Graph Attention Network (Veli\\enc{č}{c}kovi\\enc{ć}{c} et al., 2018) over a k-NN co-location graph of profiles (\\code{\\link[=gnn_build_graph]{gnn_build_graph()}}, with \\code{edges = \"spatial\"}, \\code{\"feature\"} or \\code{\"hybrid\"} and optional self-loops). \\code{\\link[=gnn_fit]{gnn_fit()}} trains multi-head attention \\eqn{\\alpha_{ij} = \\mathrm{softmax}_j(\\mathrm{LeakyReLU}(a^\\top [Wh_i \\Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax — verified against central finite differences — with residual connections, head averaging, a transductive \\code{train_mask} and a closed-form ridge readout. \\code{\\link[=gnn_fit_ensemble]{gnn_fit_ensemble()}} averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; \\code{\\link[=gnn_embed]{gnn_embed()}} exposes the learned node embeddings and \\code{\\link[=gnn_causal_discovery]{gnn_causal_discovery()}} feeds them to Pillar 1's structure learner. \\cr"
       },
       {
         "file": "man/gnn_fit.Rd",
         "line": 147,
-        "text": "Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c}, P., Cucurull, G., Casanova, A., Romero,"
+        "text": "Veli\\enc{č}{c}kovi\\enc{ć}{c}, P., Cucurull, G., Casanova, A., Romero,"
       }
     ],
     "escaped_latex_specials": null,
@@ -284,17 +285,17 @@
       {
         "file": "R/edaphos-package.R",
         "line": 182,
-        "text": "#'     (Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN"
+        "text": "#'     (Veli\\enc{č}{c}kovi\\enc{ć}{c} et al., 2018) over a k-NN"
       },
       {
         "file": "R/pillar10_graph_nn.R",
         "line": 486,
-        "text": "#' Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c}, P., Cucurull, G., Casanova, A., Romero,"
+        "text": "#' Veli\\enc{č}{c}kovi\\enc{ć}{c}, P., Cucurull, G., Casanova, A., Romero,"
       },
       {
         "file": "R/pillars_roadmap.R",
         "line": 19,
-        "text": "#' | 10. Graph Neural Networks        | `gnn_*`        | implemented | Graph Attention Network (Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN co-location graph of profiles ([gnn_build_graph()], with `edges = \"spatial\"`, `\"feature\"` or `\"hybrid\"` and optional self-loops). [gnn_fit()] trains multi-head attention \\eqn{\\alpha_{ij} = \\mathrm{softmax}_j(\\mathrm{LeakyReLU}(a^\\top [Wh_i \\Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax <U+2014> verified against central finite differences <U+2014> with residual connections, head averaging, a transductive `train_mask` and a closed-form ridge readout. [gnn_fit_ensemble()] averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; [gnn_embed()] exposes the learned node embeddings and [gnn_causal_discovery()] feeds them to Pillar 1's structure learner. |"
+        "text": "#' | 10. Graph Neural Networks        | `gnn_*`        | implemented | Graph Attention Network (Veli\\enc{č}{c}kovi\\enc{ć}{c} et al., 2018) over a k-NN co-location graph of profiles ([gnn_build_graph()], with `edges = \"spatial\"`, `\"feature\"` or `\"hybrid\"` and optional self-loops). [gnn_fit()] trains multi-head attention \\eqn{\\alpha_{ij} = \\mathrm{softmax}_j(\\mathrm{LeakyReLU}(a^\\top [Wh_i \\Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax — verified against central finite differences — with residual connections, head averaging, a transductive `train_mask` and a closed-form ridge readout. [gnn_fit_ensemble()] averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; [gnn_embed()] exposes the learned node embeddings and [gnn_causal_discovery()] feeds them to Pillar 1's structure learner. |"
       }
     ]
   },
@@ -372,7 +373,7 @@
       },
       {
         "file": "R/edaphos_zenodo_release.R",
-        "line": 248,
+        "line": 246,
         "version": "1.2.0"
       },
       {
@@ -427,17 +428,17 @@
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 624,
+        "line": 626,
         "version": "1.0.0"
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 646,
+        "line": 648,
         "version": "1.0.0"
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 660,
+        "line": 662,
         "version": "1.0.0"
       },
       {
@@ -492,7 +493,7 @@
       },
       {
         "file": "R/quantum_vqe.R",
-        "line": 577,
+        "line": 567,
         "version": "0.9.0"
       },
       {
@@ -636,7 +637,7 @@
   "tests_static": {
     "test_file_count": 114,
     "test_that_blocks": 750,
-    "expect_calls": 2140,
+    "expect_calls": 2143,
     "skip_if_not_installed": 103,
     "skip_on_cran": 54,
     "set_seed_calls": 173,
@@ -691,15 +692,7 @@
     "exports_never_in_tests": []
   },
   "tests_run": {
-    "passed": 2679,
-    "failed": 0,
-    "errored": 0,
-    "skipped": 19,
-    "warnings": 4,
-    "files": 114,
-    "results": 750,
-    "real_seconds": 493.8,
-    "failing_files": []
+    "skipped": "--no-test"
   },
   "dependencies": {
     "suggests_installed": ["aqp", "bnlearn", "bslib", "dagitty", "dbarts", "deSolve", "devtools", "DiagrammeR", "digest", "dplyr", "DT", "geobr", "geodata", "ggdag", "ggnewscale", "ggplot2", "ggridges", "gstat", "igraph", "knitr", "MASS", "Matrix", "mgcv", "ontologyIndex", "patchwork", "reticulate", "rmarkdown", "scales", "sf", "shiny", "shinyjs", "sp", "spBayes", "stringdist", "terra", "testthat", "tidyr", "torch", "withr", "yaml"],
@@ -708,18 +701,18 @@
   },
   "check": {
     "log_path": "tools/status/check.log",
-    "log_lines": 104,
-    "log_sha256": "5881cee4a6057c4c9b2156ca2ec08e3ae9020e989e288dc6a26cd8cefb45bd78",
-    "status_line": "Status: 2 NOTEs",
+    "log_lines": 122,
+    "log_sha256": "8401f671d3b1ccc17a11f1515f2e835364f846a4061469b872eab4c3e75164bf",
+    "status_line": "Status: 3 NOTEs",
     "n_errors": 0,
     "n_warnings": 0,
-    "n_notes": 2,
+    "n_notes": 3,
     "parsed_counts": {
       "ERROR": 0,
       "WARNING": 0,
-      "NOTE": 2,
+      "NOTE": 3,
       "INFO": 1,
-      "OK": 67
+      "OK": 66
     },
     "counts_reconcile": true,
     "items": [
@@ -1020,8 +1013,8 @@
       },
       {
         "step": "checking examples",
-        "level": "OK",
-        "detail": ""
+        "level": "NOTE",
+        "detail": "Examples with CPU (user + system) or elapsed time > 5s |                            user system elapsed | al_query_neural_operator  6.296  1.682  47.000 | no_deeponet_fit           3.189  1.312  56.686 | active_learning_posterior 1.874  0.221  12.850 | piml_bayes_posterior      1.420  0.246  13.707 | al_query_bhs              1.514  0.140  12.013 | uncertainty_calibrate     1.551  0.075   9.488"
       },
       {
         "step": "checking examples with --run-donttest",
@@ -1036,7 +1029,7 @@
       {
         "step": "checking tests",
         "level": "OK",
-        "detail": "  Running testthat.R [60s/54s] |  [60s/54s] OK"
+        "detail": "  Running testthat.R [3m/17m] |  [3m/17m] OK"
       },
       {
         "step": "checking for unstated dependencies in vignettes",
@@ -1071,12 +1064,12 @@
       {
         "step": "checking for detritus in the temp directory",
         "level": "OK",
-        "detail": "* DONE | Status: 2 NOTEs | See |   /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-edaphos--claude-worktrees-practical-pike-b07d22/7a3065cd-02f9-4662-acb5-6be8a621d770/scratchpad/resub6/edaphos.Rcheck/00check.log | for details."
+        "detail": "* DONE | Status: 3 NOTEs | See |   /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-Packages-edaphos/6ced9075-5e0f-40af-84f3-a0e8ec55fdad/scratchpad/chk/edaphos.Rcheck/00check.log | for details."
       }
     ],
     "errors": [],
     "warnings": [],
-    "notes": ["checking CRAN incoming feasibility", "checking HTML version of manual"],
+    "notes": ["checking CRAN incoming feasibility", "checking examples", "checking HTML version of manual"],
     "infos": "checking installed package size",
     "installed_size": ["  installed size is  7.0Mb", "  sub-directories of 1Mb or more:", "    doc       2.9Mb", "    extdata   1.0Mb", "    help      1.6Mb"],
     "cran_incoming": {
@@ -1085,11 +1078,11 @@
       "invalid_urls": [],
       "n_invalid_urls": 0,
       "tarball_bytes": null,
-      "block": ["* checking CRAN incoming feasibility ... [4s/25s] NOTE", "Maintainer: Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>", "", "New submission"]
+      "block": ["* checking CRAN incoming feasibility ... [11s/89s] NOTE", "Maintainer: Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>", "", "New submission"]
     },
     "test_summary": [],
     "suggests_unavailable": [],
-    "tail": ["* checking tests ...", "  Running testthat.R [60s/54s]", " [60s/54s] OK", "* checking for unstated dependencies in vignettes ... OK", "* checking package vignettes ... OK", "* checking re-building of vignette outputs ... [35s/35s] OK", "* checking PDF version of manual ... OK", "* checking HTML version of manual ... NOTE", "Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.", "Please obtain a recent version of HTML Tidy by downloading a binary", "release or compiling the source code from <https://www.html-tidy.org/>.", "* checking for non-standard things in the check directory ... OK", "* checking for detritus in the temp directory ... OK", "* DONE", "", "Status: 2 NOTEs", "See", "  /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-edaphos--claude-worktrees-practical-pike-b07d22/7a3065cd-02f9-4662-acb5-6be8a621d770/scratchpad/resub6/edaphos.Rcheck/00check.log", "for details.", ""]
+    "tail": ["* checking tests ...", "  Running testthat.R [3m/17m]", " [3m/17m] OK", "* checking for unstated dependencies in vignettes ... OK", "* checking package vignettes ... OK", "* checking re-building of vignette outputs ... [2m/11m] OK", "* checking PDF version of manual ... [20s/91s] OK", "* checking HTML version of manual ... NOTE", "Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.", "Please obtain a recent version of HTML Tidy by downloading a binary", "release or compiling the source code from <https://www.html-tidy.org/>.", "* checking for non-standard things in the check directory ... OK", "* checking for detritus in the temp directory ... OK", "* DONE", "", "Status: 3 NOTEs", "See", "  /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-Packages-edaphos/6ced9075-5e0f-40af-84f3-a0e8ec55fdad/scratchpad/chk/edaphos.Rcheck/00check.log", "for details.", ""]
   },
   "size": {
     "measured_over": "git-tracked files only (build artefacts excluded)",
@@ -1102,27 +1095,27 @@
       },
       {
         "dir": "man",
-        "bytes": 1435850,
+        "bytes": 1441531,
         "ships_in_tarball": true
       },
       {
         "dir": "R",
-        "bytes": 1419262,
+        "bytes": 1422489,
         "ships_in_tarball": true
       },
       {
         "dir": "inst",
-        "bytes": 1035062,
+        "bytes": 1035439,
         "ships_in_tarball": true
       },
       {
         "dir": "tools",
-        "bytes": 916549,
+        "bytes": 919930,
         "ships_in_tarball": false
       },
       {
         "dir": "tests",
-        "bytes": 659342,
+        "bytes": 659663,
         "ships_in_tarball": true
       },
       {
@@ -1132,12 +1125,12 @@
       },
       {
         "dir": "vignettes",
-        "bytes": 451138,
+        "bytes": 451121,
         "ships_in_tarball": true
       },
       {
         "dir": "<root>",
-        "bytes": 391377,
+        "bytes": 393706,
         "ships_in_tarball": true
       },
       {
@@ -1161,13 +1154,13 @@
         "ships_in_tarball": false
       }
     ],
-    "shipped_bytes": 5243171,
+    "shipped_bytes": 5253617,
     "shipped_file_count": 465,
     "tarball_bytes": null,
     "tarball_file": null,
     "tarball_composition": null,
     "excluded_by_rbuildignore": 17,
-    "repo_bytes": 27137258,
+    "repo_bytes": 27152557,
     "cran_soft_cap_bytes": 5242880,
     "largest_shipped_files": [
       {
@@ -1197,7 +1190,7 @@
       },
       {
         "file": "README.md",
-        "bytes": 116892,
+        "bytes": 116865,
         "ships": true
       },
       {
@@ -1222,7 +1215,7 @@
       },
       {
         "file": "R/piml_bayesian.R",
-        "bytes": 54697,
+        "bytes": 55046,
         "ships": true
       },
       {

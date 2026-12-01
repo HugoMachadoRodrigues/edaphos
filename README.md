@@ -1022,15 +1022,14 @@ p = 0.003 rejects exclusion outright.
 
 **Three limitations that bound every number above.**
 
-1. *The encoder's training normalisation was never persisted.* The
-   weights registry has no per-channel mean/sd for
-   `edaphos-cerrado-moco-v1`, so the exact standardisation it was
-   trained under is unrecoverable. The figures above use per-channel
-   statistics computed over this area of interest, which is an
-   approximation, not a reconstruction. The bundle records this as
-   `normalisation_source = "aoi"`. Every future encoder must publish
-   its statistics; the registry now carries a `norm_stats_status`
-   field so the gap is visible rather than assumed away.
+1. *The figures above do not use the encoder's training normalisation.*
+   They use per-channel statistics computed over this area of interest,
+   an approximation that the bundle records as
+   `normalisation_source = "aoi"`. The training means and standard
+   deviations of `edaphos-cerrado-moco-v1` are published with its weights
+   ([metadata.json](https://zenodo.org/records/19701276/files/metadata.json));
+   the registry and the note inside the bundle used to say, wrongly, that
+   they had been lost. The registry now carries their address.
 2. *The area of interest exceeds the training region.* The WoSIS
    profiles span 18.4° × 21.9°; the encoder was trained on the Cerrado
    core, 10° × 13°. The bundle records `aoi_exceeds_training = TRUE`.

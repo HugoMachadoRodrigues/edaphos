@@ -85,19 +85,19 @@ backends.
 }
 
 \examples{
-\dontrun{
-  backends <- list(
-    list(backend = "ollama",    model = "gemma4:latest"),
-    list(backend = "openai",    model = "gpt-4o-mini"),
-    list(backend = "anthropic", model = "claude-sonnet-4-6")
-  )
-  cons <- causal_llm_vote(
-    abstract = "In Cerrado Oxisols, precipitation drives SOC...",
-    backends = backends,
-    voting   = "majority"
-  )
-  cons
-}
+\dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY")) && nzchar(Sys.getenv("ANTHROPIC_API_KEY"))) withAutoprint(\{ # examplesIf}
+backends <- list(
+  list(backend = "ollama",    model = "gemma4:latest"),
+  list(backend = "openai",    model = "gpt-4o-mini"),
+  list(backend = "anthropic", model = "claude-sonnet-4-6")
+)
+cons <- causal_llm_vote(
+  abstract = "In Cerrado Oxisols, precipitation drives SOC...",
+  backends = backends,
+  voting   = "majority"
+)
+cons
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=causal_llm_ingest_abstract_voted]{causal_llm_ingest_abstract_voted()}} for the KG-insertion

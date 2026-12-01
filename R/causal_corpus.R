@@ -87,10 +87,10 @@
 #'   `year`, `doi`, `url`.
 #' @export
 #' @examples
-#' \dontrun{
-#'   cerrado <- causal_corpus_scielo("Cerrado soil organic carbon",
-#'                                    max_results = 20)
-#'   head(cerrado[, c("source", "title", "year")])
+#' \donttest{
+#' cerrado <- causal_corpus_scielo("Cerrado soil organic carbon",
+#'                                 max_results = 5, timeout_sec = 10)
+#' head(cerrado[, c("source", "title", "year")])
 #' }
 causal_corpus_scielo <- function(query,
                                   max_results = 50L,
@@ -188,11 +188,10 @@ causal_corpus_scielo <- function(query,
 #'   `year`, `doi`, `url`.
 #' @export
 #' @examples
-#' \dontrun{
-#'   oa <- causal_corpus_openalex("Cerrado soil organic carbon",
-#'                                 max_results = 2500L,
-#'                                 mailto = "you@example.org")
-#'   head(oa[, c("source", "title", "year")])
+#' \donttest{
+#' oa <- causal_corpus_openalex("Cerrado soil organic carbon",
+#'                               max_results = 5L, timeout_sec = 10)
+#' head(oa[, c("source", "title", "year")])
 #' }
 causal_corpus_openalex <- function(query,
                                     max_results = 50L,

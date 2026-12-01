@@ -20,11 +20,15 @@ suppressPackageStartupMessages({
 # Setup: read paths + inputs from options
 # ─────────────────────────────────────────────────────────────────────────────
 .draft_path    <- getOption("edaphos.annotation.draft")
-.output_path   <- getOption("edaphos.annotation.output",  .draft_path)
+.output_path   <- getOption("edaphos.annotation.output")
 .keyboard_on   <- getOption("edaphos.annotation.keyboard", TRUE)
 
 if (is.null(.draft_path) || !file.exists(.draft_path)) {
   stop("No draft JSONL configured. Call edaphos::llm_annotation_launch().",
+        call. = FALSE)
+}
+if (is.null(.output_path)) {
+  stop("No output path configured. Call edaphos::llm_annotation_launch().",
         call. = FALSE)
 }
 
@@ -264,8 +268,8 @@ ui <- bslib::page_navbar(
                        value = "", rows = 4, width = "100%"),
         textInput("z_output_dir",
                    "Output directory",
-                   value = file.path(dirname(.output_path),
-                                       "zenodo_package"),
+                   value = "",
+                   placeholder = "Directory to create, e.g. zenodo_package",
                    width = "100%"),
         checkboxInput("z_zip", "Also create .zip archive", TRUE),
         actionButton("btn_publish", "Build Zenodo bundle",
@@ -513,7 +517,8 @@ server <- function(input, output, session) {
       plot.new(); title("No accepted claims yet"); return()
     }
     vcoverage <- table(c(acc$cause, acc$effect))
-    par(mar = c(4, 8, 2, 1))
+    oldpar <- par(mar = c(4, 8, 2, 1))
+    on.exit(par(oldpar), add = TRUE)
     barplot(sort(vcoverage), horiz = TRUE, las = 1, col = "#2ECC71",
              main = "Canonical vocabulary coverage (accepted claims)")
   })
@@ -623,6 +628,11 @@ server <- function(input, output, session) {
 
   # ── Publish tab (Zenodo bundle) ────────────────────────────────────────
   observeEvent(input$btn_publish, {
+    # No default directory: nothing is written until the user names one.
+    if (!nzchar(trimws(input$z_output_dir %||% ""))) {
+      showNotification("Enter an output directory first.", type = "error")
+      return()
+    }
     save_current_to_records()
     # First export a clean version alongside
     out_final <- sub("\\.jsonl$", "_final.jsonl", .output_path)

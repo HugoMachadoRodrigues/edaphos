@@ -74,17 +74,20 @@
 #' a probabilistic perspective of generalization. *NeurIPS 33*,
 #' 4697–4708.
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' if (requireNamespace("torch", quietly = TRUE) &&
+#'     torch::torch_is_installed()) {
 #'   depths <- c(5, 15, 30, 60, 100)
 #'   values <- c(25, 18, 12, 8, 6.5)
-#'   ens <- piml_neural_ode_fit_ensemble(depths, values, K = 5L,
-#'                                         epochs = 300L, seed = 1L)
-#'   predict(ens, newdepths = c(10, 20, 40, 80), interval = 0.95)
+#'   ens <- piml_neural_ode_fit_ensemble(depths, values, K = 2L,
+#'                                       epochs = 10L, seed = 1L)
+#'   print(predict(ens, newdepths = c(10, 20, 40, 80), interval = 0.95))
+#' }
 #' }
 #' @export
 piml_neural_ode_fit_ensemble <- function(depths, values,
                                             y_surface = NULL,
-                                            K = 5L,
+                                            K = 2L,
                                             hidden = c(16L, 16L),
                                             n_steps = 4L,
                                             epochs = 500L,

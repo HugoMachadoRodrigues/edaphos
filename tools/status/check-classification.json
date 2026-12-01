@@ -6,7 +6,7 @@
   "environment_note": "_R_CHECK_FORCE_SUGGESTS_=false was required because 5 Suggests are not installable in this environment: DiagrammeR, ecmwfr, fmsb, ontologyIndex, spBayes. (This said 8, and named a tarball at version 4.1.0, for as long as the package has been at 0.9.0 -- the file that classifies the check was itself stale about the check.) qpdf is absent; HTML Tidy is older than R expects. The log is from a run with nothing else on the machine: an earlier run of the same tarball, made while a separate R session was measuring the tree, reported an extra NOTE -- 'Examples with CPU (user + system) or elapsed time > 5s', listing 11 examples. All 11 were under 5s of CPU and over 5s of wall clock, i.e. the NOTE measured the contention, not the examples: on the idle re-run the same step is 'checking examples ... [93s/100s] OK'. Timing NOTEs are only meaningful from an unloaded machine.",
   "baseline_commit": "272b378a188a3cb85a02c075b64d58cd42439267",
   "baseline_status": "2 ERRORs, 1 WARNING, 6 NOTEs",
-  "latest_status": "2 NOTEs (New submission; temp-dir detritus)"
+  "latest_status": "3 NOTEs (New submission; example timings on a loaded machine; HTML Tidy)"
  },
  "items": [
   {
@@ -19,6 +19,15 @@
    "blocks_cran": false,
    "note": "'New submission' is R's own confirmation that nothing named edaphos exists on CRAN, at version 3.10.0 with 43 NEWS releases behind it.",
    "urls_resolved": true
+  },
+  {
+   "check": "checking examples",
+   "level": "NOTE",
+   "class": "environment",
+   "summary": "Examples over 5 s on a heavily loaded machine: 16 listed, 15 of them by wall clock only (CPU 0.7 to 4.5 s).",
+   "source": "measuring machine: other long computations were running (load average about 500, swap nearly full) and the examples took 73 s of CPU over 521 s of wall clock. One example, al_query_neural_operator, also exceeded 5 s of CPU (8.0 s).",
+   "fix": "None needed in the package. al_query_neural_operator was timed again, alone, against the same installed build on the same loaded machine: 4.5, 3.3 and 2.8 s of CPU in three runs. Neither that example nor no_deeponet_fit changed in this resubmission.",
+   "blocks_cran": false
   },
   {
    "check": "checking tests",

@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # edaphos_zenodo_release() and llm_annotation_launch()
 #
-# Both are exported, both had \dontrun examples, and until this file neither
+# Both are exported, both had examples no check ran, and until this file neither
 # was touched by a single test. The release helper is the more dangerous of
 # the two: it unlink()s output_dir before it writes, it is the last thing that
 # runs before a DOI is minted, and the manifest it emits is the only record
@@ -279,6 +279,12 @@ test_that("llm_annotation_launch() rejects a draft path that does not exist", {
   expect_error(llm_annotation_launch(file.path(tmp, "no_such_draft.jsonl")),
                "file\\.exists\\(draft_path\\)")
   expect_error(llm_annotation_launch(), "draft_path.*missing")
+
+  # Nothing is written to a location the user did not name.
+  expect_identical(formals(llm_annotation_launch)$output_path, quote(expr = ))
+  expect_identical(formals(llm_preannotate)$output_path, quote(expr = ))
+  expect_error(llm_preannotate(list(), backend = "simulator"),
+               "output_path.*missing")
 
   # The check is the first statement in the body, so a rejected call cannot
   # have reached options() -- let alone runApp().
