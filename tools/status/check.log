@@ -1,4 +1,4 @@
-* using log directory ‘/private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-Packages-edaphos/6ced9075-5e0f-40af-84f3-a0e8ec55fdad/scratchpad/chk/edaphos.Rcheck’
+* using log directory ‘/private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck’
 * using R version 4.6.2 (2026-10-29)
 * using platform: aarch64-apple-darwin23
 * R was compiled by
@@ -6,12 +6,12 @@
     GNU Fortran (GCC) 14.2.0
 * running under: macOS Golden Gate 27.2.1
 * using session charset: UTF-8
-* current time: 2026-12-01 17:14:53 UTC
+* current time: 2026-12-08 20:20:11 UTC
 * using option ‘--as-cran’
 * checking for file ‘edaphos/DESCRIPTION’ ... OK
 * this is package ‘edaphos’ version ‘2.0.0’
 * package encoding: UTF-8
-* checking CRAN incoming feasibility ... [11s/89s] NOTE
+* checking CRAN incoming feasibility ... [5s/309s] NOTE
 Maintainer: ‘Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>’
 
 New submission
@@ -23,15 +23,15 @@ New submission
 * checking for hidden files and directories ... OK
 * checking for portable file names ... OK
 * checking for sufficient/correct file permissions ... OK
-* checking whether package ‘edaphos’ can be installed ... [31s/147s] OK
+* checking whether package ‘edaphos’ can be installed ... [14s/17s] OK
 * used C++ compiler: ‘Apple clang version 21.0.0 (clang-2100.4.1.1)’
 * used SDK: ‘MacOSX27.2.sdk’
 * checking installed package size ... INFO
-  installed size is  7.0Mb
+  installed size is  6.9Mb
   sub-directories of 1Mb or more:
     doc       2.9Mb
     extdata   1.0Mb
-    help      1.6Mb
+    help      1.5Mb
 * checking package directory ... OK
 * checking for future file timestamps ... OK
 * checking ‘build’ directory ... OK
@@ -53,7 +53,7 @@ New submission
 * checking S3 generic/method consistency ... OK
 * checking replacement functions ... OK
 * checking foreign function calls ... OK
-* checking R code for possible problems ... [31s/215s] OK
+* checking R code for possible problems ... [12s/13s] OK
 * checking Rd files ... OK
 * checking Rd metadata ... OK
 * checking Rd line widths ... OK
@@ -79,34 +79,16 @@ New submission
 * checking compiled code ... OK
 * checking installed files from ‘inst/doc’ ... OK
 * checking files in ‘vignettes’ ... OK
-* checking examples ... [73s/521s] NOTE
-Examples with CPU (user + system) or elapsed time > 5s
-                           user system elapsed
-al_query_neural_operator  6.296  1.682  47.000
-no_deeponet_fit           3.189  1.312  56.686
-active_learning_posterior 1.874  0.221  12.850
-piml_bayes_posterior      1.420  0.246  13.707
-al_query_bhs              1.514  0.140  12.013
-uncertainty_calibrate     1.551  0.075   9.488
-predict.edaphos_bhs       1.485  0.073   7.845
-causal_effect_trend_test  1.233  0.282   9.657
-al_history                1.292  0.125   6.714
-gnn_fit_ensemble          1.220  0.172  10.449
-piml_prior_literature     0.961  0.216  11.584
-causal_effect_posterior   1.017  0.124   8.464
-gnn_fit                   0.798  0.097   7.266
-causal_estimate_effect    0.763  0.079   6.079
-gnn_embed                 0.673  0.128   6.058
-al_query                  0.643  0.094   5.893
-* checking examples with --run-donttest ... [4m/21m] OK
+* checking examples ... [35s/59s] OK
+* checking examples with --run-donttest ... [119s/264s] OK
 * checking for unstated dependencies in ‘tests’ ... OK
 * checking tests ...
-  Running ‘testthat.R’ [3m/17m]
- [3m/17m] OK
+  Running ‘testthat.R’ [79s/168s]
+ [80s/168s] OK
 * checking for unstated dependencies in vignettes ... OK
 * checking package vignettes ... OK
-* checking re-building of vignette outputs ... [2m/11m] OK
-* checking PDF version of manual ... [20s/91s] OK
+* checking re-building of vignette outputs ... [44s/86s] OK
+* checking PDF version of manual ... [12s/27s] OK
 * checking HTML version of manual ... NOTE
 Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.
 Please obtain a recent version of HTML Tidy by downloading a binary
@@ -115,8 +97,8 @@ release or compiling the source code from <https://www.html-tidy.org/>.
 * checking for detritus in the temp directory ... OK
 * DONE
 
-Status: 3 NOTEs
+Status: 2 NOTEs
 See
-  ‘/private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-Packages-edaphos/6ced9075-5e0f-40af-84f3-a0e8ec55fdad/scratchpad/chk/edaphos.Rcheck/00check.log’
+  ‘/private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log’
 for details.
 

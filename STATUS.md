@@ -4,7 +4,7 @@
 
 # edaphos — development status
 
-**Commit** `5d63c55` (`Hugo/cran-resubmit-3`) — **DESCRIPTION version** `2.0.0` — **measured** 2026-12-01T18:28:57Z
+**Commit** `dc84b66` (`Hugo/cran-resubmit-3`) — **DESCRIPTION version** `2.0.0` — **measured** 2026-12-08T20:36:28Z
 
 Every quantity in this document is measured at render time by
 [`tools/status/facts.R`](tools/status/facts.R) and rendered by
@@ -18,26 +18,26 @@ adversarial audit of commit `272b378`.
 
 | Measure | Value |
 | --- | --- |
-| Commits | 262 |
-| First → last commit | 2026-04-20 → 2026-11-08 (202.0 calendar days, 31 with commits) |
-| Days since last commit | 23 |
+| Commits | 265 |
+| First → last commit | 2026-04-20 → 2026-12-01 (224.6 calendar days, 32 with commits) |
+| Days since last commit | 7 |
 | NEWS release sections | 1 |
 | Git tags | 18 |
 | NEWS versions with no tag | 0 |
 | R/ source lines | 31 608 |
 | Exported functions | 177 |
 | Test blocks | 750 |
-| Tests passing | _not measured_ |
-| Tests skipped | _not measured_ |
-| Test failures + errors | _not measured_ |
-| R CMD check status | Status: 3 NOTEs |
+| Tests passing | 2 683 |
+| Tests skipped | 19 |
+| Test failures + errors | 0 |
+| R CMD check status | Status: 2 NOTEs |
 | Source tarball (CRAN cap 5 MB) | _not measured_ |
 | Findings open (blocker/high) | 0 |
 | Findings closed since the audit | 122 |
 
 ### Stage assessment
 
-From the audit's completeness critic (editorial, not measured). It describes the tree at `272b378`, not at `5d63c55`: several of the specifics it cites have since been closed — see "Closed since the audit" in section 11 for which ones, and on what measurement. The verdict is quoted unedited because a stage assessment that gets revised alongside the work it judges is worth nothing.
+From the audit's completeness critic (editorial, not measured). It describes the tree at `272b378`, not at `dc84b66`: several of the specifics it cites have since been closed — see "Closed since the audit" in section 11 for which ones, and on what measurement. The verdict is quoted unedited because a stage assessment that gets revised alongside the work it judges is worth nothing.
 
 > Late-stage prototype dressed as a release candidate — call it prototype-to-alpha, not beta and
 > nowhere near release-candidate. The eight audits read the artefact as a mature project that had
@@ -87,7 +87,7 @@ From the audit's completeness critic (editorial, not measured). It describes the
 
 ## 3. The git clock
 
-`5d63c55` — 262 commits across 31 active days.
+`dc84b66` — 265 commits across 32 active days.
 
 | Date | Commits |
 | --- | --: |
@@ -122,10 +122,11 @@ From the audit's completeness critic (editorial, not measured). It describes the
 | 2026-11-06 | 5 |
 | 2026-11-07 | 4 |
 | 2026-11-08 | 10 |
+| 2026-12-01 | 3 |
 
 Releases declared in `NEWS.md`: **1**. Git tags: **18**.
 Tags present: `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`, `v0.6.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.2.0`, `v1.3.0`, `v1.3.1`, `v1.4.0`, `v1.5.0`, `v1.6.0`, `v2.0.0`.
-Commits since the newest tag (`v2.0.0`): **17**.
+Commits since the newest tag (`v2.0.0`): **20**.
 
 ## 4. Version coherence
 
@@ -133,8 +134,8 @@ Commits since the newest tag (`v2.0.0`): **17**.
 | --- | --- |
 | DESCRIPTION version equals newest NEWS section | ✅ (DESCRIPTION `2.0.0`, NEWS `2.0.0`) |
 | DESCRIPTION version has a git tag | ✅ (`v2.0.0`) |
-| HEAD is the tagged release commit | ❌ (17 commits past `v2.0.0`) |
-| Every NEWS release is tagged | ✅ (0 of 1 untagged) |
+| HEAD is the tagged release commit | ❌ (20 commits past `v2.0.0`) |
+| Every NEWS release is tagged | ❌ (0 of 1 untagged; 1 tagged at a commit that predates the entry: `2.0.0`) |
 
 Version strings each artefact claims for the package:
 
@@ -159,17 +160,16 @@ Conversely, git tags with **no `NEWS.md` section**: `v0.1.0`, `v0.2.0`, `v0.3.0`
 
 | Result | Value |
 | --- | --- |
-| Status | Status: 3 NOTEs |
+| Status | Status: 2 NOTEs |
 | ERRORs | 0 |
 | WARNINGs | 0 |
-| NOTEs | 3 |
+| NOTEs | 2 |
 
 Counts are taken from R's own `Status:` line; an independent walk of the log agrees.
 
 **NOTES:**
 
 - `checking CRAN incoming feasibility`
-- `checking examples`
 - `checking HTML version of manual`
 
 **INFOS:**
@@ -188,23 +188,23 @@ Counts are taken from R's own `Status:` line; an independent walk of the log agr
 Installed size, verbatim from the log:
 
 ```
-  installed size is  7.0Mb
+  installed size is  6.9Mb
   sub-directories of 1Mb or more:
     doc       2.9Mb
     extdata   1.0Mb
-    help      1.6Mb
+    help      1.5Mb
 ```
 
-Log: `tools/status/check.log` (122 lines, sha256 `8401f671d3b1ccc1`). Verbatim tail:
+Log: `tools/status/check.log` (104 lines, sha256 `2c73fc3e00768d33`). Verbatim tail:
 
 ```
 * checking tests ...
-  Running testthat.R [3m/17m]
- [3m/17m] OK
+  Running testthat.R [79s/168s]
+ [80s/168s] OK
 * checking for unstated dependencies in vignettes ... OK
 * checking package vignettes ... OK
-* checking re-building of vignette outputs ... [2m/11m] OK
-* checking PDF version of manual ... [20s/91s] OK
+* checking re-building of vignette outputs ... [44s/86s] OK
+* checking PDF version of manual ... [12s/27s] OK
 * checking HTML version of manual ... NOTE
 Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.
 Please obtain a recent version of HTML Tidy by downloading a binary
@@ -212,9 +212,9 @@ release or compiling the source code from <https://www.html-tidy.org/>.
 * checking for non-standard things in the check directory ... OK
 * checking for detritus in the temp directory ... OK
 * DONE
-Status: 3 NOTEs
+Status: 2 NOTEs
 See
-  /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-Packages-edaphos/6ced9075-5e0f-40af-84f3-a0e8ec55fdad/scratchpad/chk/edaphos.Rcheck/00check.log
+  /private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log
 for details.
 ```
 
@@ -269,19 +269,19 @@ Fixes, per item:
 
 | Character | Codepoint | Occurrences | Breaks LaTeX |
 | --- | --- | --: | :-: |
-| — | `U+2014` | 197 | ❌ |
-| – | `U+2013` | 21 | ❌ |
-| ć | `U+0107` | 3 | ✅ |
-| č | `U+010D` | 3 | ✅ |
-| … | `U+2026` | 1 | ❌ |
+| <U+2014> | `U+2014` | 197 | ❌ |
+| <U+2013> | `U+2013` | 21 | ❌ |
+| <U+0107> | `U+0107` | 3 | ✅ |
+| <U+010D> | `U+010D` | 3 | ✅ |
+| <U+2026> | `U+2026` | 1 | ❌ |
 
 `man/` is roxygen-generated, so the fix belongs in `R/`. Exact source lines:
 
 | Source | Line |
 | --- | --- |
-| `R/edaphos-package.R:182` | #'     (Veli\enc{č}{c}kovi\enc{ć}{c} et al., 2018) over a k-NN |
-| `R/pillar10_graph_nn.R:486` | #' Veli\enc{č}{c}kovi\enc{ć}{c}, P., Cucurull, G., Casanova, A., Romero, |
-| `R/pillars_roadmap.R:19` | #' \| 10. Graph Neural Networks        \| `gnn_*`        \| implemented \| Graph Attention Network (Veli\enc{č}{c}kovi\enc{ć}{c} et al., 2018) over a k-NN co-location graph of profiles ([gnn_build_graph()], with `edges = "spatial"`, `"feature"` or `"hybrid"` and optional self-loops). [gnn_fit()] trains multi-head attention \eqn{\alpha_{ij} = \mathrm{softmax}_j(\mathrm{LeakyReLU}(a^\top [Wh_i \Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax — verified against central finite differences — with residual connections, head averaging, a transductive `train_mask` and a closed-form ridge readout. [gnn_fit_ensemble()] averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; [gnn_embed()] exposes the learned node embeddings and [gnn_causal_discovery()] feeds them to Pillar 1's structure learner. \| |
+| `R/edaphos-package.R:182` | #'     (Veli\enc{<U+010D>}{c}kovi\enc{<U+0107>}{c} et al., 2018) over a k-NN |
+| `R/pillar10_graph_nn.R:486` | #' Veli\enc{<U+010D>}{c}kovi\enc{<U+0107>}{c}, P., Cucurull, G., Casanova, A., Romero, |
+| `R/pillars_roadmap.R:19` | #' \| 10. Graph Neural Networks        \| `gnn_*`        \| implemented \| Graph Attention Network (Veli\enc{<U+010D>}{c}kovi\enc{<U+0107>}{c} et al., 2018) over a k-NN co-location graph of profiles ([gnn_build_graph()], with `edges = "spatial"`, `"feature"` or `"hybrid"` and optional self-loops). [gnn_fit()] trains multi-head attention \eqn{\alpha_{ij} = \mathrm{softmax}_j(\mathrm{LeakyReLU}(a^\top [Wh_i \Vert Wh_j]))} by analytic reverse-mode gradients through the grouped softmax <U+2014> verified against central finite differences <U+2014> with residual connections, head averaging, a transductive `train_mask` and a closed-form ridge readout. [gnn_fit_ensemble()] averages seeds so the comparison against a quantile regression forest is between two ensembles rather than one model and a forest; [gnn_embed()] exposes the learned node embeddings and [gnn_causal_discovery()] feeds them to Pillar 1's structure learner. \| |
 
 ## 6. Test suite
 
@@ -294,7 +294,16 @@ Fixes, per item:
 | `skip_on_cran` gates | 54 |
 | `set.seed` calls | 173 |
 
-_Test run skipped in this render._
+Live run in this environment:
+
+| Outcome | Count |
+| --- | --- |
+| Passed | 2 683 |
+| Skipped | 19 |
+| Failed | 0 |
+| Errored | 0 |
+| Warnings | 4 |
+| Wall clock (s) | 1 315.3 |
 
 Conditional skipping by dependency (static gate count):
 
@@ -360,7 +369,7 @@ Function names called in `pillar1.md`, `pillar10.md`, `pillar2.md`, `pillar3.md`
 | `tests` | 644 KB | ✅ |
 | `data-raw` | 527 KB | ❌ |
 | `vignettes` | 441 KB | ✅ |
-| `<root>` | 384 KB | ✅ |
+| `<root>` | 386 KB | ✅ |
 | `data` | 64 KB | ✅ |
 | `.github` | 22 KB | ❌ |
 | `src` | 17 KB | ✅ |
@@ -503,7 +512,7 @@ original auditor reported.
 
 ### Closed since the audit (measured, not asserted)
 
-122 findings were true at `272b378` and cannot be reproduced at `5d63c55`. Each line states the measurement that closed it, not a claim that it was addressed.
+122 findings were true at `272b378` and cannot be reproduced at `dc84b66`. Each line states the measurement that closed it, not a claim that it was addressed.
 
 | ID | Sev | Area | Fixed in | Finding | Measurement |
 | --- | --- | --- | --- | --- | --- |
