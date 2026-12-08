@@ -110,7 +110,15 @@ saveRDS(list(
   provenance = edaphos_provenance(), exploratory = TRUE,
   note = paste("Exploratory, not pre-declared: written after seeing gemma4's",
                "pre-declared score, before any other model was scored."),
-  embedding_model = EMB_MODEL, thresholds = THRESH, table = tab,
+  embedding_model = EMB_MODEL,
+  embedding_model_digest = local({
+    tg <- httr2::resp_body_json(httr2::req_perform(
+      httr2::request("http://localhost:11434/api/tags")))$models
+    d <- Filter(function(m) startsWith(m$name, EMB_MODEL), tg)
+    if (length(d)) d[[1]]$digest else NA_character_ }),
+  ollama_version = httr2::resp_body_json(httr2::req_perform(
+    httr2::request("http://localhost:11434/api/version")))$version,
+  thresholds = THRESH, table = tab,
   recall_decomposition = dec, n_gold = nrow(gold),
   built_by = "data-raw/llm_benchmark_v2_explore.R"),
   "inst/extdata/llm_benchmark_v2_explore.rds", version = 3, compress = "xz")
