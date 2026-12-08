@@ -43,6 +43,11 @@ GAT <- ex("pillar10_gat_tuning.rds")
 PRA <- ex("paper_record_aggregates.rds")
 UV  <- ex("piml_unvisited_site.rds")
 P4L <- ex("p4_leakage_check.rds")   # data-raw/p4_leakage_check.R
+LLM <- ex("llm_benchmark_v2.rds")          # data-raw/llm_benchmark_v2_run.R
+LLX <- ex("llm_benchmark_v2_explore.rds")  # data-raw/llm_benchmark_v2_explore.R
+.llm <- function(m, col) LLM$table[[col]][LLM$table$model == m]
+.llx <- function(m, th, col) LLX$table[[col]][LLX$table$model == m & LLX$table$threshold == th]
+.pct <- function(x) paste0(round(100 * x), "%")
 # S2 File's script counts, read from its own RUN-ORDER rather than typed.
 .ro <- readLines(unz("S2_File_pipeline.zip", "S2_File_pipeline/RUN-ORDER.md"))
 .ro <- grep("^\\| [0-9]+ \\|", .ro, value = TRUE)
@@ -706,6 +711,16 @@ Because backdoor adjustment identifies an effect only under causal sufficiency �
 
 We additionally attempt instrumental-variable estimation, which identifies an effect under a different assumption: that the instrument influences the outcome only through the exposure. We use the leading principal components of a trained contrastive foundation encoder's landscape embedding as instruments for mean annual precipitation, estimate by two-stage least squares, and test the exclusion restriction with the Sargan over-identification test.
 
+## Literature-extraction protocol
+
+The causal pillar can propose graph edges from the literature: `causal_llm_extract()` asks a language model for (cause, effect, polarity) claims in a controlled vocabulary of 48 soil terms. Whether those proposals are worth a pedologist's time is an empirical question, and we fixed the protocol before any model was run on the corpus (`data-raw/llm_benchmark_v2_run.R`).
+
+*Corpus.* `r LLM$n_abstracts` abstracts retrieved from OpenAlex with queries on the controls of organic carbon and related properties in Cerrado soils, restricted to works whose licence allows redistribution (CC BY, or public domain), de-duplicated by OpenAlex identifier and DOI.
+
+*Gold standard.* Candidate claims for every abstract were drafted by a general-purpose assistant (Claude, Anthropic), which is not one of the benchmarked models. The author, a soil scientist, read every abstract and decided every proposal: of 442, 270 were accepted, 38 edited and 134 rejected, and 42 claims were added, giving `r LLM$n_gold_claims` gold claims in `r LLM$n_gold_abstracts_with_claims` of the `r LLM$n_abstracts` abstracts. Each decision and its reason is shipped with the package (`cerrado_gold_v2_review_audit.csv`).
+
+*Models and scoring.* Three locally run open-weight models — gemma4 (Ollama image c6eb396dbd59), llama3.1 8B (46e0c10c039e) and qwen3.6 35B-A3B, 4-bit (07d35212591f) — each received every abstract once, at temperature 0, with the package's own prompt. Within an abstract, a predicted pair is a true positive if the gold contains the same (cause, effect) pair after label normalisation; matching is exact because both sides use the controlled vocabulary. We report micro-averaged precision, recall and F1 with 95% intervals from `r format(LLM$n_boot, big.mark = ",")` bootstrap resamples of abstracts, the share of true positives whose polarity agrees, and the share of predicted claims whose labels fall outside the vocabulary. A call that exceeded 600 s was not scored as an empty answer: it was set aside and run again, and one that failed twice is counted as a failure.
+
 ## Reproducibility
 
 The article, the package and its data form one artefact. The manuscript is compiled from an R Markdown source whose code chunks read the result bundles distributed inside the package, so no number in the text is transcribed by hand and none can drift from the data that produced it. Those bundles carry aggregate results only. The soil-profile records behind them are third-party measurements under per-record licences, which the package does not redistribute; the scripts that need them read them from a local cache that the retrieval scripts fill from WoSIS and SoilData, so a fresh retrieval re-runs the analysis on those archives as they stand at the time, which will differ from the snapshot reported here as they are updated. Three figures plot records directly — the profile map in Fig 1, the pedon in Fig 3, and the vegetation-index cube in Fig 5 — and are drawn from that cache. The package's test suite includes assertions that bind published figures to the shipped bundles, so a change to either without the other fails the suite, and a test that fails if any shipped bundle carries a record-level measurement.
@@ -882,6 +897,31 @@ knitr::kable(data.frame(
 **Table P9. Drawing a 16 × 16 km patch of topsoil carbon at a held-out location.** `r format(P9$n_patches, big.mark = ",")` complete patches of the log SoilGrids topsoil carbon layer over the Cerrado; five spatially blocked folds with a `r P9$buffer_km` km buffer, `r p9$n[1]` held-out patches in all, `r P9$draws_per_patch` draws per patch from each method given only the patch's mean climate, terrain and texture. The energy score is that of the draws' (mean, standard deviation, lag-one autocorrelation) against the held-out patch's, each scaled by its training spread; lower is better. The held-out patches' own lag-one autocorrelation is `r fmt(p9$lag1_truth[1], 3)`.
 
 The rule fixed before the run was that the diffusion model earns its place if it beats geostatistical simulation on the energy score. It does, narrowly: it wins on `r p9t$ddpm_wins[1]` of `r p9t$n[1]` patches (paired Wilcoxon p = `r fmt(p9t$p[1], 3)`), and its draws reproduce the spatial autocorrelation of the real patches almost exactly, where the Gaussian field's exponential covariance falls short. But the same table shows a simpler method beating both: drawing real training patches whose covariates are nearest. The diffusion model learns the texture of the map well and its level less well — its patch-mean CRPS is the worst of the three — so a resampling of real patches remains the stronger generator on this task. The target is itself a mapped product, smoother than the soil it describes; the experiment measures whether a generator reproduces such a map's local structure, not the soil's.
+
+### Reading causal claims from abstracts
+
+```{r llm-table}
+.ms <- c("qwen3.6:latest", "gemma4:latest", "llama3.1:8b")
+.ci <- function(m, k) paste0(fmt(.llm(m, k), 2), " (", fmt(.llm(m, paste0(k, "_lo")), 2),
+                             "–", fmt(.llm(m, paste0(k, "_hi")), 2), ")")
+knitr::kable(data.frame(
+  Model = c("qwen3.6 35B-A3B", "gemma4", "llama3.1 8B"),
+  Claims = vapply(.ms, .llm, 0, col = "n_pred"),
+  Precision = vapply(.ms, .ci, "", k = "precision"),
+  Recall = vapply(.ms, .ci, "", k = "recall"),
+  F1 = vapply(.ms, .ci, "", k = "f1"),
+  `Polarity agrees` = .pct(vapply(.ms, .llm, 0, col = "polarity_agreement")),
+  `Outside vocabulary` = .pct(vapply(.ms, .llm, 0, col = "out_of_vocab")),
+  check.names = FALSE, row.names = NULL), align = "lrrrrrr")
+```
+
+**Table P10. Extracting causal claims from `r LLM$n_abstracts` Cerrado abstracts, scored against `r LLM$n_gold_claims` expert-reviewed claims.** Pre-declared exact matching on the controlled vocabulary; 95% bootstrap intervals over abstracts in parentheses. "Polarity agrees" is over true positives.
+
+The largest model is the only one whose proposals approach usefulness. qwen3.6 recovers `r .pct(.llm("qwen3.6:latest", "recall"))` of the gold claims, but fewer than a third of its `r .llm("qwen3.6:latest", "n_pred")` proposals are right, so a reviewer would still reject most of what it offers. gemma4 finds about one gold claim in ten, and llama3.1 proposes `r format(.llm("llama3.1:8b", "n_pred"), big.mark = ",")` claims of which `r .llm("llama3.1:8b", "n_tp")` match. When a model does find a gold relationship it usually gets its sign right (`r .pct(min(LLM$table$polarity_agreement))` to `r .pct(max(LLM$table$polarity_agreement))` of true positives); most of the error is in which relationships, not in their direction. On one abstract llama3.1 generated until the 600 s limit twice; it is counted as a failure.
+
+The pre-declared score cannot tell a model that misses a relationship from one that finds it and names it in its own words, and most of gemma4's and llama3.1's labels fall outside the vocabulary. An analysis written after seeing gemma4's score, and before the other two were scored, separates the two — it is exploratory and reported as such (`data-raw/llm_benchmark_v2_explore.R`). Restricted to its in-vocabulary claims, gemma4 is about as precise as qwen3.6 (`r fmt(.llx("gemma4:latest", "0.7", "in_vocab_precision"), 2)` against `r fmt(.llx("qwen3.6:latest", "0.7", "in_vocab_precision"), 2)`). Mapping every label to its nearest vocabulary term by embedding similarity (nomic-embed-text, cosine ≥ 0.7, no mapping chosen by hand) raises gemma4's F1 to `r fmt(.llx("gemma4:latest", "0.7", "f1"), 2)` and llama3.1's to `r fmt(.llx("llama3.1:8b", "0.7", "f1"), 2)`, and raises qwen3.6's less, from `r fmt(.llm("qwen3.6:latest", "f1"), 2)` to `r fmt(.llx("qwen3.6:latest", "0.7", "f1"), 2)`; the ranking holds at thresholds of 0.6 and 0.8 and with the nearest term always taken. Reversed claims, effect named as cause, are under 1% of the gold for every model. Vocabulary discipline is thus part of what separates the models, but not all of it: even mapped generously, the smaller models recover a minority of the relationships an expert reads in the same abstracts.
+
+Two things this comparison does not measure. Latency is not comparable across models: the extractions ran over several days on a machine shared with other computations, and the median time per abstract of one model differed by about a third between two parts of its own run. And the draft from which the gold standard was built scores far higher against it (F1 `r fmt(LLM$draft_vs_gold$f1, 2)`) than any benchmarked model, but that figure measures how much the review changed the draft, not the drafting model's accuracy: the gold was made by editing it.
 
 ## Backdoor adjustment yields robust associations, and exposes confounding
 
