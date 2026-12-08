@@ -35,6 +35,16 @@ message(sprintf("[train] rebuilt dataset: %d patches x %d channels",
 out_dir <- "tools/pretrain/edaphos-cerrado-moco-nosoc"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
+# Resume from the last checkpoint if one exists, as the v2 script does, so a
+# reboot loses at most 1000 steps.
+ck_dir     <- file.path(out_dir, "checkpoints")
+resume_arg <- NULL
+if (file.exists(file.path(ck_dir, "state.rds"))) {
+  ck_state <- readRDS(file.path(ck_dir, "state.rds"))
+  message(sprintf("[train] resuming from step %d", ck_state$next_epoch - 1L))
+  resume_arg <- ck_dir
+}
+
 t0 <- Sys.time()
 fit <- foundation_moco_pretrain_tiles(
   dataset      = ds,
@@ -58,8 +68,9 @@ fit <- foundation_moco_pretrain_tiles(
   device           = "mps",
   seed             = 2026L,
   verbose          = TRUE,
-  checkpoint_dir   = file.path(out_dir, "checkpoints"),
-  checkpoint_every = 1000L
+  checkpoint_dir   = ck_dir,
+  checkpoint_every = 1000L,
+  resume           = resume_arg
 )
 dt <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
 message(sprintf("[train] done in %.1f min  (final InfoNCE = %.4f)",
