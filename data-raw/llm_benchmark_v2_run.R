@@ -62,6 +62,22 @@ extract_model <- function(model) {
                                        model = model, temperature = 0,
                                        timeout_sec = 600),
                     error = function(e) structure(data.frame(), error = conditionMessage(e)))
+    # A server that is down or cannot load the model says nothing about the
+    # model: stop, and cache nothing. A time-out may be the machine's load
+    # rather than the model: keep a record outside the cache and go on. The
+    # abstract stays missing, so scoring stops until it has been run again.
+    err <- attr(out, "error")
+    if (!is.null(err)) {
+      if (!grepl("Timeout was reached", err, fixed = TRUE))
+        stop(model, " ", r$abstract_id, ": ", err, call. = FALSE)
+      fd <- "data-raw/build/llm_v2_failed"
+      dir.create(fd, recursive = TRUE, showWarnings = FALSE)
+      saveRDS(list(error = err, time = Sys.time()),
+              file.path(fd, sprintf("%s_%s_timeout_%s.rds", basename(d),
+                                    r$abstract_id, format(Sys.time(), "%Y%m%dT%H%M%S"))))
+      message(sprintf("  %s %s: time-out, not cached", model, r$abstract_id))
+      next
+    }
     saveRDS(list(claims = as.data.frame(out),
                  raw = attr(out, "raw_response"),
                  error = attr(out, "error"),
