@@ -74,7 +74,7 @@ fit <- foundation_moco_pretrain_tiles(
   seed             = 2026L,
   verbose          = TRUE,
   checkpoint_dir   = ck_dir,
-  checkpoint_every = 10000L,        # checkpoint every 5 %
+  checkpoint_every = 1000L,         # saving does not change the training
   resume           = resume_arg
 )
 dt <- as.numeric(difftime(Sys.time(), t0, units = "secs"))

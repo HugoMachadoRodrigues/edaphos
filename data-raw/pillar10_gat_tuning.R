@@ -30,6 +30,14 @@ N_ENSEMBLE <- 10L
 N_WORKERS  <- as.integer(Sys.getenv("EDAPHOS_WORKERS", "4"))
 set.seed(20260726L)
 
+# Scores of finished configurations (gitignored). The key includes the model
+# code, so a change to it never reuses an old score.
+CACHE_DIR <- file.path("data-raw", "build", "gat_tuning")
+dir.create(CACHE_DIR, recursive = TRUE, showWarnings = FALSE)
+CODE_KEY <- digest::digest(lapply(c(Sys.glob("R/pillar10*.R"), Sys.glob("data-raw/build/records/*6pillar.rds"),
+                                    Sys.glob("data-raw/build/records/causal_cerrado_real.rds")),
+                                  digest::digest, file = TRUE))
+
 # ---------------------------------------------------------------------------
 # Data + outer folds (identical to the 6-pillar benchmark)
 # ---------------------------------------------------------------------------
@@ -130,14 +138,21 @@ for (of in sort(unique(outer_folds))) {
     # does not depend on the number of workers.
     sc <- unlist(parallel::mclapply(seq_len(nrow(grid)), function(g_i) {
       cfg <- grid[g_i, , drop = FALSE]
+      # Each finished configuration is kept on disk, so an interrupted run
+      # resumes; the key carries everything the score depends on here.
+      cf <- file.path(CACHE_DIR, sprintf("%s_fold%d_%s.rds", label, of,
+                                         digest::digest(list(cfg, N_ENSEMBLE, CODE_KEY))))
+      if (file.exists(cf)) return(readRDS(cf))
       v <- vapply(sort(unique(inner)), function(inf) {
         i_te <- tr_i[inner == inf]; i_tr <- tr_i[inner != inf]
         p <- tryCatch(fitter(prof[i_tr, ], prof[i_te, ], cfg, seed = of * 10L + inf),
                       error = function(e) rep(NA_real_, length(i_te)))
         nse(prof$soc[i_te], p, rep(mean(prof$soc[i_tr]), length(i_te)))
       }, numeric(1))
-      mean(v, na.rm = TRUE)
-    }, mc.cores = N_WORKERS))
+      out <- mean(v, na.rm = TRUE)
+      if (is.finite(out)) saveRDS(out, cf)
+      out
+    }, mc.cores = N_WORKERS, mc.preschedule = FALSE))
     best <- which.max(sc)
     message(sprintf("  %s: best inner NSE = %+.4f", label, sc[best]))
     list(cfg = grid[best, , drop = FALSE], inner_nse = sc[best], all = sc)
