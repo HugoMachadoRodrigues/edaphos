@@ -54,8 +54,7 @@ test_that("gnn_fit_ensemble(seed = NULL) is not silently seed 0", {
 })
 
 test_that("torch GAT honours weight_decay, residual and average_heads", {
-  skip_if_not_installed("torch")
-  skip_if_not(torch::torch_is_installed())
+  .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   sub <- .p10_sub(60L)
   g <- gnn_build_graph(sub, k = 5L, feature_cols = c("elev", "slope", "twi"))
   y <- as.numeric(scale(sub$elev))

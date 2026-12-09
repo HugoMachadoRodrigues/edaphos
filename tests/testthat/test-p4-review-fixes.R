@@ -1,8 +1,7 @@
 ## Regression tests for the Pillar 4 (foundation) review fixes.
 
 .p4_skip_torch <- function() {
-  skip_if_not_installed("torch")
-  skip_if_not(torch::torch_is_installed())
+  .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
 }
 
 .p4_bn_encoder <- function(C = 3L, D = 5L) {

@@ -34,8 +34,7 @@ test_that("EnKF reads a labelled (member, time, row, col) ensemble correctly", {
 })
 
 test_that("rollout keeps the time axis for one future step and the ensemble rejects batch > 1", {
-  skip_if_not_installed("torch")
-  skip_if_not(torch::torch_is_installed())
+  .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   set.seed(1)
   seq_arr <- array(rnorm(2 * 3 * 2 * 4 * 4), c(2, 3, 2, 4, 4))
   tgt     <- array(rnorm(2 * 3 * 4 * 4), c(2, 3, 4, 4))

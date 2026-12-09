@@ -45,8 +45,7 @@ test_that("Bayesian fit: a partial custom prior is completed from the default", 
 })
 
 test_that("piml_hierarchical_fit refuses missing values instead of training a NaN model", {
-  skip_if_not_installed("torch")
-  skip_if_not(torch::torch_is_installed())
+  .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   pedons <- data.frame(pedon = rep(c("A", "B"), each = 3),
                        depth = rep(c(5, 20, 50), 2),
                        soc = c(20, 12, 6, 18, NA, 5),

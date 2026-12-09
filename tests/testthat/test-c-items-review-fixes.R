@@ -82,8 +82,7 @@ test_that("piml_prior_literature puts sigma_scale in the units of the fit's fami
 })
 
 test_that("benchmark_fit_p10_gat passes its buffer to the inner residual-scale CV", {
-  skip_if_not_installed("torch")
-  skip_if_not(torch::torch_is_installed())
+  .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   seen <- NULL
   local_mocked_bindings(.p10_inner_sigma = function(..., buffer_km) {
     seen <<- buffer_km

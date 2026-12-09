@@ -96,7 +96,7 @@ c(rows = nrow(q), n_select = attr(q, "n_select"))          # 30 and 5
 # regional reference, and two candidates with the same operator
 # profile score identically however different their soils are.
 round(as.numeric(predict(ode, newdepths = zz)), 2)
-# 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites
+# 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites
 
 # Third: the denominator is a perturbation proxy, not a posterior,
 # and it barely reorders anything.  Read the two together.
