@@ -357,14 +357,12 @@ the majority. Models outside the benchmark have no calibrated weight:
 for them the function says so and votes by majority, unless you pass
 `weights`.
 
-## Next steps
+## Archived gold standard
 
-These are open items, named rather than numbered.
-
-- **Zenodo deposit of the v2 gold standard**: the deposit is built by
-  `data-raw/llm_gold_v2_zenodo.R` (gold standard, Turtle graph,
-  DataCite metadata and README; every abstract is CC BY or public
-  domain); the upload has not been made yet.
+The reviewed v2 gold standard is archived on Zenodo under CC BY 4.0:
+the 260 abstracts, the 350 claims, the claims as an RDF Turtle graph,
+and DataCite metadata, built by `data-raw/llm_gold_v2_zenodo.R`
+(DOI [10.5281/zenodo.25017084](https://doi.org/10.5281/zenodo.25017084)).
 
 ---
 

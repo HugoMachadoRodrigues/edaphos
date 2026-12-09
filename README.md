@@ -2321,7 +2321,7 @@ mistaken for a release:
 | Re-benchmark with a longer-trained MoCo v2 encoder (200 k steps): done, it scores worse than v1 | ✅ |
 | Expand the LLM gold standard from 72 synthetic to 300+ real claims (done: 350 claims over 169 of 260 abstracts, `cerrado_gold_standard_v2.jsonl`) | ✅ |
 | Weighted voting by default in `causal_llm_ingest_abstract_voted()`, calibrated on the benchmark (done: F1 0.394 against 0.174 for majority) | ✅ |
-| Zenodo deposit of the v2 gold standard (bundle built by `data-raw/llm_gold_v2_zenodo.R`; upload pending) | 🚧 |
+| Zenodo deposit of the v2 gold standard (done: [10.5281/zenodo.25017084](https://doi.org/10.5281/zenodo.25017084)) | ✅ |
 | CRAN submission of 2.0.0 (resubmitted 2026-12-09; passed the automatic pretests, in manual review) | 🚧 |
 | rOpenSci submission | 📝 |
 

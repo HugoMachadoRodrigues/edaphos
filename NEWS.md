@@ -10,6 +10,9 @@
   `inst/extdata/llm_vote_benchmark.rds`). Backends whose model was not
   benchmarked fall back to majority voting, with a message; pass
   `voting = "majority"` for the previous behaviour.
+* The reviewed v2 extraction gold standard is archived on Zenodo under
+  CC BY 4.0 (DOI 10.5281/zenodo.25017084), built by
+  `data-raw/llm_gold_v2_zenodo.R`.
 
 * `edaphos_map()` maps a fitted model over a `terra` raster of covariates,
   an `sf` set of points, or a data frame, and returns the prediction with
