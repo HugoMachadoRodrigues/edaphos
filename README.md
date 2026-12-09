@@ -266,7 +266,8 @@ equal, and a ranking that ignores that is comparing budgets. The P4
 encoder sees a stack whose first channel is SoilGrids' own estimate of
 topsoil carbon; on its own that layer has no skill for this label
 (`inst/extdata/p4_leakage_check.rds`), and a control encoder trained
-without it is in progress.
+without it scores no worse (NSE 0.202 against 0.182 for the published
+encoder, same folds; `inst/extdata/p4_encoder_variants.rds`).
 
 These folds carry a **68 km buffer**: training rows within that distance
 of any test row are discarded, which cost 88 training rows across the five
@@ -2171,6 +2172,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `buffer_effect.rds`                    |   ~2 KB | The same six-method harness on unbuffered folds, against the 68 km buffered run | manuscript                      |
 | `quantum_foundation_real_moco-v1.rds`  |   ~2 KB | Pillar 4 x Pillar 6 benchmark on the real 31-channel stack (1,095 profiles): quantum and RBF kernels on encoder PCs, against ranger | `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `pillar10_gat_tuning.rds`              |   ~2 KB | Nested CV of the tuned Pillar 10 GAT against a tuned QRF on the six-method folds | `edaphos-paper`, `pillar10-graph-attention`, manuscript |
+| `p4_encoder_variants.rds`              |   ~1 KB | Pillar 4 with the published encoder and with one trained without the SoilGrids carbon channel, same buffered folds | `edaphos-paper`, manuscript     |
 | `p4_leakage_check.rds`                 |   ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript                      |
 | `interval_width_vs_extrapolation.rds`  |   ~1 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
 | `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |

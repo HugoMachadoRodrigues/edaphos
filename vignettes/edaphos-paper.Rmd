@@ -232,8 +232,10 @@ achievable null (NSE `r fmt(max(B6$cv_aggregate$nse_mean),3)`), and its
 calibration (PICP `r fmt(B6$cv_aggregate$picp90_mean[1],3)`) is among the best.
 The random forest is a close second, and the foundation embeddings sit with
 them (rank `r .ca0 <- B6$cv_aggregate[order(B6$cv_aggregate$rmse_mean), ]; which(grepl("^P4", .ca0$method))`
-by RMSE), a position to read with the leakage the manuscript declares: their
-input stack includes SoilGrids' own estimate of topsoil carbon. Graph attention
+by RMSE). Their input stack includes SoilGrids' own estimate of topsoil
+carbon, but an encoder trained without that channel scores no worse
+(`inst/extdata/p4_encoder_variants.rds`), so the position does not come
+from the leak. Graph attention
 and the quantum kernel rank last, and
 `r .below <- sub(" .*", "", B6$cv_aggregate$method[B6$cv_aggregate$nse_mean < 0]); length(.below)`
 of the six (`r paste(.below, collapse = " and ")`) fall **below the achievable

@@ -648,7 +648,12 @@ foundation_build_cerrado_stack <- function(
                 phh2o = "phh2o", bdod = "bdod")
   for (nm in names(sg_vars)) {
     message(sprintf("    SoilGrids  %s ...", nm))
-    r <- tryCatch(
+    # geodata::soil_world() asks the server for the file's URL before it
+    # looks in `path`, so with the server down it fails even when the
+    # layer was downloaded long ago. Read the cached file directly.
+    sg_file <- file.path(cache_dir, "soil_world",
+                         sprintf("%s_0-5cm_mean_30s.tif", sg_vars[[nm]]))
+    r <- if (file.exists(sg_file)) terra::rast(sg_file) else tryCatch(
       geodata::soil_world(var = sg_vars[[nm]], depth = 5,
                            path = cache_dir),
       error = function(e) {
