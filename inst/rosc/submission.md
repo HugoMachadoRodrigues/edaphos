@@ -72,7 +72,7 @@ emerging methodology lines.
 
 <!-- BEGIN GENERATED QA -- edit tools/status/render-submission-qa.R, not this -->
 
-- **Unit tests**: 2 683 passing expectations across 750 `test_that` blocks in 114 test files, from a real run. Coverage spans every pillar's edge cases (NA inputs, degenerate matrices, reproducibility, device dispatch).
+- **Unit tests**: 2 689 passing expectations across 753 `test_that` blocks in 115 test files, from a real run. Coverage spans every pillar's edge cases (NA inputs, degenerate matrices, reproducibility, device dispatch).
 - **Examples**: every exported function has at least one `@examples`
   block (none is `\dontrun{}`; those that need Python, a live Ollama
   instance, an API key or a large download run in interactive sessions).
