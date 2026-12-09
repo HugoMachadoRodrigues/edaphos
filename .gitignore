@@ -81,3 +81,4 @@ tools/pretrain/zenodo-upload.zip
 # Three of these were committed by accident; they are build output, not source.
 src/*.gcda
 src/*.gcno
+tools/zenodo/

@@ -9,7 +9,7 @@ causal_llm_ingest_abstract_voted(
   abstract,
   source,
   backends,
-  voting = "majority",
+  voting = c("weighted", "majority", "intersection"),
   min_support = NULL,
   threshold = NULL,
   weights = NULL,
@@ -20,7 +20,10 @@ causal_llm_ingest_abstract_voted(
 \arguments{
 \item{kg, abstract, source}{See \code{\link[=causal_llm_ingest_abstract]{causal_llm_ingest_abstract()}}.}
 
-\item{backends, voting, min_support, threshold, weights, timeout_sec}{Forwarded to \code{\link[=causal_llm_vote]{causal_llm_vote()}}.}
+\item{backends, min_support, threshold, weights, timeout_sec}{Forwarded to \code{\link[=causal_llm_vote]{causal_llm_vote()}}.}
+
+\item{voting}{\code{"weighted"} (default), \code{"majority"} or
+\code{"intersection"}; see the section on the default.}
 
 \item{min_confidence}{Claims whose \code{mean_confidence} is below this
 threshold are dropped before insertion.}
@@ -43,6 +46,25 @@ the agreement. The tag contains no \code{" | "}, which is the separator
 \code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}} uses when it merges the sources of a
 duplicate edge.
 }
+\section{Default voting rule}{
+
+The default is \code{voting = "weighted"} with weights calibrated on the
+package's extraction benchmark: when \code{weights} is \code{NULL}, each
+backend's weight is its model's precision against the reviewed gold
+standard (\code{\link[=causal_llm_vote_weights]{causal_llm_vote_weights()}}), and \code{threshold} defaults to
+half their sum. On the 260-abstract benchmark this rule, with the
+weights cross-fitted so no abstract is scored by weights measured on
+it, reached F1 0.394 against 0.174 for a 2-of-3 majority (paired 95\\%
+bootstrap interval of the difference +0.159 to +0.282), and was
+indistinguishable from the best single model alone (+0.017, interval
+-0.009 to +0.042); \code{data-raw/llm_vote_benchmark.R} holds the
+pre-declared analysis and \code{inst/extdata/llm_vote_benchmark.rds} its
+result. When a backend's model is not in the benchmark, no
+calibrated weight exists for it: the call says so in a message and
+falls back to \code{"majority"}. Pass \code{weights} to weight backends
+yourself, or \code{voting = "majority"} for the previous default.
+}
+
 \examples{
 \dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY"))) withAutoprint(\{ # examplesIf}
 backends <- list(

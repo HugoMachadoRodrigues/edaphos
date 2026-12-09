@@ -309,7 +309,7 @@ edaphos::llm_annotation_to_zenodo(
   authors       = data.frame(
     family_name = "Rodrigues", given_name = "Hugo",
     orcid       = "0000-0002-8070-8126",
-    affiliation = "Your institution"
+    affiliation = "University of Florida"
   ),
   keywords      = c("Cerrado", "pedometrics", "soil organic carbon",
                      "knowledge graph", "causal inference"),
@@ -331,16 +331,40 @@ Upload by hand at <https://zenodo.org/deposit/new>, paste the fields of
 `metadata.json` into the form, publish, and record the minted DOI in
 your paper's `CITATION.cff`.
 
+## Voting across models
+
+`causal_llm_ingest_abstract_voted()` runs several backends on the same
+abstract and keeps the claims their votes support. Its default rule
+weights each backend by its model's precision against this gold
+standard (`causal_llm_vote_weights()`), and keeps a claim when the
+weighted confidence reaches half the summed weights. The choice was
+scored before it was made the default (`data-raw/llm_vote_benchmark.R`,
+with the weights cross-fitted over five folds of abstracts):
+
+```{r vote-bench, echo = FALSE, eval = TRUE}
+vb <- readRDS(system.file("extdata", "llm_vote_benchmark.rds",
+                          package = "edaphos"))
+knitr::kable(vb$table[, c("rule", "n_pred", "n_tp", "precision",
+                          "recall", "f1", "f1_lo", "f1_hi")],
+             digits = 3, row.names = FALSE)
+```
+
+A majority of two out of three keeps few claims, because the least
+precise model seldom agrees with the others, so recall collapses. The
+weighted vote keeps most of what the best model finds and drops some of
+its false claims; its F1 is level with that model alone and well above
+the majority. Models outside the benchmark have no calibrated weight:
+for them the function says so and votes by majority, unless you pass
+`weights`.
+
 ## Next steps
 
 These are open items, named rather than numbered.
 
-- **Zenodo deposit of the v2 gold standard**: the fetch → pre-annotate
-  → review chain has been run (see *Status* above); depositing the
-  result with a DOI has not.
-- **Weighted voting by default**: make weighted voting (Gemma + Claude)
-  the default of `causal_llm_ingest_abstract_voted()`, calibrated by
-  the backend-vs-gold κ derived from the benchmark.
+- **Zenodo deposit of the v2 gold standard**: the deposit is built by
+  `data-raw/llm_gold_v2_zenodo.R` (gold standard, Turtle graph,
+  DataCite metadata and README; every abstract is CC BY or public
+  domain); the upload has not been made yet.
 
 ---
 

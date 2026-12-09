@@ -2,6 +2,15 @@
 
 ## New features
 
+* `causal_llm_ingest_abstract_voted()` now votes by weighted confidence by
+  default, with each backend weighted by its model's precision on the
+  extraction benchmark (`causal_llm_vote_weights()`, new). On the 260
+  benchmark abstracts this rule reached F1 0.394 against 0.174 for the
+  previous default, a 2-of-3 majority (`data-raw/llm_vote_benchmark.R`,
+  `inst/extdata/llm_vote_benchmark.rds`). Backends whose model was not
+  benchmarked fall back to majority voting, with a message; pass
+  `voting = "majority"` for the previous behaviour.
+
 * `edaphos_map()` maps a fitted model over a `terra` raster of covariates,
   an `sf` set of points, or a data frame, and returns the prediction with
   its uncertainty (`mean`, `sd` and quantile layers) in the same form as

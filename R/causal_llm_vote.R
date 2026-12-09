@@ -287,8 +287,27 @@ causal_llm_vote <- function(abstract,
 #' [causal_kg_add_edge()] uses when it merges the sources of a
 #' duplicate edge.
 #'
+#' @section Default voting rule:
+#' The default is `voting = "weighted"` with weights calibrated on the
+#' package's extraction benchmark: when `weights` is `NULL`, each
+#' backend's weight is its model's precision against the reviewed gold
+#' standard ([causal_llm_vote_weights()]), and `threshold` defaults to
+#' half their sum. On the 260-abstract benchmark this rule, with the
+#' weights cross-fitted so no abstract is scored by weights measured on
+#' it, reached F1 0.394 against 0.174 for a 2-of-3 majority (paired 95\%
+#' bootstrap interval of the difference +0.159 to +0.282), and was
+#' indistinguishable from the best single model alone (+0.017, interval
+#' -0.009 to +0.042); `data-raw/llm_vote_benchmark.R` holds the
+#' pre-declared analysis and `inst/extdata/llm_vote_benchmark.rds` its
+#' result. When a backend's model is not in the benchmark, no
+#' calibrated weight exists for it: the call says so in a message and
+#' falls back to `"majority"`. Pass `weights` to weight backends
+#' yourself, or `voting = "majority"` for the previous default.
+#'
 #' @param kg,abstract,source See [causal_llm_ingest_abstract()].
-#' @param backends,voting,min_support,threshold,weights,timeout_sec
+#' @param voting `"weighted"` (default), `"majority"` or
+#'   `"intersection"`; see the section on the default.
+#' @param backends,min_support,threshold,weights,timeout_sec
 #'   Forwarded to [causal_llm_vote()].
 #' @param min_confidence Claims whose `mean_confidence` is below this
 #'   threshold are dropped before insertion.
@@ -315,7 +334,8 @@ causal_llm_ingest_abstract_voted <- function(kg,
                                                abstract,
                                                source,
                                                backends,
-                                               voting      = "majority",
+                                               voting      = c("weighted", "majority",
+                                                               "intersection"),
                                                min_support = NULL,
                                                threshold   = NULL,
                                                weights     = NULL,
@@ -324,6 +344,24 @@ causal_llm_ingest_abstract_voted <- function(kg,
   stopifnot(inherits(kg, "edaphos_causal_kg"),
             is.character(abstract), length(abstract) == 1L,
             is.character(source),   length(source)   == 1L)
+  voting <- match.arg(voting)
+  if (voting == "weighted" && is.null(weights)) {
+    models <- vapply(backends, function(b)
+      if (is.list(b)) as.character(b$model %||% NA_character_) else NA_character_,
+      character(1L))
+    weights <- tryCatch(causal_llm_vote_weights(models),
+                        error = function(e) NULL)
+    if (is.null(weights)) {
+      message("No calibrated weight for every backend's model (the ",
+              "benchmark covers ",
+              paste(rownames(.llm_vote_benchmark_table()), collapse = ", "),
+              "); voting by majority instead. Pass `weights` to weight ",
+              "the backends yourself.")
+      voting <- "majority"
+    } else {
+      weights <- unname(weights)
+    }
+  }
   cons <- causal_llm_vote(abstract = abstract, backends = backends,
                            voting = voting, min_support = min_support,
                            threshold = threshold, weights = weights,
@@ -348,4 +386,49 @@ causal_llm_ingest_abstract_voted <- function(kg,
   attr(kg, "voted_claims") <- cons   # kept for backward compatibility
   attr(kg, "per_backend")  <- per_backend
   kg
+}
+
+# ---- calibrated weights ----------------------------------------------------
+
+.llm_vote_benchmark_table <- function() {
+  f <- system.file("extdata", "llm_benchmark_v2.rds", package = "edaphos")
+  if (!nzchar(f)) stop("The extraction benchmark bundle is not installed.",
+                       call. = FALSE)
+  tab <- readRDS(f)$table
+  stats::setNames(data.frame(precision = tab$precision,
+                             row.names = tab$model), "precision")
+}
+
+#' Calibrated voting weights from the extraction benchmark
+#'
+#' Returns, for each model, its precision against the reviewed
+#' 350-claim gold standard of the package's extraction benchmark
+#' (`inst/extdata/llm_benchmark_v2.rds`, built by
+#' `data-raw/llm_benchmark_v2_run.R`). These are the weights
+#' [causal_llm_ingest_abstract_voted()] uses by default. A model that
+#' was not benchmarked has no calibrated weight, and the function
+#' refuses it rather than guess one.
+#'
+#' @param models Character vector of model names as passed to Ollama
+#'   (for example `"qwen3.6:latest"`). `NULL` returns every benchmarked
+#'   model.
+#' @return A named numeric vector of weights, in the order of `models`.
+#' @seealso [causal_llm_ingest_abstract_voted()], [causal_llm_vote()].
+#' @examples
+#' causal_llm_vote_weights()
+#' causal_llm_vote_weights(c("qwen3.6:latest", "gemma4:latest"))
+#' @export
+causal_llm_vote_weights <- function(models = NULL) {
+  tab <- .llm_vote_benchmark_table()
+  if (is.null(models)) models <- rownames(tab)
+  stopifnot(is.character(models), length(models) >= 1L)
+  miss <- setdiff(models, rownames(tab))
+  if (length(miss) || anyNA(models)) {
+    stop("No calibrated weight for: ",
+         paste(unique(c(miss[!is.na(miss)], if (anyNA(models)) "<model not given>")),
+               collapse = ", "),
+         ". The benchmark covers ", paste(rownames(tab), collapse = ", "), ".",
+         call. = FALSE)
+  }
+  stats::setNames(tab[models, "precision"], models)
 }

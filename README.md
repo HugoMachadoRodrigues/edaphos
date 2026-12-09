@@ -863,6 +863,18 @@ the v2 gold standard, built by `data-raw/llm_benchmark_v2_run.R` and
 shipped as `inst/extdata/llm_benchmark_v2.rds`. It compares local
 models, not vendors.
 
+Voting across those three models was scored on the same gold standard
+(`data-raw/llm_vote_benchmark.R`, pre-declared, shipped as
+`inst/extdata/llm_vote_benchmark.rds`). A plain 2-of-3 majority throws
+most true claims away (F1 0.174), because the weakest model rarely
+agrees with the others. Weighting each vote by the model's measured
+precision, with the weights cross-fitted so no abstract is scored by
+weights measured on it, reaches F1 0.394, ahead of the majority by
+0.220 (paired 95% interval 0.159 to 0.282) and level with the best model
+alone (+0.017, interval −0.009 to +0.042). That weighted rule is now
+the default of `causal_llm_ingest_abstract_voted()`;
+`causal_llm_vote_weights()` returns the calibrated weights.
+
 What the simulated bundle legitimately demonstrates is that the
 harness works end to end: scoring against the gold standard, pairwise
 agreement, cost and latency accounting, and the voting rules all run
@@ -2194,6 +2206,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `cerrado_gold_v2_review_audit.csv`     | ~285 KB | One row per review decision (484): original and final claim, status and note | `llm-annotation-workflow`, manuscript |
 | `cerrado_gold_standard_v2.jsonl`       | ~661 KB | Gold standard v2 exported from the review: 350 claims over 169 of the 260 abstracts | `llm-annotation-workflow`       |
 | `llm_benchmark_v2.rds`                 |   ~1 KB | Pre-declared extraction benchmark of three local Ollama models against gold v2 | `llm-annotation-workflow`, manuscript |
+| `llm_vote_benchmark.rds`               |   ~1 KB | Pre-declared voting benchmark over the same three models (majority, intersection, weighted) | `llm-annotation-workflow`, `causal_llm_vote_weights()` |
 | `llm_benchmark_v2_explore.rds`         |   ~1 KB | Exploratory (not pre-declared) embedding-matched rescoring and recall decomposition of the same extractions | manuscript                      |
 
 Entries written `articles/…` are **not vignettes**. They are web-only
@@ -2307,7 +2320,9 @@ mistaken for a release:
 |:-----|:------:|
 | Re-benchmark with a longer-trained MoCo v2 encoder (200 k steps): done, it scores worse than v1 | ✅ |
 | Expand the LLM gold standard from 72 synthetic to 300+ real claims (done: 350 claims over 169 of 260 abstracts, `cerrado_gold_standard_v2.jsonl`) | ✅ |
-| CRAN submission of 2.0.0 (submitted 2026-11-09, in manual review) | 🚧 |
+| Weighted voting by default in `causal_llm_ingest_abstract_voted()`, calibrated on the benchmark (done: F1 0.394 against 0.174 for majority) | ✅ |
+| Zenodo deposit of the v2 gold standard (bundle built by `data-raw/llm_gold_v2_zenodo.R`; upload pending) | 🚧 |
+| CRAN submission of 2.0.0 (resubmitted 2026-12-09; passed the automatic pretests, in manual review) | 🚧 |
 | rOpenSci submission | 📝 |
 
 ---

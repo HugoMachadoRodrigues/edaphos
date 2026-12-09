@@ -246,3 +246,65 @@ test_that("labels that differ only in spacing count as the same edge", {
   expect_true(any(cons$cause == "soil_organic_carbon" &
                   cons$effect == "erosion" & cons$n_backends == 2L))
 })
+
+# ---- calibrated weighted voting (the default of the voted ingest) ----------
+
+.bench_backends <- function() list(
+  list(backend = "ollama", model = "gemma4:latest",  id = "g"),
+  list(backend = "ollama", model = "llama3.1:8b",    id = "l"),
+  list(backend = "ollama", model = "qwen3.6:latest", id = "q"))
+
+.bench_extract <- function(answers) function(text, backend, model = NULL, ...)
+  .mock_claims(answers[[model]], backend = backend, model = model)
+
+test_that("calibrated weights are the benchmark's precisions", {
+  tab <- readRDS(system.file("extdata", "llm_benchmark_v2.rds",
+                             package = "edaphos"))$table
+  w <- causal_llm_vote_weights()
+  expect_equal(unname(w), tab$precision)
+  expect_named(w, tab$model)
+  expect_equal(names(causal_llm_vote_weights(c("qwen3.6:latest", "gemma4:latest"))),
+               c("qwen3.6:latest", "gemma4:latest"))
+  expect_error(causal_llm_vote_weights("gpt-4o-mini"), "No calibrated weight")
+})
+
+test_that("the voted ingest defaults to the calibrated weighted vote", {
+  one <- function(cause, conf) data.frame(cause = cause, effect = "soc",
+    evidence = NA_character_, confidence = conf, stringsAsFactors = FALSE)
+  # qwen alone (the most precise model) asserts slope -> soc at 0.9;
+  # gemma and llama together assert ndvi -> soc. A majority keeps ndvi and
+  # drops slope; the calibrated weights do the opposite.
+  answers <- list(
+    "gemma4:latest"  = one("ndvi",  0.9),
+    "llama3.1:8b"    = one("ndvi",  0.9),
+    "qwen3.6:latest" = one("slope", 0.9))
+  testthat::local_mocked_bindings(causal_llm_extract = .bench_extract(answers))
+  kg <- causal_llm_ingest_abstract_voted(causal_kg_new(), abstract = "foo",
+          source = "S", backends = .bench_backends())
+  e <- causal_kg_edges(kg)
+  expect_equal(e$cause, "slope")
+  expect_match(e$source, "vote\\(weighted,n=1\\)")
+  kg_m <- causal_llm_ingest_abstract_voted(causal_kg_new(), abstract = "foo",
+            source = "S", backends = .bench_backends(), voting = "majority")
+  expect_equal(causal_kg_edges(kg_m)$cause, "ndvi")
+})
+
+test_that("uncalibrated models fall back to majority, with a message", {
+  testthat::local_mocked_bindings(
+    causal_llm_extract = .mock_extract_factory(.three_way_answers))
+  expect_message(
+    kg <- causal_llm_ingest_abstract_voted(causal_kg_new(), abstract = "foo",
+            source = "S", backends = .make_backends()),
+    "voting by majority instead")
+  expect_match(causal_kg_edges(kg)$source, "vote\\(majority,n=3\\)")
+})
+
+test_that("the shipped vote benchmark supports the default it justifies", {
+  b <- readRDS(system.file("extdata", "llm_vote_benchmark.rds",
+                           package = "edaphos"))
+  d <- b$paired_f1
+  expect_true(b$adopted)
+  expect_gt(d$lo[d$comparison == "weighted_precision - majority"], 0)
+  expect_equal(round(b$table$f1[b$table$rule == "weighted_precision"], 3), 0.394)
+  expect_equal(round(b$table$f1[b$table$rule == "majority"], 3), 0.174)
+})

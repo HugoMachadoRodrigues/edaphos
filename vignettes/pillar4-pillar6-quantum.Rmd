@@ -284,9 +284,13 @@ and "v2.0.0" collides with the package's 2.0.0 release.
   (`quantum_foundation_real_moco-v1.rds`, section above). Every pooled
   $R^2$ was negative there too, so the limitation does not lie only in
   the synthetic stack.
-- **After that**: a paper, "Quantum kernels over foundation-model
-  embeddings for Digital Soil Mapping", only if the results confirm a
-  gain.
+- **Dropped**: a separate paper, "Quantum kernels over foundation-model
+  embeddings for Digital Soil Mapping", was conditional on a gain. There
+  was none: on the real stack the mean cross-validated R² of every
+  method is negative, the quantum kernel's included, over the v1
+  embeddings and the 200 k-step v2 embeddings alike, so no method beats
+  predicting the mean. The result is reported here and in the package
+  paper, not in a paper of its own.
 
 ---
 
