@@ -107,7 +107,7 @@ md <- sub("^- \\*\\*Version\\*\\*: .*$",
 b <- grep("^<!-- BEGIN GENERATED QA", md)
 e <- grep("^<!-- END GENERATED QA", md)
 if (length(b) == 1L && length(e) == 1L && e > b) {
-  md <- c(md[seq_len(b - 1L)], block, md[(e + 1L):length(md)])
+  md <- c(md[seq_len(b - 1L)], block, md[seq.int(e + 1L, length.out = length(md) - e)])
 } else {
   # First run: replace the hand-written self-report section wholesale.
   start <- grep("^## Quality-assurance self-report\\s*$", md)

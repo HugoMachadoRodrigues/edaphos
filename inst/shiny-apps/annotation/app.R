@@ -1,10 +1,15 @@
-## edaphos gold-standard annotation reviewer (v1.8.2)
+## edaphos gold-standard annotation reviewer
 ##
 ## Launched via `edaphos::llm_annotation_launch()`, which sets these
 ## options before calling `shiny::runApp()`:
 ##   - edaphos.annotation.draft     path to draft JSONL (read)
 ##   - edaphos.annotation.output    path to reviewed JSONL (write)
 ##   - edaphos.annotation.keyboard  logical, enable shortcuts
+##
+## Every claim also records the annotator's certainty in the decision
+## (low / medium / high) and, on save, the character span of its evidence
+## in the abstract (llm_evidence_span()); a non-verbatim evidence is
+## flagged.
 ##
 ## v1.8.2 adds: dark mode toggle, DAG preview tab, Zenodo bundle tab.
 
@@ -22,6 +27,7 @@ suppressPackageStartupMessages({
 .draft_path    <- getOption("edaphos.annotation.draft")
 .output_path   <- getOption("edaphos.annotation.output")
 .keyboard_on   <- getOption("edaphos.annotation.keyboard", TRUE)
+CERTAINTY      <- c("", "low", "medium", "high")
 
 if (is.null(.draft_path) || !file.exists(.draft_path)) {
   stop("No draft JSONL configured. Call edaphos::llm_annotation_launch().",
@@ -47,17 +53,14 @@ read_records <- function(path) {
 write_records <- function(records, path) {
   con <- file(path, "w"); on.exit(close(con))
   for (r in records) writeLines(
-    jsonlite::toJSON(r, dataframe = "rows",
+    jsonlite::toJSON(r, dataframe = "rows", na = "null",
                       auto_unbox = TRUE, null = "null"), con)
 }
 
 # Coerce claims into a consistent data frame
 coerce_claims <- function(cl) {
   if (is.null(cl) || length(cl) == 0L) {
-    return(data.frame(cause = character(), effect = character(),
-                       polarity = character(), confidence = numeric(),
-                       rationale = character(), status = character(),
-                       stringsAsFactors = FALSE))
+    return(empty_claims())
   }
   if (is.data.frame(cl)) {
     df <- cl
@@ -65,17 +68,37 @@ coerce_claims <- function(cl) {
     df <- do.call(rbind, lapply(cl, as.data.frame,
                                   stringsAsFactors = FALSE))
   } else {
-    return(data.frame(cause = character(), effect = character(),
-                       polarity = character(), confidence = numeric(),
-                       rationale = character(), status = character(),
-                       stringsAsFactors = FALSE))
+    return(empty_claims())
   }
-  for (col in c("cause", "effect", "polarity", "rationale", "status"))
+  for (col in c("cause", "effect", "polarity", "rationale", "status",
+                "certainty"))
     if (!col %in% names(df)) df[[col]] <- NA_character_
   if (!"confidence" %in% names(df)) df$confidence <- 0.7
+  for (col in c("evidence_start", "evidence_end"))
+    if (!col %in% names(df)) df[[col]] <- NA_integer_
   df$status[is.na(df$status) | df$status == ""] <- "draft"
-  df[, c("cause", "effect", "polarity", "confidence",
-          "rationale", "status")]
+  df$certainty[is.na(df$certainty)] <- ""
+  df[, CLAIM_COLS]
+}
+
+CLAIM_COLS <- c("cause", "effect", "polarity", "confidence", "rationale",
+                "status", "certainty", "evidence_start", "evidence_end")
+empty_claims <- function() data.frame(
+  cause = character(), effect = character(), polarity = character(),
+  confidence = numeric(), rationale = character(), status = character(),
+  certainty = character(), evidence_start = integer(),
+  evidence_end = integer(), stringsAsFactors = FALSE)
+
+# Problems that stop "Save & Next": a kept claim without cause or effect.
+blocking_problems <- function(cl) {
+  if (!nrow(cl)) return(character())
+  kept <- !(cl$status %in% c("rejected", "draft"))
+  msg <- character()
+  bad <- which(kept & (!nzchar(cl$cause %||% "") | !nzchar(cl$effect %||% "") |
+                       is.na(cl$cause) | is.na(cl$effect)))
+  if (length(bad)) msg <- c(msg, sprintf("Claim %s: choose a cause and an effect.",
+                                          paste(bad, collapse = ", ")))
+  msg
 }
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
@@ -114,7 +137,7 @@ css_rules <- "
 
 ui <- bslib::page_navbar(
   id    = "nav",
-  title = "edaphos · gold-standard annotation (v1.8.2)",
+  title = "edaphos · gold-standard annotation",
   theme = bslib::bs_theme(version = 5, bootswatch = "flatly"),
   header = tagList(
     shinyjs::useShinyjs(),
@@ -295,8 +318,7 @@ server <- function(input, output, session) {
     first_draft <- integer(0)
     for (i in seq_along(rv$records)) {
       cl <- coerce_claims(rv$records[[i]]$claims)
-      if (any(cl$status == "draft"))
-        first_draft <- c(first_draft, i)
+      if (any(cl$status == "draft")) first_draft <- c(first_draft, i)
     }
     rv$idx <- if (length(first_draft) > 0L) first_draft[1] else 1L
     rv$current_claims <- coerce_claims(rv$records[[rv$idx]]$claims)
@@ -360,14 +382,14 @@ server <- function(input, output, session) {
           column(3, selectInput(
             paste0("cause_", i),
             label = NULL,
-            choices = sort(unique(c(VOCAB, cl$cause[i]))),
+            choices = c("", sort(unique(c(VOCAB, cl$cause[i])))),
             selected = cl$cause[i],
             width = "100%"
           )),
-          column(3, selectInput(
+          column(2, selectInput(
             paste0("effect_", i),
             label = NULL,
-            choices = sort(unique(c(VOCAB, cl$effect[i]))),
+            choices = c("", sort(unique(c(VOCAB, cl$effect[i])))),
             selected = cl$effect[i],
             width = "100%"
           )),
@@ -385,6 +407,14 @@ server <- function(input, output, session) {
             value = as.numeric(cl$confidence[i] %||% 0.7),
             width = "100%"
           )),
+          column(1, selectInput(
+            paste0("certainty_", i),
+            label = NULL,
+            choices = stats::setNames(CERTAINTY,
+                                      c("certainty?", CERTAINTY[-1])),
+            selected = cl$certainty[i] %||% "",
+            width = "100%"
+          )),
           column(2, div(class = "claim-buttons",
             actionButton(paste0("btn_accept_", i),
                           label = "✓", class = "btn-success btn-sm"),
@@ -397,10 +427,11 @@ server <- function(input, output, session) {
           column(10, textInput(
             paste0("rationale_", i), label = NULL,
             value = cl$rationale[i] %||% "",
-            placeholder = "Short rationale / quote from the abstract",
+            placeholder = "Evidence: paste the sentence of the abstract that asserts the claim, verbatim",
             width = "100%"
           )),
-          column(1, span(class = "meta-line", cl$status[i]))
+          column(1, span(class = "meta-line", cl$status[i],
+                         if (!is.na(cl$evidence_start[i])) " · span ✓"))
         )
       )
     }))
@@ -416,6 +447,7 @@ server <- function(input, output, session) {
       cl$polarity[i]   <- input[[paste0("polarity_", i)]]   %||% cl$polarity[i]
       cl$confidence[i] <- as.numeric(input[[paste0("confidence_", i)]] %||% cl$confidence[i])
       cl$rationale[i]  <- input[[paste0("rationale_", i)]]  %||% cl$rationale[i]
+      cl$certainty[i]  <- input[[paste0("certainty_", i)]]  %||% cl$certainty[i]
     }
     cl
   }
@@ -441,20 +473,44 @@ server <- function(input, output, session) {
   observeEvent(input$btn_add, {
     rv$current_claims <- harvest_current()
     rv$current_claims <- rbind(rv$current_claims, data.frame(
-      cause = VOCAB[1], effect = VOCAB[2], polarity = "+",
-      confidence = 0.75, rationale = "",
-      status = "added", stringsAsFactors = FALSE
+      cause = "", effect = "", polarity = "+",
+      confidence = 0.6, rationale = "",
+      status = "added", certainty = "", evidence_start = NA_integer_,
+      evidence_end = NA_integer_, stringsAsFactors = FALSE
     ))
   })
 
-  save_current_to_records <- function() {
+  save_current_to_records <- function(mark_done = FALSE) {
     cl <- harvest_current()
+    if (nrow(cl)) {
+      sp <- edaphos::llm_evidence_span(as.character(cl$rationale),
+              rv$records[[rv$idx]]$abstract_text %||% "")
+      cl$evidence_start <- sp$start
+      cl$evidence_end   <- sp$end
+      kept <- !(cl$status %in% c("rejected", "draft"))
+      nv <- which(kept & is.na(sp$start))
+      if (length(nv)) showNotification(sprintf(
+        "Claim %s: the evidence is not a verbatim passage of the abstract.",
+        paste(nv, collapse = ", ")), duration = 6, type = "warning")
+    }
+    rv$current_claims <- cl
     rv$records[[rv$idx]]$claims <- cl
+    if (mark_done) {
+      rv$records[[rv$idx]]$annotated    <- TRUE
+      rv$records[[rv$idx]]$annotated_at <-
+        format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    }
     write_records(rv$records, .output_path)
   }
 
   observeEvent(input$btn_save_next, {
-    save_current_to_records()
+    probs <- blocking_problems(harvest_current())
+    if (length(probs)) {
+      showNotification(paste(probs, collapse = " "), duration = 6,
+                       type = "error")
+      return()
+    }
+    save_current_to_records(mark_done = TRUE)
     rv$idx <- min(rv$idx + 1L, length(rv$records))
     showNotification("Saved ✓", duration = 1.5, type = "message")
   })

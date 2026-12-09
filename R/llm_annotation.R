@@ -986,6 +986,10 @@ llm_annotation_to_zenodo <- function(reviewed_path,
 #'   in place.
 #' @param keyboard_shortcuts Logical; enable keyboard bindings.
 #' @param port Optional integer port for the Shiny app.
+#' @details Each claim records the reviewer's certainty in the decision
+#'   (`"low"`, `"medium"` or `"high"`) and, on save, the character span of
+#'   its evidence in the abstract ([llm_evidence_span()]); an evidence that
+#'   is not a verbatim passage is flagged.
 #' @return Called for its side-effect (launches app); invisibly
 #'   returns the path of the reviewed JSONL.
 #' @export

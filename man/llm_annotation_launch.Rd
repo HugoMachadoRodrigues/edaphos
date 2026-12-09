@@ -39,6 +39,11 @@ they left off.
 \code{a} -- accept all and next | \code{r} -- reject all | \code{n} -- next abstract
 (save) | \code{p} -- previous | \code{+} -- add claim | \verb{1..9} -- toggle
 accept on claim \emph{n}.
+
+Each claim records the reviewer's certainty in the decision
+(\code{"low"}, \code{"medium"} or \code{"high"}) and, on save, the character span of
+its evidence in the abstract (\code{\link[=llm_evidence_span]{llm_evidence_span()}}); an evidence that
+is not a verbatim passage is flagged.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

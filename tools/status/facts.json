@@ -1,7 +1,7 @@
 {
   "schema": "edaphos-status-facts/1",
   "environment": {
-    "measured_at_utc": "2026-12-09T14:42:10Z",
+    "measured_at_utc": "2026-12-09T16:22:44Z",
     "r_version": "4.6.2",
     "r_nickname": "Diversified Portfolio",
     "platform": "aarch64-apple-darwin23",
@@ -9,17 +9,17 @@
     "os_release": "27.2.0"
   },
   "git": {
-    "head_sha": "b777edc175d4f541a7510d8887ac363a48189965",
-    "head_sha_short": "b777edc",
-    "branch": "Hugo/cran-resubmit-3",
+    "head_sha": "28d93b60a8cd90336d5e5ff9c8d28becaf888a52",
+    "head_sha_short": "28d93b6",
+    "branch": "Hugo/paper-full-scope",
     "remote_url": "https://github.com/HugoMachadoRodrigues/edaphos.git",
-    "commit_count": 266,
+    "commit_count": 314,
     "first_commit": "2026-04-20T23:44:43-04:00",
     "first_subject": "Initial release of edaphos 0.1.0",
-    "last_commit": "2026-12-08T16:03:16-05:00",
-    "last_subject": "status: measure the corrected tarball and re-render the reports",
-    "span_days": 231.721215277778,
-    "active_days": 33,
+    "last_commit": "2026-12-09T10:55:14-05:00",
+    "last_subject": "docs: the v2 gold standard is archived on Zenodo (10.5281/zenodo.25017084)",
+    "span_days": 232.507303240741,
+    "active_days": 36,
     "commits_per_day": {
       "2026-04-20": 1,
       "2026-04-21": 10,
@@ -52,16 +52,19 @@
       "2026-11-06": 5,
       "2026-11-07": 4,
       "2026-11-08": 10,
+      "2026-11-09": 4,
+      "2026-11-11": 19,
       "2026-12-01": 3,
-      "2026-12-08": 1
+      "2026-12-08": 15,
+      "2026-12-09": 11
     },
-    "days_since_last": 0.735360469525611,
+    "days_since_last": 0.0191048768742217,
     "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "v1.4.0", "v1.5.0", "v1.6.0", "v2.0.0"],
     "tag_count": 18,
     "worktree_clean": false,
     "ahead_behind_origin_main": "0\t59",
     "remote_tag_count": 18,
-    "commits_since_last_tag": 21,
+    "commits_since_last_tag": 69,
     "last_tag": "v2.0.0"
   },
   "description": {
@@ -78,25 +81,25 @@
     "lazydata": "true"
   },
   "news": {
-    "section_count": 1,
-    "newest_version": "2.0.0",
+    "section_count": 2,
+    "newest_version": "(development",
     "oldest_version": "2.0.0",
-    "versions": "2.0.0",
-    "headings": "2.0.0"
+    "versions": ["(development", "2.0.0"],
+    "headings": ["(development version)", "2.0.0"]
   },
   "versioning": {
-    "news_versions_without_tag": [],
-    "n_news_without_tag": 0,
+    "news_versions_without_tag": "(development",
+    "n_news_without_tag": 1,
     "news_versions_stale_tag": "2.0.0",
     "n_news_stale_tag": 1,
     "tags_without_news": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.3.1", "1.4.0", "1.5.0", "1.6.0"],
     "description_version": "2.0.0",
-    "newest_news_version": "2.0.0",
-    "description_matches_news": true,
+    "newest_news_version": "(development",
+    "description_matches_news": false,
     "description_has_tag": true,
     "claims": {
       "DESCRIPTION": "2.0.0",
-      "NEWS.md": "2.0.0",
+      "NEWS.md": "(development",
       "README.md": [],
       "CITATION.cff": "2.0.0",
       "zenodo.json_has_version": true
@@ -104,76 +107,76 @@
     "readme_install_refs": []
   },
   "code": {
-    "r_file_count": 75,
-    "r_loc": 31629,
+    "r_file_count": 77,
+    "r_loc": 33523,
     "src_file_count": 3,
     "src_loc": 434,
     "largest_r_files": [
       {
         "file": "piml_bayesian.R",
-        "lines": 1155
+        "lines": 1217
       },
       {
         "file": "foundation_moco.R",
-        "lines": 1108
+        "lines": 1135
       },
       {
         "file": "pillar10_graph_nn.R",
-        "lines": 1057
-      },
-      {
-        "file": "pillar7_bayesian_hierarchical.R",
-        "lines": 971
+        "lines": 1088
       },
       {
         "file": "llm_annotation.R",
-        "lines": 941
+        "lines": 1060
+      },
+      {
+        "file": "pillar7_bayesian_hierarchical.R",
+        "lines": 1044
       },
       {
         "file": "pillar8_neural_operators.R",
-        "lines": 884
+        "lines": 954
       },
       {
         "file": "causal_ontology.R",
-        "lines": 857
+        "lines": 864
       },
       {
         "file": "causal_iv.R",
-        "lines": 838
+        "lines": 851
+      },
+      {
+        "file": "uncertainty.R",
+        "lines": 799
       },
       {
         "file": "quantum_vqe.R",
         "lines": 790
-      },
-      {
-        "file": "foundation_embed_coords.R",
-        "lines": 759
       }
     ],
-    "n_exports": 177,
-    "exports": ["active_learning_posterior", "al_fit", "al_history", "al_initial_design", "al_loop", "al_physics_gate_piml", "al_physics_gate_piml_hierarchical", "al_query", "al_query_batchbald", "al_query_bhs", "al_query_causal", "al_query_diffusion", "al_query_neural_operator", "al_query_temporal", "al_update", "as_edaphos_posterior", "benchmark_fit_p10_gat", "benchmark_fit_p1_causal", "benchmark_fit_p6_quantum", "bhs_fit", "causal_4d_plot", "causal_adjustment_set", "causal_augment_dag", "causal_augment_diff", "causal_cerrado_dag", "causal_cerrado_real_dag", "causal_clorpt_dag", "causal_corpus_deduplicate", "causal_corpus_openalex", "causal_corpus_scielo", "causal_dag_test", "causal_effect_bootstrap", "causal_effect_posterior", "causal_effect_time_varying", "causal_effect_trend_test", "causal_estimate_effect", "causal_iv_first_stage", "causal_iv_fit_2sls", "causal_iv_from_embeddings", "causal_iv_posterior", "causal_iv_sargan_test", "causal_kg_add_edge", "causal_kg_alignment", "causal_kg_edges", "causal_kg_load", "causal_kg_new", "causal_kg_rank_edges", "causal_kg_rename", "causal_kg_save", "causal_kg_to_dagitty", "causal_kg_to_turtle", "causal_llm_extract", "causal_llm_ingest_abstract", "causal_llm_ingest_abstract_voted", "causal_llm_ingest_corpus", "causal_llm_vote", "causal_ontology_agrovoc", "causal_ontology_agrovoc_align", "causal_ontology_agrovoc_align_batch", "causal_ontology_cerrado", "causal_ontology_envo", "causal_sensitivity_from_iv", "causal_sensitivity_from_lm", "causal_sensitivity_grid", "causal_sensitivity_summary", "causal_structure_learn", "dm_cosine_schedule", "dm_fit", "dm_sample", "edaphos_bias", "edaphos_ece", "edaphos_example_profiles", "edaphos_interval_score", "edaphos_mae", "edaphos_metrics_summary", "edaphos_nse", "edaphos_picp", "edaphos_posterior", "edaphos_provenance", "edaphos_provenance_check", "edaphos_r2", "edaphos_rmse", "edaphos_zenodo_release", "foundation_build_cerrado_stack", "foundation_embed_at_coords", "foundation_finetune_ensemble", "foundation_fit_classifier", "foundation_fit_regressor", "foundation_mcdropout_predict", "foundation_moco_embed", "foundation_moco_embed_raster", "foundation_moco_pretrain", "foundation_moco_pretrain_tiles", "foundation_simclr_embed", "foundation_simclr_pretrain", "foundation_tile_align", "foundation_tile_dataset", "foundation_tile_source_soilgrids", "foundation_tile_source_srtm", "foundation_tile_source_worldclim", "foundation_weights_download", "foundation_weights_list", "foundation_weights_load", "gnn_build_graph", "gnn_causal_discovery", "gnn_embed", "gnn_fit", "gnn_fit_ensemble", "llm_annotation_export", "llm_annotation_launch", "llm_annotation_to_zenodo", "llm_annotation_validate", "llm_annotation_vocabulary", "llm_benchmark_cost", "llm_benchmark_kappa", "llm_benchmark_match", "llm_benchmark_metrics", "llm_benchmark_simulate", "llm_kg_ollama_check", "llm_kg_pipeline_run", "llm_preannotate", "no_deeponet_fit", "no_fno_fit", "piml_bayes_converged", "piml_bayes_posterior", "piml_hierarchical_fit", "piml_hierarchical_predict", "piml_neural_ode_fit", "piml_neural_ode_fit_ensemble", "piml_neural_ode_posterior", "piml_neural_ode_predict", "piml_prior_literature", "piml_profile_fit", "piml_profile_fit_bayesian", "piml_profile_fit_group", "piml_profile_fit_mechanistic", "piml_profile_predict", "piml_qkrr_fit", "piml_quantum_kernel", "qf_embed_reduce", "qf_kernel_compare", "qf_krr_benchmark", "qf_krr_fit", "qf_krr_on_gat_embeddings", "quantum_feature_map", "quantum_hamiltonian", "quantum_hamiltonian_from_pyscf", "quantum_hamiltonian_h2", "quantum_hamiltonian_ising_1d", "quantum_hamiltonian_organo_mineral", "quantum_hamiltonian_organo_mineral_nature", "quantum_ibmq_available", "quantum_ibmq_backends", "quantum_ibmq_least_busy", "quantum_ibmq_submit", "quantum_kernel", "quantum_krr_fit", "quantum_krr_posterior", "quantum_nature_available", "quantum_nature_total_energy", "quantum_scale", "quantum_vqe_exact", "quantum_vqe_fit", "spatial_block_folds", "temporal_convlstm_cell", "temporal_convlstm_ensemble_fit", "temporal_convlstm_ensemble_rollout", "temporal_convlstm_fit", "temporal_convlstm_mcdropout_predict", "temporal_convlstm_predict", "temporal_convlstm_rollout", "temporal_cube_to_tensor", "temporal_kalman_update", "temporal_piml_loss", "temporal_synth_soc_cube", "uncertainty_calibrate", "uncertainty_plot_reliability"],
+    "n_exports": 182,
+    "exports": ["active_learning_posterior", "al_fit", "al_history", "al_initial_design", "al_loop", "al_physics_gate_piml", "al_physics_gate_piml_hierarchical", "al_query", "al_query_batchbald", "al_query_bhs", "al_query_causal", "al_query_diffusion", "al_query_neural_operator", "al_query_temporal", "al_update", "as_edaphos_posterior", "benchmark_fit_p10_gat", "benchmark_fit_p1_causal", "benchmark_fit_p6_quantum", "bhs_fit", "causal_4d_plot", "causal_adjustment_set", "causal_augment_dag", "causal_augment_diff", "causal_cerrado_dag", "causal_cerrado_real_dag", "causal_clorpt_dag", "causal_corpus_deduplicate", "causal_corpus_openalex", "causal_corpus_scielo", "causal_dag_test", "causal_effect_bootstrap", "causal_effect_posterior", "causal_effect_time_varying", "causal_effect_trend_test", "causal_estimate_effect", "causal_iv_first_stage", "causal_iv_fit_2sls", "causal_iv_from_embeddings", "causal_iv_posterior", "causal_iv_sargan_test", "causal_kg_add_edge", "causal_kg_alignment", "causal_kg_edges", "causal_kg_load", "causal_kg_new", "causal_kg_rank_edges", "causal_kg_rename", "causal_kg_save", "causal_kg_to_dagitty", "causal_kg_to_turtle", "causal_llm_extract", "causal_llm_ingest_abstract", "causal_llm_ingest_abstract_voted", "causal_llm_ingest_corpus", "causal_llm_vote", "causal_llm_vote_weights", "causal_ontology_agrovoc", "causal_ontology_agrovoc_align", "causal_ontology_agrovoc_align_batch", "causal_ontology_cerrado", "causal_ontology_envo", "causal_sensitivity_from_iv", "causal_sensitivity_from_lm", "causal_sensitivity_grid", "causal_sensitivity_summary", "causal_structure_learn", "dm_cosine_schedule", "dm_fit", "dm_sample", "edaphos_bias", "edaphos_ece", "edaphos_example_profiles", "edaphos_interval_score", "edaphos_mae", "edaphos_map", "edaphos_metrics_summary", "edaphos_nse", "edaphos_picp", "edaphos_posterior", "edaphos_provenance", "edaphos_provenance_check", "edaphos_r2", "edaphos_rmse", "edaphos_zenodo_release", "foundation_build_cerrado_stack", "foundation_embed_at_coords", "foundation_finetune_ensemble", "foundation_fit_classifier", "foundation_fit_regressor", "foundation_mcdropout_predict", "foundation_moco_embed", "foundation_moco_embed_raster", "foundation_moco_pretrain", "foundation_moco_pretrain_tiles", "foundation_simclr_embed", "foundation_simclr_pretrain", "foundation_tile_align", "foundation_tile_dataset", "foundation_tile_source_soilgrids", "foundation_tile_source_srtm", "foundation_tile_source_worldclim", "foundation_weights_download", "foundation_weights_list", "foundation_weights_load", "foundation_weights_norm_stats", "gnn_build_graph", "gnn_causal_discovery", "gnn_embed", "gnn_fit", "gnn_fit_ensemble", "llm_annotation_agreement", "llm_annotation_export", "llm_annotation_launch", "llm_annotation_to_zenodo", "llm_annotation_validate", "llm_annotation_vocabulary", "llm_benchmark_cost", "llm_benchmark_kappa", "llm_benchmark_match", "llm_benchmark_metrics", "llm_benchmark_simulate", "llm_evidence_span", "llm_kg_ollama_check", "llm_kg_pipeline_run", "llm_preannotate", "no_deeponet_fit", "no_fno_fit", "piml_bayes_converged", "piml_bayes_posterior", "piml_hierarchical_fit", "piml_hierarchical_predict", "piml_neural_ode_fit", "piml_neural_ode_fit_ensemble", "piml_neural_ode_posterior", "piml_neural_ode_predict", "piml_prior_literature", "piml_profile_fit", "piml_profile_fit_bayesian", "piml_profile_fit_group", "piml_profile_fit_mechanistic", "piml_profile_predict", "piml_qkrr_fit", "piml_quantum_kernel", "qf_embed_reduce", "qf_kernel_compare", "qf_krr_benchmark", "qf_krr_fit", "qf_krr_on_gat_embeddings", "quantum_feature_map", "quantum_hamiltonian", "quantum_hamiltonian_from_pyscf", "quantum_hamiltonian_h2", "quantum_hamiltonian_ising_1d", "quantum_hamiltonian_organo_mineral", "quantum_hamiltonian_organo_mineral_nature", "quantum_ibmq_available", "quantum_ibmq_backends", "quantum_ibmq_least_busy", "quantum_ibmq_submit", "quantum_kernel", "quantum_krr_fit", "quantum_krr_posterior", "quantum_nature_available", "quantum_nature_total_energy", "quantum_scale", "quantum_vqe_exact", "quantum_vqe_fit", "spatial_block_folds", "temporal_convlstm_cell", "temporal_convlstm_ensemble_fit", "temporal_convlstm_ensemble_rollout", "temporal_convlstm_fit", "temporal_convlstm_mcdropout_predict", "temporal_convlstm_predict", "temporal_convlstm_rollout", "temporal_cube_to_tensor", "temporal_kalman_update", "temporal_piml_loss", "temporal_synth_soc_cube", "uncertainty_calibrate", "uncertainty_plot_reliability"],
     "n_s3_methods": 79,
     "ordinal_named_r_files": ["pillar10_graph_nn_torch.R", "pillar10_graph_nn.R", "pillar7_bayesian_hierarchical.R", "pillar8_neural_operators_torch.R", "pillar8_neural_operators.R", "pillar9_diffusion_models.R", "pillar9_diffusion_torch.R"],
     "files_saying_pillar": ["benchmark_wosis.R", "bridges_structure_v3.R", "causal_posterior.R", "core_utils.R", "data.R", "edaphos_zenodo_release.R", "edaphos-package.R", "pillar10_graph_nn.R", "pillar7_bayesian_hierarchical.R", "pillar8_neural_operators.R", "pillar9_diffusion_models.R", "pillars_roadmap.R", "piml_mechanistic.R", "uncertainty.R"],
-    "raw_stop_calls": 160,
-    "raw_warning_calls": 23,
-    "stopf_calls": 27,
+    "raw_stop_calls": 197,
+    "raw_warning_calls": 30,
+    "stopf_calls": 32,
     "not_implemented": [],
     "undeclared_base_namespaces": []
   },
   "docs": {
-    "rd_count": 190,
-    "rd_with_examples": 179,
+    "rd_count": 195,
+    "rd_with_examples": 184,
     "rd_examples_dontrun": 0,
     "rd_examples_donttest": 53,
-    "rd_examples_conditional": 32,
-    "rd_examples_runnable": 96,
+    "rd_examples_conditional": 33,
+    "rd_examples_runnable": 100,
     "exports_without_examples": [],
     "n_exports_without_examples": 0,
     "exports_without_rd": [],
     "rd_with_references": 37,
-    "vignette_count": 19,
-    "vignettes": ["capstone-cerrado-campaign.Rmd", "case-cerrado-end-to-end.Rmd", "causal-discovery-trio.Rmd", "edaphos-paper.Rmd", "getting-started.Rmd", "llm-annotation-workflow.Rmd", "pillar1-causal.Rmd", "pillar1-pillar4-iv.Rmd", "pillar10-graph-attention.Rmd", "pillar2-piml-profile.Rmd", "pillar3-4d-soc.Rmd", "pillar4-pillar6-quantum.Rmd", "pillar4-simclr-embeddings.Rmd", "pillar5-active-learning.Rmd", "pillar6-quantum.Rmd", "pillar7-bayesian-hierarchical.Rmd", "pillar8-neural-operators.Rmd", "pillar9-diffusion-models.Rmd", "uncertainty-unified.Rmd"],
+    "vignette_count": 20,
+    "vignettes": ["bridges.Rmd", "capstone-cerrado-campaign.Rmd", "case-cerrado-end-to-end.Rmd", "causal-discovery-trio.Rmd", "edaphos-paper.Rmd", "getting-started.Rmd", "llm-annotation-workflow.Rmd", "pillar1-causal.Rmd", "pillar1-pillar4-iv.Rmd", "pillar10-graph-attention.Rmd", "pillar2-piml-profile.Rmd", "pillar3-4d-soc.Rmd", "pillar4-pillar6-quantum.Rmd", "pillar4-simclr-embeddings.Rmd", "pillar5-active-learning.Rmd", "pillar6-quantum.Rmd", "pillar7-bayesian-hierarchical.Rmd", "pillar8-neural-operators.Rmd", "pillar9-diffusion-models.Rmd", "uncertainty-unified.Rmd"],
     "article_count": 0,
     "cheatsheet_count": 11,
     "pillar_wording": [
@@ -220,8 +223,8 @@
         "says_ten": 1
       }
     ],
-    "readme_bytes": 116865,
-    "readme_mentions_getting_started": 1
+    "readme_bytes": 126641,
+    "readme_mentions_getting_started": 2
   },
   "rd_portability": {
     "rd_files_with_non_latin1": ["man/al_initial_design.Rd", "man/al_loop.Rd", "man/al_physics_gate_piml_hierarchical.Rd", "man/al_physics_gate_piml.Rd", "man/al_query_batchbald.Rd", "man/al_query.Rd", "man/causal_adjustment_set.Rd", "man/causal_augment_dag.Rd", "man/causal_augment_diff.Rd", "man/causal_corpus_deduplicate.Rd", "man/causal_dag_test.Rd", "man/causal_estimate_effect.Rd", "man/causal_kg_add_edge.Rd", "man/causal_kg_alignment.Rd", "man/causal_kg_new.Rd", "man/causal_kg_rank_edges.Rd", "man/causal_kg_save.Rd", "man/causal_kg_to_turtle.Rd", "man/causal_llm_extract.Rd", "man/causal_llm_ingest_corpus.Rd", "man/causal_llm_vote.Rd", "man/causal_ontology_agrovoc_align_batch.Rd", "man/causal_ontology_agrovoc_align.Rd", "man/causal_ontology_cerrado.Rd", "man/causal_structure_learn.Rd", "man/edaphos_nse.Rd", "man/edaphos_provenance.Rd", "man/edaphos-package.Rd", "man/edaphos-roadmap.Rd", "man/foundation_fit_classifier.Rd", "man/foundation_fit_regressor.Rd", "man/foundation_simclr_embed.Rd", "man/foundation_weights_download.Rd", "man/foundation_weights_list.Rd", "man/foundation_weights_load.Rd", "man/gnn_fit.Rd", "man/no_deeponet_fit.Rd", "man/piml_hierarchical_fit.Rd", "man/piml_neural_ode_fit_ensemble.Rd", "man/piml_neural_ode_fit.Rd", "man/piml_profile_fit_bayesian.Rd", "man/piml_profile_fit_mechanistic.Rd", "man/piml_profile_fit.Rd", "man/predict.edaphos_foundation_classifier.Rd", "man/predict.edaphos_foundation_regressor.Rd", "man/predict.edaphos_piml_bayes.Rd", "man/predict.edaphos_piml_neural_ode_ensemble.Rd", "man/quantum_feature_map.Rd", "man/quantum_hamiltonian_from_pyscf.Rd", "man/quantum_hamiltonian_h2.Rd", "man/quantum_hamiltonian_organo_mineral_nature.Rd", "man/quantum_hamiltonian.Rd", "man/quantum_ibmq_backends.Rd", "man/quantum_ibmq_least_busy.Rd", "man/quantum_ibmq_submit.Rd", "man/quantum_kernel.Rd", "man/quantum_krr_fit.Rd", "man/quantum_nature_available.Rd", "man/quantum_nature_total_energy.Rd", "man/quantum_scale.Rd", "man/quantum_vqe_exact.Rd", "man/quantum_vqe_fit.Rd", "man/temporal_convlstm_fit.Rd", "man/temporal_convlstm_rollout.Rd", "man/temporal_cube_to_tensor.Rd", "man/temporal_kalman_update.Rd", "man/temporal_synth_soc_cube.Rd"],
@@ -268,7 +271,7 @@
     "latex_breaking_sites": [
       {
         "file": "man/edaphos-package.Rd",
-        "line": 189,
+        "line": 193,
         "text": "(Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN"
       },
       {
@@ -278,7 +281,7 @@
       },
       {
         "file": "man/gnn_fit.Rd",
-        "line": 147,
+        "line": 154,
         "text": "Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c}, P., Cucurull, G., Casanova, A., Romero,"
       }
     ],
@@ -286,12 +289,12 @@
     "roxygen_sources_to_fix": [
       {
         "file": "R/edaphos-package.R",
-        "line": 182,
+        "line": 186,
         "text": "#'     (Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c} et al., 2018) over a k-NN"
       },
       {
         "file": "R/pillar10_graph_nn.R",
-        "line": 486,
+        "line": 506,
         "text": "#' Veli\\enc{<U+010D>}{c}kovi\\enc{<U+0107>}{c}, P., Cucurull, G., Casanova, A., Romero,"
       },
       {
@@ -315,17 +318,17 @@
       },
       {
         "file": "R/benchmark_wosis.R",
-        "line": 598,
+        "line": 636,
         "version": "2.0.0"
       },
       {
         "file": "R/bridges_structure_v3.R",
-        "line": 173,
+        "line": 189,
         "version": "1.5.0"
       },
       {
         "file": "R/causal_4d_bridge.R",
-        "line": 48,
+        "line": 46,
         "version": "1.4.0"
       },
       {
@@ -340,7 +343,7 @@
       },
       {
         "file": "R/causal_dag.R",
-        "line": 194,
+        "line": 195,
         "version": "1.3.1"
       },
       {
@@ -375,17 +378,17 @@
       },
       {
         "file": "R/edaphos_zenodo_release.R",
-        "line": 246,
+        "line": 279,
         "version": "1.2.0"
       },
       {
         "file": "R/edaphos-package.R",
-        "line": 231,
+        "line": 235,
         "version": "2.0.0"
       },
       {
         "file": "R/edaphos-package.R",
-        "line": 235,
+        "line": 239,
         "version": "2.0.0"
       },
       {
@@ -430,17 +433,17 @@
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 626,
+        "line": 730,
         "version": "1.0.0"
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 648,
+        "line": 752,
         "version": "1.0.0"
       },
       {
         "file": "R/llm_annotation.R",
-        "line": 662,
+        "line": 766,
         "version": "1.0.0"
       },
       {
@@ -450,12 +453,12 @@
       },
       {
         "file": "R/pillar10_graph_nn.R",
-        "line": 190,
+        "line": 201,
         "version": "2.0.0"
       },
       {
         "file": "R/pillar10_graph_nn.R",
-        "line": 284,
+        "line": 295,
         "version": "2.0.0"
       },
       {
@@ -500,12 +503,7 @@
       },
       {
         "file": "R/temporal_active_learning.R",
-        "line": 4,
-        "version": "1.5.0"
-      },
-      {
-        "file": "R/temporal_active_learning.R",
-        "line": 38,
+        "line": 32,
         "version": "1.5.0"
       },
       {
@@ -545,7 +543,7 @@
       },
       {
         "file": "man/al_query_temporal.Rd",
-        "line": 32,
+        "line": 30,
         "version": "1.5.0"
       },
       {
@@ -565,17 +563,17 @@
       },
       {
         "file": "man/causal_effect_time_varying.Rd",
-        "line": 49,
+        "line": 57,
         "version": "1.4.0"
       },
       {
         "file": "man/edaphos-package.Rd",
-        "line": 242,
+        "line": 246,
         "version": "2.0.0"
       },
       {
         "file": "man/edaphos-package.Rd",
-        "line": 246,
+        "line": 250,
         "version": "2.0.0"
       },
       {
@@ -590,17 +588,17 @@
       },
       {
         "file": "man/llm_annotation_to_zenodo.Rd",
-        "line": 90,
+        "line": 92,
         "version": "1.0.0"
       },
       {
         "file": "man/llm_annotation_to_zenodo.Rd",
-        "line": 112,
+        "line": 114,
         "version": "1.0.0"
       },
       {
         "file": "man/llm_annotation_to_zenodo.Rd",
-        "line": 126,
+        "line": 128,
         "version": "1.0.0"
       },
       {
@@ -637,12 +635,12 @@
     "n_phantom": 9
   },
   "tests_static": {
-    "test_file_count": 115,
-    "test_that_blocks": 753,
-    "expect_calls": 2149,
-    "skip_if_not_installed": 103,
-    "skip_on_cran": 59,
-    "set_seed_calls": 173,
+    "test_file_count": 127,
+    "test_that_blocks": 878,
+    "expect_calls": 2494,
+    "skip_if_not_installed": 132,
+    "skip_on_cran": 61,
+    "set_seed_calls": 225,
     "gate_counts": [
       {
         "dependency": "torch",
@@ -650,11 +648,11 @@
       },
       {
         "dependency": "dagitty",
-        "gate_sites": 15
+        "gate_sites": 23
       },
       {
         "dependency": "bnlearn",
-        "gate_sites": 4
+        "gate_sites": 6
       },
       {
         "dependency": "dbarts",
@@ -662,7 +660,7 @@
       },
       {
         "dependency": "spBayes",
-        "gate_sites": 3
+        "gate_sites": 4
       },
       {
         "dependency": "reticulate",
@@ -670,7 +668,7 @@
       },
       {
         "dependency": "terra",
-        "gate_sites": 12
+        "gate_sites": 16
       },
       {
         "dependency": "geodata",
@@ -686,23 +684,23 @@
       },
       {
         "dependency": "igraph",
-        "gate_sites": 12
+        "gate_sites": 22
       }
     ],
-    "tests_reading_extdata": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
-    "result_bundles": ["al_policy_benchmark.rds", "benchmark_wosis_6pillar.rds", "buffer_effect.rds", "capstone_campaign_results.rds", "capstone_native_calibration.rds", "case_cerrado_results.rds", "causal_cerrado_real_v2.rds", "causal_discovery_results.rds", "causal_iv_cerrado_real.rds", "causal_iv_cerrado.rds", "causal_sensitivity_cerrado.rds", "fixture_soildata_like.rds", "fixture_wosis_like.rds", "interval_width_vs_extrapolation.rds", "llm_benchmark_results.rds", "pillar10_gat_tuning.rds", "pillar8_real_pedons.rds", "piml_coverage.rds", "piml_depth_benchmark.rds", "piml_prior_sensitivity.rds", "piml_stock_at_scale.rds", "piml_stock_validation.rds", "quantum_foundation_cerrado.rds", "temporal_cerrado_results.rds"],
+    "tests_reading_extdata": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-llm-vote.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation-quality.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-paper-record-aggregates.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-piml-unvisited-site.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
+    "result_bundles": ["al_policy_benchmark.rds", "benchmark_wosis_6pillar.rds", "buffer_effect.rds", "capstone_campaign_results.rds", "capstone_native_calibration.rds", "case_cerrado_results.rds", "causal_cerrado_real_v2.rds", "causal_discovery_results.rds", "causal_iv_cerrado_real.rds", "causal_iv_cerrado.rds", "causal_sensitivity_cerrado.rds", "fixture_soildata_like.rds", "fixture_wosis_like.rds", "interval_width_vs_extrapolation.rds", "llm_benchmark_results.rds", "llm_benchmark_v2_explore.rds", "llm_benchmark_v2.rds", "llm_gold_v21_sensitivity.rds", "llm_vote_benchmark.rds", "p4_encoder_variants.rds", "p4_leakage_check.rds", "paper_record_aggregates.rds", "pillar10_gat_tuning.rds", "pillar8_real_pedons.rds", "pillar9_real_patches.rds", "piml_coverage.rds", "piml_depth_benchmark.rds", "piml_prior_sensitivity.rds", "piml_stock_at_scale.rds", "piml_stock_validation.rds", "piml_unvisited_site.rds", "quantum_foundation_cerrado.rds", "quantum_foundation_real_moco-v1.rds", "quantum_foundation_real_moco-v2.rds", "temporal_cerrado_results.rds"],
     "exports_never_in_tests": []
   },
   "tests_run": {
-    "passed": 2689,
-    "failed": 0,
+    "passed": 4603,
+    "failed": 5,
     "errored": 0,
     "skipped": 20,
     "warnings": 4,
-    "files": 115,
-    "results": 753,
-    "real_seconds": 1196.2,
-    "failing_files": []
+    "files": 127,
+    "results": 878,
+    "real_seconds": 533,
+    "failing_files": ["test-readme-numbers.R", "test-submission-claims.R"]
   },
   "dependencies": {
     "suggests_installed": ["aqp", "bnlearn", "bslib", "dagitty", "dbarts", "deSolve", "devtools", "DiagrammeR", "digest", "dplyr", "DT", "geobr", "geodata", "ggdag", "ggnewscale", "ggplot2", "ggridges", "gstat", "igraph", "knitr", "MASS", "Matrix", "mgcv", "ontologyIndex", "patchwork", "reticulate", "rmarkdown", "scales", "sf", "shiny", "shinyjs", "sp", "spBayes", "stringdist", "terra", "testthat", "tidyr", "torch", "withr", "yaml"],
@@ -1096,51 +1094,51 @@
   },
   "size": {
     "measured_over": "git-tracked files only (build artefacts excluded)",
-    "tracked_file_count": 629,
+    "tracked_file_count": 677,
     "by_dir": [
       {
         "dir": "paper",
-        "bytes": 20166461,
+        "bytes": 20296884,
         "ships_in_tarball": false
       },
       {
-        "dir": "man",
-        "bytes": 1442233,
+        "dir": "inst",
+        "bytes": 3839638,
         "ships_in_tarball": true
       },
       {
         "dir": "R",
-        "bytes": 1423568,
+        "bytes": 1519356,
         "ships_in_tarball": true
       },
       {
-        "dir": "inst",
-        "bytes": 1035477,
+        "dir": "man",
+        "bytes": 1479356,
         "ships_in_tarball": true
       },
       {
         "dir": "tools",
-        "bytes": 921371,
+        "bytes": 924874,
         "ships_in_tarball": false
       },
       {
         "dir": "tests",
-        "bytes": 660542,
+        "bytes": 740112,
         "ships_in_tarball": true
       },
       {
         "dir": "data-raw",
-        "bytes": 539986,
+        "bytes": 639001,
         "ships_in_tarball": false
       },
       {
         "dir": "vignettes",
-        "bytes": 451121,
+        "bytes": 486711,
         "ships_in_tarball": true
       },
       {
         "dir": "<root>",
-        "bytes": 396252,
+        "bytes": 420743,
         "ships_in_tarball": true
       },
       {
@@ -1164,18 +1162,38 @@
         "ships_in_tarball": false
       }
     ],
-    "shipped_bytes": 5256405,
-    "shipped_file_count": 465,
+    "shipped_bytes": 8329922,
+    "shipped_file_count": 497,
     "tarball_bytes": null,
     "tarball_file": null,
     "tarball_composition": null,
     "excluded_by_rbuildignore": 17,
-    "repo_bytes": 27159242,
+    "repo_bytes": 30468906,
     "cran_soft_cap_bytes": 5242880,
     "largest_shipped_files": [
       {
+        "file": "inst/extdata/cerrado_gold_v2_reviewed.jsonl",
+        "bytes": 731910,
+        "ships": true
+      },
+      {
+        "file": "inst/extdata/cerrado_gold_standard_v2.jsonl",
+        "bytes": 677023,
+        "ships": true
+      },
+      {
+        "file": "inst/extdata/cerrado_gold_v2_draft.jsonl",
+        "bytes": 621741,
+        "ships": true
+      },
+      {
+        "file": "inst/extdata/cerrado_gold_v2_corpus.jsonl",
+        "bytes": 497497,
+        "ships": true
+      },
+      {
         "file": "inst/extdata/capstone_native_calibration.rds",
-        "bytes": 299184,
+        "bytes": 297432,
         "ships": true
       },
       {
@@ -1185,12 +1203,17 @@
       },
       {
         "file": "inst/extdata/capstone_campaign_results.rds",
-        "bytes": 292308,
+        "bytes": 292012,
         "ships": true
       },
       {
-        "file": "inst/extdata/causal_sensitivity_cerrado.rds",
-        "bytes": 145528,
+        "file": "inst/extdata/cerrado_gold_v2_review_audit.csv",
+        "bytes": 291349,
+        "ships": true
+      },
+      {
+        "file": "README.md",
+        "bytes": 126641,
         "ships": true
       },
       {
@@ -1199,42 +1222,17 @@
         "ships": true
       },
       {
-        "file": "README.md",
-        "bytes": 116865,
+        "file": "inst/extdata/causal_sensitivity_cerrado.rds",
+        "bytes": 103160,
         "ships": true
       },
       {
         "file": "inst/extdata/case_cerrado_results.rds",
         "bytes": 98344,
         "ships": true
-      },
-      {
-        "file": "man/figures/pillar5-al-map.png",
-        "bytes": 87909,
-        "ships": true
-      },
-      {
-        "file": "man/figures/pillar2-piml.png",
-        "bytes": 68516,
-        "ships": true
-      },
-      {
-        "file": "man/figures/pillar3-4d.png",
-        "bytes": 56026,
-        "ships": true
-      },
-      {
-        "file": "R/piml_bayesian.R",
-        "bytes": 55046,
-        "ships": true
-      },
-      {
-        "file": "man/figures/pillar5-al-learning.png",
-        "bytes": 52672,
-        "ships": true
       }
     ],
-    "untracked_files": "tests/testthat/test-torch-option.R"
+    "untracked_files": ["R/llm_annotation_quality.R", "data-raw/llm_gold_annotation_guide.R", "data-raw/llm_gold_annotation_guide.md", "data-raw/llm_gold_v21_build.R", "data-raw/llm_gold_v21_sensitivity.R", "data-raw/llm_gold_v21_zenodo.R", "data-raw/llm_gold_v2_checks.R", "data-raw/llm_gold_v2_issues.csv", "data-raw/llm_gold_v2_split.R", "inst/extdata/cerrado_gold_standard_v2.1.jsonl", "inst/extdata/cerrado_gold_v2_split.csv", "inst/extdata/llm_gold_v21_sensitivity.rds", "man/llm_annotation_agreement.Rd", "man/llm_evidence_span.Rd", "tests/testthat/test-llm-annotation-quality.R", "tools/pretrain/edaphos-cerrado-moco-nosoc", "tools/pretrain/edaphos-cerrado-moco-v2"]
   },
   "ci": {
     "workflows": ["pkgdown.yaml", "quality-gates.yaml", "R-CMD-check.yaml", "release-tag.yaml", "test-coverage.yaml"],
@@ -1249,8 +1247,8 @@
   },
   "artefacts": {
     "causal_iv": {
-      "bundle_version": "3.10.0",
-      "date_computed": "2026-07-26 12:19:34.216616",
+      "bundle_version": "2.0.0",
+      "date_computed": "2026-11-11T15:50:29Z",
       "used_real_stack": true,
       "stack_nlyr": 31,
       "stack_res_deg": 0.01,
@@ -1266,23 +1264,23 @@
         {
           "exposure": "MAP (mm/a)",
           "estimator": "2SLS (real MoCo v1)",
-          "beta": 0.0125926511378702,
-          "stage1_F": 861.93707962432,
-          "sargan_p": 0.250045937565018
+          "beta": 0.00802799489227379,
+          "stage1_F": 814.634222248808,
+          "sargan_p": 5.81875827521117e-08
         },
         {
-          "exposure": "Tree cover (%)",
+          "exposure": "Tree cover (fraction)",
           "estimator": "Backdoor OLS",
           "beta": 6.53639548183216,
           "stage1_F": null,
           "sargan_p": null
         },
         {
-          "exposure": "Tree cover (%)",
+          "exposure": "Tree cover (fraction)",
           "estimator": "2SLS (real MoCo v1)",
-          "beta": 47.741875558459,
-          "stage1_F": 8.4370522686864,
-          "sargan_p": 0.041968479842813
+          "beta": 73.424034893799,
+          "stage1_F": 15.5235910563591,
+          "sargan_p": 0.47180789399505
         },
         {
           "exposure": "Clay (%)",
@@ -1294,24 +1292,24 @@
         {
           "exposure": "Clay (%)",
           "estimator": "2SLS (real MoCo v1)",
-          "beta": -0.532954629576548,
-          "stage1_F": 10.9655161032874,
-          "sargan_p": 0.00301838086262518
+          "beta": -0.152948293304419,
+          "stage1_F": 14.5075505688032,
+          "sargan_p": 8.82477769748036e-08
         }
       ],
       "embedding_sample": {
         "length": 30,
-        "n_exact_zero": 3,
-        "frac_exact_zero": 0.1,
+        "n_exact_zero": 5,
+        "frac_exact_zero": 0.166666666666667,
         "min": 0,
-        "max": 1.0774929523468,
-        "sd": 0.314053930071644,
+        "max": 2.79732298851013,
+        "sd": 0.590684566707222,
         "values": [
-          [0.280264019966125, 1.00204515457153, 0.0497185476124287, 0.00164166558533907, 0.690134465694427, 0.000669397413730621],
-          [0.26493239402771, 0.00181825645267963, 0.245601862668991, 0.0053693181835115, 0.016604021191597, 0.0730803981423378],
-          [1.0774929523468, 0.316784828901291, 0.0902362912893295, 0, 0, 0.418679654598236],
-          [0.649952411651611, 0.0996154844760895, 0.0383073687553406, 0.00110937375575304, 0.0425401516258717, 0.301839113235474],
-          [0.475130587816238, 0.755806863307953, 0.0712526887655258, 0, 0.520024240016937, 0.0230277553200722]
+          [0.0418670251965523, 0.0177078247070312, 0.00821309350430965, 0, 0.412070035934448, 0.00209904741495848],
+          [0.256854623556137, 0.000943506136536598, 0.321461409330368, 0.00284228241071105, 0.552276790142059, 0.0357541888952255],
+          [0.390391379594803, 0.0110390959307551, 0.839467227458954, 0, 0.720082640647888, 2.79732298851013],
+          [0.315139293670654, 0.00464506261050701, 0.49923512339592, 0, 0.844172954559326, 1.57331371307373],
+          [0.0843664780259132, 0.00550812296569347, 0.0145052745938301, 0, 0, 0.264128684997559]
         ]
       },
       "readme_claimed_sargan": []
@@ -1324,18 +1322,6 @@
     },
     "quantum_foundation": {
       "cv_summary": [
-        {
-          "method": "Quantum KRR on raw covariates",
-          "rmse_mean": 14.1258085924603,
-          "rmse_sd": 4.57942799886604,
-          "mae_mean": 9.21278419558158,
-          "r2_mean": -0.350087113668672,
-          "r2_sd": 0.725340932333907,
-          "r2_min": -1.64692754413502,
-          "r2_pooled": -0.0747513816067775,
-          "rmse_pooled": 15.5253264699069,
-          "n_folds": 5
-        },
         {
           "method": "ranger (raw covariates)",
           "rmse_mean": 14.3430957873461,
@@ -1361,23 +1347,35 @@
           "n_folds": 5
         },
         {
+          "method": "Quantum KRR on raw covariates",
+          "rmse_mean": 14.3963741044002,
+          "rmse_sd": 4.51051490385554,
+          "mae_mean": 9.4477641285078,
+          "r2_mean": -0.419629143206868,
+          "r2_sd": 0.791341085614776,
+          "r2_min": -1.82929708900421,
+          "r2_pooled": -0.108982521310408,
+          "rmse_pooled": 15.7706315706461,
+          "n_folds": 5
+        },
+        {
           "method": "RBF-KRR on foundation PCs",
-          "rmse_mean": 14.7612359911509,
-          "rmse_sd": 4.6001258700951,
-          "mae_mean": 9.76546880784567,
-          "r2_mean": -0.449191373285198,
-          "r2_sd": 0.673908027843358,
-          "r2_min": -1.64977568785854,
-          "r2_pooled": -0.159077179627801,
-          "rmse_pooled": 16.1228908182312,
+          "rmse_mean": 14.6989255434027,
+          "rmse_sd": 4.50270375091405,
+          "mae_mean": 9.76310122908695,
+          "r2_mean": -0.468282874510006,
+          "r2_sd": 0.774497806397144,
+          "r2_min": -1.85220804235125,
+          "r2_pooled": -0.145543694227819,
+          "rmse_pooled": 16.0284883123249,
           "n_folds": 5
         }
       ],
       "methods_with_r2_exactly_zero": 0
     },
-    "r2_clamp_sites": "data-raw/quantum_foundation_benchmark.R:27",
-    "synthetic_covariate_sites": ["data-raw/causal_iv_benchmark_real.R:138", "data-raw/quantum_foundation_benchmark.R:76"],
-    "bundles_read_by_tests": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
-    "n_result_bundles": 24
+    "r2_clamp_sites": "data-raw/quantum_foundation_benchmark.R:28",
+    "synthetic_covariate_sites": ["data-raw/causal_iv_benchmark_real.R:135", "data-raw/quantum_foundation_benchmark.R:78"],
+    "bundles_read_by_tests": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-llm-vote.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation-quality.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-paper-record-aggregates.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-piml-unvisited-site.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
+    "n_result_bundles": 35
   }
 }

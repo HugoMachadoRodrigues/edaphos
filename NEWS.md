@@ -10,6 +10,19 @@
   `inst/extdata/llm_vote_benchmark.rds`). Backends whose model was not
   benchmarked fall back to majority voting, with a message; pass
   `voting = "majority"` for the previous behaviour.
+* `llm_evidence_span()` ties a claim to the exact passage of its abstract,
+  and `llm_annotation_agreement()` measures agreement between two
+  annotations of the same abstracts (positive specific agreement, and
+  Cohen's kappa where it is defined). The annotation app records the
+  reviewer's certainty in each decision and the span of each claim's
+  evidence.
+* Gold standard v2.1 (`cerrado_gold_standard_v2.1.jsonl`) keeps every v2
+  label and adds evidence spans, a frozen stratified train/test split
+  (`cerrado_gold_v2_split.csv`) and flags. A pre-declared sensitivity
+  analysis (`llm_gold_v21_sensitivity.rds`) shows that the benchmark's
+  conclusions (the ranking of the local models, and the weighted vote's
+  advantage over majority voting) hold with up to 20% simulated label
+  error and with every flagged claim set aside.
 * The reviewed v2 extraction gold standard is archived on Zenodo under
   CC BY 4.0 (DOI 10.5281/zenodo.25017084), built by
   `data-raw/llm_gold_v2_zenodo.R`.
