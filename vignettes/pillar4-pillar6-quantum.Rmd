@@ -257,9 +257,10 @@ did not). It is:
    natural candidate in the generative framework of @Zhang2026causal
    and of [@Schuld2019qml], but it needs either a richer encoder or a
    more realistic stack.
-3. **Leaving the decisive test ready** -- once the v2 encoder and real
-   geodata are available, re-running
-   `data-raw/quantum_foundation_benchmark.R` gives a fair comparison.
+3. **Running the decisive test** -- on the real stack, with both the
+   20 k-step v1 encoder and the 200 k-step v2, the quantum kernel over the
+   embeddings does not beat the same kernel over the raw covariates, and
+   every method stays below the fold mean (see the roadmap below).
 
 ---
 
@@ -272,9 +273,12 @@ and "v2.0.0" collides with the package's 2.0.0 release.
 - **Done**: the full Pillar 4 × Pillar 6 infrastructure, the kernel
   comparison and the four-way spatial cross-validation benchmark. On the
   synthetic stack it is a negative control: see the section above.
-- **To do -- v2 encoder**: re-run with the 200 k-step InfoNCE encoder.
-  If the quantum kernel over the embeddings beats *all* the baselines,
-  the hypothesis of @Havlicek2019 gains support in the DSM domain.
+- **Done -- v2 encoder**: re-run with the 200 k-step InfoNCE encoder
+  (`quantum_foundation_real_moco-v2.rds`). The quantum kernel over its
+  embeddings reaches pooled R² `r .q2 <- readRDS(system.file("extdata", "quantum_foundation_real_moco-v2.rds", package = "edaphos"))$cv_summary; sprintf("%.3f", .q2$r2_pooled[.q2$method == "Quantum KRR on foundation PCs"])`
+  against `r sprintf("%.3f", .q2$r2_pooled[.q2$method == "Quantum KRR on raw covariates"])`
+  over the raw covariates: it does not beat all the baselines, so the
+  hypothesis of @Havlicek2019 gains no support here.
 - **Done -- real stack**: `data-raw/quantum_foundation_real.R` re-ran the
   benchmark on the real raster stack with the v1 encoder
   (`quantum_foundation_real_moco-v1.rds`, section above). Every pooled

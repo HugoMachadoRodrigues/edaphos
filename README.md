@@ -1429,9 +1429,10 @@ pre-trained on Apple M1 Max (MPS) over 50 000 16 × 16 tiles of a core
 Cerrado AoI (longitude −53 to −43, latitude −23 to −10), stacking
 SoilGrids 250 m, WorldClim 2.1 and SRTM 30-arc-second. Zenodo DOI
 [10.5281/zenodo.19701276](https://doi.org/10.5281/zenodo.19701276).
-An encoder `v2` (200 k steps, 10× the v1 budget) is currently in
-training; re-benchmarking with the new weights is an open research
-item (see [Releases and roadmap](#releases-and-roadmap)).
+An encoder `v2`, trained for 200 k steps (10× the v1 budget), reaches a
+lower contrastive loss but scores worse downstream: NSE 0.147 against
+0.182 for v1 on the same buffered folds (paired Wilcoxon p = 0.001;
+`inst/extdata/p4_encoder_variants.rds`). v1 stays the default.
 
 ### 🔀 Deep-ensemble + MC-dropout (v1.6.0)
 
@@ -1733,7 +1734,7 @@ answered against it; the other two have not.
 | Proposed test | Status | Result |
 |:--------------|:-------|:-------|
 | **1.** Real covariate stack instead of synthetic | **Run** | Negative. The six-method benchmark (`inst/extdata/benchmark_wosis_6pillar.rds`) scores quantum KRR on the real SoilGrids / WorldClim / SRTM covariates over 1,095 WoSIS profiles and 5 spatially blocked folds with a 68 km buffer: fold-mean RMSE 0.659 against 0.583 for DAG-restricted OLS, fold-mean **NSE −0.011** (pooled −0.011) — below the achievable null of the training-fold mean — and PICP90 0.676 against a nominal 0.90. It is also the most expensive method, by a factor of about 330 over OLS (718 s against 2.2 s of wall-clock time in the latest run; the ratio moves with machine load, the ranking does not). |
-| **2.** Encoder trained 10× longer (`moco-v2`, 200k steps) | **In progress** | Not yet run. An earlier version of this table marked it run and quoted the v1 encoder's benchmark row as its result; the 200k-step encoder was still training. With v1, the embeddings rank third of six in the benchmark above (pooled NSE 0.168), level with a quantile forest on raw covariates. |
+| **2.** Encoder trained 10× longer (`moco-v2`, 200k steps) | **Run** | Negative. Over the v2 embeddings the quantum kernel reaches pooled R² −0.102 against −0.106 on raw covariates, both below the fold mean (`inst/extdata/quantum_foundation_real_moco-v2.rds`); in the Pillar 4 harness v2 is worse than v1 (NSE 0.147 against 0.182). With v1, the embeddings rank third of six in the benchmark above (pooled NSE 0.168), level with a quantile forest on raw covariates. |
 | **3.** 8–10 qubits instead of 6 | **Not run** | Open. We do not claim it would fail; we claim nothing about it, which is the honest position for an experiment nobody has done. |
 
 **The contribution is infrastructure.** `qf_*` functions formalise
@@ -2109,9 +2110,10 @@ out too narrow. With out-of-bag predictions the intervals are right, the
 PICP recovers, and the apparent accuracy gain disappears with it. The
 **plain QRF is still the calibration champion**, now on a wider margin in
 interval score rather than in PICP. The MoCo v1 embedding does not yet beat
-B1 on this dataset — v1 was trained for only 20 k InfoNCE steps (10%
-of the canonical MoCo v2 budget); v2 is in training, and
-re-benchmarking with it is an open research item.
+B1 on this dataset. v1 was trained for only 20 k InfoNCE steps (10%
+of the canonical MoCo v2 budget), but a 200 k-step v2 does worse, not
+better (`inst/extdata/p4_encoder_variants.rds`), so the budget is not
+what holds the embedding back.
 
 Reproduce with
 
@@ -2171,8 +2173,9 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `benchmark_wosis_6pillar.rds`          |  ~52 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `buffer_effect.rds`                    |   ~2 KB | The same six-method harness on unbuffered folds, against the 68 km buffered run | manuscript                      |
 | `quantum_foundation_real_moco-v1.rds`  |   ~2 KB | Pillar 4 x Pillar 6 benchmark on the real 31-channel stack (1,095 profiles): quantum and RBF kernels on encoder PCs, against ranger | `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
+| `quantum_foundation_real_moco-v2.rds`  |   ~2 KB | The same benchmark with the 200 k-step v2 encoder                                                                                   | `pillar4-pillar6-quantum`, manuscript                            |
 | `pillar10_gat_tuning.rds`              |   ~2 KB | Nested CV of the tuned Pillar 10 GAT against a tuned QRF on the six-method folds | `edaphos-paper`, `pillar10-graph-attention`, manuscript |
-| `p4_encoder_variants.rds`              |   ~1 KB | Pillar 4 with the published encoder and with one trained without the SoilGrids carbon channel, same buffered folds | `edaphos-paper`, manuscript     |
+| `p4_encoder_variants.rds`              |   ~1 KB | Pillar 4 with the published encoder, one trained without the SoilGrids carbon channel and one trained 10× longer, same buffered folds | `edaphos-paper`, manuscript     |
 | `p4_leakage_check.rds`                 |   ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript                      |
 | `interval_width_vs_extrapolation.rds`  |   ~1 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
 | `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |
@@ -2302,7 +2305,7 @@ mistaken for a release:
 
 | Item | Status |
 |:-----|:------:|
-| Re-benchmark with a longer-trained MoCo v2 encoder (200 k steps) | 🚧 |
+| Re-benchmark with a longer-trained MoCo v2 encoder (200 k steps): done, it scores worse than v1 | ✅ |
 | Expand the LLM gold standard from 72 synthetic to 300+ real claims (done: 350 claims over 169 of 260 abstracts, `cerrado_gold_standard_v2.jsonl`) | ✅ |
 | CRAN submission of 2.0.0 (submitted 2026-11-09, in manual review) | 🚧 |
 | rOpenSci submission | 📝 |

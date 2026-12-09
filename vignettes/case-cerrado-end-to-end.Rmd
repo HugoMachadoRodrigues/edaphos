@@ -75,8 +75,9 @@ margins.
 **(d) Encoder v2**: the runner is ready for a MoCo v2 encoder retrained
 for **200 000 InfoNCE steps** (10× the v1 budget of 20 k, closer to the
 canonical MoCo v2 training budget of @He2020moco / @Chen2020moco). That
-retraining has not finished, so the results shipped with this vignette
-use `r readRDS(system.file("extdata", "case_cerrado_results.rds", package = "edaphos"))$encoder_tag`.
+encoder has been trained, and scored in the Pillar 4 benchmark it is
+*worse* than v1 (`inst/extdata/p4_encoder_variants.rds`), so the results
+shipped with this vignette keep `r readRDS(system.file("extdata", "case_cerrado_results.rds", package = "edaphos"))$encoder_tag`.
 
 ### The three competing stacks
 
@@ -92,8 +93,9 @@ use `r readRDS(system.file("extdata", "case_cerrado_results.rds", package = "eda
   from the `edaphos-cerrado-moco-v{1,2}` encoder via
   [`foundation_moco_embed()`][foundation_moco_embed], trained on the
   same Cerrado raster stack via MoCo v2
-  [@He2020moco; @Chen2020moco]. The runner automatically picks up
-  v2 if present locally, else falls through to the Zenodo-hosted v1.
+  [@He2020moco; @Chen2020moco]. The runner picks up v2 if its weights
+  are present locally, else falls through to the Zenodo-hosted v1;
+  the shipped results use v1.
 
 Every number reported below is computed by 5-fold spatial
 cross-validation on real WoSIS profiles (licences in the table below).

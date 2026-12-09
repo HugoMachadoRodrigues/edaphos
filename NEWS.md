@@ -96,6 +96,14 @@
   refuses missing coordinates, `gnn_fit_ensemble(seed = NULL)` no longer
   means seed 0, and the torch backend now honours `weight_decay`,
   `residual` and `average_heads`, which it used to ignore.
+* **Pillar 4 encoder variants** (`inst/extdata/p4_encoder_variants.rds`).
+  An encoder trained without the SoilGrids carbon channel scores no
+  worse than the published v1 (NSE 0.202 against 0.182), so the
+  embeddings' benchmark position does not come from that leak. A v2
+  encoder trained 10 times longer (200 k steps) scores worse (NSE 0.147,
+  paired p = 0.001), and over its embeddings the quantum kernel still
+  does not beat raw covariates (`quantum_foundation_real_moco-v2.rds`).
+  v1 stays the default.
 * **A full review of every exported function** found and fixed about 80
   smaller defects, each with a regression test. Among them:
   `causal_structure_learn()` with `method = "mmhc"` always failed;

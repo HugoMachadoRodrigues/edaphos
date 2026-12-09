@@ -589,9 +589,10 @@ carry (v1.9.0 to v2.0.0) were internal labels that were never released.
   bias-contour grid, and the runner `data-raw/causal_sensitivity_run.R`.
   The IV rows use the real covariate stack
   (`data-raw/causal_iv_benchmark_real.R` with `EDAPHOS_IV_REAL_STACK=1`).
-- **200 k-step MoCo v2 encoder (to do)**: training and re-benchmark. The
-  quantum kernel (Pillar 6) over the embeddings (Pillar 4 × Pillar 6) is
-  already done; see `vignette("pillar4-pillar6-quantum")`.
+- **200 k-step MoCo v2 encoder (done)**: trained and re-benchmarked; it
+  scores worse than the 20 k-step v1 (`inst/extdata/p4_encoder_variants.rds`),
+  so the IV analysis keeps v1. The quantum kernel (Pillar 6) over the
+  embeddings is in `vignette("pillar4-pillar6-quantum")`.
 
 ---
 
