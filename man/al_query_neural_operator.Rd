@@ -64,7 +64,8 @@ tr <- 1:60; po <- 61:90
 
 no <- no_deeponet_fit(zz, prof[tr, ], Xc[tr, ], branch_hidden = 12L,
                       trunk_hidden = 12L, output_dim = 6L,
-                      epochs = 300L, lr = 0.02, seed = 1L)
+                      epochs = 300L, lr = 0.02, seed = 1L,
+                      backend = "r")
 # Worth checking before ranking anything by its disagreement: the
 # operator is ahead of the regional mean profile, but only by 21 \%.
 c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],

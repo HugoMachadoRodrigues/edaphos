@@ -1,4 +1,4 @@
-* using log directory ‘/private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck’
+* using log directory ‘/private/tmp/claude-501/s/597053152860/scratchpad/cranchk/edaphos.Rcheck’
 * using R version 4.6.2 (2026-10-29)
 * using platform: aarch64-apple-darwin23
 * R was compiled by
@@ -6,12 +6,12 @@
     GNU Fortran (GCC) 14.2.0
 * running under: macOS Golden Gate 27.2.1
 * using session charset: UTF-8
-* current time: 2026-12-08 20:20:11 UTC
+* current time: 2026-12-09 14:29:11 UTC
 * using option ‘--as-cran’
 * checking for file ‘edaphos/DESCRIPTION’ ... OK
 * this is package ‘edaphos’ version ‘2.0.0’
 * package encoding: UTF-8
-* checking CRAN incoming feasibility ... [5s/309s] NOTE
+* checking CRAN incoming feasibility ... [6s/215s] NOTE
 Maintainer: ‘Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>’
 
 New submission
@@ -23,7 +23,7 @@ New submission
 * checking for hidden files and directories ... OK
 * checking for portable file names ... OK
 * checking for sufficient/correct file permissions ... OK
-* checking whether package ‘edaphos’ can be installed ... [14s/17s] OK
+* checking whether package ‘edaphos’ can be installed ... [16s/26s] OK
 * used C++ compiler: ‘Apple clang version 21.0.0 (clang-2100.4.1.1)’
 * used SDK: ‘MacOSX27.2.sdk’
 * checking installed package size ... INFO
@@ -53,7 +53,7 @@ New submission
 * checking S3 generic/method consistency ... OK
 * checking replacement functions ... OK
 * checking foreign function calls ... OK
-* checking R code for possible problems ... [12s/13s] OK
+* checking R code for possible problems ... [14s/23s] OK
 * checking Rd files ... OK
 * checking Rd metadata ... OK
 * checking Rd line widths ... OK
@@ -79,16 +79,16 @@ New submission
 * checking compiled code ... OK
 * checking installed files from ‘inst/doc’ ... OK
 * checking files in ‘vignettes’ ... OK
-* checking examples ... [35s/59s] OK
-* checking examples with --run-donttest ... [119s/264s] OK
+* checking examples ... [36s/66s] OK
+* checking examples with --run-donttest ... [108s/229s] OK
 * checking for unstated dependencies in ‘tests’ ... OK
 * checking tests ...
-  Running ‘testthat.R’ [79s/168s]
- [80s/168s] OK
+  Running ‘testthat.R’ [23s/61s]
+ [23s/61s] OK
 * checking for unstated dependencies in vignettes ... OK
 * checking package vignettes ... OK
-* checking re-building of vignette outputs ... [44s/86s] OK
-* checking PDF version of manual ... [12s/27s] OK
+* checking re-building of vignette outputs ... [45s/62s] OK
+* checking PDF version of manual ... [13s/26s] OK
 * checking HTML version of manual ... NOTE
 Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.
 Please obtain a recent version of HTML Tidy by downloading a binary
@@ -99,6 +99,7 @@ release or compiling the source code from <https://www.html-tidy.org/>.
 
 Status: 2 NOTEs
 See
-  ‘/private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log’
+  ‘/private/tmp/claude-501/s/597053152860/scratchpad/cranchk/edaphos.Rcheck/00check.log’
 for details.
 
+CHECK EXIT 0

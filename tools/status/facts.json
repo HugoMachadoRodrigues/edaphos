@@ -1,7 +1,7 @@
 {
   "schema": "edaphos-status-facts/1",
   "environment": {
-    "measured_at_utc": "2026-12-08T20:36:28Z",
+    "measured_at_utc": "2026-12-09T14:42:10Z",
     "r_version": "4.6.2",
     "r_nickname": "Diversified Portfolio",
     "platform": "aarch64-apple-darwin23",
@@ -9,17 +9,17 @@
     "os_release": "27.2.0"
   },
   "git": {
-    "head_sha": "dc84b669e3041f21a5b67ec93574f2974675405c",
-    "head_sha_short": "dc84b66",
+    "head_sha": "b777edc175d4f541a7510d8887ac363a48189965",
+    "head_sha_short": "b777edc",
     "branch": "Hugo/cran-resubmit-3",
     "remote_url": "https://github.com/HugoMachadoRodrigues/edaphos.git",
-    "commit_count": 265,
+    "commit_count": 266,
     "first_commit": "2026-04-20T23:44:43-04:00",
     "first_subject": "Initial release of edaphos 0.1.0",
-    "last_commit": "2026-12-01T13:50:29-05:00",
-    "last_subject": "fix: restore the public defaults of R_boot (200) and K (5)",
-    "span_days": 224.62900462963,
-    "active_days": 32,
+    "last_commit": "2026-12-08T16:03:16-05:00",
+    "last_subject": "status: measure the corrected tarball and re-render the reports",
+    "span_days": 231.721215277778,
+    "active_days": 33,
     "commits_per_day": {
       "2026-04-20": 1,
       "2026-04-21": 10,
@@ -52,15 +52,16 @@
       "2026-11-06": 5,
       "2026-11-07": 4,
       "2026-11-08": 10,
-      "2026-12-01": 3
+      "2026-12-01": 3,
+      "2026-12-08": 1
     },
-    "days_since_last": 7.07360619543879,
+    "days_since_last": 0.735360469525611,
     "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "v1.4.0", "v1.5.0", "v1.6.0", "v2.0.0"],
     "tag_count": 18,
     "worktree_clean": false,
     "ahead_behind_origin_main": "0\t59",
     "remote_tag_count": 18,
-    "commits_since_last_tag": 20,
+    "commits_since_last_tag": 21,
     "last_tag": "v2.0.0"
   },
   "description": {
@@ -104,7 +105,7 @@
   },
   "code": {
     "r_file_count": 75,
-    "r_loc": 31608,
+    "r_loc": 31629,
     "src_file_count": 3,
     "src_loc": 434,
     "largest_r_files": [
@@ -130,7 +131,7 @@
       },
       {
         "file": "pillar8_neural_operators.R",
-        "lines": 880
+        "lines": 884
       },
       {
         "file": "causal_ontology.R",
@@ -636,11 +637,11 @@
     "n_phantom": 9
   },
   "tests_static": {
-    "test_file_count": 114,
-    "test_that_blocks": 750,
-    "expect_calls": 2143,
+    "test_file_count": 115,
+    "test_that_blocks": 753,
+    "expect_calls": 2149,
     "skip_if_not_installed": 103,
-    "skip_on_cran": 54,
+    "skip_on_cran": 59,
     "set_seed_calls": 173,
     "gate_counts": [
       {
@@ -693,14 +694,14 @@
     "exports_never_in_tests": []
   },
   "tests_run": {
-    "passed": 2683,
+    "passed": 2689,
     "failed": 0,
     "errored": 0,
-    "skipped": 19,
+    "skipped": 20,
     "warnings": 4,
-    "files": 114,
-    "results": 750,
-    "real_seconds": 1315.3,
+    "files": 115,
+    "results": 753,
+    "real_seconds": 1196.2,
     "failing_files": []
   },
   "dependencies": {
@@ -710,8 +711,8 @@
   },
   "check": {
     "log_path": "tools/status/check.log",
-    "log_lines": 104,
-    "log_sha256": "2c73fc3e00768d33d60d5f373a19f3ee38f2f41bd792ede0cae99da1b36d23fd",
+    "log_lines": 105,
+    "log_sha256": "68e631f10ef32509cb2527326c7b856d7a0927e97f926e22a4e2d7ff96c0ff52",
     "status_line": "Status: 2 NOTEs",
     "n_errors": 0,
     "n_warnings": 0,
@@ -1038,7 +1039,7 @@
       {
         "step": "checking tests",
         "level": "OK",
-        "detail": "  Running testthat.R [79s/168s] |  [80s/168s] OK"
+        "detail": "  Running testthat.R [23s/61s] |  [23s/61s] OK"
       },
       {
         "step": "checking for unstated dependencies in vignettes",
@@ -1073,7 +1074,7 @@
       {
         "step": "checking for detritus in the temp directory",
         "level": "OK",
-        "detail": "* DONE | Status: 2 NOTEs | See |   /private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log | for details."
+        "detail": "* DONE | Status: 2 NOTEs | See |   /private/tmp/claude-501/s/597053152860/scratchpad/cranchk/edaphos.Rcheck/00check.log | for details. | CHECK EXIT 0"
       }
     ],
     "errors": [],
@@ -1087,11 +1088,11 @@
       "invalid_urls": [],
       "n_invalid_urls": 0,
       "tarball_bytes": null,
-      "block": ["* checking CRAN incoming feasibility ... [5s/309s] NOTE", "Maintainer: Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>", "", "New submission"]
+      "block": ["* checking CRAN incoming feasibility ... [6s/215s] NOTE", "Maintainer: Hugo Rodrigues <rodrigues.machado.hugo@gmail.com>", "", "New submission"]
     },
     "test_summary": [],
     "suggests_unavailable": [],
-    "tail": ["* checking tests ...", "  Running testthat.R [79s/168s]", " [80s/168s] OK", "* checking for unstated dependencies in vignettes ... OK", "* checking package vignettes ... OK", "* checking re-building of vignette outputs ... [44s/86s] OK", "* checking PDF version of manual ... [12s/27s] OK", "* checking HTML version of manual ... NOTE", "Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.", "Please obtain a recent version of HTML Tidy by downloading a binary", "release or compiling the source code from <https://www.html-tidy.org/>.", "* checking for non-standard things in the check directory ... OK", "* checking for detritus in the temp directory ... OK", "* DONE", "", "Status: 2 NOTEs", "See", "  /private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log", "for details.", ""]
+    "tail": ["  Running testthat.R [23s/61s]", " [23s/61s] OK", "* checking for unstated dependencies in vignettes ... OK", "* checking package vignettes ... OK", "* checking re-building of vignette outputs ... [45s/62s] OK", "* checking PDF version of manual ... [13s/26s] OK", "* checking HTML version of manual ... NOTE", "Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.", "Please obtain a recent version of HTML Tidy by downloading a binary", "release or compiling the source code from <https://www.html-tidy.org/>.", "* checking for non-standard things in the check directory ... OK", "* checking for detritus in the temp directory ... OK", "* DONE", "", "Status: 2 NOTEs", "See", "  /private/tmp/claude-501/s/597053152860/scratchpad/cranchk/edaphos.Rcheck/00check.log", "for details.", "", "CHECK EXIT 0"]
   },
   "size": {
     "measured_over": "git-tracked files only (build artefacts excluded)",
@@ -1104,27 +1105,27 @@
       },
       {
         "dir": "man",
-        "bytes": 1441577,
+        "bytes": 1442233,
         "ships_in_tarball": true
       },
       {
         "dir": "R",
-        "bytes": 1422535,
+        "bytes": 1423568,
         "ships_in_tarball": true
       },
       {
         "dir": "inst",
-        "bytes": 1035449,
+        "bytes": 1035477,
         "ships_in_tarball": true
       },
       {
         "dir": "tools",
-        "bytes": 919852,
+        "bytes": 921371,
         "ships_in_tarball": false
       },
       {
         "dir": "tests",
-        "bytes": 659663,
+        "bytes": 660542,
         "ships_in_tarball": true
       },
       {
@@ -1139,7 +1140,7 @@
       },
       {
         "dir": "<root>",
-        "bytes": 395667,
+        "bytes": 396252,
         "ships_in_tarball": true
       },
       {
@@ -1163,13 +1164,13 @@
         "ships_in_tarball": false
       }
     ],
-    "shipped_bytes": 5253719,
+    "shipped_bytes": 5256405,
     "shipped_file_count": 465,
     "tarball_bytes": null,
     "tarball_file": null,
     "tarball_composition": null,
     "excluded_by_rbuildignore": 17,
-    "repo_bytes": 27154542,
+    "repo_bytes": 27159242,
     "cran_soft_cap_bytes": 5242880,
     "largest_shipped_files": [
       {
@@ -1233,7 +1234,7 @@
         "ships": true
       }
     ],
-    "untracked_files": []
+    "untracked_files": "tests/testthat/test-torch-option.R"
   },
   "ci": {
     "workflows": ["pkgdown.yaml", "quality-gates.yaml", "R-CMD-check.yaml", "release-tag.yaml", "test-coverage.yaml"],

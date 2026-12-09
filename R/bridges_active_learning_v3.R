@@ -74,7 +74,8 @@
 #'
 #' no <- no_deeponet_fit(zz, prof[tr, ], Xc[tr, ], branch_hidden = 12L,
 #'                       trunk_hidden = 12L, output_dim = 6L,
-#'                       epochs = 300L, lr = 0.02, seed = 1L)
+#'                       epochs = 300L, lr = 0.02, seed = 1L,
+#'                       backend = "r")
 #' # Worth checking before ranking anything by its disagreement: the
 #' # operator is ahead of the regional mean profile, but only by 21 %.
 #' c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],
@@ -100,7 +101,7 @@
 #' # regional reference, and two candidates with the same operator
 #' # profile score identically however different their soils are.
 #' round(as.numeric(predict(ode, newdepths = zz)), 2)
-#' # 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites
+#' # 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites
 #'
 #' # Third: the denominator is a perturbation proxy, not a posterior,
 #' # and it barely reorders anything.  Read the two together.

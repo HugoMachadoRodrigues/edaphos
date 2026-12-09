@@ -143,6 +143,8 @@
 #'   operator (near-zero skill); it exists for illustration and torch-less
 #'   checks, and emits a one-time note when used. Use `"torch"` for the trained
 #'   Fourier Neural Operator (full autograd via `torch::optim_adam`).
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"` (default), `"mps"` (Apple Silicon) or
 #'   `"cuda"` when `backend = "torch"`.
 #' @return An `edaphos_no_fno` fit.
@@ -184,7 +186,7 @@
 #' tr <- 1:30; te <- 31:50
 #' fno <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
 #'                   n_modes = 4L, width = 8L, n_blocks = 1L,
-#'                   epochs = 20L, lr = 0.05, seed = 1L)
+#'                   epochs = 20L, lr = 0.05, seed = 1L, backend = "r")
 #' fno
 #'
 #' # Read that MSE against the only baseline that matters.  Targets are
@@ -213,7 +215,7 @@
 #' # ELM regime, and a one-epoch fit proves it.
 #' fno1 <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
 #'                    n_modes = 4L, width = 8L, n_blocks = 1L,
-#'                    epochs = 1L, lr = 0.05, seed = 1L)
+#'                    epochs = 1L, lr = 0.05, seed = 1L, backend = "r")
 #' c(lift_frozen     = identical(fno1$W_in, fno$W_in),
 #'   spectral_frozen = identical(fno1$R_list, fno$R_list),
 #'   bias_frozen     = identical(fno1$b_out, fno$b_out),
@@ -556,6 +558,8 @@ print.edaphos_no_fno <- function(x, ...) {
 #'   else pure-R), `"torch"` (full autograd), or `"r"`. The pure-R path
 #'   freezes the branch/trunk hidden layers and trains a random-feature
 #'   readout — it does learn, but is not the full DeepONet.
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"`, `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
 #'
@@ -601,7 +605,7 @@ print.edaphos_no_fno <- function(x, ...) {
 #' don <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
 #'                        branch_hidden = 16L, trunk_hidden = 16L,
 #'                        output_dim = 8L, epochs = 300L, lr = 0.02,
-#'                        seed = 1L)
+#'                        seed = 1L, backend = "r")
 #' don
 #'
 #' # Targets are standardised per depth, so the mean-profile predictor
@@ -644,7 +648,7 @@ print.edaphos_no_fno <- function(x, ...) {
 #' don1 <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
 #'                         branch_hidden = 16L, trunk_hidden = 16L,
 #'                         output_dim = 8L, epochs = 1L, lr = 0.02,
-#'                         seed = 1L)
+#'                         seed = 1L, backend = "r")
 #' c(branch_hidden_frozen = identical(don1$W_b1, don$W_b1),
 #'   trunk_hidden_frozen  = identical(don1$W_t1, don$W_t1),
 #'   second_layer_trained = !identical(don1$W_b2, don$W_b2))

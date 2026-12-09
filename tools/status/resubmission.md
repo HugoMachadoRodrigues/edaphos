@@ -1,7 +1,38 @@
 ## Resubmission
 
-This is the third resubmission of 2.0.0. It answers the manual review by
-Leonore Hochhauser.
+This is the fourth resubmission of 2.0.0. It answers the automatic pretest of
+2026-12-09 (Windows: 1 ERROR, 2 NOTEs; Debian: 1 NOTE).
+
+* **Tests: ERROR on Windows after 504 min.** The test run stopped right after
+  `OMP: Warning #96: Cannot form a team with 48 threads` and did not finish;
+  on Debian the same tests took 31 s. The Windows machine has libtorch
+  installed, and tests and examples that use it (directly, or through
+  `backend = "auto"`, which picks torch when libtorch works) reached its
+  OpenMP runtime there. Changes:
+  * A new option, `options(edaphos.torch = FALSE)`, makes every
+    `backend = "auto"` use the package's pure-R path and makes every torch
+    entry point refuse, without loading the `torch` namespace. It is
+    documented in `?edaphos`.
+  * The test suite sets that option whenever `NOT_CRAN` is not `"true"`, and
+    the helper that guards torch tests now calls `skip_on_cran()` first. On a
+    machine with libtorch installed, a CRAN-mode run of the whole suite no
+    longer loads the `torch` namespace at all (checked with a load hook; a new
+    test file, `test-torch-option.R`, covers the option).
+* **Examples with CPU time > 10 s (`al_query_neural_operator`,
+  `no_deeponet_fit`).** Same cause: with libtorch installed, `backend = "auto"`
+  ran the torch operator on many threads (20 s of CPU in 6 s elapsed). The
+  examples of `no_fno_fit()`, `no_deeponet_fit()` and
+  `al_query_neural_operator()` now pass `backend = "r"`, the path whose output
+  their comments describe. Each runs in under 2.5 s, single-threaded.
+* **Overall checktime 509 min.** A consequence of the stalled test run. This
+  tarball on win-builder (R-devel, Windows, 2026-12-09): Status 1 NOTE (new
+  submission); tests 45 s, examples 55 s, check 342 s.
+* **Possibly misspelled words in DESCRIPTION.** Unchanged and correct: proper
+  names (Cerrado, Cinelli, Hazlett, Kalman, McBratney, Mendonca, Minasny,
+  Velickovic) and standard technical terms (contrastive, convolutional,
+  denoising, pedogenetic, pedometry, pretraining).
+
+### Manual review by Leonore Hochhauser (third resubmission)
 
 * **References in DESCRIPTION.** Years are now in parentheses:
   `Cinelli and Hazlett (2020) <doi:...>`, `Velickovic and others (2018)
@@ -33,7 +64,7 @@ registry now gives their address.
 
 Earlier resubmissions of 2.0.0:
 
-### Pretest of 2026-11-08: 2 NOTEs on Windows, 2 on Debian
+#### Pretest of 2026-11-08: 2 NOTEs on Windows, 2 on Debian
 
 * **Overall checktime 15 min > 10 min (Windows), and `al_query_batchbald`
   example > 5 s (Debian) / > 10 s (Windows).** Measured cause and changes:
@@ -73,7 +104,7 @@ Earlier resubmissions of 2.0.0:
   denoising, pedogenetic, pedometry and pretraining are standard technical
   terms.
 
-### Pretest of 2026-11-07
+#### Pretest of 2026-11-07
 
 * **Debian: installation ERROR, `undefined symbol: dgelsd_`.** Added
   `src/Makevars` with `PKG_LIBS = $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)`.

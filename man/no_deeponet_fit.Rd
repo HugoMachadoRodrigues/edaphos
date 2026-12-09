@@ -42,7 +42,9 @@ branch and trunk MLPs.}
 \item{backend}{One of \code{"auto"} (default; torch when libtorch is present,
 else pure-R), \code{"torch"} (full autograd), or \code{"r"}. The pure-R path
 freezes the branch/trunk hidden layers and trains a random-feature
-readout — it does learn, but is not the full DeepONet.}
+readout — it does learn, but is not the full DeepONet.
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"}, \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}
@@ -83,7 +85,7 @@ tr <- 1:30; te <- 31:50
 don <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
                        branch_hidden = 16L, trunk_hidden = 16L,
                        output_dim = 8L, epochs = 300L, lr = 0.02,
-                       seed = 1L)
+                       seed = 1L, backend = "r")
 don
 
 # Targets are standardised per depth, so the mean-profile predictor
@@ -126,7 +128,7 @@ round(c(mean_pred_300  = mean(deep[, 2]),
 don1 <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
                         branch_hidden = 16L, trunk_hidden = 16L,
                         output_dim = 8L, epochs = 1L, lr = 0.02,
-                        seed = 1L)
+                        seed = 1L, backend = "r")
 c(branch_hidden_frozen = identical(don1$W_b1, don$W_b1),
   trunk_hidden_frozen  = identical(don1$W_t1, don$W_t1),
   second_layer_trained = !identical(don1$W_b2, don$W_b2))

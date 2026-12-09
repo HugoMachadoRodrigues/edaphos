@@ -51,7 +51,9 @@ otherwise falls back to the pure-R path. The pure-R path is a
 \strong{frozen-spectral random-feature reference} that does not learn the
 operator (near-zero skill); it exists for illustration and torch-less
 checks, and emits a one-time note when used. Use \code{"torch"} for the trained
-Fourier Neural Operator (full autograd via \code{torch::optim_adam}).}
+Fourier Neural Operator (full autograd via \code{torch::optim_adam}).
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"} (default), \code{"mps"} (Apple Silicon) or
 \code{"cuda"} when \code{backend = "torch"}.}
@@ -91,7 +93,7 @@ cube <- function(x) {
 tr <- 1:30; te <- 31:50
 fno <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
                   n_modes = 4L, width = 8L, n_blocks = 1L,
-                  epochs = 20L, lr = 0.05, seed = 1L)
+                  epochs = 20L, lr = 0.05, seed = 1L, backend = "r")
 fno
 
 # Read that MSE against the only baseline that matters.  Targets are
@@ -120,7 +122,7 @@ round(c(rmse_fno  = sqrt(mean((pred - soc[te, ])^2)),
 # ELM regime, and a one-epoch fit proves it.
 fno1 <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
                    n_modes = 4L, width = 8L, n_blocks = 1L,
-                   epochs = 1L, lr = 0.05, seed = 1L)
+                   epochs = 1L, lr = 0.05, seed = 1L, backend = "r")
 c(lift_frozen     = identical(fno1$W_in, fno$W_in),
   spectral_frozen = identical(fno1$R_list, fno$R_list),
   bias_frozen     = identical(fno1$b_out, fno$b_out),

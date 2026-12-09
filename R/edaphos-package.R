@@ -238,6 +238,14 @@
 #' addresses redirect to the new ones. No exported function carried either
 #' spelling, so no code calling the package changes.
 #'
+#' @section Options:
+#' \describe{
+#'   \item{`edaphos.torch`}{`TRUE` (default) lets `backend = "auto"` use
+#'     torch when a working libtorch is installed. `FALSE` makes every
+#'     `"auto"` resolve to the pure-R path and every torch entry point
+#'     refuse, without loading libtorch.}
+#' }
+#'
 #' @section Vignettes:
 #' Each pillar ships a mathematically-derived vignette with examples on
 #' real or reproducible synthetic data. Entry points:
