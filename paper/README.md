@@ -45,7 +45,7 @@ Rscript tools/build_s2_pipeline.R
 
 # 4. the manuscript
 cd paper && Rscript -e 'rmarkdown::render("plos-manuscript.Rmd")'
-Rscript paper/assets/clean_docx.R       # strip bookmarks from the .docx
+Rscript paper/assets/clean_docx.R paper/plos-manuscript.docx   # strip bookmarks
 ```
 
 `restore_records.R` reads the records back out of the repository's git history
