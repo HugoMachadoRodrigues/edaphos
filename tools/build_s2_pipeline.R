@@ -85,7 +85,11 @@ for (i in seq_along(scripts)) {
   writes[[i]] <- setdiff(writes[[i]], reads[[i]])
   # what it needs from the environment
   n <- character(0)
-  if (grepl("download\\.file|httr2|req_perform|GET\\(|WFS|https://", txt)) n <- c(n, "network")
+  # A link in a comment, or a DOI or repository link quoted in a citation
+  # string, is not a download.
+  code <- paste(sub("^\\s*#.*$", "", strsplit(txt, "\n")[[1]]), collapse = "\n")
+  if (grepl("download\\.file|httr2|req_perform|GET\\(|WFS|https://(?!(doi\\.org|github\\.com)/)",
+            code, perl = TRUE)) n <- c(n, "network")
   if (grepl("reticulate|qiskit|import\\(", txt)) n <- c(n, "python")
   if (grepl("torch::|torch_is_installed", txt)) n <- c(n, "torch")
   if (grepl("ollama|causal_llm_extract", txt)) n <- c(n, "local LLM")
