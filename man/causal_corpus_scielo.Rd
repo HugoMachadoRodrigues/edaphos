@@ -38,9 +38,9 @@ returns a tidy data frame of abstracts ready for LLM extraction via
 title and filtered to articles that expose an abstract.
 }
 \examples{
-\dontrun{
-  cerrado <- causal_corpus_scielo("Cerrado soil organic carbon",
-                                   max_results = 20)
-  head(cerrado[, c("source", "title", "year")])
+\donttest{
+cerrado <- causal_corpus_scielo("Cerrado soil organic carbon",
+                                max_results = 5, timeout_sec = 10)
+head(cerrado[, c("source", "title", "year")])
 }
 }

@@ -102,22 +102,20 @@ spread shrinks.
 }
 
 \examples{
-\dontrun{
-  # Forecast ensemble from a ConvLSTM with K members
-  fc <- array(rnorm(10 * 20 * 20), dim = c(10, 20, 20))
+# Forecast ensemble from a ConvLSTM with K members
+fc <- array(rnorm(10 * 20 * 20), dim = c(10, 20, 20))
 
-  # Three in-situ observations at known grid cells
-  assim <- temporal_kalman_update(
-    forecast_ensemble = fc,
-    obs_value = c(0.62, 0.58, 0.51),
-    obs_row   = c(5L, 10L, 15L),
-    obs_col   = c(5L, 10L, 15L),
-    obs_sd    = 0.02,
-    seed      = 1L
-  )
-  assim$analysis_mean          # posterior mean field
-  assim$analysis_sd            # posterior SD field
-}
+# Three in-situ observations at known grid cells
+assim <- temporal_kalman_update(
+  forecast_ensemble = fc,
+  obs_value = c(0.62, 0.58, 0.51),
+  obs_row   = c(5L, 10L, 15L),
+  obs_col   = c(5L, 10L, 15L),
+  obs_sd    = 0.02,
+  seed      = 1L
+)
+assim$analysis_mean          # posterior mean field
+assim$analysis_sd            # posterior SD field
 }
 \references{
 Evensen, G. (1994). Sequential data assimilation with a

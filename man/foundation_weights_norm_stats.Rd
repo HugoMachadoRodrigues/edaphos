@@ -12,7 +12,9 @@ statistics are read from the published \code{metadata.json} and cached), or
 the path to a local encoder directory holding a \code{metadata.json}
 written by the training script.}
 
-\item{cache_dir}{Where to cache the downloaded file. Defaults to the
+\item{cache_dir}{The same cache root as \code{\link[=foundation_weights_download]{foundation_weights_download()}}:
+the file is kept in \verb{<cache_dir>/weights/<name>/}, next to the weights,
+and is not downloaded again if the weights were. Defaults to the
 package's user cache.}
 }
 \value{
@@ -28,8 +30,11 @@ function returns those statistics so they can be passed to
 \code{\link[=foundation_embed_at_coords]{foundation_embed_at_coords()}} (as \code{dataset}) or applied by hand.
 }
 \examples{
-\donttest{
-ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Needs network access to Zenodo; cached in the session's temporary
+# directory here.
+ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+                                    cache_dir = file.path(tempdir(), "edaphos-cache"))
 head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
-}
+\dontshow{\}) # examplesIf}
 }

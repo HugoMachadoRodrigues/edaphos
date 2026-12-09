@@ -41,10 +41,9 @@ reconstructed to plain text here so the result is
 LLM-extractor-ready.
 }
 \examples{
-\dontrun{
-  oa <- causal_corpus_openalex("Cerrado soil organic carbon",
-                                max_results = 2500L,
-                                mailto = "you@example.org")
-  head(oa[, c("source", "title", "year")])
+\donttest{
+oa <- causal_corpus_openalex("Cerrado soil organic carbon",
+                              max_results = 5L, timeout_sec = 10)
+head(oa[, c("source", "title", "year")])
 }
 }

@@ -8,7 +8,7 @@ llm_preannotate(
   corpus,
   backend = c("ollama", "openai", "anthropic", "simulator"),
   model = NULL,
-  output_path = "cerrado_draft_gold.jsonl",
+  output_path,
   cache_dir = NULL,
   max_abstracts = NULL,
   verbose = TRUE,
@@ -32,7 +32,8 @@ information about the abstract.  Defaults to \code{"ollama"} with
 \item{model}{Optional model id.  Defaults to \code{"gemma4:latest"} for
 Ollama.}
 
-\item{output_path}{Path to write the draft JSONL.}
+\item{output_path}{Path to write the draft JSONL. Required: there is
+no default location.}
 
 \item{cache_dir}{Optional directory for per-record JSON caches.
 When set, re-running the function over the same corpus

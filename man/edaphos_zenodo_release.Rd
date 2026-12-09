@@ -97,13 +97,12 @@ identical(meta$metadata$version, as.character(packageVersion("edaphos")))
 # bundle built outside a source checkout can be missing them.  Check
 # before uploading.
 intersect(c("CITATION.cff", "NEWS.md", "README.md"), list.files(out))
-
-\dontrun{
+\dontshow{if (interactive() && requireNamespace("devtools", quietly = TRUE) && file.exists("DESCRIPTION")) withAutoprint(\{ # examplesIf}
 # The full deposit: tarball + zip archive.  devtools::build() runs on
 # the package in the CURRENT working directory, so call this from a
 # source checkout.  Upload is manual at https://zenodo.org/deposit/new
 # -- the package never stores a Zenodo token.
 edaphos_zenodo_release(file.path(tempdir(), "edaphos-zenodo"),
                        include_tarball = TRUE, zip = TRUE)
-}
+\dontshow{\}) # examplesIf}
 }

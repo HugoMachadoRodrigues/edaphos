@@ -52,12 +52,12 @@ names(chk)                              # "reachable" alone
 try(if (!chk$model_present) "missing")  # error: invalid argument type
 isFALSE(chk$model_present)              # FALSE -- the safe idiom,
                                         # and the one the pipeline uses
-\dontrun{
+\dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)) withAutoprint(\{ # examplesIf}
 # Against a live `ollama serve` the result gains the two extra
 # elements; `models_available` is what you print when the model
 # check fails, so the user knows what was actually pulled.
 chk <- llm_kg_ollama_check(model = "gemma4:latest")
 chk$model_present
 chk$models_available
-}
+\dontshow{\}) # examplesIf}
 }

@@ -385,7 +385,8 @@ test_that("foundation_weights_norm_stats reads a local encoder directory", {
 
 test_that("v1's published training statistics match its training stack", {
   skip_on_cran(); skip_if_offline()
-  ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
+  ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+                                      cache_dir = withr::local_tempdir())
   expect_length(ns$means, 31L)
   expect_identical(ns$layer_names[1], "soilgrids_soc")
   expect_equal(ns$aoi, c(-53, -43, -23, -10))

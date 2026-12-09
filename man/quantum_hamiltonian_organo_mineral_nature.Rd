@@ -76,12 +76,12 @@ as a slow calculation.}
 }
 }
 \examples{
-\dontrun{
-  ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
+\dontshow{if (interactive() && quantum_nature_available()) withAutoprint(\{ # examplesIf}
+ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
+attr(ham, "nuclear_repulsion_energy")
+quantum_vqe_fit(ham, seed = 1L)$energy +
   attr(ham, "nuclear_repulsion_energy")
-  quantum_vqe_fit(ham, seed = 1L)$energy +
-    attr(ham, "nuclear_repulsion_energy")
-}
+\dontshow{\}) # examplesIf}
 }
 \references{
 Stevenson, F. J. (1994). \emph{Humus Chemistry: Genesis, Composition,

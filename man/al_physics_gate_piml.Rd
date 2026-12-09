@@ -59,7 +59,7 @@ depths <- c(30, 50, 80, 120, 200)
 values <- c(11.5, 9.2, 7.4, 6.1, 5.2)          # SOC, g/kg
 pf     <- piml_profile_fit(depths, values)
 y0     <- unname(pf$params$y0)
-y_asym <- unname(edaphos:::.piml_asymptote(pf$params))
+y_asym <- unname(predict(pf, Inf))
 round(c(y0 = y0, y_asym = y_asym, y_inf = unname(pf$params$y_inf),
         shallowest_observed = values[1], fit_rmse = pf$rmse), 2)
 

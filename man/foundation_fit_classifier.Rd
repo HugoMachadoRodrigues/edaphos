@@ -101,59 +101,60 @@ large enough (\eqn{\ge} about 500 patches per class).}
 }
 }
 \examples{
-\dontrun{
-  # The loaded object carries the shapes the encoder was trained
-  # with: 31 standardised channels of 16 x 16 patches for v1.
-  moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
-  n_ch <- moco$n_channels
+\dontshow{if (interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
+# The loaded object carries the shapes the encoder was trained
+# with: 31 standardised channels of 16 x 16 patches for v1.
+moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+n_ch <- moco$n_channels
 
-  # SYNTHETIC PATCHES, NOT A SOIL SURVEY. The patches below are
-  # standard normal noise, so the signal has to be planted by hand:
-  # each soil order gets a different mean level in channel 1. The
-  # label then genuinely depends on the patch it is paired with and
-  # the probe has something real to find -- but what it finds is the
-  # offset planted three lines down, not pedology.
-  set.seed(1)
-  soil_order <- factor(rep(c("Oxisol", "Ultisol", "Inceptisol"),
-                            each = 70L))
-  patches <- array(rnorm(210 * n_ch * 16 * 16),
-                   dim = c(210, n_ch, 16, 16))
-  patches[, 1, , ] <- patches[, 1, , ] +
-    c(Oxisol = -1.5, Ultisol = 0,
-      Inceptisol = 1.5)[as.character(soil_order)]
+# SYNTHETIC PATCHES, NOT A SOIL SURVEY. The patches below are
+# standard normal noise, so the signal has to be planted by hand:
+# each soil order gets a different mean level in channel 1. The
+# label then genuinely depends on the patch it is paired with and
+# the probe has something real to find -- but what it finds is the
+# offset planted three lines down, not pedology.
+set.seed(1)
+soil_order <- factor(rep(c("Oxisol", "Ultisol", "Inceptisol"),
+                          each = 70L))
+patches <- array(rnorm(210 * n_ch * 16 * 16),
+                 dim = c(210, n_ch, 16, 16))
+patches[, 1, , ] <- patches[, 1, , ] +
+  c(Oxisol = -1.5, Ultisol = 0,
+    Inceptisol = 1.5)[as.character(soil_order)]
 
-  fit <- foundation_fit_classifier(
-    moco, patches, soil_order,
-    freeze_backbone = TRUE, head = "linear",
-    epochs = 40L, device = "mps", seed = 1L
-  )
+fit <- foundation_fit_classifier(
+  moco, patches, soil_order,
+  freeze_backbone = TRUE, head = "linear",
+  epochs = 40L, device = "cpu", seed = 1L
+)
 
-  # Read the accuracy against what a constant predictor would score,
-  # which is the majority-class rate -- 1/3 for these balanced
-  # labels. The planted offset is 1.5 sd wide, so a linear probe
-  # should land far above it (a local encoder of the same
-  # architecture separates the three groups completely).
-  print(c(best_val_acc  = max(fit$val_accuracy_history, na.rm = TRUE),
-          final_val_acc = utils::tail(fit$val_accuracy_history, 1L),
-          majority_rate = max(table(soil_order)) / length(soil_order)))
+# Read the accuracy against what a constant predictor would score,
+# which is the majority-class rate -- 1/3 for these balanced
+# labels. The planted offset is 1.5 sd wide, so a linear probe
+# should land far above it (a local encoder of the same
+# architecture separates the three groups completely).
+print(c(best_val_acc  = max(fit$val_accuracy_history, na.rm = TRUE),
+        final_val_acc = utils::tail(fit$val_accuracy_history, 1L),
+        majority_rate = max(table(soil_order)) / length(soil_order)))
 
-  pred <- predict(fit, patches, type = "class")   # in-sample labels
-  prob <- predict(fit, patches[1:5, , , , drop = FALSE], type = "prob")
+pred <- predict(fit, patches, type = "class")   # in-sample labels
+prob <- predict(fit, patches[1:5, , , , drop = FALSE], type = "prob")
 
-  # Delete the two lines that add the offset into `patches` -- i.e.
-  # draw the labels independently of the patches, as an earlier
-  # version of this example did -- and `final_val_acc` falls back
-  # onto the majority rate: there is then nothing to learn, and any
-  # apparent skill is memorisation of 210 noise vectors. Note that
-  # `best_val_acc` stays visibly above the baseline even in that
-  # no-signal case; a maximum over 40 noisy epochs is an optimistic
-  # statistic, so quote the final epoch, not the best one.
+# Delete the two lines that add the offset into `patches` -- i.e.
+# draw the labels independently of the patches, as an earlier
+# version of this example did -- and `final_val_acc` falls back
+# onto the majority rate: there is then nothing to learn, and any
+# apparent skill is memorisation of 210 noise vectors. Note that
+# `best_val_acc` stays visibly above the baseline even in that
+# no-signal case; a maximum over 40 noisy epochs is an optimistic
+# statistic, so quote the final epoch, not the best one.
 
-  # None of this is a soil-order model. That needs patches cut from
-  # real covariate rasters (foundation_tile_align() ->
-  # foundation_tile_dataset()), standardised over your own area of
-  # interest, and soil orders observed at those same locations.
-}
+# None of this is a soil-order model. That needs patches cut from
+# real covariate rasters (foundation_tile_align() ->
+# foundation_tile_dataset()), standardised over your own area of
+# interest, and soil orders observed at those same locations.
+\dontshow{\}) # examplesIf}
 }
 \references{
 He, K., Girshick, R. and Dollar, P. (2019). Rethinking ImageNet

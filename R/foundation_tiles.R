@@ -60,8 +60,7 @@
 #'
 #' @return A `terra::SpatRaster` with one layer per requested variable,
 #'   cropped to the AoI.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' # A 2 x 2 degree window over the Brazilian Cerrado. The AoI is
 #' # c(xmin, xmax, ymin, ymax) in WGS84 degrees -- not the
 #' # c(north, west, south, east) that Copernicus and NASA services use.
@@ -70,7 +69,7 @@
 #' soil <- foundation_tile_source_soilgrids(
 #'   variables = c("soc", "clay", "phh2o"),
 #'   depth = "0-5cm", stat = "mean", aoi = aoi,
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #' names(soil)   # one layer per variable, prefixed "soilgrids_"
 #'
@@ -83,7 +82,7 @@
 #'
 #' # Anything outside the six standard intervals is rejected before a
 #' # single byte is downloaded, and the message names all six:
-#' foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi)
+#' try(foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi))
 #' ## Error: Unknown depth string '0-10cm'. Use one of: 0-5cm, 5-15cm,
 #' ##   15-30cm, 30-60cm, 60-100cm, 100-200cm (or an integer in
 #' ##   c(5, 15, 30, 60, 100, 200)).
@@ -104,8 +103,8 @@
 #'
 #' # `path` is geodata's download cache, not scratch space. The default
 #' # tempdir() dies with the session, so every new R process re-fetches
-#' # the whole global mosaic before cropping to `aoi`.
-#' }
+#' # the whole global mosaic before cropping to `aoi`; pass a directory
+#' # of your own to keep it.
 #' @export
 foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
                                                depth = "0-5cm",
@@ -162,8 +161,7 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' @param path Cache directory.
 #'
 #' @return A `terra::SpatRaster`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' aoi <- c(-50, -48, -16, -14)
 #'
 #' # Country scope: geodata downloads the whole of Brazil at 30
@@ -171,7 +169,7 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' # small AoI does not buy a small download.
 #' clim <- foundation_tile_source_worldclim(
 #'   variables = c("prec", "tavg"), country = "BRA", aoi = aoi,
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #'
 #' # Every monthly WorldClim variable is a 12-layer raster, so the two
@@ -208,7 +206,6 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' # Stacking it beside a 2020 vegetation composite gives channels that
 #' # describe different decades: acceptable for self-supervised
 #' # pretraining, wrong for any statement about a particular year.
-#' }
 #' @export
 foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
                                                country = NULL, res = 2.5,
@@ -246,13 +243,12 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 #'
 #' @return A `terra::SpatRaster` with layer `elev` plus any derived
 #'   layers.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' aoi <- c(-50, -48, -16, -14)
 #'
 #' topo <- foundation_tile_source_srtm(
 #'   aoi = aoi, derive = c("slope", "TPI"), country = "BRA",
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #' names(topo)   # "elev" "slope" "TPI"
 #'
@@ -282,7 +278,6 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 #' terra::res(topo)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 #' # Slope computed from that is a kilometre-scale gradient and will not
 #' # match a slope map derived from a fine LiDAR DEM over the same field.
-#' }
 #' @export
 foundation_tile_source_srtm <- function(aoi, derive = c("slope"),
                                           country = "BRA",

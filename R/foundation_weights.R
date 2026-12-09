@@ -221,34 +221,36 @@ foundation_weights_list <- function(include_planned = FALSE) {
 #'   \item{entry}{The registry row (a one-row data frame).}
 #' }
 #' @seealso [foundation_weights_load()], [foundation_weights_list()].
-#' @examples
-#' # Needs network access to Zenodo, so it is not run here.
-#' \dontrun{
-#'   loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
-#'                                      verbose = TRUE)
+#' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
+#' # Needs network access to Zenodo. `cache_dir` is the session's temporary
+#' # directory here; leave it out to keep the file between sessions.
+#' cache <- file.path(tempdir(), "edaphos-cache")
+#' loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
+#'                                    cache_dir = cache, verbose = TRUE)
 #'
-#'   # This function only fetches and SHA-256-verifies the file; it
-#'   # builds no encoder. `loc$path` is a bare state dict, and loading
-#'   # from a *path* cannot infer the encoder geometry, so the three
-#'   # shapes are mandatory. They live in the registry row that came
-#'   # back alongside the file:
-#'   moco <- foundation_weights_load(loc$path,
-#'                                   n_channels  = loc$entry$n_channels,
-#'                                   feature_dim = loc$entry$feature_dim,
-#'                                   proj_dim    = loc$entry$proj_dim)
+#' # This function only fetches and SHA-256-verifies the file; it
+#' # builds no encoder. `loc$path` is a bare state dict, and loading
+#' # from a *path* cannot infer the encoder geometry, so the three
+#' # shapes are mandatory. They live in the registry row that came
+#' # back alongside the file:
+#' moco <- foundation_weights_load(loc$path,
+#'                                 n_channels  = loc$entry$n_channels,
+#'                                 feature_dim = loc$entry$feature_dim,
+#'                                 proj_dim    = loc$entry$proj_dim)
 #'
-#'   # Equivalent, and the idiomatic route: pass the registry *name*
-#'   # and the download (or cache hit) and the shape lookup both happen
-#'   # for you. Call foundation_weights_download() directly only when
-#'   # you want the file itself — to stage it on an offline machine, or
-#'   # to pre-warm a shared cache_dir.
-#'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
+#' # Equivalent, and the idiomatic route: pass the registry *name*
+#' # and the download (or cache hit) and the shape lookup both happen
+#' # for you. Call foundation_weights_download() directly only when
+#' # you want the file itself — to stage it on an offline machine, or
+#' # to pre-warm a shared cache_dir.
+#' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
 #'
-#'   # Check what you got before you trust it, and standardise your
-#'   # inputs with the encoder's own training statistics.
-#'   print(loc$entry$norm_stats_status)   # "published"
-#'   ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
-#' }
+#' # Check what you got before you trust it, and standardise your inputs
+#' # with the encoder's own training statistics.
+#' print(loc$entry$norm_stats_status)   # "published"
+#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+#'                                     cache_dir = cache)
 #' @export
 foundation_weights_download <- function(name,
                                           cache_dir = NULL,
@@ -363,17 +365,19 @@ foundation_weights_download <- function(name,
 #'   `$encoder_q` (the query encoder; the momentum encoder is not
 #'   restored because it is only needed during training).
 #' @examples
-#' # The registry route needs a network download from Zenodo, so it is
-#' # not run here. It fills the three shapes from the registry row, so
+#' # The registry route needs a network download from Zenodo, so it only
+#' # runs in an interactive session. It fills the three shapes from the registry row, so
 #' # they are the one thing you do not have to pass.
-#' \dontrun{
-#'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
-#'   # v1 expects 31 channels in the registry's band order; `patches`
-#'   # must be a numeric (N, 31, 16, 16) array, standardised with the
-#'   # encoder's training mean / sd (foundation_weights_norm_stats()).
-#'   emb <- foundation_moco_embed(moco, patches)
-#' }
-#'
+#' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
+#' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#' # v1 expects 31 channels in the registry's band order; `patches`
+#' # must be a numeric (N, 31, 16, 16) array, standardised with the
+#' # encoder's training mean / sd (foundation_weights_norm_stats()).
+#' # Noise stands in for patches here.
+#' patches <- array(rnorm(4 * 31 * 16 * 16), dim = c(4, 31, 16, 16))
+#' emb <- foundation_moco_embed(moco, patches)
+#' @examples
 #' \donttest{
 #' # The local-path route is offline, and is also how you reload your
 #' # own encoders. It is shown here end to end on a throwaway model.
@@ -490,17 +494,20 @@ foundation_weights_load <- function(source,
 #'   statistics are read from the published `metadata.json` and cached), or
 #'   the path to a local encoder directory holding a `metadata.json`
 #'   written by the training script.
-#' @param cache_dir Where to cache the downloaded file. Defaults to the
+#' @param cache_dir The same cache root as [foundation_weights_download()]:
+#'   the file is kept in `<cache_dir>/weights/<name>/`, next to the weights,
+#'   and is not downloaded again if the weights were. Defaults to the
 #'   package's user cache.
 #' @return A list with `means`, `sds` and `layer_names` (one entry per
 #'   input channel), `patch_size`, `n_channels`, the training `aoi` and
 #'   `target_res`, `normalisation_source = "training"`, and `source`.
 #' @export
-#' @examples
-#' \donttest{
-#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1")
+#' @examplesIf interactive()
+#' # Needs network access to Zenodo; cached in the session's temporary
+#' # directory here.
+#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+#'                                     cache_dir = file.path(tempdir(), "edaphos-cache"))
 #' head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
-#' }
 foundation_weights_norm_stats <- function(source,
                                           cache_dir = NULL) {
   stopifnot(is.character(source), length(source) == 1L, !is.na(source))
@@ -519,10 +526,8 @@ foundation_weights_norm_stats <- function(source,
       stop("the training statistics of '", source, "' are not published (",
            "norm_stats_status = '", row$norm_stats_status, "').",
            call. = FALSE)
-    cache_dir <- cache_dir %||% file.path(
-      tools::R_user_dir("edaphos", which = "cache"), "weights", source)
-    if (!dir.exists(cache_dir)) dir.create(cache_dir, recursive = TRUE)
-    path <- file.path(cache_dir, "metadata.json")
+    path <- file.path(.foundation_weights_cache_dir(cache_dir, source),
+                      "metadata.json")
     if (!file.exists(path)) {
       ok <- tryCatch(utils::download.file(row$norm_stats_url, path,
                                           mode = "wb", quiet = TRUE),
