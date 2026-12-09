@@ -391,7 +391,7 @@ post <- causal_iv_posterior(
                    "trees","cropland","grass","clay"),
   B = 500, cluster = "kmeans_cluster", seed = 1
 )
-uncertainty_calibrate(post, truth = ...)   # same API as all pillars
+uncertainty_calibrate(post, truth = ...)   # same API as the other pillars with an adapter
 autoplot(post)
 ```
 

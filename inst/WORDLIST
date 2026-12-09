@@ -167,6 +167,7 @@ cpu
 CRC
 cre
 Cressie
+Crossref
 CRPS
 Cucurull
 cuda
@@ -369,6 +370,7 @@ Ising
 ISRIC
 iter
 Izmailov
+JATS
 Jena
 Jin
 JMLR
@@ -835,8 +837,8 @@ undertrained
 unioned
 unlabelled
 unmapped
-unsampled
 Unregularised
+unsampled
 unsupplied
 unvisited
 varepsilon

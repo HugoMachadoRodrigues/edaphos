@@ -76,13 +76,19 @@ cov_cols <- c("map", "mat", "clay", "sand", "trees")
 
 ## Pillar 1 -- Causal AI with backdoor adjustment
 
-A pedogenetic DAG gives the minimally sufficient set of adjustment
-variables; `benchmark_fit_p1_causal()` then runs a bootstrap OLS
-restricted to that set and produces a predictive posterior.
+A pedogenetic DAG names the direct causes of SOC;
+`benchmark_fit_p1_causal()` then runs a bootstrap OLS restricted to the
+covariates that are parents of the outcome node (`soc_topsoil_gkg`) and
+produces a predictive posterior. With `dag = NULL`, or without the
+`dagitty` package, no selection happens and every covariate is used.
 
 ```{r p1}
+dag <- if (requireNamespace("dagitty", quietly = TRUE))
+  dagitty::dagitty("dag { mat ; sand ; mat -> trees ;
+                          map -> soc_topsoil_gkg ; clay -> soc_topsoil_gkg ;
+                          trees -> soc_topsoil_gkg }")
 post_p1 <- benchmark_fit_p1_causal(tr, te, cov_cols,
-                                       dag = NULL, n_boot = 100L)
+                                       dag = dag, n_boot = 100L)
 uncertainty_calibrate(post_p1, truth = te$soc)$crps
 ```
 
@@ -130,8 +136,8 @@ picks
 
 ## Pillar 6 -- Quantum KRR
 
-A 6-qubit ZZFeatureMap kernel ridge regression trained on the PCA
-of the covariates, with a bootstrap-ensemble posterior.
+A 4-qubit ZZFeatureMap kernel ridge regression (one qubit per
+principal component, `n_pcs = 4L`) trained on the PCA of the covariates, with a bootstrap-ensemble posterior.
 
 ```{r p6}
 post_p6 <- benchmark_fit_p6_quantum(tr, te, cov_cols,
@@ -217,8 +223,10 @@ q
 
 ## Head-to-head: unified uncertainty scoring
 
-All six methods producing `edaphos_posterior` objects can be
-scored side-by-side through `uncertainty_calibrate()`.
+Every method that produces an `edaphos_posterior` object (seven of
+the ten pillars carry an `as_edaphos_posterior()` method) can be scored
+side-by-side through `uncertainty_calibrate()`. Here, the two point
+regressions fitted above:
 
 ```{r head-to-head}
 crps <- c(
@@ -231,7 +239,7 @@ crps
 For the full 1 095-profile WoSIS Cerrado benchmark comparing all
 six "static point regression" methods, load
 `inst/extdata/benchmark_wosis_6pillar.rds` and inspect
-`cv_aggregate` (vignette: `case-cerrado-end-to-end.Rmd`).
+`cv_aggregate` (vignette: `edaphos-paper.Rmd`).
 
 ## From a fitted model to a map
 
@@ -291,17 +299,22 @@ Write the map to disk with `terra::writeRaster(soc_map, "soc.tif")`.
 
 ## Next steps
 
-* **Per-pillar deep dives** -- 17 vignettes, one per pillar + key
-  case studies, cover the full feature surface.
+* **Per-pillar deep dives** -- the other vignettes, at least one per
+  pillar plus case studies, cover the full feature surface
+  (`browseVignettes("edaphos")`).
 * **`?edaphos`** -- package-level help page with the complete
   function index.
-* **Cross-pillar bridges** -- see `causal-discovery-trio.Rmd` for
-  how P1, P5 and P7 combine to run a DAG-driven AL loop.
+* **Cross-pillar bridges** -- see `pillar1-pillar4-iv.Rmd`
+  (foundation embeddings as instruments) and
+  `pillar4-pillar6-quantum.Rmd` (a quantum kernel over embeddings);
+  `causal-discovery-trio.Rmd` compares expert, LLM and data-driven
+  DAGs; `bridges.Rmd` walks through the other eleven bridge
+  functions, one small example each.
 
 ## Citation
 
 Please cite edaphos as:
 
-> Rodrigues, H. (2026).  *edaphos: Disruptive algorithms for digital
-> soil mapping.*  R package version `r as.character(utils::packageVersion("edaphos"))`.
+> Rodrigues, H. (2026).  *edaphos: Digital Soil Mapping with Causal,
+> Physics-Informed and Generative Methods.*  R package version `r as.character(utils::packageVersion("edaphos"))`.
 > <https://github.com/HugoMachadoRodrigues/edaphos>

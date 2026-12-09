@@ -231,7 +231,12 @@ injected into the loss as a soft constraint
                k_{\text{in}}P_{t}-k_{\text{out}}\hat y_{t}P_{t}/\bar P\bigr).
 \]
 In [`temporal_convlstm_fit()`][temporal_convlstm_fit] this is enabled
-by setting `physics_lambda > 0`. Two auxiliary traces —
+by setting `physics_lambda > 0` with `return_sequence = TRUE`, and it
+also requires `physics_scaling = tensor$scaling`, the `scaling` list
+from `temporal_cube_to_tensor()`: the rate constants are written in raw
+units while the network sees standardised channels, and the call stops
+with an error rather than form the residual on the wrong scale. Two
+auxiliary traces —
 `loss_fit_history` and `loss_phys_history` — are stored so the data and
 physics contributions can be monitored independently during training.
 
@@ -239,9 +244,18 @@ physics contributions can be monitored independently during training.
 
 Pillar 3 establishes the scaffold for a genuinely 4-D DSM pipeline —
 distinct from repeated 3-D snapshots — and connects it back to Pillar
-2 through the shared kinetic (2). Production-scale use cases require
-real spatio-temporal stacks (MODIS, ERA5, MapBiomas), multi-step
-autoregressive rollout, and hysteresis regularisers; those are
-scheduled for future releases.
+2 through the shared kinetic (2). Several pieces beyond this vignette
+already exist: multi-step rollout (`temporal_convlstm_rollout()`), a
+K-member ensemble (`temporal_convlstm_ensemble_fit()`), and a stochastic
+Ensemble Kalman Filter with Gaspari–Cohn localisation
+(`temporal_kalman_update()`) that assimilates new point observations
+into the ensemble forecast. One real-AoI run (MOD13Q1 NDVI and NASA
+POWER drivers over a Cerrado cube) is summarised in
+`temporal_cerrado_results.rds`; it forecasts NDVI, not SOC, because no
+monthly SOC series exists at that scale. A real SOC time series, and
+hysteresis regularisers, remain open.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette: `temporal_piml_loss()` (with Pillar 2) and `causal_effect_time_varying()` (with Pillar 1).
 
 ## References

@@ -224,8 +224,10 @@ cat(sprintf("n_obs    = %d\n", R$analysis$n_obs))
 cat(sprintf("n_ens    = %d\n", R$analysis$n_ens))
 cat(sprintf("innovation (obs - forecast-at-obs-cell), summary:\n"))
 print(summary(R$analysis$innovation))
-cat(sprintf("\ngain_row_norm, summary (L2 norm of each obs column of K):\n"))
-print(summary(R$analysis$gain_row_norm))
+cat(sprintf("\ngain_obs_norm, summary (L2 norm of each observation column of K):\n"))
+print(summary(R$analysis$gain_obs_norm))
+cat(sprintf("\ngain_row_norm, summary (per-cell H x W map, L2 norm of each row of K):\n"))
+print(summary(as.vector(R$analysis$gain_row_norm)))
 ```
 
 ### 5.1 Posterior mean and RMSE gain

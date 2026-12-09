@@ -992,7 +992,7 @@ if (!is.null(N)) {
 - **P6 Q-KRR (regression)**: PICP = `r f3(nat("P6 Q-KRR", "picp"))` over
   `r nat("P6 Q-KRR", "n_truth")` held-out profiles, with a training set
   capped at 50 profiles: the GP-equivalent posterior of the quantum
-  kernel under-covers in this data-scarce regime.
+  kernel `r if (nat("P6 Q-KRR", "picp") < 0.80) "under-covers in this data-scarce regime" else "under-covers only modestly, even in this data-scarce regime"`.
 
 ```{r reliability-plot-native, fig.height = 5.5, fig.cap = paste0("Reliability curves for the **native** calibration (each pillar in its own domain). The diagonal is perfect calibration. Largest gap from the diagonal per pillar: ", paste(names(rel_gap), f2(rel_gap), sep = " = ", collapse = "; "), ".")}
 if (!is.null(N) && length(N$reliability_list) > 0L) {

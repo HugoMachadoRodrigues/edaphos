@@ -254,10 +254,13 @@ would be an oracle over the very rows being scored:
 | P5 QRF                            | 0.597 | +0.131 | +0.174 | 99 |
 | P4 Foundation embeddings + QRF    | 0.599 | +0.124 | +0.168 | 99 |
 | P7 BHS                            | 0.613 | +0.084 | +0.130 | 150 |
-| P6 Quantum KRR                    | 0.663 | −0.073 | −0.019 | 100 |
+| P6 Quantum KRR                    | 0.661 | −0.064 | −0.011 | 100 |
 | P10 GAT (trained attention)       | 0.672 | −0.101 | −0.046 | **8** |
 
-RMSE is in `log1p(g/kg)` and is not comparable to a g/kg figure. The
+RMSE is in `log1p(g/kg)` and is not comparable to a g/kg figure. All three
+scores are pooled over the five folds (one ratio of summed squares); the
+fold means quoted elsewhere in this README and in `vignette("edaphos-paper")`
+can differ from them (P10: NSE −0.046 pooled, −0.131 as a fold mean). The
 `draws` column is the ensemble each method actually got: they are not
 equal, and a ranking that ignores that is comparing budgets. The P4
 encoder sees a stack whose first channel is SoilGrids' own estimate of
@@ -295,13 +298,14 @@ identical test blocks:
 | P1 OLS (DAG-selected covariates) | 0.583 | 0.583 | +0.000 | 1 | 1 |
 | P5 QRF                           | 0.588 | 0.592 | +0.004 | 2 | 2 |
 | P7 BHS                           | 0.605 | 0.608 | +0.003 | 3 | 3 |
-| P6 Quantum KRR                   | 0.660 | 0.663 | +0.003 | 4 | 4 |
+| P6 Quantum KRR                   | 0.661 | 0.659 | −0.002 | 4 | 4 |
 | P10 GAT (trained attention)      | 0.672 | 0.680 | +0.007 | 5 | 5 |
 
-The buffer costs every method a little and the graph network the most,
-which is the direction the mechanism predicts — a network built on a
-spatial neighbour graph is what gains most from training points
-immediately across a block boundary. But the effect is an order of
+The buffer costs four of the five methods a little and the graph network
+the most, which is the direction the mechanism predicts — a network built
+on a spatial neighbour graph is what gains most from training points
+immediately across a block boundary. P6 is the exception: its RMSE is
+0.002 lower with the buffer, a difference well inside fold-to-fold noise. But the effect is an order of
 magnitude smaller than previously reported and **the ranking is
 identical either way**. The buffer stays because it is the right
 protocol, not because it changes the answer. (P4 is scored in a separate
@@ -311,24 +315,27 @@ harness and is absent from this comparison rather than omitted quietly.)
 covariate subset is the strongest method here. None of the five more
 elaborate pillars beats it on this task, and the spread between the top
 four is small relative to the fold-to-fold variation. Two methods fall
-below the achievable null — P6 and, once the fold buffer is in place,
+below the achievable null, with or without the fold buffer — P6 and
 P10.
 
 Note which null. The third column is skill against the mean of each
 fold's **training** rows, the null a deployed map could use. The second
 is against the global mean, which is computed partly from the rows being
 scored. The conventional per-fold R-squared uses a third and stricter
-denominator still — the test fold's own mean — and by that measure three
-methods score negative. The manuscript reported that third figure under
+denominator still — the test fold's own mean — and by that measure,
+averaged over folds, two methods (P6 and P10) score negative. The manuscript reported that third figure under
 the first's name until `edaphos_nse()`, which requires the null as an
 argument, made the three impossible to conflate.
 
-**Two figures for P10, both correct.** The +0.112 above is a
-fixed-configuration comparison with every pillar at its defaults. Under
+**Two figures for P10, both correct.** The −0.046 above is a
+fixed-configuration comparison with every method in the table at its defaults. Under
 nested cross-validation with tuned hyperparameters and a 10-member
-ensemble, the same GAT reaches **NSE +0.184 against a tuned QRF's +0.165**
-(difference +0.019, 95 % block-bootstrap CI [−0.021, +0.057],
-P(GAT ahead) = 0.844 — a consistent edge, not a significant one). Those
+ensemble, on the same buffered folds, the GAT reaches **NSE +0.111 against a
+tuned QRF's +0.161** (difference −0.050, 95 % block-bootstrap CI
+[−0.166, +0.026], P(GAT ahead) = 0.148: tuning narrows the gap, it does not
+close it). An earlier run reported the GAT ahead (+0.184 against +0.165);
+it double-counted edges in hybrid graphs and scored folds without the
+buffer, and both are fixed. Those
 answer different questions: "how do the pillars compare out of the box"
 versus "does a tuned GAT beat a tuned forest". Runner:
 `data-raw/pillar10_gat_tuning.R`; bundle
@@ -376,8 +383,8 @@ irreducible error is temporal mismatch rather than model inadequacy.
 
 **Tooling now in place**: `src/` compiled Rcpp, `LinkingTo: Rcpp`,
 `Dockerfile`, `_pkgdown.yml`, `cran-comments.md`,
-`inst/rosc/submission.md`, `NEWS.md` reset to a single honest development entry, 2 051 passing
-expectations across 88 test files.
+`inst/rosc/submission.md`, `NEWS.md` reset to a single honest development entry, and a test suite whose
+current size is reported under [Testing and continuous integration](#testing-and-continuous-integration).
 
 ## Packaging, reproducibility and two cross-pillar bridges
 
@@ -445,7 +452,8 @@ install.packages("geodata")       # Pillar 5 live SoilGrids fetch
 install.packages("reticulate")    # for qiskit / qiskit-nature / PySCF bridge
 ```
 
-The package imports only **six** CRAN packages for its core
+The package imports only **five** CRAN packages (plus the base
+packages `stats`, `tools` and `utils`) for its core
 functionality; every heavier stack is opt-in via `Suggests` and is
 required only by the pillar that uses it. This keeps the base install
 light and the scientific boundary between pillars explicit.
@@ -507,8 +515,8 @@ shared `vignettes/references.bib`.
 
 The OLS `lm(soc ~ ndvi)` that every DSM pipeline runs *implicitly*
 reports the *total* association, which inflates the direct NDVI → SOC
-effect with every backdoor path through shared ancestors (topography,
-precipitation, vegetation cover). Pillar 1 exposes this using Pearl's
+effect with every backdoor path through shared ancestors (in the
+example below, topography and precipitation). Pillar 1 exposes this using Pearl's
 structural-causal-model apparatus [[Pearl 2009][pearl2009]].
 
 ### Governing object
@@ -550,7 +558,9 @@ fit
 The naive OLS over-reports NDVI's effect on SOC by ~2.7× because the
 association is confounded by shared topographic and climatic
 ancestors. Blocking the three backdoor paths with `adjustmentSets()`
-recovers the identified direct effect (18.4, 95% CI [14.6, 22.3]).
+recovers the identified direct effect (18.4, 95% CI [14.6, 22.3]); the
+direct effect written into the synthetic data-generating process
+(`data-raw/prepare_br_cerrado.R`) is 20.0, inside that interval.
 
 <p align="center">
   <img src="man/figures/pillar1-causal.png" width="620"
@@ -655,7 +665,8 @@ causal_augment_diff(causal_cerrado_dag(),
 #> 16         native_vegetation  topsoil_nitrogen    kg
 ```
 
-Ten curated Cerrado-pedology abstracts and their Gemma-4 extractions
+Ten simulated Cerrado-pedology abstracts (invented citation keys, no
+DOIs) and their Gemma-4 extractions
 ship in `inst/extdata/cerrado_abstracts.jsonl` +
 `inst/extdata/cerrado_claims.jsonl`, so the vignette builds fully
 offline on CI.
@@ -817,17 +828,23 @@ rather than picking one.
 📖 Vignettes: `vignette("pillar1-causal")`,
 `vignette("causal-discovery-trio")`.
 The real-data Cerrado application ships as the bundled
-`causal_cerrado_real.rds` and is exercised from
-`vignette("case-cerrado-end-to-end")`; it has no vignette of its own.
+`causal_cerrado_real_v2.rds` and is exercised from
+`vignette("edaphos-paper")` and `vignette("pillar1-pillar4-iv")`; it has
+no vignette of its own.
 
 ### Multi-backend LLM extraction: harness, not vendor comparison
 
 Pillar 1's extractor can be driven by three backends (local Ollama,
 OpenAI, Anthropic) through `causal_llm_extract()`, and
-`causal_llm_vote()` combines them. A gold standard of **30 Cerrado
-abstracts × 72 expert-annotated causal claims**
+`causal_llm_vote()` combines them. A seed gold standard of **30
+synthetic Cerrado abstracts × 72 annotated causal claims**
 (`inst/extdata/cerrado_gold_standard_v1.jsonl`) is shipped so the
-scoring harness can be exercised offline.
+scoring harness can be exercised offline. The abstracts were written for
+the purpose, not drawn from the literature. A second gold standard on
+real text, `inst/extdata/cerrado_gold_standard_v2.jsonl`, holds 350
+claims over 169 of its 260 open-licence abstracts (the other 91 carry
+none), with every review decision in
+`inst/extdata/cerrado_gold_v2_review_audit.csv`.
 
 **No measured vendor comparison is published here.** The shipped
 bundle `inst/extdata/llm_benchmark_results.rds` carries
@@ -838,6 +855,12 @@ are *inputs* supplied by the caller (see the `sim_args` list in
 presented those inputs as a measured head-to-head table of Gemma,
 GPT-4o-mini and Claude scores. No API was ever called to produce them,
 so the table has been withdrawn.
+
+A measured benchmark does exist for **local** models: three Ollama
+models (`gemma4:latest`, `llama3.1:8b`, `qwen3.6:latest`) scored against
+the v2 gold standard, built by `data-raw/llm_benchmark_v2_run.R` and
+shipped as `inst/extdata/llm_benchmark_v2.rds`. It compares local
+models, not vendors.
 
 What the simulated bundle legitimately demonstrates is that the
 harness works end to end: scoring against the gold standard, pairwise
@@ -852,13 +875,16 @@ vendor-attributed table in this section.
 
 📖 Vignette: `vignette("llm-annotation-workflow")`.
 The benchmark itself ships as `llm_benchmark_results.rds` +
-`cerrado_gold_standard_v1.jsonl`; there is no separate vignette.
+`cerrado_gold_standard_v1.jsonl`; there is no package vignette for it,
+only the web-only
+[LLM-KG benchmark article](https://hugomachadorodrigues.github.io/edaphos/articles/llm-kg-benchmark.html).
 
 ### Annotation tool: pre-annotation + Shiny review UI
 
-The benchmark harness runs on a 72-claim seed; a publication-grade
-paper needs ~300 claims with statistical power. The package ships
-**two-phase annotation tooling** to get there in ~3 hours:
+The benchmark harness was built on a 72-claim synthetic seed; a
+publication-grade evaluation needs a few hundred claims on real text.
+The package ships **two-phase annotation tooling** for that, and it
+produced the 350-claim `cerrado_gold_standard_v2.jsonl` described above:
 
 ```r
 # 1. LLM drafts one set of claims per abstract (~25 min for 100 abs.)
@@ -961,8 +987,8 @@ iv_fit
 #>   map -> soc  (estimator: 2SLS, n = 3020)
 #>   instruments : PC_1, PC_2, PC_3, PC_4, PC_5
 #>   effect      : 0.0039  (OLS 0.0063; backdoor OLS 0.0075)
-#>   stage-1 F   : 4630   (instruments very relevant)
-#>   Sargan J    : p = 2.0e-17   (over-identification rejected)
+#>   stage-1 F   : 1955   (instruments very relevant)
+#>   Sargan J    : p = 3.4e-13   (over-identification rejected)
 ```
 
 **Synthetic DGP validation (known truth β = 1.5):**
@@ -1331,7 +1357,7 @@ assim <- temporal_kalman_update(
 
 The bundled `temporal_cerrado_results.rds` holds the full pipeline run on a **real
 Cerrado 2° × 2° AoI cube** (MOD13Q1 NDVI + NASA POWER precipitation +
-NASA POWER T2M, 168 monthly steps, 2003 – 2016), with:
+NASA POWER T2M, 168 monthly steps, January 2010 – December 2023), with:
 
 - 10 × 10 grid at 0.2° resolution
 - K = 10-member ConvLSTM ensemble
@@ -1340,7 +1366,7 @@ NASA POWER T2M, 168 monthly steps, 2003 – 2016), with:
 
 | Metric | Prior (ConvLSTM) | Analysis (EnKF + localization) | Reduction |
 |:---|---:|---:|---:|
-| RMSE (SOC, normalised) | 0.637 | **0.617** | **−3.2%** |
+| RMSE (NDVI, z-units, target month Dec 2023) | 0.637 | **0.617** | **−3.2%** |
 
 The Kalman gain map becomes the first priority signal for the Pillar 5
 active-learning loop — cells with large gain would benefit most from
@@ -1530,8 +1556,8 @@ dimension $2^n$ in the number of qubits yet classically simulable in
 pure R for $n \le 8$.
 
 > **What it does on this repository's own benchmark.** Fifth of six methods,
-> RMSE 0.663 against 0.586 for ordinary least squares on DAG-selected
-> covariates, and an NSE of −0.019 — that is, marginally *worse* than
+> RMSE 0.661 against 0.586 for ordinary least squares on DAG-selected
+> covariates, and an NSE of −0.011 — that is, marginally *worse* than
 > predicting the training-fold mean everywhere. The construction below is
 > sound and the implementation is verified against a reference, but on this
 > data set the quantum kernel does not buy accuracy, and the pillar is
@@ -1660,24 +1686,24 @@ This table said 1 095 until the bundle was re-read.
 
 | Method                          | RMSE | MAE | R² (pooled) | R² (fold mean) |
 |:--------------------------------|-----:|----:|------------:|---------------:|
-| Quantum KRR on raw covariates   | 15.5 | 9.2 |     −0.075  |         −0.350 |
 | ranger (raw covariates)         | 15.5 | 9.0 |     −0.075  |         −0.795 |
 | Quantum KRR on foundation PCs   | 15.6 | 9.3 |     −0.089  |         −0.295 |
-| RBF-KRR on foundation PCs       | 16.1 | 9.8 |     −0.159  |         −0.449 |
+| Quantum KRR on raw covariates   | 15.8 | 9.4 |     −0.109  |         −0.420 |
+| RBF-KRR on foundation PCs       | 16.0 | 9.8 |     −0.146  |         −0.468 |
 
 **Finding: all four are worse than predicting the mean.** Every pooled
 R² is negative, so no method here beats the zero-parameter null — and
 that includes the classical `ranger` baseline, which is the honest
 result on noise features. The four are close to one another (−0.075 to
-−0.159) and the differences between them are not worth interpreting.
+−0.146) and the differences between them are not worth interpreting.
 
 **What this table used to say, and why.** Until this run it read `0.00`
 for the three kernel methods and `0.08` for `ranger`, under the
 conclusion that the four regressors were *statistically
 indistinguishable* and that the quantum lift *matched but did not
 surpass* ranger. Those zeros were not measured. `qf_krr_benchmark()`
-computed `max(0, 1 - SS_res/SS_tot)`, so every negative R² — 17 of the
-20 fold-by-method values — was floored to exactly zero, which converts
+computed `max(0, 1 - SS_res/SS_tot)`, so every negative R² — 16 of the
+20 fold-by-method values in the current bundle — was floored to exactly zero, which converts
 "worse than the mean" into "explains none of the variance". Two
 different findings, and the clamp published the flattering one. The
 clamp is gone (`R/quantum_foundation.R` delegates to `edaphos_r2()`,
@@ -1691,7 +1717,7 @@ R². Fold 2 of this partition has sd(SOC) = 5.9 g/kg against 11–21 in
 the other four; `ranger` scores −4.28 there, and that single fold drags
 its fold-mean to −0.80 and makes it look like the worst of the four.
 Pooled over folds — one ratio of summed squares rather than a mean of
-ratios — `ranger` is −0.075, mid-pack. The pooled column is the one to
+ratios — `ranger` is −0.075, the best of the four. The pooled column is the one to
 read; the fold mean is shown so the instability is visible instead of
 smoothed away.
 
@@ -1700,12 +1726,12 @@ for the null result — a synthetic stack, an undertrained encoder, too
 few qubits — and left them standing as though they were reasons to
 expect a different answer later. They are not. Each is a reason the run
 was *uninformative*; none is evidence that a corrected run would favour
-the quantum kernel. Two of the three have since been run, and both
-answered against it.
+the quantum kernel. One of the three has since been run, and it
+answered against it; the other two have not.
 
 | Proposed test | Status | Result |
 |:--------------|:-------|:-------|
-| **1.** Real covariate stack instead of synthetic | **Run** | Negative. The six-method benchmark (`inst/extdata/benchmark_wosis_6pillar.rds`) scores quantum KRR on the real SoilGrids / WorldClim / SRTM covariates over 1,095 WoSIS profiles and 5 spatially blocked folds with a 68 km buffer: RMSE 0.663 against 0.583 for DAG-restricted OLS, **NSE −0.024** — below the achievable null of the training-fold mean — and PICP90 0.663 against a nominal 0.90. It is also the most expensive method by a factor of about 300 (1,057 s against 3.4 s of wall-clock time in the latest run; the ratio moves with machine load, the ranking does not). |
+| **1.** Real covariate stack instead of synthetic | **Run** | Negative. The six-method benchmark (`inst/extdata/benchmark_wosis_6pillar.rds`) scores quantum KRR on the real SoilGrids / WorldClim / SRTM covariates over 1,095 WoSIS profiles and 5 spatially blocked folds with a 68 km buffer: fold-mean RMSE 0.659 against 0.583 for DAG-restricted OLS, fold-mean **NSE −0.011** (pooled −0.011) — below the achievable null of the training-fold mean — and PICP90 0.676 against a nominal 0.90. It is also the most expensive method, by a factor of about 330 over OLS (718 s against 2.2 s of wall-clock time in the latest run; the ratio moves with machine load, the ranking does not). |
 | **2.** Encoder trained 10× longer (`moco-v2`, 200k steps) | **In progress** | Not yet run. An earlier version of this table marked it run and quoted the v1 encoder's benchmark row as its result; the 200k-step encoder was still training. With v1, the embeddings rank third of six in the benchmark above (pooled NSE 0.168), level with a quantile forest on raw covariates. |
 | **3.** 8–10 qubits instead of 6 | **Not run** | Open. We do not claim it would fail; we claim nothing about it, which is the honest position for an experiment nobody has done. |
 
@@ -1939,7 +1965,9 @@ flowchart LR
     ADAPT --> RMSE
 ```
 
-Three lines of code are now enough to calibrate any pillar:
+Three lines of code are enough to calibrate a pillar that has an
+adapter (Pillar 1 shown; the argument carrying new inputs differs by
+pillar — see `vignette("uncertainty-unified")`, Section 5):
 
 ```r
 post <- causal_effect_posterior(data, dag, exposure, outcome, B = 500L)
@@ -1957,17 +1985,18 @@ shared map query — gives the scientifically honest table:
 | P1 Causal    | effect β (g/kg per mm)  |  40 | 0.004  |   **0.775** |      0.020 | 0.007 |
 | P2 PIML      | depth profile y(z)      |   9 | 1.971  |      0.778 |      6.608 | 4.096 |
 | P3 4D        | future map NDVI(t★)     | 100 | 0.366  |   **0.700** |      1.268 | 0.637 |
-| P4 Found.    | 5-fold spatial CV       | 250 | 7.621  |      0.268 |      8.353 | 12.41 |
-| **P5 AL**    | held-out map            |  71 | 6.375  |   **0.930** |     37.816 | 12.86 |
-| P6 Q-KRR     | held-out regression     |  75 | 8.203  |   **0.840** |     35.632 | 16.94 |
+| P4 Found.    | 5-fold spatial CV       | 250 | 7.738  |      0.248 |      8.327 | 12.52 |
+| **P5 AL**    | held-out map            |  71 | 6.394  |   **0.901** |     38.015 | 12.94 |
+| P6 Q-KRR     | held-out regression     |  75 | 8.176  |      0.853 |     32.875 | 16.41 |
 
 **How to read this table.** The 90% nominal PICP should be close to
-0.90. **P5 AL (0.93) and P6 Q-KRR (0.84) are the best-calibrated**
-spatial-query pillars; P1 (0.78) and P3 (0.70) are acceptable in their
-own domains despite small n. Two rows flag real failure modes, both
-reported rather than papered over. **P4's 0.27** comes from naïve
-ensembles of `ranger` heads underestimating epistemic SD, because
-`ranger` already marginalises over trees. **P2's 0.78** is the residue of two
+0.90. **P5 AL (0.90) is the best-calibrated** pillar and **P6 Q-KRR
+(0.85)** the next closest, under-covering modestly with a training set
+capped at 50 profiles; P1 (0.78) and P3 (0.70) under-cover in their own
+domains, with small n. Two rows flag real failure modes, both reported
+rather than papered over. **P4's 0.25** comes from naïve ensembles of
+`ranger` heads underestimating epistemic SD, because `ranger` already
+marginalises over trees. **P2's 0.78** is the residue of two
 corrections. The row used to read 0.71 with an RMSE of 0.83, measured by
 leaving one horizon out of a seven-point profile that had been typed in
 by hand; on a real nine-horizon WoSIS profile reaching 550 cm the same
@@ -2109,7 +2138,7 @@ A reproducible, offline, ~30 km × 30 km area near Brasília.
 | `slope`  | Slope (degrees)                                     |
 | `twi`    | Topographic Wetness Index                           |
 | `map_mm` | Mean annual precipitation (mm yr⁻¹)                |
-| `ndvi`   | Dry-season NDVI (0–1)                               |
+| `ndvi`   | Synthetic NDVI, clamped to 0.20–0.90; driven by `twi`, `slope`, `map_mm` |
 | `soc`    | **Target** — SOC, 0–5 cm (g kg⁻¹)                  |
 
 ### `inst/extdata` real-data bundles
@@ -2123,21 +2152,44 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 |:---------------------------------------|--------:|:-------------------------------------------------------------------|:--------------------------------|
 | `case_cerrado_results.rds`             |  ~96 KB | QRF/kriging/MoCo benchmark scores + predictions (profiles removed) | `case-cerrado-end-to-end`       |
 | `causal_cerrado_real_v2.rds`           |   ~2 KB | DAG + identified effects + Simpson check + IV + encoder metadata   | `pillar1-pillar4-iv`              |
-| `temporal_cerrado_results.rds`         |   ~5 KB | EnKF skill summary for the 4D ConvLSTM run (observed cube removed) | `uncertainty-unified`           |
+| `temporal_cerrado_results.rds`         |   ~5 KB | EnKF skill summary for the 4D ConvLSTM run (observed cube removed) | `capstone-cerrado-campaign`     |
 | `capstone_campaign_results.rds`        | ~285 KB | Six-pillar capstone demonstration bundle (grid inputs simulated)   | `capstone-cerrado-campaign`     |
-| `capstone_native_calibration.rds`      | ~292 KB | Native-query calibration per pillar                                | `capstone-cerrado-campaign` §10 |
+| `capstone_native_calibration.rds`      | ~290 KB | Native-query calibration per pillar                                | `capstone-cerrado-campaign` §10 |
 | `causal_discovery_results.rds`         |   ~1 KB | Expert x LLM x data-driven DAG benchmark                           | `causal-discovery-trio`         |
 | `cerrado_gold_standard_v1.jsonl`       |  ~18 KB | 30 simulated abstracts x 72 annotated causal claims (seed set)     | `articles/llm-kg-benchmark`     |
 | `cerrado_gold_standard_v1_draft.jsonl` |  ~22 KB | Simulator draft used by the annotation reviewer (demo)             | `llm-annotation-workflow`       |
-| `causal_iv_cerrado.rds`                |   ~4 KB | 2SLS instrumental-variable benchmark, synthetic DGP                | `pillar1-pillar4-iv`              |
+| `causal_iv_cerrado.rds`                |   ~4 KB | 2SLS IV benchmark: synthetic DGP + real-encoder run on 3,020 profiles | `pillar1-pillar4-iv`              |
 | `causal_iv_cerrado_real.rds`           |   ~1 KB | Real-encoder IV benchmark summary; Sargan PARTIAL (see below)      | `pillar1-pillar4-iv` §7          |
-| `causal_sensitivity_cerrado.rds`       | ~142 KB | Cinelli-Hazlett RV + bias-contour grid                             | `pillar1-pillar4-iv` §8          |
+| `causal_sensitivity_cerrado.rds`       | ~101 KB | Cinelli-Hazlett RV + bias-contour grid                             | `pillar1-pillar4-iv` §8          |
 | `quantum_foundation_cerrado.rds`       |   ~2 KB | Pillar 4 x Pillar 6 benchmark: 5-fold spatial CV of 4 regressors     | `pillar4-pillar6-quantum`         |
 | `llm_benchmark_results.rds`            |  ~10 KB | Simulated LLM benchmark bundle (P/R/F1, kappa, cost, latency)      | `articles/llm-kg-benchmark`     |
 | `cerrado_abstracts.jsonl`              |   ~5 KB | 10 SIMULATED Cerrado-pedology abstracts (invented citation keys)   | `pillar1-causal`                 |
 | `cerrado_claims.jsonl`                 |   ~8 KB | Causal claims extracted from the 10 simulated abstracts            | `pillar1-causal`                 |
-| `fixture_wosis_like.rds`               |   ~4 KB | SIMULATED WoSIS-shaped profiles/horizons for examples and tests    | `edaphos_example_profiles()`    |
+| `fixture_wosis_like.rds`               |   ~9 KB | SIMULATED WoSIS-shaped profiles/horizons for examples and tests    | `edaphos_example_profiles()`    |
 | `fixture_soildata_like.rds`            |   ~2 KB | SIMULATED SoilData-shaped PTF calibration set                      | `edaphos_example_profiles()`    |
+| `benchmark_wosis_6pillar.rds`          |  ~52 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
+| `buffer_effect.rds`                    |   ~2 KB | The same six-method harness on unbuffered folds, against the 68 km buffered run | manuscript                      |
+| `quantum_foundation_real_moco-v1.rds`  |   ~2 KB | Pillar 4 x Pillar 6 benchmark on the real 31-channel stack (1,095 profiles): quantum and RBF kernels on encoder PCs, against ranger | `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
+| `pillar10_gat_tuning.rds`              |   ~2 KB | Nested CV of the tuned Pillar 10 GAT against a tuned QRF on the six-method folds | `edaphos-paper`, `pillar10-graph-attention`, manuscript |
+| `p4_leakage_check.rds`                 |   ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript                      |
+| `interval_width_vs_extrapolation.rds`  |   ~1 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
+| `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |
+| `pillar8_real_pedons.rds`              |   ~1 KB | Pillar 8 DeepONet fitted to measured WoSIS pedons with a masked loss, against node-mean and carry-down baselines | manuscript                      |
+| `pillar9_real_patches.rds`             |   ~1 KB | Pillar 9 conditional diffusion against geostatistical simulation and an analog on held-out SoilGrids carbon patches | manuscript                      |
+| `piml_depth_benchmark.rds`             |   ~2 KB | Pillar 2 depth-function benchmark on 1,105 multi-horizon WoSIS profiles: the ODE against nested, spline, RF and copy baselines | manuscript                      |
+| `piml_coverage.rds`                    |   ~1 KB | Coverage of Pillar 2's predictive interval, by depth and by number of horizons | manuscript                      |
+| `piml_prior_sensitivity.rds`           |   ~2 KB | Pillar 2 posterior under the empirical-Bayes prior against the literature prior | manuscript                      |
+| `piml_stock_validation.rds`            |   ~1 KB | Pillar 2 scored as carbon stock on held-out horizons with measured bulk density | manuscript                      |
+| `piml_stock_at_scale.rds`              |   ~1 KB | Pillar 2 stock predictions at scale with a pedotransfer function for bulk density | manuscript                      |
+| `piml_unvisited_site.rds`              |   ~1 KB | How much covariates and neighbours can say about the depth profile at an unsampled site (68 km buffer) | manuscript                      |
+| `paper_record_aggregates.rds`          |   ~6 KB | Aggregates the manuscript states, computed from the pre-strip records: coverage, stock validation, PTF CV, extrapolation distance, DAG test, variograms | manuscript                      |
+| `cerrado_gold_v2_corpus.jsonl`         | ~486 KB | 260 open-licence Cerrado abstracts retrieved from OpenAlex, with DOI and licence | `llm-annotation-workflow`       |
+| `cerrado_gold_v2_draft.jsonl`          | ~607 KB | The 442 claims Claude drafted over the 260 abstracts, all with status `draft`, before review | `data-raw/llm_gold_v2_REVIEW.md` |
+| `cerrado_gold_v2_reviewed.jsonl`       | ~715 KB | The draft after review by the author, Hugo Rodrigues: each claim accepted, edited, rejected, or added | `data-raw/llm_gold_v2_REVIEW.md` |
+| `cerrado_gold_v2_review_audit.csv`     | ~285 KB | One row per review decision (484): original and final claim, status and note | `llm-annotation-workflow`, manuscript |
+| `cerrado_gold_standard_v2.jsonl`       | ~661 KB | Gold standard v2 exported from the review: 350 claims over 169 of the 260 abstracts | `llm-annotation-workflow`       |
+| `llm_benchmark_v2.rds`                 |   ~1 KB | Pre-declared extraction benchmark of three local Ollama models against gold v2 | `llm-annotation-workflow`, manuscript |
+| `llm_benchmark_v2_explore.rds`         |   ~1 KB | Exploratory (not pre-declared) embedding-matched rescoring and recall decomposition of the same extractions | manuscript                      |
 
 Entries written `articles/…` are **not vignettes**. They are web-only
 articles: their sources live in `vignettes/articles/`, which is
@@ -2153,12 +2205,15 @@ such call appearing in R/ or the README to resolve, and it is right to —
 a reader who sees one types it. Writing the failing call here to
 illustrate the failure tripped that test, which is the test working.)
 
-This table is a selection, not an inventory: `inst/extdata/` holds more
-bundles than are listed here — the benchmark and PIML result files are
-covered in their own sections. The **Size** column is generated by
-`tools/status/patch-readme-metrics.R` from the files themselves; ten of
-the sixteen rows were once wrong by more than a third, two of them by
-figures that had never been measured at all.
+The table lists every file in `inst/extdata/`; "manuscript" means the
+file is read by `paper/plos-manuscript.Rmd`, which is not part of the
+installed package. The gold-standard v2 claims were drafted by Claude
+and reviewed by the author, Hugo Rodrigues, who decided every claim. The
+**Size** column is generated by
+`tools/status/patch-readme-metrics.R` from the files themselves, which
+also reports any file the table misses; ten of the first sixteen rows
+were once wrong by more than a third, two of them by figures that had
+never been measured at all.
 
 The tagged release is archived on Zenodo with a DOI; the real-data bundles ship inside it, in `inst/extdata/`, rather than carrying DOIs of their own.
 
@@ -2190,6 +2245,7 @@ browseVignettes("edaphos")
 | 🛠️ `llm-annotation-workflow`      | Pre-annotation + Shiny review workflow (with DAG preview, dark mode and Zenodo export) to scale gold-standard from 72 to 300+ claims. |
 | 🔗 `pillar1-pillar4-iv`             | 2SLS instrumental variables with real-encoder embeddings as instruments: strongly relevant, and rejected by the Sargan test for all three exposures — a negative result. Plus Cinelli–Hazlett sensitivity analysis. |
 | 🌀 `pillar4-pillar6-quantum`        | Quantum kernel over foundation-model embeddings — Pillar 4 × Pillar 6 fusion with 5-fold spatial-CV benchmark vs ranger / RBF / Q-KRR baselines. |
+| `bridges`                         | The other eleven cross-pillar bridge functions (Pillars 1, 2, 3, 5, 6, 7, 8, 9, 10), one small example and its caveat each. |
 | `case-cerrado-end-to-end`         | Real WoSIS benchmark: QRF vs. kriging vs. MoCo embedding (v1.3.1).                                      |
 
 Each vignette is written in the style of a short methods paper —
@@ -2236,7 +2292,7 @@ deposited, and the documentation no longer uses them.
 | Pillar 2 | Closed-form pedogenetic ODE, rewritten in identified coordinates; validated in carbon stock; benchmarked against equal-area splines and depth-as-covariate random forests |
 | Pillar 1 | Causal-discovery trio (expert × LLM × data-driven); foundation embeddings as instruments (2SLS + Sargan); Cinelli & Hazlett sensitivity analysis |
 | Pillar 4 × 6 | Quantum kernel over foundation-model embeddings, with a 5-fold spatial-CV benchmark |
-| Cross-pillar | Native-query calibration of every pillar through the `edaphos_posterior` interface introduced in 1.6.0; active-learning bridges for causal, temporal, Bayesian-spatial and diffusion models |
+| Cross-pillar | Native-query calibration of Pillars 1–6 through the `edaphos_posterior` interface introduced in 1.6.0; active-learning bridges for causal, temporal, Bayesian-spatial and diffusion models |
 | Tooling | LLM annotation workflow with Shiny review; Zenodo export; pkgdown site; provenance records binding shipped result bundles to the scripts that produced them |
 
 **Open research items**, named rather than numbered so that none can be
@@ -2245,7 +2301,7 @@ mistaken for a release:
 | Item | Status |
 |:-----|:------:|
 | Re-benchmark with a longer-trained MoCo v2 encoder (200 k steps) | 🚧 |
-| Expand the LLM gold standard from 72 to 300 real claims | 📝 |
+| Expand the LLM gold standard from 72 synthetic to 300+ real claims (done: 350 claims over 169 of 260 abstracts, `cerrado_gold_standard_v2.jsonl`) | ✅ |
 | CRAN submission of 2.0.0 (submitted 2026-11-09, in manual review) | 🚧 |
 | rOpenSci submission | 📝 |
 

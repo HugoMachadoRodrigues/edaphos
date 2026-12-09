@@ -132,6 +132,8 @@ navbar:
         href: articles/pillar1-pillar4-iv.html
       - text: Pillar 4 × Pillar 6 — Quantum-foundation kernel
         href: articles/pillar4-pillar6-quantum.html
+      - text: Bridges between pillars
+        href: articles/bridges.html
       - text: -------
       - text: "Unified infrastructure"
       - text: Unified uncertainty API
@@ -274,6 +276,7 @@ articles:
   contents:
   - pillar1-pillar4-iv
   - pillar4-pillar6-quantum
+  - bridges
 
 - title: "Pillars 7-10"
   contents:

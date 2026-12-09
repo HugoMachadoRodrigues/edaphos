@@ -138,7 +138,7 @@ head(sp4[, c("id", "name", "top", "bottom", "depth", "clay", "K")])
 unique(sp4$id)
 ```
 
-## 3. Mono-pedon fit: a real multi-horizon profile
+## 3. Mono-pedon fit: a multi-horizon profile
 
 Earlier versions of this vignette fitted the `napa` pedon and called it
 "a canonical argillic-horizon case ... converging to a plateau in the
@@ -149,11 +149,14 @@ not an argillic horizon — an argillic horizon is a clay *maximum* with
 depletion above and below it, and equation (1) is monotone by
 construction, so it cannot represent one at all (Section 4).
 
-We therefore fit a real multi-horizon profile from the WoSIS extract the
-package ships: 1,105 Cerrado profiles with four or more horizons, built
-by `data-raw/piml_wosis_multihorizon.R` from the cached ISRIC WFS layers.
-Horizon boundaries are known, so the model is matched to the layer
-average of each horizon rather than to a point at its mid-depth.
+We therefore fit a multi-horizon profile. The package ships no real soil
+data, so the profile below is **simulated**: a WoSIS-shaped profile from
+`edaphos_example_profiles()`. The real-data fits behind the published
+results use WoSIS Cerrado profiles with four or more horizons, built by
+`data-raw/piml_wosis_multihorizon.R` from cached ISRIC WFS layers that
+stay outside the package. Horizon boundaries are known, so the model is
+matched to the layer average of each horizon rather than to a point at
+its mid-depth.
 
 ```{r single-fit}
 # Simulated profiles: this package ships no real soil data.
@@ -197,7 +200,7 @@ ggplot() +
   scale_y_reverse() +
   labs(x = expression(paste("Organic carbon (g kg"^-1, ")")),
        y = "Depth (cm)",
-       title = "A real WoSIS profile and the fitted pedogenetic ODE",
+       title = "A simulated WoSIS-shaped profile and the fitted pedogenetic ODE",
        subtitle = "dashed line: y(Inf), the value the solution actually reaches") +
   theme_minimal(base_size = 12)
 ```
@@ -315,7 +318,7 @@ ggplot() +
                                   "Neural ODE"    = "darkgreen")) +
   labs(x = expression(paste("Organic carbon (g kg"^-1, ")")),
        y = "Depth (cm)", colour = NULL,
-       title = "Parametric vs. Neural ODE on the same real profile") +
+       title = "Parametric vs. Neural ODE on the same simulated profile") +
   theme_minimal(base_size = 12)
 ```
 
@@ -451,5 +454,8 @@ remain on the roadmap:
   [`piml_profile_fit_bayesian()`][piml_profile_fit_bayesian] already
   exposes for single pedons, with covariate-conditioned priors over
   \((\lambda_0, \mu, y_\infty, y_0)\).
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette: `temporal_piml_loss()` (with Pillar 3), `piml_quantum_kernel()` and `piml_qkrr_fit()` (with Pillar 6), and `al_query_neural_operator()`, which uses the ODE as its reference.
 
 ## References

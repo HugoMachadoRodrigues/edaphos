@@ -25,13 +25,15 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 
 ## Why scale the gold standard
 
-The extraction benchmark (`vignette("llm-kg-benchmark")`) runs on 30
-synthetic abstracts × 72 claims -- enough to validate the
-infrastructure, not enough for a paper. With 300 claims annotated on
-**real** abstracts from OpenAlex / SciELO:
+The first extraction benchmark (the web-only
+[LLM-KG benchmark article](https://hugomachadorodrigues.github.io/edaphos/articles/llm-kg-benchmark.html),
+not a package vignette) runs on 30 synthetic abstracts × 72 claims --
+enough to validate the infrastructure, not enough for a paper. With
+a few hundred claims annotated on **real** abstracts from OpenAlex /
+SciELO:
 
-- The 95% Wilson confidence interval on F1 narrows from `[0.69,
-  0.88]` to `[0.75, 0.84]` -- narrow enough to declare differences
+- The confidence interval on F1 narrows roughly as one over the square
+  root of the number of claims -- narrow enough to declare differences
   between backends.
 - With subgroups by topic (management, climate, texture, ...) each cell
   holds at least 30 claims, the statistical minimum for subgroup
@@ -39,9 +41,16 @@ infrastructure, not enough for a paper. With 300 claims annotated on
 - Claims in real abstracts expose each LLM's idiosyncrasies with real
   pedological jargon (Latin names of grass species, WRB acronyms, etc.).
 
-Annotating 300 claims from scratch would take a pedologist about two
-days. This tool cuts that to about three hours through pre-annotation
-plus review.
+Pre-annotation plus review is meant to make that a matter of hours
+rather than days.
+
+**Status: done once.** This workflow produced the shipped
+`inst/extdata/cerrado_gold_standard_v2.jsonl`: 350 claims over 169 of
+the 260 open-licence abstracts in `cerrado_gold_v2_corpus.jsonl` (the
+other 91 carry none), with every accept, edit, reject and add decision
+in `cerrado_gold_v2_review_audit.csv`. The benchmark on it is
+`data-raw/llm_benchmark_v2_run.R`, whose results ship as
+`llm_benchmark_v2.rds`.
 
 ---
 
@@ -216,17 +225,18 @@ Clicking "**Validate & export**" runs the logic of
 
 ## Step 4 -- Re-run the benchmark
 
-With the expanded gold standard, point the benchmark runner at the new
-file:
+With the expanded gold standard, run the benchmark that reads it.
+`data-raw/llm_benchmark_run.R` still scores the 30-abstract synthetic
+seed; `data-raw/llm_benchmark_v2_run.R` scores local models against
+`cerrado_gold_standard_v2.jsonl` and writes
+`inst/extdata/llm_benchmark_v2.rds`:
 
 ```r
-# Edit data-raw/llm_benchmark_run.R line 22:
-# gold_path <- "inst/extdata/cerrado_gold_standard_v2_final.jsonl"
-
-source("data-raw/llm_benchmark_run.R")
+source("data-raw/llm_benchmark_v2_run.R")
 ```
 
-The P/R/F1/κ figures are then publication-grade.
+To benchmark your own gold standard, change the corpus and gold paths
+at the top of that script.
 
 ---
 
@@ -325,9 +335,9 @@ your paper's `CITATION.cff`.
 
 These are open items, named rather than numbered.
 
-- **Full production run**: fetcher → Gemma 4 → human annotation →
-  Zenodo deposit with a real DOI. About three hours of a pedologist's
-  time plus about 40 minutes of machine time.
+- **Zenodo deposit of the v2 gold standard**: the fetch → pre-annotate
+  → review chain has been run (see *Status* above); depositing the
+  result with a DOI has not.
 - **Weighted voting by default**: make weighted voting (Gemma + Claude)
   the default of `causal_llm_ingest_abstract_voted()`, calibrated by
   the backend-vs-gold κ derived from the benchmark.

@@ -25,14 +25,90 @@
 * A second LLM-extraction gold standard on real text:
   `cerrado_gold_v2_corpus.jsonl` holds 260 open-licence abstracts (CC BY or
   public domain, each with its DOI and licence), and
-  `cerrado_gold_standard_v2.jsonl` 350 causal claims read and decided by
-  the author, with every decision in `cerrado_gold_v2_review_audit.csv`.
+  `cerrado_gold_standard_v2.jsonl` 350 causal claims over 169 of those
+  abstracts (the other 91 carry none), read and decided by the author,
+  with every decision in `cerrado_gold_v2_review_audit.csv`.
   The first gold standard's 30 abstracts were synthetic.
 * `dm_fit()` gains `batch_size` for the torch backend, which now runs one
   batched forward pass instead of a loop over patches, so it trains on
   thousands of patches.
 
 ## Corrections
+
+* **Five fixes to Pillars 3, 6 and 10, and the bundles that depended on
+  them re-run.**
+  - `quantum_krr_posterior()` returned a posterior mean on the centred
+    scale: `quantum_krr_fit()` subtracts `mean(y)` and `predict()` adds it
+    back, but the posterior did not, so its intervals sat near zero. It
+    now adds the intercept and agrees with `predict()`.
+  - `benchmark_fit_p6_quantum()` fitted its PCA and its `[-pi, pi]`
+    rescaling on training and test rows together. Both are now fitted on
+    the training rows and applied to the test rows.
+  - The RBF-KRR baseline in `qf_krr_benchmark()` solved the ridge on the
+    uncentred response; it now centres it, as the quantum KRR does.
+  - `temporal_kalman_update()` stored one gain norm per observation
+    under the name `gain_row_norm`. `gain_row_norm` is now the per-cell
+    H × W map it was documented as, and the per-observation norms are in
+    `gain_obs_norm`.
+  - The inner cross-validation that calibrates Pillar 10's interval now
+    uses the same spatial buffer as the outer folds it runs inside.
+
+  Re-run: `benchmark_wosis_6pillar.rds` (P6 rows only),
+  `buffer_effect.rds`, `quantum_foundation_cerrado.rds`,
+  `quantum_foundation_real_moco-v1.rds`, `capstone_native_calibration.rds`
+  and `capstone_campaign_results.rds`. Shipped numbers that changed:
+  - P6 in the six-method benchmark: pooled RMSE 0.663 → 0.661, pooled NSE
+    −0.019 → −0.011, fold-mean PICP90 0.663 → 0.676. It is still fifth of
+    six and still below the achievable null.
+  - The buffer comparison: P6 is now marginally better with the buffer
+    (Δ RMSE −0.002) instead of worse. The ranking is unchanged.
+  - P6 native calibration: PICP90 0.613 → 0.853 and RMSE 23.11 → 16.41.
+    The interval was being scored off-centre; Q-KRR now under-covers
+    modestly instead of failing.
+  - The synthetic-stack quantum benchmark: the order by pooled R² is now
+    ranger, quantum KRR on foundation PCs, quantum KRR on raw covariates,
+    then RBF-KRR. Previously quantum KRR on raw covariates led. Every
+    pooled R² is still negative, and 16 of the 20 fold values are
+    negative (previously 17). On the real stack, 15 of 20 are negative.
+
+* **`piml_prior_literature()` read its noise scale on the wrong scale.**
+  `sigma_scale = 2` was meant as 2 g/kg but, under the lognormal
+  likelihood that `piml_profile_fit_bayesian()` uses by default, it was a
+  coefficient of variation of 200%. The default now depends on the new
+  `family` argument (for lognormal and gamma it is the equivalent CV,
+  0.231), and the Bayesian fit warns when the prior's family differs from
+  the fit's. `piml_prior_sensitivity.rds` was re-run: the widest arm then
+  needed longer chains, so all three arms now run 150,000 iterations with
+  50,000 of burn-in (maximum split-R-hat 1.004). The conclusion holds and
+  is milder: only mu moves by more than half a posterior standard
+  deviation (0.53, previously 0.67), the rest between 0.04 and 0.24
+  (previously 0.10 to 0.34).
+* **Pillar 10 graphs and the GAT tuning.** With `edges = "hybrid"`, a pair
+  of profiles near in both covariate and geographic space entered the
+  graph twice and took double weight in the attention softmax (about 9%
+  of hybrid edges on the Cerrado benchmark). It now enters once. The
+  nested-CV comparison with QRF (`data-raw/pillar10_gat_tuning.R`) also
+  used outer folds without the 68 km buffer of the six-method benchmark;
+  it now scores exactly that buffered split, with buffered inner folds.
+  Re-run, the tuned GAT no longer leads the tuned QRF: pooled NSE 0.111
+  against 0.161 (previously 0.184 against 0.165), difference −0.050 with
+  a 95% block-bootstrap interval of [−0.166, +0.026]. `gnn_build_graph()`
+  refuses missing coordinates, `gnn_fit_ensemble(seed = NULL)` no longer
+  means seed 0, and the torch backend now honours `weight_decay`,
+  `residual` and `average_heads`, which it used to ignore.
+* **A full review of every exported function** found and fixed about 80
+  smaller defects, each with a regression test. Among them:
+  `causal_structure_learn()` with `method = "mmhc"` always failed;
+  `causal_al_query()` ranked by leverage instead of by the reduction in
+  the exposure coefficient's variance; `causal_dag_test()` ignored latent
+  nodes; `foundation_finetune()` modified the caller's encoder in place
+  and validated in training mode; `no_fno_fit()` did not truncate modes
+  above `n_modes` and failed on GPU devices; `predict.edaphos_bhs()`
+  recycled rows with missing covariates; `llm_preannotate()` cached
+  failed extractions and keyed its cache without the model;
+  `causal_corpus_scielo()` now reaches SciELO through Crossref, because
+  the SciELO search API it used has gone. None of these changed a shipped
+  result.
 
 * **The v1 encoder's training normalisation was never lost.** The weights
   registry, the README and the documentation said its per-channel mean and
@@ -288,8 +364,10 @@ Cerrado profiles sat unused in `tools/case_cerrado/`, downloaded by this
 repository's own scripts, which then kept only the shallowest horizon of each.
 
 - **Real data.** `data-raw/piml_wosis_multihorizon.R` keeps every horizon:
-  1,105 profiles, 5,853 horizons, median 150 cm and maximum 740 cm, shipped as
-  `inst/extdata/piml_wosis_cerrado.rds`. The capstone pedon is now WoSIS
+  1,105 profiles, 5,853 horizons, median 150 cm and maximum 740 cm, written to
+  the local record cache as `piml_wosis_cerrado.rds` (see
+  `data-raw/records.R`); it is third-party record-level data and is not
+  shipped in `inst/extdata`. The capstone pedon is now WoSIS
   profile 1115679 — nine horizons to 550 cm — selected by a criterion fixed
   before any fit was inspected.
 - **A derivable alternative.** `piml_profile_fit_mechanistic()` implements the
@@ -387,8 +465,9 @@ gave the distance as 12.3 km. Both were wrong. 12.3 km belongs to the denser
 was made by hand, was never scripted, and does not reproduce -- it also
 predated the correction of the Pillar-10 graph to great-circle distance, so it
 compared two different models. `data-raw/buffer_effect.R` now measures it: the
-buffer costs every method between 0.000 and 0.007 RMSE, the graph network the
-most, and **the ranking is identical with and without it**. The buffer is kept
+buffer changes fold-mean RMSE by between −0.002 and +0.007 — it costs four of
+the five methods a little, the graph network the most, and leaves P6 marginally
+better — and **the ranking is identical with and without it**. The buffer is kept
 because it is the right protocol, not because it changes the answer.
 
 **The depth benchmark's validity-domain stratifier read the held-out horizon.**
