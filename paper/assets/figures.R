@@ -207,12 +207,15 @@ pd <- ggplot(tb, aes(x = elapsed_sum, y = label, fill = label)) +
   labs(title = "D  Computational cost",
        subtitle = local({
          # computed, not typed: the claim must hold on the bundle it plots
-         below <- as.character(tb$label[tb$nse_mean <= 0])
-         dear  <- as.character(tb$label[order(-tb$elapsed_sum)][seq_along(below)])
-         stopifnot(setequal(below, dear))
-         sprintf(paste0("the %d methods that fall below the achievable null are the\n",
-                        "%d most expensive; the most accurate costs %.1f s"),
-                 length(below), length(below), tb$elapsed_sum[1])
+         cost_rank <- rank(-tb$elapsed_sum)
+         below <- tb$nse_mean <= 0
+         ord <- c("most", "second most", "third most", "fourth most",
+                  "fifth most", "least")
+         sprintf(paste0("the %s methods below the achievable null are the %s\n",
+                        "expensive; the most accurate costs %.1f s"),
+                 c("one", "two", "three", "four", "five", "six")[sum(below)],
+                 paste(ord[sort(cost_rank[below])], collapse = " and "),
+                 tb$elapsed_sum[1])
        }),
        x = "Seconds (log scale)", y = NULL) +
   theme_edaphos()
@@ -819,39 +822,52 @@ kA <- ggplot(krig, aes(x, y, fill = mean)) + geom_raster() +
        subtitle = "white circles are the 150 conditioning observations") +
   theme_map()
 
+# What the fit says about spatial structure, computed rather than typed.
+# The phi bracket is derived from the data (3 / nearest spacing at its top),
+# and the profile-MLE lands inside it; but a correlation rate that large means
+# the latent field decorrelates within about one sampling spacing, so the
+# "spatial" variance behaves as a nugget everywhere except at the data.
+dd_tr   <- as.matrix(dist(as.matrix(bh_d[, c("lon", "lat")])))
+min_sp  <- min(dd_tr[dd_tr > 0])
+s2_hat  <- mean(bh_fit$sigma2_draws); t2_hat <- mean(bh_fit$tau2_draws)
+sp_share <- s2_hat / (s2_hat + t2_hat)
+cor_min  <- exp(-bh_fit$phi_hat * min_sp)
+d_near <- apply(as.matrix(dist(rbind(as.matrix(newd[, c("lon", "lat")]),
+                                     as.matrix(bh_d[, c("lon", "lat")]))))
+                [seq_len(nrow(newd)), nrow(newd) + seq_len(nrow(bh_d))], 1, min)
+krig$d_near <- d_near
+at_data  <- median(krig$sd[krig$d_near == 0])
+away     <- median(krig$sd[krig$d_near >= min_sp])
+stopifnot(!isTRUE(bh_fit$phi_railed), at_data < away)
+
 kB <- ggplot(krig, aes(x, y, fill = sd)) + geom_raster() +
   geom_point(data = bh_d, aes(x, y), inherit.aes = FALSE, shape = 21, size = 1.1,
              stroke = 0.3, fill = "white", colour = "grey25") +
   scale_fill_viridis_c(option = "cividis", name = "Posterior SD") +
   coord_equal(expand = FALSE) +
   labs(title = "B  Predictive standard deviation", x = NULL, y = NULL,
-       subtitle = "nearly uniform here, because the fitted spatial term is negligible (panel C)") +
+       subtitle = sprintf("%.1f at the observed sites, %.1f everywhere else: it does not\nwiden gradually away from the data",
+                          at_data, away)) +
   theme_map()
 
-# Why the uncertainty surface is nearly flat: the profile-MLE of phi rails at
-# its bracket, so the fitted field is almost all nugget. The package warns about
-# exactly this, and the honest figure is the diagnostic, not a prettier surface.
-phi_grid <- exp(seq(log(0.05), log(30), length.out = 40))
-ll <- vapply(phi_grid, function(ph) {
-  f <- suppressWarnings(bhs_fit(bh_d, soc ~ twi + map_mm, coords = c("lon", "lat"),
-        nmcmc = 300L, burn = 100L, phi_range = c(ph, ph * 1.0001), seed = 3L))
-  mean(f$sigma2_draws) / (mean(f$sigma2_draws) + mean(f$tau2_draws))
-}, numeric(1))
-kC <- ggplot(data.frame(phi = phi_grid, frac = ll), aes(phi, frac)) +
-  geom_line(colour = "#1B6CA8", linewidth = 1) +
-  geom_point(colour = "#1B6CA8", size = 1.2) +
-  geom_vline(xintercept = bh_fit$phi_hat, linetype = 2, colour = PAL[["accent"]]) +
-  annotate("text", x = bh_fit$phi_hat, y = Inf, hjust = 1.08, vjust = 1.6, size = 2.7,
-           colour = PAL[["accent"]],
-           label = sprintf("profile-MLE rails at phi = %.1f", bh_fit$phi_hat)) +
-  scale_x_continuous(trans = "log10") +
-  labs(title = "C  Why panel B is nearly flat, and how the package says so",
-       subtitle = sprintf(paste("the spatial share of variance collapses as the correlation rate grows;",
-                                "the\nfitted field is %.0f%% nugget, and bhs_fit() emits a boundary warning"),
-                          100 * (1 - mean(bh_fit$sigma2_draws) /
-                                   (mean(bh_fit$sigma2_draws) + mean(bh_fit$tau2_draws)))),
-       x = expression(paste("Correlation rate ", phi, " (log scale)")),
-       y = "Spatial share of variance") +
+dbin <- cut(krig$d_near, breaks = c(-Inf, 0, seq(min_sp, max(krig$d_near) + min_sp, by = min_sp / 2)),
+            labels = FALSE)
+dsum <- do.call(rbind, lapply(split(krig, dbin), function(g)
+  data.frame(d = mean(g$d_near), sd = mean(g$sd), n = nrow(g))))
+kC <- ggplot(krig, aes(d_near, sd)) +
+  geom_point(colour = "grey70", size = 0.5, alpha = 0.5) +
+  geom_line(data = dsum, aes(d, sd), colour = "#1B6CA8", linewidth = 1) +
+  geom_point(data = dsum, aes(d, sd), colour = "#1B6CA8", size = 1.4) +
+  geom_vline(xintercept = 3 / bh_fit$phi_hat, linetype = 2, colour = PAL[["accent"]]) +
+  annotate("text", x = 3 / bh_fit$phi_hat, y = -Inf, hjust = -0.05, vjust = -0.8,
+           size = 2.7, colour = PAL[["accent"]],
+           label = sprintf("practical range 3/phi = %.4f", 3 / bh_fit$phi_hat)) +
+  labs(title = "C  Uncertainty against distance to the nearest observation",
+       subtitle = sprintf(paste0("phi = %.0f, inside its data-derived bracket. The field is %.0f%% \"spatial\" but correlates\n",
+                                 "only %.2f at the closest spacing between profiles, so it acts as a nugget"),
+                          bh_fit$phi_hat, 100 * sp_share, cor_min),
+       x = "Distance to the nearest conditioning observation (coordinate units)",
+       y = "Posterior SD") +
   theme_edaphos()
 
 fig_bhs <- (kA | kB) / kC + plot_layout(heights = c(1.3, 1))
