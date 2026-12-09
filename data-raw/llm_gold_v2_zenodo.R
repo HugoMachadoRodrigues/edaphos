@@ -46,13 +46,13 @@ llm_annotation_to_zenodo(
   license       = "CC-BY-4.0",
   version       = "2.0",
   zip           = TRUE)
-# The helper leaves a slot for a DOI that exists only after upload; the
-# record's own page shows it, so the README points there instead.
+# The helper leaves a slot for a DOI that exists only once Zenodo reserves
+# it. The DOI reserved for this deposit is filled in here.
+DOI <- "10.5281/zenodo.25017084"
 rd <- file.path(OUT, "README.md")
 txt <- readLines(rd)
 txt <- sub("Zenodo.  [DOI to be assigned on deposit]",
-           "Zenodo. The DOI is the one shown on this record's page.",
-           txt, fixed = TRUE)
+           sprintf("Zenodo. https://doi.org/%s", DOI), txt, fixed = TRUE)
 stopifnot(!any(grepl("to be assigned", txt)))
 writeLines(txt, rd)
 unlink(paste0(OUT, ".zip"))
