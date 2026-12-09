@@ -45,7 +45,9 @@ branch and trunk MLPs.}
 \item{backend}{One of \code{"auto"} (default; torch when libtorch is present,
 else pure-R), \code{"torch"} (full autograd), or \code{"r"}. The pure-R path
 freezes the branch/trunk hidden layers and trains a random-feature
-readout — it does learn, but is not the full DeepONet.}
+readout — it does learn, but is not the full DeepONet.
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"}, \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}

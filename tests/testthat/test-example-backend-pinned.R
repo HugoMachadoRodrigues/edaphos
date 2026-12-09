@@ -57,10 +57,10 @@ test_that("the two backends really do disagree, so the pin is load-bearing", {
   # If this ever stops being true the pin is merely cosmetic and the comments
   # explaining it should go. Guarded on libtorch, since without it there is
   # only one backend to compare.
+  skip_on_cran()   # loads libtorch; see helper-torch.R
   skip_if_not_installed("torch")
   skip_if_not(tryCatch(torch::torch_is_installed(), error = function(e) FALSE),
               "libtorch absent: only one backend available here")
-  skip_on_cran()
 
   set.seed(1)
   stack <- array(stats::rnorm(16 * 8 * 8), dim = c(16L, 8L, 8L))

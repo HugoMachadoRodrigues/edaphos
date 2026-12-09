@@ -188,6 +188,8 @@
 #'   operator (near-zero skill); it exists for illustration and torch-less
 #'   checks, and emits a one-time note when used. Use `"torch"` for the trained
 #'   Fourier Neural Operator (full autograd via `torch::optim_adam`).
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"` (default), `"mps"` (Apple Silicon) or
 #'   `"cuda"` when `backend = "torch"`.
 #' @return An `edaphos_no_fno` fit.
@@ -612,6 +614,8 @@ print.edaphos_no_fno <- function(x, ...) {
 #'   else pure-R), `"torch"` (full autograd), or `"r"`. The pure-R path
 #'   freezes the branch/trunk hidden layers and trains a random-feature
 #'   readout — it does learn, but is not the full DeepONet.
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"`, `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
 #'

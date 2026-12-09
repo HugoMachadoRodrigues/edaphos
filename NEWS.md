@@ -172,7 +172,8 @@ attention networks. A unified `edaphos_posterior` class lets seven of the
 ten pillars be scored with the same calibration diagnostics; Pillars 8, 9 and
 10 have no coercion method and are absent from that comparison. The deep-learning pillars default
 to `backend = "auto"` — the trained torch model when a working libtorch is
-present, otherwise a pure-R reference path.
+present, otherwise a pure-R reference path. `options(edaphos.torch = FALSE)` keeps
+`"auto"` on the pure-R path without loading torch.
 
 This is the first release since 1.6.0 and the first prepared for CRAN
 submission. The API may still change before that submission.

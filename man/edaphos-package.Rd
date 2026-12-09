@@ -254,6 +254,16 @@ addresses redirect to the new ones. No exported function carried either
 spelling, so no code calling the package changes.
 }
 
+\section{Options}{
+
+\describe{
+\item{\code{edaphos.torch}}{\code{TRUE} (default) lets \code{backend = "auto"} use
+torch when a working libtorch is installed. \code{FALSE} makes every
+\code{"auto"} resolve to the pure-R path and every torch entry point
+refuse, without loading libtorch.}
+}
+}
+
 \section{Vignettes}{
 
 Each pillar ships a mathematically-derived vignette with examples on

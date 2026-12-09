@@ -121,6 +121,12 @@
 }
 
 .torch_usable <- function() {
+  # options(edaphos.torch = FALSE) makes every "auto" resolve to the R path
+  # and every torch entry point refuse, without touching libtorch at all.
+  # The package's own tests set it on CRAN: on the Windows check machine,
+  # where libtorch is installed, the test run hung for 8 hours inside its
+  # OpenMP runtime.
+  if (isFALSE(getOption("edaphos.torch", TRUE))) return(FALSE)
   isTRUE(tryCatch(torch::torch_is_installed(), error = function(e) FALSE))
 }
 
@@ -130,7 +136,7 @@
 # guards that checked only the package let calls through to fail later with
 # "Lantern is not loaded".
 .require_torch <- function(what) {
-  if (!requireNamespace("torch", quietly = TRUE) || !.torch_usable())
+  if (!.torch_usable() || !requireNamespace("torch", quietly = TRUE))
     stop(what, " needs the `torch` package with a working libtorch. ",
          "Install the package, then run torch::install_torch() once.",
          call. = FALSE)

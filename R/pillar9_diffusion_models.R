@@ -212,6 +212,8 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #'   **uncalibrated reference**: its samples are over-dispersed and spatially
 #'   incoherent (see the Pillar 9 vignette), so publication figures must use
 #'   `"torch"`. The R path emits a one-time note when used.
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"` (default), `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
 #' @param batch_size For `backend = "torch"`: patches per training step.

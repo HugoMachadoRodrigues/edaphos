@@ -45,7 +45,9 @@ uses the torch U-Net denoiser when a working libtorch is present and
 otherwise falls back to the pure-R path. The pure-R denoiser is an
 \strong{uncalibrated reference}: its samples are over-dispersed and spatially
 incoherent (see the Pillar 9 vignette), so publication figures must use
-\code{"torch"}. The R path emits a one-time note when used.}
+\code{"torch"}. The R path emits a one-time note when used.
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"} (default), \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}
