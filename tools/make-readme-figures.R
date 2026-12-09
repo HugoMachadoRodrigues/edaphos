@@ -9,7 +9,6 @@
 #   man/figures/pillar1-causal.png
 #   man/figures/pillar2-piml.png
 #   man/figures/pillar3-4d.png
-#   man/figures/pillar4-foundation.png
 #   man/figures/pillar5-al-learning.png
 #   man/figures/pillar5-al-map.png
 #   tools/readme-outputs.txt  (captured text outputs, for reference)
@@ -130,9 +129,9 @@ p2 <- ggplot() +
     x = "Clay (%)", y = "Depth (cm)", colour = NULL,
     title = "Pillar 2 — Physics-Informed ML",
     subtitle = expression(
-      paste("colusa pedon, aqp::sp4 (A / ABt / Bt1 / Bt2); dy/dz = -",
+      paste("colusa pedon, aqp::sp4; dy/dz = -",
             lambda[0], e^{-mu~z}, "(y-", y[infinity], ")",
-            " and its Neural-ODE generalisation")
+            " and a Neural ODE")
     )
   ) +
   theme_edaphos()
@@ -247,25 +246,7 @@ if (torch_ok) {
   )
   cap("pillar4_fit", sim_fit)
 
-  loss_df <- data.frame(
-    epoch = seq_along(sim_fit$loss_history),
-    loss  = sim_fit$loss_history
-  )
-  p4 <- ggplot(loss_df, aes(epoch, loss)) +
-    geom_line(linewidth = 1, colour = "#7E1E9C") +
-    geom_point(size = 1.6, colour = "#7E1E9C") +
-    scale_y_continuous(limits = c(NA, max(loss_df$loss) * 1.02)) +
-    labs(
-      x = "Epoch", y = "NT-Xent contrastive loss",
-      title = "Pillar 4 — Foundation Models",
-      subtitle = expression(
-        paste("SimCLR on ", 7 %*% 7, " raster patches from br_cerrado ",
-              "(300 anchors, 40 epochs)")
-      )
-    ) +
-    theme_edaphos()
-  ggsave(file.path(out_dir, "pillar4-foundation.png"), p4,
-         width = 7, height = 4.2, dpi = 160)
+  # No figure: README.md shows none for Pillar 4 (removed in 0e223c0).
 }
 
 # ---------------------------------------------------------------------------
@@ -296,8 +277,8 @@ p5a <- ggplot(hist_df, aes(n_labeled, rmse_oob)) +
   geom_point(size = 2.8, colour = "#0072B2") +
   labs(
     x = "n labeled", y = expression(paste("OOB RMSE (g ", kg^-1, " SOC)")),
-    title = "Pillar 5 — Learning curve",
-    subtitle = "Hybrid uncertainty × diversity policy, budget = 45"
+    title = "Pillar 5 — OOB RMSE as the labelled set grows",
+    subtitle = "Hybrid uncertainty × diversity policy, budget = 45 (out-of-bag, not a test error)"
   ) +
   theme_edaphos()
 ggsave(file.path(out_dir, "pillar5-al-learning.png"), p5a,

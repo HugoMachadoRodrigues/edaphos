@@ -108,17 +108,12 @@
 #'   # h_absmax c_absmax
 #'   #   0.1323   0.2638
 #'
-#'   # Trap: padding is floor((kernel_size - 1) / 2), which preserves
-#'   # H and W only for ODD kernels. kernel_size = 2 gives padding 0,
-#'   # so the gates come back 7 x 7 while c_prev is still 8 x 8 and
-#'   # the cell dies on f * c_prev. There is no check for this.
-#'   torch::torch_manual_seed(1)
-#'   even <- temporal_convlstm_cell(2, 3, kernel_size = 2)
-#'   print(tryCatch(even(x1, even$init_state(1, 8, 8)),
-#'                  error = function(e) trimws(
-#'                    sub("Exception raised.*", "", conditionMessage(e)))))
-#'   # "The size of tensor a (7) must match the size of tensor b (8) at
-#'   #  non-singleton dimension 3"
+#'   # Padding is floor((kernel_size - 1) / 2), which preserves H and W
+#'   # only for ODD kernels: an even kernel would return 7 x 7 gates
+#'   # against an 8 x 8 c_prev. The constructor therefore refuses it.
+#'   print(tryCatch(temporal_convlstm_cell(2, 3, kernel_size = 2),
+#'                  error = function(e) conditionMessage(e)))
+#'   # "`kernel_size` must be a single odd positive integer (got 2)."
 #' }
 #' }
 #' @export

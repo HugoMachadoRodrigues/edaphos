@@ -1125,6 +1125,14 @@ foundation_moco_embed_raster <- function(moco, stack, dataset,
 #' @export
 print.edaphos_foundation_moco <- function(x, ...) {
   cat("<edaphos_foundation_moco>  (MoCo v2 -- Pillar 4)\n")
+  if (is.null(x$in_channels)) {
+    # Loaded by foundation_weights_load(): no training history, and the
+    # channel count is stored as n_channels.
+    cat(sprintf("  pretrained encoder : %s\n", x$source))
+    cat(sprintf("  n_channels = %d  feature_dim = %d  proj_dim = %d\n",
+                x$n_channels, x$feature_dim, x$proj_dim))
+    return(invisible(x))
+  }
   cat(sprintf("  in_channels = %d  feature_dim = %d  proj_dim = %d\n",
               x$in_channels, x$feature_dim, x$proj_dim))
   cat(sprintf("  queue_size = %d  momentum = %.4f  tau = %.3g  batch = %d\n",

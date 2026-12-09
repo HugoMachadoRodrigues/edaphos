@@ -128,3 +128,15 @@ test_that("an HTTP error is reported with its status and leaves nothing cached",
                "HTTP status 404")
   expect_false(file.exists(file.path(cache, "weights", name, "encoder_q.pt")))
 })
+
+test_that("print() describes an encoder loaded from the registry", {
+  # foundation_weights_load() stores n_channels / source and no training
+  # history; print() used to read the training fields and showed nothing.
+  x <- structure(list(encoder_q = NULL, feature_dim = 64L, proj_dim = 32L,
+                      n_channels = 31L, source = "edaphos-cerrado-moco-v1",
+                      registry = NULL),
+                 class = "edaphos_foundation_moco")
+  out <- capture.output(print(x))
+  expect_true(any(grepl("pretrained encoder : edaphos-cerrado-moco-v1", out)))
+  expect_true(any(grepl("n_channels = 31  feature_dim = 64  proj_dim = 32", out)))
+})

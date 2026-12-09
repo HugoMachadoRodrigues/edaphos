@@ -657,13 +657,16 @@ kg <- causal_llm_ingest_abstract(
 causal_augment_diff(causal_cerrado_dag(),
                     causal_augment_dag(causal_cerrado_dag(), kg,
                                        min_confidence = 0.7))
-#>                           cause              effect origin
-#> 1                          elev              map_mm   base
-#> 2                          elev               slope   base
+#>                        cause   effect origin
+#> 1                       elev   map_mm   base
+#> 2                       elev    slope   base
 #> ...
-#> 14  mean_annual_precipitation                 soc     kg
-#> 15            steeper_slopes            soc_loss    kg
-#> 16         native_vegetation  topsoil_nitrogen    kg
+#> 8  mean_annual_precipitation      soc     kg
+#> ...
+#> 15                vegetation nitrogen     kg
+# Output from qwen3.6:latest and llama3.1:8b (identical, 2026-12-09):
+# two of the three claims clear min_confidence = 0.7. The edges an LLM
+# proposes depend on the model, so other models can return others.
 ```
 
 Ten simulated Cerrado-pedology abstracts (invented citation keys, no
@@ -702,20 +705,26 @@ which this package cannot redistribute under MIT.
 
 A single LLM backend inherits that model's idiosyncrasies.
 `causal_llm_vote()` runs several backends on the same abstract and
-resolves disagreements by one of three rules (how the backends differ
-has not been measured here: the shipped benchmark is simulated -- see
-the [LLM-KG benchmark article](https://hugomachadorodrigues.github.io/edaphos/articles/llm-kg-benchmark.html)):
+resolves disagreements by one of three rules. The cloud vendors have
+not been compared here, because no paid API was called; three local
+Ollama models have been, and on them weighting each vote by the model's
+measured precision beat a plain majority (see "Multi-backend LLM
+extraction" below):
 
 ```r
 cons <- causal_llm_vote(
   abstract = "Higher MAP drives SOC in Cerrado...",
   backends = list(
-    list(backend = "ollama",    model = "gemma4:latest"),
-    list(backend = "openai",    model = "gpt-4o-mini"),
-    list(backend = "anthropic", model = "claude-sonnet-4-6")
+    list(backend = "ollama", model = "qwen3.6:latest"),
+    list(backend = "ollama", model = "gemma4:latest"),
+    list(backend = "ollama", model = "llama3.1:8b")
   ),
-  voting   = "majority"     # or "weighted" / "intersection"
+  voting  = "weighted",                 # or "majority" / "intersection"
+  weights = causal_llm_vote_weights()   # precision on the v2 gold standard
 )
+# Cloud backends plug in the same way, e.g.
+#   list(backend = "openai",    model = "gpt-4o-mini")
+#   list(backend = "anthropic", model = "claude-sonnet-4-6")
 ```
 
 The formal resolution rule for majority voting is
@@ -1229,7 +1238,7 @@ predict(fit, newdepths = c(10, 20, 40, 80),
         interval = 0.95, include_obs_noise = TRUE, seed = 1L)
 ```
 
-The fitted parameters carry pedological meaning — `y0 ≈ 19 %` is the clay
+The fitted parameters carry pedological meaning — `y0 ≈ 20 %` is the clay
 extrapolated to the surface, `mu` says whether translocation accelerates
 or slows with depth — but this pedon also shows the limit of that reading.
 Its four horizons stop at 42 cm and the clay is *still rising*, so the
@@ -1237,7 +1246,7 @@ model has no information about where the argillic horizon levels off, and
 `print()` says so:
 
 ```
-  NOTE: the deepest horizon (36 cm) has travelled only 0% of the
+  NOTE: the deepest horizon (36 cm) has travelled only 19% of the
         way to y(Inf), so the deep value is an extrapolation, not an
         estimate. Do not read it as a parent-material value.
 ```
@@ -1246,7 +1255,8 @@ Earlier versions of this README quoted `y_inf ≈ 62 %` here and called it
 the argillic asymptote. That number was not estimated from the data: the
 L2 penalty was applied to the raw `y_inf`, so it scaled with the square of
 the property's units and pinned the value. Removing the penalty on the
-same four horizons gives 533 %. The regulariser is now a scale-free
+same four horizons (`reg = 0`) sends the asymptote off without bound, to
+about 9 × 10⁴ %. The regulariser is now a scale-free
 shrinkage toward the observed range, and an unidentified asymptote is
 reported as unidentified. To estimate a parent-material value you need
 horizons deep enough to see the profile flatten.
@@ -1256,7 +1266,7 @@ default for non-monotonic profiles (E-below-A, buried paleosols).
 
 <p align="center">
   <img src="man/figures/pillar2-piml.png" width="620"
-       alt="Clay depth profile for the colusa pedon — parametric ODE and Neural ODE fits with uncertainty bands" />
+       alt="Clay depth profile for the colusa pedon — parametric ODE and Neural ODE point fits" />
 </p>
 
 ### Closing the Pillar 2 × Pillar 5 loop
@@ -1428,6 +1438,7 @@ loss with a queue-based momentum encoder, scaling to larger batches.
 
 ```r
 moco <- foundation_weights_load("edaphos-cerrado-moco-v1", verbose = TRUE)
+# labelled_patches: array (n, 31, 16, 16), same 31 layers as the encoder
 fit  <- foundation_fit_classifier(
   moco, labelled_patches, soil_order,
   freeze_backbone = TRUE, head = "linear",
@@ -1515,24 +1526,27 @@ model <- al_loop(
 )
 tail(al_history(model), 5)
 #>    iter n_labeled rmse_oob mean_uncertainty
-#> 6     5        50 5.387328          20.1760
-#> 7     6        55 5.376662          19.1320
-#> 8     7        60 5.294309          19.1900
-#> 9     8        65 4.913287          18.3640
-#> 10    9        70 4.942248          16.9916
+#> 6     5        50 4.952449           19.160
+#> 7     6        55 5.149447           17.736
+#> 8     7        60 5.237052           20.690
+#> 9     8        65 5.358029           20.042
+#> 10    9        70 5.507107           20.526
 ```
 
 <p align="center">
   <img src="man/figures/pillar5-al-learning.png" width="48%"
-       alt="OOB RMSE decreasing as the AL loop adds samples" />
+       alt="Out-of-bag RMSE of the AL model at each batch of the loop" />
   <img src="man/figures/pillar5-al-map.png" width="48%"
        alt="Spatial distribution of cLHS seed and AL-queried points" />
 </p>
 
-OOB RMSE falls from 5.37 to 4.94 g/kg after nine batches of 5 samples.
-Queried points concentrate in transition zones between covariate
-regimes — exactly where expert pedologists historically placed
-transects.
+The out-of-bag RMSE does not fall steadily on this run: 5.18 g/kg with
+the 25 cLHS seeds, 4.95 at 50 samples, 5.51 at 70. It is computed on the
+labelled set itself, and every batch adds the points the model found
+hardest, so it is not a test error and is not a learning curve.
+Measuring what the queried points buy needs held-out data and a
+random-sampling baseline of the same budget; `al_loop()` reports
+neither.
 
 ### 🎲 BatchBALD (v1.1.0)
 
@@ -1876,6 +1890,7 @@ matching [[Ho et al. 2020][ho2020ddpm]]; `dm_sample()` then runs
 ancestral sampling from $t = T$ down to $0$ with $x_0$ clipping.
 
 ```r
+# patch_stack: numeric array (n_patches, H, W)
 sch <- dm_cosine_schedule(T = 100L)
 fit <- dm_fit(patch_stack, T = 100L, epochs = 250L)
 gen <- dm_sample(fit, n_samples = 4L)
@@ -1917,6 +1932,7 @@ very different weights. That is what a fixed covariance function cannot
 express.
 
 ```r
+# profiles: data.frame with lon, lat and the `feat` columns
 g <- gnn_build_graph(profiles, k = 8L, feature_cols = feat,
                      edges = "spatial", self_loops = TRUE)
 
@@ -1979,11 +1995,13 @@ flowchart LR
     ADAPT --> RMSE
 ```
 
-Three lines of code are enough to calibrate a pillar that has an
-adapter (Pillar 1 shown; the argument carrying new inputs differs by
-pillar — see `vignette("uncertainty-unified")`, Section 5):
+A few lines are enough to calibrate a pillar that has an adapter
+(Pillar 1 shown; the argument carrying new inputs differs by pillar —
+see `vignette("uncertainty-unified")`, Section 5). The Pillar 1
+bootstrap resamples spatial clusters, so `data` needs a cluster column:
 
 ```r
+data$kmeans_cluster <- stats::kmeans(data[, c("x", "y")], centers = 9L)$cluster
 post <- causal_effect_posterior(data, dag, exposure, outcome, B = 500L)
 cal  <- uncertainty_calibrate(post, truth = observed_effects)
 autoplot(post)                       # ggplot2 figure by query type

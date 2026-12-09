@@ -62,6 +62,19 @@
 
 ## Corrections
 
+* Every README example was re-run on 2026-12-09. The active-learning
+  output and the Pillar 2 figures were stale: the loop's out-of-bag RMSE
+  ends at 5.51 g/kg, not 4.94, and does not fall steadily, so the README
+  no longer calls it a learning curve; the colusa fit's deepest horizon
+  has travelled 19% of the way to its asymptote, not 0%. The README
+  figures were regenerated. The causal-posterior example now creates the
+  cluster column it requires, and the voting example uses the weighted
+  rule the local-model benchmark favours.
+* `print()` on an encoder from `foundation_weights_load()` showed none of
+  its fields; it now reports the registry name and dimensions.
+* The `temporal_convlstm_cell()` example still demonstrated the crash on
+  an even `kernel_size` that the constructor now refuses, and failed.
+
 * **Five fixes to Pillars 3, 6 and 10, and the bundles that depended on
   them re-run.**
   - `quantum_krr_posterior()` returned a posterior mean on the centred
