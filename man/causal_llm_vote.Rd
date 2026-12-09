@@ -39,6 +39,9 @@ A data frame with one row per consensus edge and columns
 \code{cause}, \code{effect}, \code{n_backends}, \code{mean_confidence},
 \code{weighted_confidence}, \code{backends} (\code{" | "}-separated list of
 supporting backend ids), \code{evidence} (concatenated quotations).
+Cause and effect labels are normalised with the same rule as
+\code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}} before claims are aligned. A \code{per_backend}
+attribute carries every backend's raw claims.
 }
 \description{
 Runs \strong{N LLM backends} on the same abstract and returns a single
@@ -54,8 +57,9 @@ rationale.
 \code{ceiling(length(backends) / 2)} so 2-out-of-3 or 3-out-of-5
 agreement survives.}
 \item{\code{"weighted"}}{Keep edges whose weighted confidence
-\eqn{\sum_i w_i c_i} exceeds \code{threshold}. Weights are
-supplied per backend via \code{weights}.}
+\eqn{\sum_i w_i c_i} is at least \code{threshold}. Weights are
+supplied per backend via \code{weights}; a claim with no confidence
+contributes zero to the sum.}
 \item{\code{"intersection"}}{Keep only edges asserted by \strong{every}
 backend. Most conservative; maximises precision at the
 expense of recall.}
@@ -68,7 +72,8 @@ A list of lists. Each inner list configures one backend and must
 contain at least a \code{backend} field (one of \code{"ollama"},
 \code{"openai"}, \code{"anthropic"}) and may optionally carry \code{model},
 \code{host} (for Ollama), \code{temperature}, \code{timeout_sec}, \code{api_key},
-\code{id}. Example:
+\code{id}. Ids must be unique: two entries with the same backend and
+model need distinct \code{id}s. Example:
 
 \preformatted{
 backends = list(

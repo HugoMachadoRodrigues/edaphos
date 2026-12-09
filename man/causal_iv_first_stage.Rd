@@ -19,7 +19,9 @@ on which the Sargan test is applicable.}
 column names included in both first and second stage.}
 }
 \value{
-Named list with \code{F}, \code{F_pvalue}, \code{R2}, \code{R2_partial}.
+Named list with \code{F}, \code{F_pvalue}, \code{R2}, \code{R2_partial}, and
+\code{full_fit}, the fitted first-stage \code{lm} (exposure on covariates and
+instruments).
 }
 \description{
 Regresses the endogenous exposure on instruments + controls and

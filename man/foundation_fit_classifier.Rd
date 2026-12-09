@@ -20,14 +20,19 @@ foundation_fit_classifier(
   val_split = 0.2,
   device = c("cpu", "mps", "cuda"),
   seed = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  feature_dim = NULL
 )
 }
 \arguments{
 \item{encoder}{An \code{edaphos_foundation_moco} or
 \code{edaphos_foundation_simclr} fit, or a bare \code{nn_module} that
 accepts \verb{(batch, C, H, W)} input and returns either an embedding
-tensor or a list with a \code{feature} field.}
+tensor or a list with a \code{feature} field. The head is fed the
+backbone features (\code{backbone_features()} or \code{backbone()} when the
+module has one), not the contrastive projection. The encoder is
+deep-copied before training, so the object passed in is never
+moved, frozen or modified; the returned fit holds its own copy.}
 
 \item{x}{A 4-dimensional R array \verb{(N, C, H, W)} of labelled patches,
 of the same shape that was used to pretrain the encoder.}
@@ -66,6 +71,11 @@ requested backend is unavailable the function falls back to
 train/val split.}
 
 \item{verbose}{Logical — print loss / accuracy every 10 epochs.}
+
+\item{feature_dim}{Optional integer width of the encoder
+embedding. By default it is read from the fit object's
+\code{feature_dim} slot or, for a bare \code{nn_module} without one,
+inferred from a forward pass of the first patch.}
 }
 \value{
 An \code{edaphos_foundation_classifier} list with:
@@ -99,6 +109,12 @@ rate (\code{lr * backbone_lr_mult} for the backbone, \code{lr} for the
 head). Usually the better option when the downstream dataset is
 large enough (\eqn{\ge} about 500 patches per class).}
 }
+
+\code{x} and \code{y} must be complete: patches or labels with
+NA values raise an error. Validation metrics are computed with
+the encoder and head in eval mode, so dropout is off and BatchNorm
+running statistics are neither used in batch mode nor updated by
+the validation patches.
 }
 \examples{
 \dontshow{if (interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}

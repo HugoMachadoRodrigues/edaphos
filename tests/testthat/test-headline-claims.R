@@ -228,19 +228,20 @@ test_that("the GAT vs QRF figures in README match the tuning bundle", {
   qrf <- p[grepl("QRF", p$method), ]
 
   # Values as published. Update these and the README together.
-  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.184, tolerance = 0.002)
-  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.165, tolerance = 0.002)
-  expect_equal(round(gat$pooled_rmse, 3), 0.591, tolerance = 0.002)
-  expect_equal(round(qrf$pooled_rmse, 3), 0.598, tolerance = 0.002)
+  # (December 2026 re-run: buffered folds, de-duplicated hybrid edges.)
+  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.111, tolerance = 0.002)
+  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.161, tolerance = 0.002)
+  expect_equal(round(gat$pooled_rmse, 3), 0.620, tolerance = 0.002)
+  expect_equal(round(qrf$pooled_rmse, 3), 0.602, tolerance = 0.002)
 
-  # The qualitative claim: the GAT is ahead on the point estimate but the
-  # difference is NOT separable from zero. If a future run makes it separable
-  # the README wording has to change, so assert both halves.
-  expect_gt(gat$nse_vs_training_fold_mean, qrf$nse_vs_training_fold_mean)
+  # The qualitative claim: the forest is ahead on the point estimate but
+  # the difference is NOT separable from zero. If a future run makes it
+  # separable, or puts the GAT ahead, the README wording has to change.
+  expect_lt(gat$nse_vs_training_fold_mean, qrf$nse_vs_training_fold_mean)
   expect_lt(b$boot_diff_ci[[1]], 0)   # CI still spans zero
   expect_gt(b$boot_diff_ci[[2]], 0)
-  expect_gt(b$p_gat_beats_qrf, 0.5)
-  expect_lt(b$p_gat_beats_qrf, 0.95)  # not a significant win
+  expect_lt(b$p_gat_beats_qrf, 0.5)
+  expect_gt(b$p_gat_beats_qrf, 0.05)  # not a significant loss either
 })
 
 test_that("no edge construction dominates, so none may be presented as best", {

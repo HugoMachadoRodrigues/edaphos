@@ -31,7 +31,8 @@ be inserted into the KG.}
 responses. Enables resumable runs.}
 
 \item{max_retries}{Integer — how many times to retry a failed LLM
-call before giving up on that row.}
+call before giving up on that row, so a row costs at most
+\code{max_retries + 1} calls.}
 
 \item{progress}{Optional \verb{function(i, n, source)} callback. When
 \code{NULL}, a \code{txtProgressBar} is shown.}

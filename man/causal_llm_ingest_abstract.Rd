@@ -70,18 +70,10 @@ kg_all <- causal_llm_ingest_abstract(causal_kg_new(), abstract,
                                      source = "Silva et al. 2019",
                                      min_confidence = 0)
 
-# Trap: a cause and effect that differ only in spacing or hyphens
-# ("soil organic carbon" vs "soil-organic-carbon") pass the JSON
-# parser, then collapse onto one node, and causal_kg_add_edge()
-# raises "Self-loops are not allowed". That error aborts the whole
-# call, so every other claim in the abstract is lost too. Wrap the
-# ingest whenever the passages are not hand-checked.
-kg <- tryCatch(
-  causal_llm_ingest_abstract(kg, abstract, source = "Silva 2019"),
-  error = function(e) {
-    message("skipped abstract: ", conditionMessage(e))
-    kg
-  }
-)
+# A cause and effect that differ only in spacing or hyphens
+# ("soil organic carbon" vs "soil-organic-carbon") would collapse onto
+# one node and form a self-loop. Such claims are dropped before
+# insertion (and are absent from the "claims" attribute), so the other
+# claims of the abstract are still added.
 \dontshow{\}) # examplesIf}
 }

@@ -70,7 +70,12 @@
 #'
 #' @param forecast_ensemble A 3-D array `(N_ens, H, W)` (single-step
 #'   forecast) or 4-D array `(N_ens, H, W, T)` (multi-step). For 4-D
-#'   input the update is applied at `time_step`.
+#'   input the update is applied at `time_step`. The
+#'   `(K_ens, T_future, H, W)` output of
+#'   [temporal_convlstm_ensemble_rollout()] is recognised by its `axes`
+#'   attribute and accepted as is; `analysis_ensemble` then comes back in
+#'   that same layout. An unlabelled 4-D array is always read as
+#'   `(N_ens, H, W, T)`.
 #' @param obs_value Numeric vector of length `n_obs` — the observed
 #'   values to assimilate.
 #' @param obs_row,obs_col Integer vectors of length `n_obs` — the
@@ -98,9 +103,14 @@
 #'   \item{analysis_mean, analysis_sd}{Pointwise posterior mean /
 #'     standard deviation across ensemble members, at the updated
 #'     time step.}
-#'   \item{gain_row_norm}{For diagnostics: the \eqn{L_2} norm of each
-#'     column of the Kalman gain, one per observation. Large values
-#'     indicate observations that moved the posterior a lot.}
+#'   \item{gain_row_norm}{An `H x W` matrix: the \eqn{L_2} norm of each
+#'     row of the (localised) Kalman gain, i.e. one value per grid cell
+#'     measuring how strongly the assimilated observations moved that
+#'     cell per unit innovation. It is the map [al_query_temporal()]
+#'     ranks.}
+#'   \item{gain_obs_norm}{The \eqn{L_2} norm of each column of the gain,
+#'     one value per observation (what `gain_row_norm` used to hold):
+#'     large values flag observations that moved the posterior a lot.}
 #'   \item{innovation}{The vector \eqn{y - H \bar X_f} of
 #'     observation-minus-forecast differences, a standard EnKF
 #'     diagnostic.}
@@ -145,6 +155,14 @@ temporal_kalman_update <- function(forecast_ensemble,
             length(obs_col) == length(obs_value),
             all(obs_row >= 1L), all(obs_col >= 1L))
   if (!is.null(seed)) set.seed(seed)
+
+  # temporal_convlstm_ensemble_rollout() returns (K_ens, T_future, H, W),
+  # time SECOND, and labels its axes. Read as (N_ens, H, W, T) that array
+  # silently became a T x H grid sliced along columns. Permute a labelled
+  # array to this function's layout, and permute the result back on exit.
+  ktwh <- identical(attr(forecast_ensemble, "axes"),
+                    c("member", "time", "row", "col"))
+  if (ktwh) forecast_ensemble <- aperm(forecast_ensemble, c(1L, 3L, 4L, 2L))
 
   four_d <- length(dim(forecast_ensemble)) == 4L
   N_ens  <- dim(forecast_ensemble)[1L]
@@ -240,6 +258,10 @@ temporal_kalman_update <- function(forecast_ensemble,
   out_ensemble <- if (four_d) {
     o <- forecast_ensemble
     o[, , , time_step] <- X_analysis
+    if (ktwh) {
+      o <- aperm(o, c(1L, 4L, 2L, 3L))
+      attr(o, "axes") <- c("member", "time", "row", "col")
+    }
     o
   } else {
     X_analysis
@@ -248,7 +270,12 @@ temporal_kalman_update <- function(forecast_ensemble,
   # Diagnostics.
   analysis_mean <- apply(X_analysis, c(2L, 3L), mean)
   analysis_sd   <- apply(X_analysis, c(2L, 3L), stats::sd)
-  gain_row_norm <- sqrt(colSums(K_reduced^2))
+  # Row norms of the gain: one value per grid CELL (how strongly this
+  # assimilation moved that cell per unit innovation), as an H x W map in
+  # the same column-major layout as the state vector. This used to hold the
+  # column norms -- one value per observation -- under a name that says rows.
+  gain_row_norm <- matrix(sqrt(rowSums(K_reduced^2)), H_grid, W_grid)
+  gain_obs_norm <- sqrt(colSums(K_reduced^2))
   innovation    <- obs_value - X_mean[obs_lin]
 
   structure(
@@ -257,6 +284,7 @@ temporal_kalman_update <- function(forecast_ensemble,
       analysis_mean     = analysis_mean,
       analysis_sd       = analysis_sd,
       gain_row_norm     = gain_row_norm,
+      gain_obs_norm     = gain_obs_norm,
       innovation        = innovation,
       n_obs             = n_obs,
       n_ens             = N_ens

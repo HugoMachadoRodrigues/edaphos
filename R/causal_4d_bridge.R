@@ -27,41 +27,49 @@
 # A "temporal frame" is a `data.frame` or `tibble` with columns:
 #
 #     t       -- time index (integer or POSIX)
-#     lon,lat -- spatial coordinates (numeric)
 #     <x>     -- exposure column (e.g. "map")
 #     <y>     -- outcome column   (e.g. "soc")
 #     <z...>  -- any number of adjustment covariates
 #
-# When a raw `temporal_cube` array is supplied, it must be paired
-# with a `coord_frame` giving (lon, lat) per (h, w) cell; the function
-# converts the cube to a long-format frame internally.
+# Spatial coordinates are not read. A raw 4D cube is not accepted:
+# convert it to this long format first.
 #
 # Exports
 # -------
 #   causal_effect_time_varying(frame, dag, exposure, outcome,
-#                                window, step, adjustment, B, seed)
+#                                window, step, adjustment, B, min_n, seed)
 #   causal_effect_trend_test(beta_df)
-#   autoplot.edaphos_causal_4d() -- ggplot2 method
+#   causal_4d_plot()  -- ggplot2 plot (no autoplot() method is registered)
 
 #' Time-varying causal effect beta(t) over a sliding window
 #'
 #' Closes the Pillar 1 x Pillar 3 loop: the v1.4.0 backdoor-adjusted
-#' estimator is applied within non-overlapping (or overlapping)
-#' windows of the temporal frame, producing a beta_hat(t) trajectory
-#' with bootstrap CIs.  Mann-Kendall tests for a significant trend.
+#' estimator is applied within sliding windows of the temporal frame,
+#' producing a beta_hat(t) trajectory with bootstrap CIs.  Windows
+#' overlap whenever `step < window`, which is the case with the
+#' defaults (`window = 24`, `step = 6`); use `step = window` for
+#' non-overlapping windows.  Mann-Kendall tests for a significant trend.
 #'
-#' @param frame A data frame with columns `t`, `lon`, `lat`, the
-#'   `exposure`, `outcome` and any `adjustment` columns.
-#' @param dag A `dagitty` DAG.  Used only to derive the adjustment
-#'   set when `adjustment = NULL`.
+#' @param frame A data frame with columns `t`, the `exposure`, the
+#'   `outcome` and any `adjustment` columns. Coordinates are not used.
+#' @param dag A `dagitty` DAG.  Used only to derive the direct-effect
+#'   adjustment set when `adjustment = NULL`; it is then required, and
+#'   the function stops if the DAG is missing or the effect is not
+#'   identifiable from it (it never falls back to an unadjusted fit).
+#'   Pass `adjustment = character(0)` to request the unadjusted
+#'   estimate explicitly.
 #' @param exposure,outcome Character column names.
 #' @param window Integer; number of distinct `t` values per window.
+#'   Default `24`.
 #' @param step Integer; how many `t` values to advance the window.
+#'   Default `6`.
 #' @param adjustment Optional character vector of adjustment columns.
-#' @param B Integer bootstrap replicates per window.  `0` disables
-#'   CI estimation (just a point estimate per window).
-#' @param min_n Minimum in-window sample size to fit a window.
-#'   Windows smaller than this yield `NA` estimates.
+#' @param B Integer bootstrap replicates per window (default `200`).
+#'   `0` replaces the bootstrap percentile interval with the OLS normal
+#'   interval `beta_hat +/- 1.96 se`; the same fallback is used when
+#'   10 or fewer replicates succeed.
+#' @param min_n Minimum in-window sample size (rows) to fit a window,
+#'   default `30`. Windows smaller than this yield `NA` estimates.
 #' @param seed Optional RNG seed for bootstrap reproducibility.
 #' @return A `data.frame` of class `edaphos_causal_4d` with columns
 #'   `t_start`, `t_end`, `t_centre`, `n`, `beta_hat`, `se`, `ci_lo`,
@@ -131,12 +139,18 @@ causal_effect_time_varying <- function(frame, dag,
     if (!requireNamespace("dagitty", quietly = TRUE))
       stop("Install `dagitty` to auto-derive the adjustment set, or ",
             "pass `adjustment` explicitly.", call. = FALSE)
-    adjustment <- tryCatch(
-      causal_adjustment_set(dag, exposure, outcome, effect = "direct"),
-      error = function(e) character(0)
-    )
-    if (length(adjustment) == 0L)
-      adjustment <- character(0)
+    if (is.null(dag))
+      stop("Pass `dag` (to derive the adjustment set) or `adjustment` ",
+           "(use character(0) for an explicitly unadjusted fit).",
+           call. = FALSE)
+    # A failed or non-identifiable derivation used to fall back silently
+    # to an UNADJUSTED regression, reported as if it were adjusted.
+    adjustment <- causal_adjustment_set(dag, exposure, outcome,
+                                        effect = "direct")
+    if (is.null(adjustment))
+      stop("The direct effect of `", exposure, "` on `", outcome,
+           "` is not identifiable from `dag` (no adjustment set).",
+           call. = FALSE)
   }
 
   cols_needed <- c("t", exposure, outcome, adjustment)
@@ -359,15 +373,15 @@ print.edaphos_causal_4d <- function(x, ...) {
 #'   print(round(c(bootstrap = mean(boot$ci_hi - boot$ci_lo),
 #'                 normal    = mean(norm$ci_hi - norm$ci_lo)), 5))
 #'
-#'   # No autoplot() method is registered for this class, despite the
-#'   # wording of the error raised when ggplot2 is missing.
+#'   # No autoplot() method is registered for this class; use
+#'   # causal_4d_plot().
 #'   inherits(try(ggplot2::autoplot(boot), silent = TRUE), "try-error")
 #' }
 #' }
 #' @export
 causal_4d_plot <- function(object, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE))
-    stop("Install `ggplot2` to use autoplot.", call. = FALSE)
+    stop("Install `ggplot2` to use causal_4d_plot().", call. = FALSE)
   d <- as.data.frame(object)
   tt <- causal_effect_trend_test(object)
   ggplot2::ggplot(d, ggplot2::aes(x = .data$t_centre,

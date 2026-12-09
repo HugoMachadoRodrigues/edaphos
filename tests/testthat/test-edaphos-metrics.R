@@ -113,3 +113,13 @@ test_that("edaphos_metrics_summary returns NA for interval fields when none give
   expect_true(is.na(row$interval_score))
   expect_equal(row$n, 3L)
 })
+
+test_that("point metrics refuse vectors of different lengths (review 2026-12)", {
+  # A length mismatch used to be recycled: c(1,2,3,4) against c(1,2) scored
+  # the pairs (3,1) and (4,2) and returned a number without a warning.
+  y <- c(1, 2, 3, 4); yh <- c(1, 2)
+  for (f in list(edaphos_rmse, edaphos_mae, edaphos_r2, edaphos_bias))
+    expect_error(f(y, yh), "same length")
+  expect_error(edaphos_metrics_summary(y, yh), "same length")
+  expect_error(edaphos_ece(y, matrix(0, 2L, 1L), 0.5))
+})

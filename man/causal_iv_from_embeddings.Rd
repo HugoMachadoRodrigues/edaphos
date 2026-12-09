@@ -23,7 +23,9 @@ data row) and any number of columns (embedding dimensions).}
 \item{exposure, outcome, covariates}{See \code{\link[=causal_iv_fit_2sls]{causal_iv_fit_2sls()}}.}
 
 \item{n_pcs}{Integer; number of top principal components to keep
-as instruments.  Default \code{5L}.}
+as instruments.  Default \code{5L}.  Must not exceed the number of
+non-constant embedding columns (constant ones are dropped before
+the PCA) nor \code{nrow(embeddings) - 1}.}
 }
 \value{
 \code{edaphos_causal_iv} object (see \code{\link[=causal_iv_fit_2sls]{causal_iv_fit_2sls()}}).

@@ -129,3 +129,100 @@ test_that("llm_annotation_to_zenodo: bundle contains expected files", {
   ttl <- readLines(file.path(out_dir, "kg.ttl"), n = 5L)
   expect_true(any(grepl("^@prefix", ttl)))
 })
+
+.one_record <- function(id = "CER_A", txt = "Rainfall raised SOC.")
+  list(list(abstract_id = id, abstract_text = txt))
+
+test_that("llm_preannotate does not cache a failed extraction", {
+  cache <- withr::local_tempdir()
+  testthat::local_mocked_bindings(
+    causal_llm_extract = function(...) stop("server down")
+  )
+  suppressMessages(llm_preannotate(.one_record(), backend = "ollama",
+                                   cache_dir = cache, verbose = FALSE,
+                                   output_path = tempfile(fileext = ".jsonl")))
+  expect_length(list.files(cache), 0L)
+})
+
+test_that("llm_preannotate cache keys on backend and model", {
+  cache <- withr::local_tempdir()
+  calls <- 0L
+  testthat::local_mocked_bindings(
+    causal_llm_extract = function(...) {
+      calls <<- calls + 1L
+      data.frame(cause = "precipitation", effect = "soc", polarity = "+",
+                 evidence = "q", confidence = 0.9, stringsAsFactors = FALSE)
+    }
+  )
+  run <- function(model) llm_preannotate(
+    .one_record(), backend = "ollama", model = model, cache_dir = cache,
+    verbose = FALSE, output_path = tempfile(fileext = ".jsonl"))
+  run("model-a"); run("model-b"); run("model-a")
+  expect_equal(calls, 2L)
+  expect_length(list.files(cache), 2L)
+})
+
+test_that("the cache key does not collide on ids sharing a prefix", {
+  h1 <- edaphos:::.record_hash(list(abstract_id = "CER_GOLD_001",
+                                    abstract_text = "a"))
+  h2 <- edaphos:::.record_hash(list(abstract_id = "CER_GOLD_002",
+                                    abstract_text = "a"))
+  expect_false(identical(h1, h2))
+})
+
+test_that("the simulator restores the caller's random-number stream", {
+  set.seed(42); before <- runif(1)
+  set.seed(42)
+  invisible(llm_preannotate(.one_record(), backend = "simulator",
+                            verbose = FALSE,
+                            output_path = tempfile(fileext = ".jsonl")))
+  expect_identical(runif(1), before)
+  # ... and its own draws are unchanged by the caller's state.
+  set.seed(1); a <- edaphos:::.llm_simulator_on_abstract(.one_record()[[1]])
+  set.seed(2); b <- edaphos:::.llm_simulator_on_abstract(.one_record()[[1]])
+  expect_identical(a, b)
+})
+
+test_that("llm_annotation_to_zenodo leaves unrelated files in output_dir alone", {
+  gs <- system.file("extdata", "cerrado_gold_standard_v1.jsonl",
+                    package = "edaphos")
+  skip_if(!nzchar(gs))
+  out <- withr::local_tempdir()
+  keep <- file.path(out, "my_notes.txt")
+  writeLines("do not delete", keep)
+  suppressMessages(llm_annotation_to_zenodo(gs, out, version = "1.0.0",
+                                            zip = FALSE))
+  expect_true(file.exists(keep))
+  expect_true(file.exists(file.path(out, "kg.ttl")))
+})
+
+test_that("the gold-standard Turtle escapes quotes, backslashes and newlines", {
+  recs <- list(list(
+    abstract_id = "CER 01", title = 'A "quoted" \\ title',
+    claims = data.frame(cause = "precipitation", effect = "soc",
+                        polarity = "+", confidence = 0.9,
+                        rationale = 'line one\nsays "x" \\ y',
+                        stringsAsFactors = FALSE)))
+  f <- tempfile(fileext = ".ttl")
+  edaphos:::.write_kg_ttl(recs, f, title = 'Deposit "v1"')
+  ttl <- paste(readLines(f), collapse = "\n")
+  expect_false(grepl('"A "quoted"', ttl, fixed = TRUE))
+  expect_true(grepl('\\"quoted\\"', ttl, fixed = TRUE))
+  expect_true(grepl("eda:abs_CER_01 a eda:Abstract", ttl, fixed = TRUE))
+  expect_true(grepl('dct:title "Deposit \\"v1\\""', ttl, fixed = TRUE))
+})
+
+test_that("the generated README cites the supplied authors and title", {
+  gs <- system.file("extdata", "cerrado_gold_standard_v1.jsonl",
+                    package = "edaphos")
+  skip_if(!nzchar(gs))
+  out <- withr::local_tempdir()
+  who <- data.frame(family_name = "Silva", given_name = "Ana",
+                    orcid = NA, affiliation = NA, stringsAsFactors = FALSE)
+  suppressMessages(llm_annotation_to_zenodo(gs, out, title = "My KG",
+                                            authors = who, version = "1",
+                                            zip = FALSE))
+  rd <- readLines(file.path(out, "README.md"))
+  expect_true(any(grepl("Silva, A.", rd, fixed = TRUE) &
+                  grepl("*My KG*", rd, fixed = TRUE)))
+})

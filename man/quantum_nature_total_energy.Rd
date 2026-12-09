@@ -23,16 +23,16 @@ energy of the active space.
 \dontshow{if (interactive() && quantum_nature_available()) withAutoprint(\{ # examplesIf}
 ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
 
-# `seed` does NOT pin quantum_vqe_fit(): it seeds NumPy, while
-# the random starting point of the ansatz is drawn by Qiskit's
-# own RNG. Five runs at seed = 1L give five different energies:
-# the spread was 6e-06, 7e-05 and 8e-05 Hartree in three sessions
-# here. Fix `initial_point` when you need a stable number.
+# `seed` pins quantum_vqe_fit(): it seeds NumPy and the
+# qiskit-algorithms generator that draws the ansatz's random
+# starting point, so five runs at seed = 1L give one energy.
 reps <- vapply(1:5,
                 function(i) quantum_vqe_fit(ham, seed = 1L)$energy,
                 numeric(1))
-diff(range(reps))                             # not 0
+diff(range(reps))                             # 0
 
+# An explicit `initial_point` (12 = 2 qubits x 2 x (reps + 1)
+# EfficientSU2 angles) fixes the start independently of the seed.
 fit   <- quantum_vqe_fit(ham, seed = 1L, initial_point = rep(0.1, 12))
 e_tot <- quantum_nature_total_energy(fit)
 sprintf("\%.6f", e_tot)                        # "-186.223195"

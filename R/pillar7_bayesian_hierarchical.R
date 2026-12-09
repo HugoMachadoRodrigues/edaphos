@@ -188,10 +188,12 @@
 #' # phi = 2000 the correlation between the two CLOSEST sites in the block
 #' # is 1e-06: exp(-phi * d) has decayed to nothing well inside one grid
 #' # cell, so w and eps are the same white noise and their split is
-#' # arbitrary.  An "89% spatial" fit whose correlation range is 55 m on a
-#' # 750 m grid is reporting a nugget under another name.
+#' # arbitrary.  An "89% spatial" fit whose practical range (3 / phi, where
+#' # the correlation has fallen to 0.05) is 0.0015 degrees -- about 165 m --
+#' # on a 750 m grid is reporting a nugget under another name.
 #' d <- as.matrix(dist(as.matrix(blk[, c("lon", "lat")])))
-#' round(c(range_deg = 1 / fit_wide$phi_hat, min_spacing = min(d[d > 0]),
+#' round(c(practical_range_deg = 3 / fit_wide$phi_hat,
+#'         min_spacing = min(d[d > 0]),
 #'         corr_at_min_spacing = exp(-fit_wide$phi_hat * min(d[d > 0]))), 6)
 #'
 #' # Which is also why the beta posterior sits on top of OLS: with the
@@ -273,6 +275,10 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
     message("[bhs_fit] dropped ", nrow(data_) - nrow(mf),
              " rows with NAs in the model frame / coords.")
   }
+  # Rows of `data` that survived both filters. The spBayes branch hands
+  # `data` back to spLM(), which re-evaluates the formula on whatever it is
+  # given, so it must get exactly these rows -- the same ones `S` describes.
+  rows_kept <- mf$.row_id
   mf$.row_id <- NULL
   y <- stats::model.response(mf)
   X <- stats::model.matrix(formula, mf)
@@ -324,8 +330,11 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
     if (!requireNamespace("spBayes", quietly = TRUE))
       stop("Install `spBayes` to use backend = 'spBayes'.", call. = FALSE)
     # Dispatch to spBayes::spLM
+    # `data` filtered to the rows kept above. Passing the unfiltered frame
+    # with the filtered `coords` gave spLM() a response and a coordinate
+    # matrix of different lengths whenever a row had been dropped.
     fit <- spBayes::spLM(
-      formula = formula, data = data, coords = S,
+      formula = formula, data = data[rows_kept, , drop = FALSE], coords = S,
       starting = list(beta = rep(0, p), phi = mean(phi_range),
                        sigma.sq = 1, tau.sq = 0.5),
       tuning   = list(phi = 0.1, sigma.sq = 0.1, tau.sq = 0.1),
@@ -338,7 +347,8 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
       cov.model = "exponential",
       n.samples = nmcmc, verbose = verbose
     )
-    fit_sp <- spBayes::spRecover(fit, start = burn + 1L, verbose = FALSE)
+    fit_sp <- spBayes::spRecover(fit, start = burn + 1L, thin = thin,
+                                 verbose = FALSE)
     beta_draws  <- as.matrix(fit_sp$p.beta.recover.samples)
     colnames(beta_draws) <- colnames(X)
     theta_draws <- as.matrix(fit_sp$p.theta.recover.samples)
@@ -377,7 +387,7 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
       w_post_mean  = rowMeans(fit_sp$p.w.recover.samples),
       X = X, y = y, coords = S,
       formula = formula,
-      nmcmc = nmcmc, burn = burn, thin = 1L,
+      nmcmc = nmcmc, burn = burn, thin = thin,
       prior_var_beta = prior_var_beta,
       prior_ig_a = prior_ig_a, prior_ig_b = prior_ig_b,
       raw = fit_sp
@@ -422,7 +432,15 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
   # reverses the conclusion about whether any spatial structure is
   # present.  phi is a *rate* with units of 1/distance, so the usable
   # bracket depends on the units of `coords` (degrees, metres, km).
-  tol <- 1e-3 * max(1, diff(range(phi_range)))
+  # The tolerance is RELATIVE to the bracket width, floored at twice the
+  # absolute tolerance stats::optimise() works to (its default,
+  # .Machine$double.eps^0.25): a boundary optimum comes back up to about
+  # two-thirds of that from the endpoint, so nothing finer can be resolved.
+  # It used to be 1e-3 * max(1, width), i.e. an absolute 1e-3 for any bracket
+  # narrower than 1 -- which, for coordinates in metres (phi ~ 1e-3), covered
+  # most of the bracket and flagged an interior optimum as railed. Brackets
+  # of width >= 1 get the same tolerance as before.
+  tol <- max(1e-3 * diff(range(phi_range)), 2 * .Machine$double.eps^0.25)
   # Recorded on the object, not only warned about: a caller that reads
   # `phi_hat` or the spatial variance fraction needs to know programmatically
   # whether the data or the bracket produced it, and a warning is not
@@ -640,9 +658,12 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
 #'   0.6 percentage points. Default `FALSE`, so no existing caller sees a
 #'   different object.
 #' @param ... Unused.
-#' @return A data frame with `newdata` rows plus columns `mean`,
+#' @return A data frame with one row per `newdata` row and columns `mean`,
 #'   `sd`, and one column per quantile; with `draws = TRUE`, additionally
-#'   carrying the draws matrix in the `"draws"` attribute.
+#'   carrying the draws matrix in the `"draws"` attribute. Rows of `newdata`
+#'   with a missing covariate or coordinate get `NA` throughout (and an `NA`
+#'   column in the draws matrix) rather than being dropped, so the result
+#'   stays aligned with `newdata`.
 #' @examples
 #' data(br_cerrado)
 #'
@@ -683,12 +704,12 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
 #' # The kriging correction is the only reason to prefer this over lm(), so
 #' # check it is doing something.  phi came back interior to its bracket
 #' # here -- 804, no warning -- and that is necessary, not sufficient: the
-#' # implied correlation range is 0.0012 degrees, a fifth of the distance
-#' # to the nearest other profile, so the "spatial" field handed 94% of the
-#' # residual variance correlates 0.004 with the closest site.
+#' # implied practical range (3 / phi) is 0.0037 degrees, about half the
+#' # distance to the nearest other profile, so the "spatial" field handed
+#' # 94% of the residual variance correlates 0.004 with the closest site.
 #' d <- as.matrix(dist(as.matrix(train[, c("lon", "lat")])))
 #' s2 <- mean(fit$sigma2_draws); t2 <- mean(fit$tau2_draws)
-#' round(c(phi = fit$phi_hat, range_deg = 1 / fit$phi_hat,
+#' round(c(phi = fit$phi_hat, practical_range_deg = 3 / fit$phi_hat,
 #'         min_spacing = min(d[d > 0]),
 #'         corr_at_min_spacing = exp(-fit$phi_hat * min(d[d > 0])),
 #'         spatial_share = s2 / (s2 + t2)), 4)
@@ -723,23 +744,29 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
 #'         gap_50 = mc_gap(50L)), 3)
 #'
 #' # `newdata` must carry the coordinate columns under their training
-#' # names as well as every covariate; neither omission gets a friendly
-#' # message.
+#' # names as well as every covariate; the error names what is missing.
 #' try(predict(fit, test[, c("elev", "slope", "twi", "map_mm", "ndvi")]))
+#'
+#' # A row with a missing covariate is predicted as NA, in place, so the
+#' # result stays aligned with `newdata`.
+#' gap <- test[1:3, ]; gap$ndvi[2] <- NA
+#' predict(fit, gap, n_draws = 50L)$mean
 #' @export
 predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975),
                                   n_draws = 500L, draws = FALSE, ...) {
-  if (identical(object$backend, "spBayes"))
-    return(.bhs_predict_spbayes(object, newdata, quantiles, n_draws, draws))
-  # Strip the response side of the formula before building X_new
-  # (newdata typically has no response column).
-  rhs_terms <- stats::delete.response(stats::terms(object$formula))
-  X_new <- stats::model.matrix(rhs_terms, data = newdata)
-  if (!all(colnames(X_new) %in% colnames(object$X)))
-    stop("newdata matrix does not match training columns.", call. = FALSE)
-  X_new <- X_new[, colnames(object$X), drop = FALSE]
-  coord_cols <- colnames(object$coords)
-  S_new <- as.matrix(newdata[, coord_cols, drop = FALSE])
+  nd <- .bhs_newdata(object, newdata)
+  if (!any(nd$ok)) {
+    stop("no row of `newdata` has complete covariates and coordinates.",
+         call. = FALSE)
+  }
+  if (identical(object$backend, "spBayes")) {
+    res <- .bhs_predict_spbayes(object, nd$X[nd$ok, , drop = FALSE],
+                                nd$S[nd$ok, , drop = FALSE],
+                                quantiles, n_draws, draws)
+    return(.bhs_expand_rows(res, nd$ok))
+  }
+  X_new <- nd$X[nd$ok, , drop = FALSE]
+  S_new <- nd$S[nd$ok, , drop = FALSE]
 
   # Cross-distance + new-new distance
   n_tr  <- nrow(object$coords); n_te <- nrow(S_new)
@@ -828,7 +855,57 @@ predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975
   # Returned as an attribute rather than a changed return type, so no existing
   # caller sees a different object.
   if (isTRUE(draws)) attr(res, "draws") <- draws_mat
-  res
+  .bhs_expand_rows(res, nd$ok)
+}
+
+# Design matrix and coordinates for `newdata`, one row per row of `newdata`.
+#
+# model.matrix() under the default na.action DROPS rows with a missing
+# covariate, while the coordinate matrix kept them, so the two disagreed in
+# length and the kriging step recycled the shorter one silently: every
+# prediction after the first incomplete row belonged to another site. The
+# frame is now built with na.pass and incomplete rows are reported in `ok`;
+# the caller predicts the complete ones and returns NA for the rest.
+.bhs_newdata <- function(object, newdata) {
+  if (!is.data.frame(newdata))
+    stop("`newdata` must be a data frame.", call. = FALSE)
+  rhs_terms <- stats::delete.response(stats::terms(object$formula))
+  coord_cols <- colnames(object$coords)
+  need <- c(all.vars(rhs_terms), coord_cols)
+  miss <- setdiff(need, names(newdata))
+  if (length(miss))
+    stop(sprintf("`newdata` lacks column(s) the fit needs: %s.",
+                 paste(miss, collapse = ", ")), call. = FALSE)
+  mf_new <- stats::model.frame(rhs_terms, newdata, na.action = stats::na.pass)
+  X_new <- stats::model.matrix(rhs_terms, mf_new)
+  # Every TRAINING column must be present in the new design. (The test used
+  # to run the other way round, so a factor level absent from `newdata` got
+  # past it and failed later as a bare "subscript out of bounds".)
+  if (!all(colnames(object$X) %in% colnames(X_new)))
+    stop("newdata matrix does not match training columns: missing ",
+         paste(setdiff(colnames(object$X), colnames(X_new)), collapse = ", "),
+         ".", call. = FALSE)
+  X_new <- X_new[, colnames(object$X), drop = FALSE]
+  S_new <- as.matrix(newdata[, coord_cols, drop = FALSE])
+  storage.mode(S_new) <- "double"
+  ok <- rowSums(!is.finite(X_new)) == 0L & rowSums(!is.finite(S_new)) == 0L
+  list(X = X_new, S = S_new, ok = ok)
+}
+
+# Spread predictions made on the complete rows back over every row of
+# `newdata`, with NA where a row could not be predicted.
+.bhs_expand_rows <- function(res, ok) {
+  if (all(ok)) return(res)
+  full <- as.data.frame(lapply(res, function(col) {
+    v <- rep(NA_real_, length(ok)); v[ok] <- col; v
+  }))
+  dr <- attr(res, "draws")
+  if (!is.null(dr)) {
+    m <- matrix(NA_real_, nrow(dr), length(ok))
+    m[, ok] <- dr
+    attr(full, "draws") <- m
+  }
+  full
 }
 
 # predict() for backend = "spBayes", delegated to spBayes::spPredict().
@@ -840,19 +917,14 @@ predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975
 # synthetic field: predictions correlate 1.000 with the gibbs backend's, RMSE
 # against the truth 0.561 vs 0.565. The return value has the same shape as
 # the other backends', including the draws attribute on request.
-.bhs_predict_spbayes <- function(object, newdata, quantiles, n_draws, draws) {
+.bhs_predict_spbayes <- function(object, X_new, S_new, quantiles, n_draws,
+                                 draws) {
   if (!requireNamespace("spBayes", quietly = TRUE))
     stop("Install `spBayes` to predict from a backend = 'spBayes' fit.",
          call. = FALSE)
   if (is.null(object$raw))
     stop("this spBayes fit carries no `raw` spLM object to predict from.",
          call. = FALSE)
-  rhs_terms <- stats::delete.response(stats::terms(object$formula))
-  X_new <- stats::model.matrix(rhs_terms, data = newdata)
-  if (!all(colnames(object$X) %in% colnames(X_new)))
-    stop("newdata matrix does not match training columns.", call. = FALSE)
-  X_new <- X_new[, colnames(object$X), drop = FALSE]
-  S_new <- as.matrix(newdata[, colnames(object$coords), drop = FALSE])
 
   n_avail <- nrow(object$beta_draws)
   thin    <- max(1L, floor(n_avail / max(1L, n_draws)))
@@ -914,7 +986,8 @@ as_edaphos_posterior.edaphos_bhs <- function(x, units = NULL, ...) {
 # (3/phi, where rho has decayed to 0.05) is shorter than the nearest-neighbour
 # spacing has decayed to nothing between any two observations, so the field and
 # the nugget are the same white noise and their split is arbitrary. A fit can
-# report an 89% spatial share on a correlation range of 55 m over a 750 m grid;
+# report an 89% spatial share on a practical range of about 165 m over a 750 m
+# grid;
 # that is a nugget under another name, and `range_below_spacing` says so.
 # ---------------------------------------------------------------------------
 .bhs_spatial_summary <- function(sigma2_draws, tau2_draws, phi_hat, coords) {

@@ -9,33 +9,53 @@ causal_corpus_scielo(
   max_results = 50L,
   from_year = NULL,
   to_year = NULL,
-  host = "articlemeta.scielo.org",
+  host = "api.crossref.org",
   timeout_sec = 120
 )
 }
 \arguments{
-\item{query}{Character search string passed to the ArticleMeta
-full-text search (\verb{q=}).}
+\item{query}{Character search string, passed to Crossref's \code{query}
+parameter.}
 
-\item{max_results}{Integer cap on the number of articles fetched.}
+\item{max_results}{Integer cap on the number of articles fetched.
+The function pages through the API (cursor-based, up to 1000
+results per page) until \code{max_results} or the result set is
+exhausted.}
 
-\item{from_year, to_year}{Optional integer year filters
-(inclusive).}
+\item{from_year, to_year}{Optional integer year filters on the
+publication date (inclusive).}
 
-\item{host}{Endpoint host (default \code{"articlemeta.scielo.org"};
-override for mirror testing).}
+\item{host}{Endpoint host (default \code{"api.crossref.org"}; override for
+a mirror or for testing).}
 
 \item{timeout_sec}{Request timeout (seconds).}
 }
 \value{
-A data frame with columns \code{source}, \code{title}, \code{abstract},
-\code{year}, \code{doi}, \code{url}.
+A data frame with columns \code{source} (the DOI), \code{title},
+\code{abstract}, \code{year}, \code{doi}, \code{url}. When the API cannot be reached a
+warning is raised and an empty frame with the same columns is
+returned.
 }
 \description{
-Calls the \strong{SciELO ArticleMeta REST API} (no account needed) and
-returns a tidy data frame of abstracts ready for LLM extraction via
-\code{\link[=causal_llm_ingest_corpus]{causal_llm_ingest_corpus()}}. Results are deduplicated by DOI /
-title and filtered to articles that expose an abstract.
+Searches SciELO Brazil (the journals whose DOIs SciELO registers
+under the prefix \code{10.1590}) for articles matching \code{query}, through
+the public, keyless \strong{Crossref REST API}, and returns a tidy data
+frame of abstracts ready for LLM extraction via
+\code{\link[=causal_llm_ingest_corpus]{causal_llm_ingest_corpus()}}. Only records that expose an abstract
+are requested, sorted by Crossref relevance. A record repeated
+across result pages is kept once; to merge with other sources, pass
+the combined frame to \code{\link[=causal_corpus_deduplicate]{causal_corpus_deduplicate()}}.
+}
+\details{
+The SciELO ArticleMeta API that earlier versions called has no
+keyword search (\verb{/api/v1/article/?q=} answers HTTP 404), so those
+versions always returned an empty corpus with a warning.
+
+Coverage is therefore what Crossref holds for that prefix: SciELO
+collections that register DOIs under another prefix are not
+searched, and the search runs over Crossref's metadata (titles,
+authors, journal), not over the full text. Abstracts arrive as JATS
+XML and are reduced to plain text.
 }
 \examples{
 \donttest{

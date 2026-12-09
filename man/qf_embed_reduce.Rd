@@ -16,8 +16,9 @@ simulable on a laptop).}
 \value{
 A list with components \code{X_q} (the PCs in \verb{[-pi, pi]},
 ready for \code{quantum_krr_fit()}), \code{rotation}, \code{variance_explained},
-\code{pca_center}, \code{pca_scale}, and \code{range_min}/\code{range_max} used for
-the pi-rescale.
+\code{pca_center}, \code{pca_scale}, \code{kept_columns} (the non-constant
+columns the PCA saw), \code{all_columns} (every input column, in input
+order), and \code{range_min}/\code{range_max} used for the pi-rescale.
 }
 \description{
 Takes a matrix of per-observation foundation embeddings and returns

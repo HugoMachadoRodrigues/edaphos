@@ -177,14 +177,22 @@ print.edaphos_temporal_convlstm_ensemble <- function(x, ...) {
 
 #' Roll every ensemble member forward and stack the forecasts
 #'
-#' Produces the `(K_ens, T_future, H, W)` array that
-#' [`temporal_kalman_update()`] and
-#' [`as_edaphos_posterior()`] consume.
+#' Produces the `(K_ens, T_future, H, W)` array of member forecasts.
+#'
+#' Note the axis order: [`temporal_kalman_update()`] documents its 4-D
+#' input as `(N_ens, H, W, T)`, with time LAST. The array returned here
+#' carries `attr(, "axes") = c("member", "time", "row", "col")`, and
+#' [`temporal_kalman_update()`] permutes an array carrying that attribute
+#' itself; once the attribute is gone (any subsetting drops it), either
+#' pass one lead time, `rolls[, t, , ]`, which is the 3-D `(N_ens, H, W)`
+#' form, or permute with `aperm(rolls, c(1, 3, 4, 2))`.
 #'
 #' @param object An `edaphos_temporal_convlstm_ensemble`.
 #' @param past_sequence,future_drivers Passed through to
-#'   [`temporal_convlstm_rollout()`] for each member.
-#' @return A 4-D numeric array `(K_ens, T_future, H, W)`.
+#'   [`temporal_convlstm_rollout()`] for each member. One scene at a
+#'   time: `past_sequence` must have batch size 1.
+#' @return A 4-D numeric array `(K_ens, T_future, H, W)` with an `axes`
+#'   attribute naming those four axes.
 #' @examples
 #' \donttest{
 #' # Forecast months 10-12 of the synthetic Cerrado SOC cube from an
@@ -292,7 +300,13 @@ temporal_convlstm_ensemble_rollout <- function(object,
   first <- temporal_convlstm_rollout(object$members[[1L]],
                                        past_sequence = past_sequence,
                                        future_drivers = future_drivers)
-  # first has shape (1, T_future, H, W)
+  # first has shape (batch, T_future, H, W). The member axis replaces the
+  # batch axis, so only one scene can be rolled at a time: taking
+  # first[1L, , , ] used to drop scenes 2..batch without a word.
+  if (dim(first)[1L] != 1L)
+    stop(sprintf(paste("temporal_convlstm_ensemble_rollout() rolls one scene",
+                       "at a time, but `past_sequence` has batch = %d. Call",
+                       "it once per scene."), dim(first)[1L]), call. = FALSE)
   T_fut <- dim(first)[2L]
   H     <- dim(first)[3L]
   W     <- dim(first)[4L]
@@ -306,6 +320,11 @@ temporal_convlstm_ensemble_rollout <- function(object,
       out[k, , , ] <- fc[1L, , , ]
     }
   }
+  # Name the axes. temporal_kalman_update() takes 4-D input as
+  # (N_ens, H, W, T); with this attribute it recognises the
+  # (K_ens, T_future, H, W) layout and permutes it rather than reading the
+  # time axis as rows.
+  attr(out, "axes") <- c("member", "time", "row", "col")
   out
 }
 
@@ -490,6 +509,9 @@ as_edaphos_posterior.edaphos_temporal_kalman <- function(x,
                                                             units = NULL, ...) {
   # analysis_ensemble is either (N_ens, H, W) or (N_ens, H, W, T).
   ens <- x$analysis_ensemble
+  # A rollout-layout ensemble, (N_ens, T, H, W), comes back in that layout.
+  if (identical(attr(ens, "axes"), c("member", "time", "row", "col")))
+    ens <- aperm(ens, c(1L, 3L, 4L, 2L))
   dd  <- dim(ens)
   if (length(dd) == 4L) {
     if (is.null(time_step)) time_step <- dd[4L]

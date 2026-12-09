@@ -22,7 +22,7 @@
 #' vignette.
 #'
 #' @param H,W Integer, spatial grid size.
-#' @param T_total Integer, total number of months.
+#' @param T_total Integer `>= 1`, total number of months.
 #' @param seed Integer, RNG seed for reproducibility.
 #' @param k_in,k_out Numeric rate coefficients of the input and output
 #'   terms of the mass balance. The defaults do **not** reach a steady
@@ -60,6 +60,7 @@ temporal_synth_soc_cube <- function(H = 16L, W = 16L, T_total = 18L,
                                     noise = 0.2) {
   set.seed(seed)
   H <- as.integer(H); W <- as.integer(W); T_total <- as.integer(T_total)
+  stopifnot(length(T_total) == 1L, !is.na(T_total), T_total >= 1L)
 
   yy <- seq(-1, 1, length.out = H)
   xx <- seq(-1, 1, length.out = W)
@@ -89,7 +90,9 @@ temporal_synth_soc_cube <- function(H = 16L, W = 16L, T_total = 18L,
     20 + 0.03 * (elev - 100) +
       matrix(stats::rnorm(H * W, 0, 1), H, W)
   )
-  for (t in 2:T_total) {
+  # seq_len(T_total)[-1L], not 2:T_total: at T_total = 1 the latter is
+  # c(2, 1) and indexed past the end of the array.
+  for (t in seq_len(T_total)[-1L]) {
     decomp <- k_out * soc[t - 1L, , ] * precip[t - 1L, , ] / p_bar
     input  <- k_in  * precip[t - 1L, , ]
     soc[t, , ] <- pmax(5,

@@ -17,7 +17,9 @@ foundation_tile_source_srtm(
 \item{derive}{Character vector of additional topographic layers to
 compute. Any subset of \code{c("slope","aspect","TPI","TRI","roughness")}.}
 
-\item{country}{Optional ISO3 code for country-scope download.}
+\item{country}{ISO3 code of the country tile to download (default
+\code{"BRA"}); \code{geodata::elevation_30s()} has no global option, so the
+AoI must lie inside this country to be fully covered.}
 
 \item{path}{Cache directory.}
 }
@@ -26,8 +28,9 @@ A \code{terra::SpatRaster} with layer \code{elev} plus any derived
 layers.
 }
 \description{
-Wraps \code{geodata::elevation_30s()} (global, 30 arc-second SRTM) and
-crops it to the AoI. Optionally derives \code{slope} and \code{aspect} via
+Wraps \code{geodata::elevation_30s()} (30 arc-second SRTM, downloaded
+per country and masked to that country's border) and crops it to
+the AoI, so cells of the AoI outside \code{country} come back \code{NA}. Optionally derives \code{slope} and \code{aspect} via
 \code{terra::terrain()}.
 }
 \examples{

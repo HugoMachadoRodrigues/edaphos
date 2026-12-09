@@ -397,3 +397,73 @@ test_that("qf_krr_on_gat_embeddings: print method emits bridge tag", {
   expect_true(any(grepl("edaphos_qf_krr_gat", out)))
   expect_true(any(grepl("Pillar 6 x Pillar 10", out)))
 })
+
+# ---- review 2026-12 -----------------------------------------------------------
+
+test_that("temporal_piml_loss() refuses an object that is not an ODE fit", {
+  # .piml_extract_params() defaults every rate it cannot find, so a wrong
+  # argument used to give a working loss built on lambda0 = 0.01.
+  expect_error(temporal_piml_loss(list(a = 1)), "edaphos_piml_profile")
+  expect_error(temporal_piml_loss(data.frame(lambda0 = 0.2)),
+               "edaphos_piml_profile")
+})
+
+test_that("gnn_causal_discovery() never points a feature at an embedding", {
+  skip_if_not_installed("bnlearn")
+  skip_if_not_installed("igraph")
+  set.seed(1)
+  sub <- br_cerrado[sample(nrow(br_cerrado), 80L), ]
+  names(sub)[names(sub) == "x"] <- "lon"
+  names(sub)[names(sub) == "y"] <- "lat"
+  g <- gnn_build_graph(sub, k = 5L,
+                       feature_cols = c("elev", "slope", "twi", "map_mm", "ndvi"))
+  gat <- gnn_fit(g, sub$soc, hidden = 4L, n_heads = 1L, n_layers = 1L,
+                 epochs = 10L, seed = 1L)
+  feats <- sub[, c("elev", "slope", "twi", "map_mm", "ndvi", "soc")]
+  kg <- gnn_causal_discovery(gat, feats, method = "hc", n_emb_cols = 3L,
+                             seed = 1L)
+  el <- igraph::as_edgelist(kg$graph)
+  into_emb <- el[, 1L] %in% names(feats) & grepl("^z_emb_", el[, 2L])
+  expect_false(any(into_emb))
+})
+
+test_that("al_query_neural_operator uses the posterior-mean curve of a Bayesian ODE fit", {
+  d <- .mk_no_dataset(n_obs = 8L, n_depths = 5L, p_in = 2L, seed = 4L)
+  no <- no_deeponet_fit(d$depths, d$targets, d$covariates,
+                        branch_hidden = 4L, trunk_hidden = 4L,
+                        output_dim = 2L, epochs = 10L, lr = 0.02, seed = 4L)
+  draws <- t(replicate(7L, 20 * exp(-0.02 * d$depths) + stats::rnorm(5L)))
+  ode <- structure(list(), class = "edaphos_piml_bayes")
+  local_mocked_bindings(
+    predict.edaphos_piml_bayes = function(object, newdepths, ...) draws
+  )
+  q <- al_query_neural_operator(no, ode, d$covariates, pool_depths = d$depths,
+                                n_pert = 2L, seed = 1L)
+  pr_no <- stats::predict(no, d$covariates, newdepths = d$depths)
+  want <- rowMeans(abs(sweep(pr_no, 2L, colMeans(draws), "-")))
+  expect_equal(q$no_ode_disagreement[order(q$pool_index)], want)
+})
+
+test_that("al_query_diffusion accepts candidate_cells as an integer matrix", {
+  p <- .mk_soil_patches(n = 6L, H = 5L, W = 5L, seed = 3L)
+  fit <- dm_fit(p, T = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 3L)
+  cm <- cbind(row = 1:3, col = 1:3)
+  qm <- al_query_diffusion(fit, n_samples = 4L, candidate_cells = cm,
+                           n_select = 2L, seed = 1L)
+  qd <- al_query_diffusion(fit, n_samples = 4L,
+                           candidate_cells = as.data.frame(cm),
+                           n_select = 2L, seed = 1L)
+  expect_equal(nrow(qm), 3L)
+  expect_equal(as.data.frame(qm), as.data.frame(qd))
+})
+
+test_that("al_query_bhs only needs the coordinate columns of the pool", {
+  dat <- .mk_spatial_bhs(n = 30L, seed = 2L)
+  fit <- bhs_fit(dat, y ~ x, c("lon", "lat"),
+                 nmcmc = 100L, burn = 50L, seed = 2L)
+  pool <- data.frame(lon = c(-49, -48.5), lat = c(-15, -14.5))
+  set.seed(1); q1 <- al_query_bhs(fit, pool, n_draws = 20L)
+  set.seed(1); q2 <- al_query_bhs(fit, cbind(pool, x = c(0, 1)), n_draws = 20L)
+  expect_equal(nrow(q1), 2L)
+  expect_equal(q1$posterior_var, q2$posterior_var)
+})

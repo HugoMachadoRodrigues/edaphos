@@ -305,13 +305,13 @@ foundation_weights_download <- function(name,
     }
   }
 
-  # Best-effort download of a metadata sidecar. Every published Zenodo
-  # entry ships a `<name>.json` sidecar at a predictable URL next to
-  # the weights; missing sidecars are tolerated (we fall back to the
-  # registry row itself).
+  # Best-effort download of the metadata sidecar. Every published
+  # Zenodo entry ships a `metadata.json` next to the weights (its URL is
+  # the registry's `norm_stats_url`); missing sidecars are tolerated
+  # (we fall back to the registry row itself).
   if (!file.exists(meta_path)) {
-    meta_url <- sub("\\.pt(?:\\.gz)?$", ".json", entry$url, perl = TRUE)
-    if (meta_url != entry$url) {
+    meta_url <- .foundation_weights_meta_url(entry)
+    if (!is.na(meta_url)) {
       meta_resp <- tryCatch(
         httr2::req_perform(
           httr2::req_timeout(httr2::request(meta_url), timeout_sec),
@@ -331,6 +331,20 @@ foundation_weights_download <- function(name,
   }
 
   list(path = pt_path, metadata = meta_path, entry = entry)
+}
+
+# URL of the `metadata.json` sidecar of a registry row: the row's
+# `norm_stats_url` when it has one, otherwise the file of that name in
+# the same deposit directory as the weights. (Deriving it by swapping
+# the weights' extension gave `encoder_q.json`, a file that does not
+# exist in the deposit.)
+.foundation_weights_meta_url <- function(entry) {
+  nsu <- entry$norm_stats_url
+  if (length(nsu) == 1L && !is.na(nsu) && nzchar(nsu)) return(nsu)
+  url <- entry$url
+  if (length(url) != 1L || is.na(url) ||
+      !grepl("/[^/]+\\.pt(\\.gz)?$", url)) return(NA_character_)
+  sub("/[^/]+\\.pt(\\.gz)?$", "/metadata.json", url)
 }
 
 # ---- load ------------------------------------------------------------------

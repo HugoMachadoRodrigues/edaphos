@@ -19,7 +19,22 @@
 
 #' Build a Zenodo-ready release bundle for the edaphos package
 #'
-#' @param output_dir Directory to create (overwritten if it exists).
+#' Assembles, in one directory, what a Zenodo deposit of a package release
+#' needs: every `.rds` / `.jsonl` artefact shipped in the package's
+#' `extdata` directory (under `bundles/`), copies of `CITATION.cff`,
+#' `NEWS.md` and `README.md` when they can be found, optionally the package
+#' tarball, a DataCite-style `metadata.json` to paste into the Zenodo form,
+#' a `ZENODO-README.md` listing the contents, and `manifest.csv` with the
+#' size and SHA-256 checksum of every other file in the bundle. Nothing is
+#' uploaded: the deposit itself is made by hand at
+#' <https://zenodo.org/deposit/new>, and no Zenodo token is stored.
+#'
+#' @param output_dir Directory to create. If it already exists and is not
+#'   empty, the call stops unless `overwrite = TRUE` and the directory holds
+#'   a previous release bundle (it contains `manifest.csv` or
+#'   `ZENODO-README.md`), in which case it is deleted and rebuilt.
+#' @param overwrite Logical; allow replacing a previous release bundle in
+#'   `output_dir`. Default `FALSE`.
 #' @param include_tarball Logical.  If `TRUE` (default), also run
 #'   [`devtools::build()`] and drop the resulting `.tar.gz` into the
 #'   bundle.  Requires the `devtools` package.
@@ -35,20 +50,30 @@
 #'
 #' @return Invisibly, the path of the created directory.
 #' @examples
-#' # `output_dir` is DELETED before it is written -- never point it at a
-#' # directory that holds anything else.  Everything here stays inside
-#' # tempdir(); suppressMessages() only hides the two [zenodo] progress
-#' # lines the function prints.
+#' # Everything here stays inside tempdir(); suppressMessages() only hides
+#' # the two [zenodo] progress lines the function prints.
 #' out <- file.path(tempdir(), "edaphos-zenodo-demo")
-#' dir.create(out, showWarnings = FALSE)
-#' writeLines("not a release artefact", file.path(out, "keep_me.txt"))
+#' unlink(out, recursive = TRUE)
 #'
 #' # include_tarball = FALSE skips devtools::build(), which compiles the
 #' # package found in getwd() rather than anything in `output_dir`; zip =
 #' # FALSE skips utils::zip(), which needs a zip binary on the PATH.
 #' suppressMessages(
 #'   edaphos_zenodo_release(out, include_tarball = FALSE, zip = FALSE))
-#' file.exists(file.path(out, "keep_me.txt"))     # FALSE -- unlink() ran
+#'
+#' # A directory that holds anything else is never deleted: building into
+#' # one stops, with or without `overwrite`.
+#' other <- file.path(tempdir(), "edaphos-zenodo-other")
+#' dir.create(other, showWarnings = FALSE)
+#' writeLines("not a release artefact", file.path(other, "keep_me.txt"))
+#' try(edaphos_zenodo_release(other, include_tarball = FALSE, zip = FALSE,
+#'                            overwrite = TRUE))
+#' file.exists(file.path(other, "keep_me.txt"))   # TRUE
+#'
+#' # Rebuilding over a previous bundle needs `overwrite = TRUE`.
+#' suppressMessages(
+#'   edaphos_zenodo_release(out, include_tarball = FALSE, zip = FALSE,
+#'                          overwrite = TRUE))
 #'
 #' # Every shipped inst/extdata artefact is copied under bundles/.
 #' shipped <- list.files(system.file("extdata", package = "edaphos"),
@@ -56,10 +81,9 @@
 #' c(shipped = length(shipped),
 #'   copied  = length(list.files(file.path(out, "bundles"))))
 #'
-#' # manifest.csv carries a size and a SHA-256 per file -- but it is
-#' # written from a snapshot taken before itself and before
-#' # ZENODO-README.md exist, so the table advertised as "checksums for
-#' # every file" is missing exactly those two.
+#' # manifest.csv carries a size and a SHA-256 for every other file in the
+#' # bundle; a file cannot carry its own checksum, so it is the one file
+#' # not listed.
 #' man <- read.csv(file.path(out, "manifest.csv"))
 #' c(rows = nrow(man), files = length(list.files(out, recursive = TRUE)))
 #' setdiff(list.files(out, recursive = TRUE), man$path)
@@ -95,7 +119,8 @@
 #' # source checkout.  Upload is manual at https://zenodo.org/deposit/new
 #' # -- the package never stores a Zenodo token.
 #' edaphos_zenodo_release(file.path(tempdir(), "edaphos-zenodo"),
-#'                        include_tarball = TRUE, zip = TRUE)
+#'                        include_tarball = TRUE, zip = TRUE,
+#'                        overwrite = TRUE)
 #' @export
 edaphos_zenodo_release <- function(
     output_dir,
@@ -106,10 +131,25 @@ edaphos_zenodo_release <- function(
     keywords        = c("digital soil mapping", "causal inference",
                           "foundation models", "quantum machine learning",
                           "Cerrado", "pedometrics"),
-    zip             = TRUE) {
+    zip             = TRUE,
+    overwrite       = FALSE) {
   stopifnot(is.character(output_dir), length(output_dir) == 1L)
-  if (dir.exists(output_dir)) unlink(output_dir, recursive = TRUE)
-  dir.create(output_dir, recursive = TRUE)
+  # output_dir used to be unlink()ed unconditionally -- point it at a project
+  # directory or at "." by mistake and that directory was gone. Only an empty
+  # directory, or a previous bundle with overwrite = TRUE, is now replaced.
+  if (dir.exists(output_dir) &&
+      length(list.files(output_dir, all.files = TRUE, no.. = TRUE))) {
+    is_bundle <- any(file.exists(file.path(output_dir,
+                                           c("manifest.csv", "ZENODO-README.md"))))
+    if (!isTRUE(overwrite) || !is_bundle)
+      stop(sprintf(paste0(
+        "`output_dir` (%s) exists and is not empty. ",
+        if (is_bundle) "It holds a previous release bundle; pass overwrite = TRUE to replace it."
+        else "It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory."),
+        output_dir), call. = FALSE)
+    unlink(output_dir, recursive = TRUE)
+  }
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   pkg_version <- as.character(utils::packageVersion("edaphos"))
   if (is.null(title))
@@ -126,12 +166,13 @@ edaphos_zenodo_release <- function(
   if (is.null(description)) {
     description <- paste0(
       "<p>edaphos is a research-grade R package implementing frontier ",
-      "algorithms for Digital Soil Mapping (DSM) across six research ",
+      "algorithms for Digital Soil Mapping (DSM) across ten research ",
       "pillars: Causal AI with LLM-driven Knowledge Graphs, ",
       "Physics-Informed ML, 4D Pedometry, Foundation Models, ",
-      "Autonomous Active Learning, and Quantum ML, plus cross-pillar ",
-      "bridges (Pillar 1 x Pillar 4 IV, Pillar 4 x Pillar 6 quantum-foundation) ",
-      "and a unified uncertainty API. Version ", pkg_version, ".</p>"
+      "Autonomous Active Learning, Quantum ML, Bayesian Hierarchical ",
+      "Spatial models, Neural Operators, Diffusion Models and Graph ",
+      "Neural Networks, plus cross-pillar bridges and a unified ",
+      "uncertainty API. Version ", pkg_version, ".</p>"
     )
   }
 
@@ -209,25 +250,17 @@ edaphos_zenodo_release <- function(
                         file.path(output_dir, "metadata.json"),
                         pretty = TRUE, auto_unbox = TRUE)
 
-  # -- 5. Manifest with SHA-256 checksums ------------------------------
-  manifest_rows <- list()
-  for (f in list.files(output_dir, recursive = TRUE, full.names = TRUE)) {
-    sha <- if (requireNamespace("digest", quietly = TRUE)) {
-      digest::digest(file = f, algo = "sha256")
-    } else NA_character_
-    manifest_rows[[length(manifest_rows) + 1L]] <- data.frame(
-      path   = sub(paste0("^", normalizePath(output_dir, winslash = "/"), "/"),
-                    "", normalizePath(f, winslash = "/")),
-      bytes  = file.size(f),
-      sha256 = sha,
-      stringsAsFactors = FALSE
-    )
-  }
-  manifest <- do.call(rbind, manifest_rows)
-  utils::write.csv(manifest, file.path(output_dir, "manifest.csv"),
-                     row.names = FALSE)
-
-  # -- 6. Human-readable README ----------------------------------------
+  # -- 5. Human-readable README ----------------------------------------
+  # Written BEFORE the manifest so that the manifest covers it. The manifest
+  # used to be built from a listing taken before both files existed, so the
+  # table advertised as checksums for every file missed ZENODO-README.md
+  # (and itself, which no file can checksum).
+  listed <- sort(c(sub(paste0("^", normalizePath(output_dir, winslash = "/"),
+                              "/"), "",
+                       normalizePath(list.files(output_dir, recursive = TRUE,
+                                                full.names = TRUE),
+                                     winslash = "/")),
+                   "ZENODO-README.md", "manifest.csv"))
   readme <- c(
     sprintf("# %s", title),
     "",
@@ -237,7 +270,7 @@ edaphos_zenodo_release <- function(
     "## Bundle contents",
     "",
     "```",
-    paste(" -", manifest$path),
+    paste(" -", listed),
     "```",
     "",
     "## Files at a glance",
@@ -247,7 +280,7 @@ edaphos_zenodo_release <- function(
     "- `NEWS.md` -- full changelog back to v0.1.0.",
     "- `README.md` -- copy of the package-level README.",
     "- `metadata.json` -- DataCite-compatible Zenodo deposit metadata.",
-    "- `manifest.csv` -- SHA-256 checksums for every file.",
+    "- `manifest.csv` -- SHA-256 checksums for every other file.",
     "- `edaphos_<version>.tar.gz` -- R package tarball",
     "  (present if `include_tarball = TRUE`).",
     "",
@@ -266,6 +299,24 @@ edaphos_zenodo_release <- function(
     ""
   )
   writeLines(readme, file.path(output_dir, "ZENODO-README.md"))
+
+  # -- 6. Manifest with SHA-256 checksums ------------------------------
+  manifest_rows <- list()
+  for (f in list.files(output_dir, recursive = TRUE, full.names = TRUE)) {
+    sha <- if (requireNamespace("digest", quietly = TRUE)) {
+      digest::digest(file = f, algo = "sha256")
+    } else NA_character_
+    manifest_rows[[length(manifest_rows) + 1L]] <- data.frame(
+      path   = sub(paste0("^", normalizePath(output_dir, winslash = "/"), "/"),
+                    "", normalizePath(f, winslash = "/")),
+      bytes  = file.size(f),
+      sha256 = sha,
+      stringsAsFactors = FALSE
+    )
+  }
+  manifest <- do.call(rbind, manifest_rows)
+  utils::write.csv(manifest, file.path(output_dir, "manifest.csv"),
+                     row.names = FALSE)
 
   # -- 7. Zip (optional) -----------------------------------------------
   if (isTRUE(zip)) {

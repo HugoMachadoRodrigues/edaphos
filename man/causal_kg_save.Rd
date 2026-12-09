@@ -25,8 +25,10 @@ igraph object, so the file is:
 \itemize{
 \item \strong{Portable} across igraph versions (the C-level pointer layout
 that \code{saveRDS(igraph_object)} would capture is not written).
-\item \strong{Deterministic} (no hash-randomised attributes), so two saves
-of the same KG produce byte-identical files.
+\item \strong{Reproducible in content}: the node and edge tables of two
+saves of the same KG are identical. The files themselves are not
+byte-identical, because each save records its own \code{saved_at}
+time stamp (and the R and \code{edaphos} versions in use).
 \item \strong{Small} — only the edge list and node names are written, not
 igraph's internal indices.
 }

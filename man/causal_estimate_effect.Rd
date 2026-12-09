@@ -28,7 +28,8 @@ causal_estimate_effect(
 \item{adjustment}{Optional character vector overriding the automatic
 adjustment set.}
 
-\item{effect, type}{Forwarded to \code{\link[=causal_adjustment_set]{causal_adjustment_set()}}.}
+\item{effect, type}{Forwarded to \code{\link[=causal_adjustment_set]{causal_adjustment_set()}}. Only the
+first adjustment set it finds is used.}
 
 \item{estimator}{One of \code{"lm"} (default) or \code{"bart"} (requires
 \code{dbarts}).}
@@ -47,11 +48,16 @@ A \code{edaphos_causal_effect} object with:
 \code{dbarts::bart} object).}
 \item{estimator}{Character; \code{"lm"} or \code{"bart"}.}
 \item{adjustment}{The adjustment set used.}
-\item{effect}{Numeric direct effect.}
+\item{effect}{Numeric estimate of the direct or total effect, as
+requested by \code{effect}.}
 \item{effect_ci}{95 \% CI (asymptotic for \code{"lm"}, posterior
 quantile for \code{"bart"}).}
 \item{effect_naive}{Coefficient from the unadjusted
 \code{lm(outcome ~ exposure)} for contrast.}
+\item{effect_type}{\code{"direct"} or \code{"total"}, the estimand requested.}
+\item{exposure, outcome}{The column names analysed.}
+\item{delta, posterior}{BART only: the finite-difference step and
+the posterior draws of the effect.}
 }
 }
 \description{
@@ -65,8 +71,10 @@ available:
 \item \code{estimator = "lm"} — closed-form linear regression
 \eqn{Y = \beta_0 + \beta_{\text{exposure}}\,X +
             \sum_{z\in Z}\gamma_z z + \varepsilon}.
-The regression coefficient on \code{exposure} is the direct causal
-effect. Confidence intervals follow from OLS asymptotics.
+The regression coefficient on \code{exposure} is the causal effect of
+the kind requested by \code{effect} (direct or total), valid if the DAG
+is correct and the relation is linear. Confidence intervals follow
+from OLS asymptotics.
 \item \code{estimator = "bart"} — non-linear Bayesian Additive Regression
 Trees (Chipman, George & McCulloch 2010), via the \code{dbarts}
 Suggests dependency. The effect of \code{exposure} is computed as

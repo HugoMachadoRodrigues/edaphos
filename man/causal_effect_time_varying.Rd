@@ -18,25 +18,33 @@ causal_effect_time_varying(
 )
 }
 \arguments{
-\item{frame}{A data frame with columns \code{t}, \code{lon}, \code{lat}, the
-\code{exposure}, \code{outcome} and any \code{adjustment} columns.}
+\item{frame}{A data frame with columns \code{t}, the \code{exposure}, the
+\code{outcome} and any \code{adjustment} columns. Coordinates are not used.}
 
-\item{dag}{A \code{dagitty} DAG.  Used only to derive the adjustment
-set when \code{adjustment = NULL}.}
+\item{dag}{A \code{dagitty} DAG.  Used only to derive the direct-effect
+adjustment set when \code{adjustment = NULL}; it is then required, and
+the function stops if the DAG is missing or the effect is not
+identifiable from it (it never falls back to an unadjusted fit).
+Pass \code{adjustment = character(0)} to request the unadjusted
+estimate explicitly.}
 
 \item{exposure, outcome}{Character column names.}
 
-\item{window}{Integer; number of distinct \code{t} values per window.}
+\item{window}{Integer; number of distinct \code{t} values per window.
+Default \code{24}.}
 
-\item{step}{Integer; how many \code{t} values to advance the window.}
+\item{step}{Integer; how many \code{t} values to advance the window.
+Default \code{6}.}
 
 \item{adjustment}{Optional character vector of adjustment columns.}
 
-\item{B}{Integer bootstrap replicates per window.  \code{0} disables
-CI estimation (just a point estimate per window).}
+\item{B}{Integer bootstrap replicates per window (default \code{200}).
+\code{0} replaces the bootstrap percentile interval with the OLS normal
+interval \verb{beta_hat +/- 1.96 se}; the same fallback is used when
+10 or fewer replicates succeed.}
 
-\item{min_n}{Minimum in-window sample size to fit a window.
-Windows smaller than this yield \code{NA} estimates.}
+\item{min_n}{Minimum in-window sample size (rows) to fit a window,
+default \code{30}. Windows smaller than this yield \code{NA} estimates.}
 
 \item{seed}{Optional RNG seed for bootstrap reproducibility.}
 }
@@ -47,9 +55,11 @@ A \code{data.frame} of class \code{edaphos_causal_4d} with columns
 }
 \description{
 Closes the Pillar 1 x Pillar 3 loop: the v1.4.0 backdoor-adjusted
-estimator is applied within non-overlapping (or overlapping)
-windows of the temporal frame, producing a beta_hat(t) trajectory
-with bootstrap CIs.  Mann-Kendall tests for a significant trend.
+estimator is applied within sliding windows of the temporal frame,
+producing a beta_hat(t) trajectory with bootstrap CIs.  Windows
+overlap whenever \code{step < window}, which is the case with the
+defaults (\code{window = 24}, \code{step = 6}); use \code{step = window} for
+non-overlapping windows.  Mann-Kendall tests for a significant trend.
 }
 \examples{
 # A synthetic 36-slice soil panel: 10 sites, an annual-rainfall

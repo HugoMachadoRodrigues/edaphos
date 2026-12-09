@@ -136,7 +136,7 @@ test_that("predict.edaphos_bhs: rejects newdata missing covariates", {
   fit <- bhs_fit(d, y ~ x, c("lon", "lat"),
                    nmcmc = 100L, burn = 50L, seed = 1L)
   bad <- data.frame(lon = 1, lat = 2)   # no x
-  expect_error(predict(fit, bad), regexp = "[Ee]rror|[Nn]ot found|object")
+  expect_error(predict(fit, bad), regexp = "[Ee]rror|[Nn]ot found|object|lacks column")
 })
 
 test_that("bhs_fit: extreme phi_range still returns valid posterior", {

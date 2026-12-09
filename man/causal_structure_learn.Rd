@@ -56,7 +56,8 @@ confidence. Default \code{FALSE}.}
 
 \item{seed}{Optional integer — used by the bootstrap resampler.}
 
-\item{verbose}{Logical — forwarded to \code{bnlearn}.}
+\item{verbose}{Logical — forwarded to \code{bnlearn} as \code{debug}, which
+prints the algorithm's search trace (very verbose).}
 }
 \value{
 An \code{edaphos_causal_kg} whose \code{source} field on every edge

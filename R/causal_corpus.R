@@ -5,7 +5,7 @@
 # extraction pipeline of R/causal_llm.R. Both hit **public, keyless**
 # APIs so the default workflow does not require any account.
 #
-#   causal_corpus_scielo()     -> SciELO ArticleMeta API
+#   causal_corpus_scielo()     -> SciELO Brazil, via the Crossref API
 #   causal_corpus_openalex()   -> OpenAlex Works API
 #
 # Google Scholar is intentionally not wrapped: it has no official
@@ -37,54 +37,68 @@
   df
 }
 
-# --- SciELO ArticleMeta ------------------------------------------------------
+# --- SciELO (via the Crossref REST API) -------------------------------------
 #
-# https://articlemeta.scielo.org/api/v1/article/identifiers/?q=... returns a
-# list of DOIs / PIDs matching the query; a second call to
-# /article/?collection=...&code=... retrieves one article. The search
-# endpoint exposed here is /article/?q=... which returns full records in
-# one shot — simpler and sufficient for the vignette's use case.
+# The SciELO ArticleMeta API (articlemeta.scielo.org) has no keyword
+# search: /api/v1/article/ answers only a (collection, code) lookup and
+# returns HTTP 404 for `?q=`, and search.scielo.org sits behind a bot
+# challenge. Keyword search over SciELO is therefore done through the
+# public, keyless Crossref REST API, restricted to the DOI prefix SciELO
+# registers its journals under (10.1590, SciELO Brazil) and to records
+# that carry an abstract.
 
-.scielo_extract_abstract <- function(article) {
-  # SciELO records embed abstracts by language in `v83` (SciELO SOM) or
-  # under article_meta$abstract depending on the record version. Try both.
-  ab <- NULL
-  if (!is.null(article$abstract) && length(article$abstract) > 0L) {
-    ab <- article$abstract
-  } else if (!is.null(article$article_meta) &&
-             !is.null(article$article_meta$abstract) &&
-             length(article$article_meta$abstract) > 0L) {
-    ab <- article$article_meta$abstract
-  } else if (!is.null(article$v83) && length(article$v83) > 0L) {
-    vs <- article$v83
-    # Prefer English then any language
-    en <- Filter(function(x) identical(x$l, "en"), vs)
-    chosen <- if (length(en) > 0L) en[[1L]] else vs[[1L]]
-    ab <- chosen$a %||% chosen$`_` %||% NA_character_
-  }
-  if (is.list(ab)) ab <- ab[[1L]]
-  if (is.null(ab) || length(ab) == 0L) return(NA_character_)
-  as.character(ab)
+.crossref_jats_to_text <- function(x) {
+  if (is.null(x) || length(x) == 0L || is.na(x[[1L]])) return(NA_character_)
+  x <- gsub("<[^>]+>", " ", as.character(x[[1L]]))
+  x <- gsub("&lt;", "<", x, fixed = TRUE)
+  x <- gsub("&gt;", ">", x, fixed = TRUE)
+  x <- gsub("&amp;", "&", x, fixed = TRUE)
+  trimws(gsub("\\s+", " ", x))
+}
+
+.crossref_year <- function(it) {
+  dp <- it$issued$`date-parts` %||% it$published$`date-parts`
+  y  <- tryCatch(dp[[1L]][[1L]], error = function(e) NULL)
+  suppressWarnings(as.integer(y %||% NA))
 }
 
 #' Query the SciELO literature corpus
 #'
-#' Calls the **SciELO ArticleMeta REST API** (no account needed) and
-#' returns a tidy data frame of abstracts ready for LLM extraction via
-#' [causal_llm_ingest_corpus()]. Results are deduplicated by DOI /
-#' title and filtered to articles that expose an abstract.
+#' Searches SciELO Brazil (the journals whose DOIs SciELO registers
+#' under the prefix `10.1590`) for articles matching `query`, through
+#' the public, keyless **Crossref REST API**, and returns a tidy data
+#' frame of abstracts ready for LLM extraction via
+#' [causal_llm_ingest_corpus()]. Only records that expose an abstract
+#' are requested, sorted by Crossref relevance. A record repeated
+#' across result pages is kept once; to merge with other sources, pass
+#' the combined frame to [causal_corpus_deduplicate()].
 #'
-#' @param query Character search string passed to the ArticleMeta
-#'   full-text search (`q=`).
+#' The SciELO ArticleMeta API that earlier versions called has no
+#' keyword search (`/api/v1/article/?q=` answers HTTP 404), so those
+#' versions always returned an empty corpus with a warning.
+#'
+#' Coverage is therefore what Crossref holds for that prefix: SciELO
+#' collections that register DOIs under another prefix are not
+#' searched, and the search runs over Crossref's metadata (titles,
+#' authors, journal), not over the full text. Abstracts arrive as JATS
+#' XML and are reduced to plain text.
+#'
+#' @param query Character search string, passed to Crossref's `query`
+#'   parameter.
 #' @param max_results Integer cap on the number of articles fetched.
-#' @param from_year,to_year Optional integer year filters
-#'   (inclusive).
-#' @param host Endpoint host (default `"articlemeta.scielo.org"`;
-#'   override for mirror testing).
+#'   The function pages through the API (cursor-based, up to 1000
+#'   results per page) until `max_results` or the result set is
+#'   exhausted.
+#' @param from_year,to_year Optional integer year filters on the
+#'   publication date (inclusive).
+#' @param host Endpoint host (default `"api.crossref.org"`; override for
+#'   a mirror or for testing).
 #' @param timeout_sec Request timeout (seconds).
 #'
-#' @return A data frame with columns `source`, `title`, `abstract`,
-#'   `year`, `doi`, `url`.
+#' @return A data frame with columns `source` (the DOI), `title`,
+#'   `abstract`, `year`, `doi`, `url`. When the API cannot be reached a
+#'   warning is raised and an empty frame with the same columns is
+#'   returned.
 #' @export
 #' @examples
 #' \donttest{
@@ -96,52 +110,65 @@ causal_corpus_scielo <- function(query,
                                   max_results = 50L,
                                   from_year = NULL,
                                   to_year   = NULL,
-                                  host      = "articlemeta.scielo.org",
+                                  host      = "api.crossref.org",
                                   timeout_sec = 120) {
   stopifnot(is.character(query), length(query) == 1L, nzchar(query))
-  base <- paste0("https://", host, "/api/v1/article/")
-  req <- httr2::request(base)
-  req <- httr2::req_timeout(req, timeout_sec)
-  req <- httr2::req_url_query(req,
-    q      = query,
-    format = "json",
-    limit  = as.integer(max_results)
-  )
-  if (!is.null(from_year)) req <- httr2::req_url_query(req,
-                                                        from = from_year)
-  if (!is.null(to_year))   req <- httr2::req_url_query(req,
-                                                        to = to_year)
-  # FAIL GRACEFULLY, as CRAN asks of anything that reaches the network. This
-  # was a bare req_perform(): with SciELO down or unreachable the user got a
-  # raw curl condition, which says nothing about which service failed or that
-  # the failure is external. The sibling fetcher at causal_corpus_openalex()
-  # already degraded this way; the inconsistency was inside one file.
-  #
-  # An empty corpus is returned rather than an error, matching the sibling,
-  # with a warning so the emptiness is never mistaken for "SciELO has no
-  # matching articles".
-  resp <- tryCatch(httr2::req_perform(req), error = function(e) e)
-  if (inherits(resp, "condition")) {
-    warning("SciELO could not be reached (", conditionMessage(resp),
-            "); returning an empty corpus. This is a network failure, not ",
-            "an empty search result.", call. = FALSE)
-    return(.corpus_normalise_frame(list()))
-  }
-  body  <- httr2::resp_body_json(resp, simplifyVector = FALSE)
-  items <- body$objects %||% body$articles %||% body %||% list()
+  max_results <- as.integer(max_results)
+  filters <- c("prefix:10.1590", "has-abstract:true")
+  if (!is.null(from_year)) filters <- c(filters,
+                                        paste0("from-pub-date:", from_year))
+  if (!is.null(to_year))   filters <- c(filters,
+                                        paste0("until-pub-date:", to_year))
 
-  rows <- lapply(items, function(it) {
+  collected <- list()
+  cursor    <- "*"
+  while (length(collected) < max_results && !is.null(cursor)) {
+    req <- httr2::request(paste0("https://", host, "/works"))
+    req <- httr2::req_timeout(req, timeout_sec)
+    req <- httr2::req_url_query(req,
+      query  = query,
+      filter = paste(filters, collapse = ","),
+      rows   = min(1000L, max_results - length(collected)),
+      select = "DOI,title,abstract,issued,URL",
+      sort   = "relevance",
+      order  = "desc",
+      cursor = cursor
+    )
+    # Fail gracefully, as CRAN asks of anything that reaches the network:
+    # an empty corpus plus a warning, never a raw curl condition, and the
+    # warning says the emptiness is a network failure, not "no match".
+    resp <- tryCatch(httr2::req_perform(req), error = function(e) e)
+    if (inherits(resp, "condition")) {
+      warning("SciELO search via Crossref failed (", conditionMessage(resp),
+              "); returning the ", length(collected), " record(s) ",
+              "fetched so far. This is a network failure, not an empty ",
+              "search result.", call. = FALSE)
+      break
+    }
+    body  <- httr2::resp_body_json(resp, simplifyVector = FALSE)
+    items <- body$message$items %||% list()
+    if (length(items) == 0L) break
+    collected <- c(collected, items)
+    # Relevance-sorted cursor paging can return a record on two pages.
+    dois <- vapply(collected, function(it) as.character(it$DOI %||% NA),
+                   character(1L))
+    collected <- collected[is.na(dois) | !duplicated(dois)]
+    nxt <- body$message$`next-cursor`
+    cursor <- if (is.null(nxt) || identical(nxt, cursor)) NULL
+              else as.character(nxt)
+  }
+  collected <- utils::head(collected, max_results)
+
+  rows <- lapply(collected, function(it) {
+    doi <- it$DOI %||% NA_character_
     list(
-      source   = it$code      %||% it$pid %||% it$doi %||%
-                 NA_character_,
-      title    = it$title     %||% it$article_title %||% NA_character_,
-      abstract = .scielo_extract_abstract(it),
-      year     = suppressWarnings(as.integer(it$publication_year %||%
-                                              it$year %||% NA)),
-      doi      = it$doi       %||% NA_character_,
-      url      = it$url       %||% paste0("https://", host,
-                                          "/api/v1/article/?code=",
-                                          it$code %||% "")
+      source   = doi,
+      title    = as.character(unlist(it$title))[1L] %||% NA_character_,
+      abstract = .crossref_jats_to_text(it$abstract),
+      year     = .crossref_year(it),
+      doi      = doi,
+      url      = it$URL %||% if (!is.na(doi))
+                   paste0("https://doi.org/", doi) else NA_character_
     )
   })
   .corpus_normalise_frame(rows)
@@ -185,7 +212,8 @@ causal_corpus_scielo <- function(query,
 #' @param timeout_sec Request timeout (seconds).
 #'
 #' @return A data frame with columns `source`, `title`, `abstract`,
-#'   `year`, `doi`, `url`.
+#'   `year`, `doi`, `url`. If a request fails, a warning is raised and
+#'   the records fetched before the failure are returned.
 #' @export
 #' @examples
 #' \donttest{
@@ -226,9 +254,16 @@ causal_corpus_openalex <- function(query,
                                                             mailto = mailto)
     if (!is.null(filter_str)) req <- httr2::req_url_query(req,
                                                             filter = filter_str)
-    resp <- tryCatch(httr2::req_perform(req),
-                     error = function(e) NULL)
-    if (is.null(resp)) break
+    resp <- tryCatch(httr2::req_perform(req), error = function(e) e)
+    if (inherits(resp, "condition")) {
+      # Same contract as causal_corpus_scielo(): keep what was fetched,
+      # but never let a network failure pass for a short result set.
+      warning("OpenAlex could not be reached (", conditionMessage(resp),
+              "); returning the ", length(collected), " record(s) ",
+              "fetched so far. This is a network failure, not an empty ",
+              "search result.", call. = FALSE)
+      break
+    }
     body  <- httr2::resp_body_json(resp, simplifyVector = FALSE)
     items <- body$results %||% list()
     if (length(items) == 0L) break

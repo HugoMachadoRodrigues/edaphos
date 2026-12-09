@@ -26,12 +26,20 @@ causal_adjustment_set(
 \code{dagitty::adjustmentSets()}.}
 }
 \value{
-A character vector of variable names to condition on, or
+A character vector of variable names to condition on (the
+first valid set; \code{character(0)} when the empty set is valid), or
 \code{NULL} if no valid set exists.
 }
 \description{
 Wraps \code{dagitty::adjustmentSets()} and returns the adjustment set as a
 plain character vector — or \code{NULL} if the effect is not identifiable.
+}
+\details{
+When \code{dagitty} finds more than one valid set (common with
+\code{type = "minimal"} and always the case with \code{type = "all"} unless
+only one set exists), only the first set in \code{dagitty}'s order is
+returned and the others are not reported. Call
+\code{dagitty::adjustmentSets()} directly to see all of them.
 }
 \examples{
 if (requireNamespace("dagitty", quietly = TRUE)) {

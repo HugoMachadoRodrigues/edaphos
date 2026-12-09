@@ -41,6 +41,44 @@
 #                                                      on top of the PI
 #                                                      kernel.
 
+# ODE prediction at `depths` for every kind of `ode_fit` the bridge accepts.
+#
+# * edaphos_piml_bayes: its predict() returns an (n_draws x n_depths) MATRIX of
+#   posterior draws, which as.numeric() used to flatten into n_draws * n
+#   values -- recycled silently against y when n_draws is a multiple of n. The
+#   bridge needs one curve, so the MAP profile (`$map`) is used; it is
+#   deterministic, unlike a Monte-Carlo posterior mean.
+# * anything else with a predict(newdepths =) method returning one value per
+#   depth (edaphos_piml_profile, edaphos_piml_mech, ...).
+# * a plain list of ODE parameters, either at the top level or under
+#   `$params` (where piml_profile_fit() keeps them), evaluated with the
+#   closed form of piml_profile_predict(). There is no invented default for a
+#   missing parameter.
+.pqk_ode_predict <- function(ode_fit, depths) {
+  need <- c("lambda0", "mu", "y_inf", "y0")
+  if (inherits(ode_fit, "edaphos_piml_bayes"))
+    return(piml_profile_predict(ode_fit$map, depths))
+  has_method <- is.object(ode_fit) &&
+    any(vapply(class(ode_fit), function(cl)
+      !is.null(utils::getS3method("predict", cl, optional = TRUE)), TRUE))
+  if (has_method) {
+    out <- stats::predict(ode_fit, newdepths = depths)
+    if (length(out) != length(depths) || !is.numeric(out))
+      stop(sprintf(paste("predict() on `ode_fit` returned %d values for %d",
+                         "depths; the bridge needs one value per depth."),
+                   length(out), length(depths)), call. = FALSE)
+    return(as.numeric(out))
+  }
+  if (is.list(ode_fit)) {
+    pars <- if (is.list(ode_fit$params)) ode_fit$params else ode_fit
+    if (all(need %in% names(pars)))
+      return(piml_profile_predict(pars[need], depths))
+  }
+  stop("`ode_fit` has no usable predict() method and is not a list carrying ",
+       "lambda0, mu, y_inf and y0 (at the top level or under `$params`).",
+       call. = FALSE)
+}
+
 #' Physics-informed quantum kernel via ODE-residual fusion
 #'
 #' Builds a physics-informed Gram matrix by combining the Pillar 6
@@ -61,8 +99,12 @@
 #'   compute residuals against the ODE fit.
 #' @param depths Numeric vector of depths (same length as `y`) at
 #'   which observations were taken.
-#' @param ode_fit A fitted object from [`piml_profile_fit()`] or
-#'   [`piml_profile_fit_bayesian()`] providing a `predict()` method.
+#' @param ode_fit The reference ODE: a fit from [`piml_profile_fit()`]
+#'   (or any object whose `predict(newdepths =)` returns one value per
+#'   depth), a fit from [`piml_profile_fit_bayesian()`] (its MAP profile,
+#'   `ode_fit$map`, is used, not a Monte-Carlo posterior mean), or a plain
+#'   list carrying `lambda0`, `mu`, `y_inf` and `y0` at the top level or
+#'   under `$params`, evaluated with [`piml_profile_predict()`].
 #' @param alpha Numeric in `[0, 1]`; mixing weight.  Default `0.7`
 #'   (quantum-heavy, physics-informed but not physics-dominated).
 #' @param sigma Numeric; RBF bandwidth on the residual scale.
@@ -92,7 +134,7 @@
 #' K <- piml_quantum_kernel(X, d$soc, depths = rep(2.5, 60L), ode_fit = ref)
 #'
 #' # TRAP. With one sampling depth the ODE prediction is one number, so
-#' # e_i = y_i - 27.361 and the physics half is EXACTLY a Gaussian
+#' # e_i = y_i - 27.514 and the physics half is EXACTLY a Gaussian
 #' # kernel on the response. 30% of this Gram matrix is the label.
 #' unique(round(d$soc - attr(K, "residuals"), 6))
 #' Kq <- quantum_kernel(X, reps = 2L)
@@ -127,7 +169,7 @@
 #'
 #' # The default `sigma` is the median absolute deviation of the
 #' # residuals about their median, unscaled --- 3.115 here, against
-#' # 8.221 for the median absolute residual and 4.618 for stats::mad().
+#' # 8.374 for the median absolute residual and 4.618 for stats::mad().
 #' # Pass `sigma` explicitly if you meant one of the other two.
 #' r <- attr(K, "residuals")
 #' round(c(default    = attr(K, "sigma"),
@@ -153,21 +195,7 @@ piml_quantum_kernel <- function(X, y, depths, ode_fit,
              alpha >= 0, alpha <= 1)
 
   # Physics residuals
-  y_hat <- tryCatch(
-    as.numeric(stats::predict(ode_fit, newdepths = depths)),
-    error = function(e) {
-      # Fall back to a cheap exponential-decay surrogate if the fit
-      # object's predict method is unavailable (e.g. a list carrying
-      # only lambda0, mu, y_inf).
-      if (!is.list(ode_fit)) stop("ode_fit has no usable predict method.",
-                                    call. = FALSE)
-      l0  <- ode_fit$lambda0 %||% 0.01
-      mu  <- ode_fit$mu      %||% 0
-      yi  <- ode_fit$y_inf   %||% 0
-      y0  <- ode_fit$y0      %||% y[1]
-      yi + (y0 - yi) * exp(-l0 * depths * exp(-mu * depths))
-    }
-  )
+  y_hat <- .pqk_ode_predict(ode_fit, depths)
   resid <- as.numeric(y) - y_hat
 
   # Default sigma via median of absolute residuals
@@ -258,9 +286,9 @@ piml_quantum_kernel <- function(X, y, depths, ode_fit,
 #'         ode_only      = rmse(soc[te],
 #'                              stats::predict(ref, newdepths = z[te])),
 #'         quantum       = rmse(soc[te], p_q),                # 4.7456
-#'         pi_quantum    = rmse(soc[te], p_def),              # 5.5793
+#'         pi_quantum    = rmse(soc[te], p_def),              # 5.7098
 #'         rbf_krr       = rmse(soc[te], p_rbf),              # 1.1869
-#'         pi_with_truth = rmse(soc[te], p_leak)), 4)         # 3.5720
+#'         pi_with_truth = rmse(soc[te], p_leak)), 4)         # 3.6269
 #'
 #' # Training RMSE would have told the opposite story: the quantum fit
 #' # interpolates its 55 training points to 0.88 g/kg and then lands
@@ -285,11 +313,10 @@ piml_quantum_kernel <- function(X, y, depths, ode_fit,
 #' identical(p_def, stats::predict(qk, Xa[te, ], newdepths = z[te],
 #'                                 newy = rep(mean(soc[tr]), 25L)))
 #'
-#' # TRAP, sharper. Omit `newdepths` as well and predict() takes the
-#' # first nrow(newdata) TRAINING depths, in training-row order. No
-#' # error, no warning, silently misaligned depths:
-#' round(rmse(soc[te], stats::predict(qk, Xa[te, ])), 4)
-#' rbind(used = qk$depths[1:6], actual = z[te][1:6])
+#' # `newdepths` has no default. An earlier version took the first
+#' # nrow(newdata) TRAINING depths, in training-row order, without a
+#' # warning; the depth of each new row is now required input:
+#' try(stats::predict(qk, Xa[te, ]))
 #' @export
 piml_qkrr_fit <- function(X, y, depths, ode_fit,
                             alpha = 0.7, sigma = NULL,
@@ -331,19 +358,18 @@ predict.edaphos_piml_qkrr <- function(object, newdata,
                                         ...) {
   newdata <- as.matrix(newdata)
   stopifnot(ncol(newdata) == object$n_qubits)
-  if (is.null(newdepths)) newdepths <- object$depths[seq_len(nrow(newdata))]
+  # No positional default: taking the first nrow(newdata) TRAINING depths
+  # aligned the physics half of the kernel to the wrong horizons without a
+  # warning. The depth of each new row is part of its input.
+  if (is.null(newdepths))
+    stop("`newdepths` is required: the depth of each row of `newdata`.",
+         call. = FALSE)
+  if (length(newdepths) != nrow(newdata))
+    stop(sprintf("`newdepths` has %d values for %d rows of `newdata`.",
+                 length(newdepths), nrow(newdata)), call. = FALSE)
   if (is.null(newy))      newy      <- rep(mean(object$y_train), nrow(newdata))
   # Physics residuals at new points
-  y_hat_new <- tryCatch(
-    as.numeric(stats::predict(object$ode_fit, newdepths = newdepths)),
-    error = function(e) {
-      l0 <- object$ode_fit$lambda0 %||% 0.01
-      mu <- object$ode_fit$mu      %||% 0
-      yi <- object$ode_fit$y_inf   %||% 0
-      y0 <- object$ode_fit$y0      %||% mean(object$y_train)
-      yi + (y0 - yi) * exp(-l0 * newdepths * exp(-mu * newdepths))
-    }
-  )
+  y_hat_new <- .pqk_ode_predict(object$ode_fit, newdepths)
   resid_new <- as.numeric(newy) - y_hat_new
 
   # PI kernel row: quantum part + RBF residual part

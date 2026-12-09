@@ -60,7 +60,8 @@ test_that("multiple observations produce a multi-cell posterior with correct sha
   expect_equal(out$n_obs, 3L)
   expect_equal(out$n_ens, 30L)
   expect_equal(dim(out$analysis_mean), c(20L, 20L))
-  expect_length(out$gain_row_norm, 3L)
+  expect_equal(dim(out$gain_row_norm), c(20L, 20L))   # one value per cell
+  expect_length(out$gain_obs_norm, 3L)                # one per observation
   expect_length(out$innovation, 3L)
 })
 

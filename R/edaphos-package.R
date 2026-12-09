@@ -139,20 +139,24 @@
 #'     Z2 tapering, producing a qubit Hamiltonian ready for VQE
 #'     minimisation. Curated presets cover the three canonical
 #'     organo-mineral motifs: the carboxylate (`"formic_acid"`), the
-#'     ortho-diol (`"methanediol"`), and a monodentate Fe(III)–
-#'     carboxylate coordination complex (`"ferric_formate"`).}
+#'     ortho-diol (`"methanediol"`), and a monodentate iron–
+#'     carboxylate complex (`"ferric_formate"`; its shipped geometry does
+#'     not yet build, see [quantum_hamiltonian_organo_mineral_nature()]).}
 #'   \item{\strong{7. Bayesian Hierarchical Spatial.}}{Hierarchical
 #'     spatial linear model \eqn{y = X\beta + w + \varepsilon} with a
 #'     Gaussian-process random effect \eqn{w \sim GP(0, \sigma^2
 #'     \rho(\cdot; \phi))} — [bhs_fit()]. The \eqn{\beta} and variance
-#'     updates are conjugate and therefore closed-form; the range
-#'     \eqn{\phi} is profiled over a user-supplied grid by maximum
-#'     likelihood, which keeps the whole sampler free of Metropolis
+#'     updates are conjugate and therefore closed-form; the correlation
+#'     rate \eqn{\phi} (practical range \eqn{3/\phi}) is fixed at its
+#'     profile-likelihood maximum, found by `stats::optimise()` over a
+#'     bracket derived from the site spacing and the domain extent unless
+#'     one is supplied, which keeps the whole sampler free of Metropolis
 #'     steps. The Cholesky-heavy inner loop runs through an
-#'     RcppArmadillo backend. [predict()] performs Bayesian kriging at
-#'     unobserved sites, propagating every posterior draw into the
-#'     predictive distribution rather than plugging in a point
-#'     estimate.}
+#'     RcppArmadillo backend; `backend = "spBayes"` samples \eqn{\phi}
+#'     instead, through `spBayes::spLM()`. [predict.edaphos_bhs()]
+#'     performs Bayesian kriging at unobserved sites, propagating every
+#'     posterior draw into the predictive distribution rather than
+#'     plugging in a point estimate.}
 #'   \item{\strong{8. Neural Operators.}}{Learns the solution operator
 #'     \eqn{\mathcal{G}: u(z) \mapsto y(z)} between depth-function
 #'     spaces instead of a pointwise regression. A 1-D **Fourier

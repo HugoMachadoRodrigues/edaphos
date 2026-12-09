@@ -17,7 +17,7 @@ temporal_synth_soc_cube(
 \arguments{
 \item{H, W}{Integer, spatial grid size.}
 
-\item{T_total}{Integer, total number of months.}
+\item{T_total}{Integer \verb{>= 1}, total number of months.}
 
 \item{seed}{Integer, RNG seed for reproducibility.}
 

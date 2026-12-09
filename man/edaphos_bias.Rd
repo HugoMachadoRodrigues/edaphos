@@ -7,14 +7,17 @@
 edaphos_bias(observed, predicted)
 }
 \arguments{
-\item{observed, predicted}{Numeric vectors.}
+\item{observed, predicted}{Numeric vectors of equal length.}
 }
 \value{
-Numeric scalar.
+Numeric scalar, or \code{NA} when no complete pair remains.
 }
 \description{
-Positive = prediction under-estimates the target; negative = over-
-estimate.
+\eqn{\frac{1}{n} \sum_i (y_i - \hat y_i)}, in the units of the
+response. Positive = prediction under-estimates the target; negative =
+over-estimate. Errors of opposite sign cancel, so read it next to
+\code{\link[=edaphos_rmse]{edaphos_rmse()}}. Pairs where either value is missing or non-finite are
+dropped; the two vectors must have the same length.
 }
 \examples{
 obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)

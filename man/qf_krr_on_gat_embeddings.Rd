@@ -2,23 +2,39 @@
 % Please edit documentation in R/bridges_structure_v3.R
 \name{qf_krr_on_gat_embeddings}
 \alias{qf_krr_on_gat_embeddings}
+\alias{predict.edaphos_qf_krr_gat}
 \title{Quantum KRR over GAT node embeddings (Pillar 6 x Pillar 10)}
 \usage{
 qf_krr_on_gat_embeddings(gnn_fit, y, n_pcs = 6L, reps = 2L, lambda = 0.5)
+
+\method{predict}{edaphos_qf_krr_gat}(object, ...)
 }
 \arguments{
 \item{gnn_fit}{An \code{edaphos_gnn_gat} fit.}
 
-\item{y}{Numeric response (one per training node).}
+\item{y}{Numeric response with one value per NODE of the graph
+\code{gnn_fit} was built on (\code{nrow(gnn_fit$emb)}), in node order -- not one
+per node the GAT was trained on. Nodes masked out of GAT training
+(\code{NA} labels, \code{train_mask}) still need a value here, and the quantum KRR
+is fitted on all of them; see the example for what that does to any
+"held-out" score.}
 
 \item{n_pcs}{Integer; number of PCs (= qubits).  Default \code{6L}.}
 
 \item{reps}{ZZFeatureMap repetitions.  Default \code{2L}.}
 
 \item{lambda}{Ridge regulariser.  Default \code{0.5}.}
+
+\item{object}{An \code{edaphos_qf_krr_gat} fit, for \code{predict()}.}
+
+\item{...}{For \code{predict()}: passed to the \code{predict()} method of
+\code{\link[=qf_krr_fit]{qf_krr_fit()}}, typically \code{newdata}, a matrix of GAT embeddings with the
+columns of \code{gnn_fit$emb}. With nothing supplied, predicts at the
+training embeddings -- in-sample for every node, see the example.}
 }
 \value{
-An \code{edaphos_qf_krr_gat} fit.
+An \code{edaphos_qf_krr_gat} fit; \code{predict()} returns a numeric
+vector, one prediction per embedding row.
 }
 \description{
 Thin composition: take the GAT embedding matrix, PCA-reduce to

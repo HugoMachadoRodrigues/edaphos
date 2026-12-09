@@ -14,9 +14,9 @@
 # SOC target), they are the structurally principled instruments that
 # the IV vignette argues for.
 #
-# This function closes that gap: it is the exact analogue of
-# `foundation_moco_embed_raster()` but for scattered query points
-# instead of a regular grid.
+# This function closes that gap: it is the point-wise counterpart of
+# `foundation_moco_embed_raster()` for scattered query points instead
+# of a regular grid (with its own NA handling: see `max_na_share`).
 #
 # Exports
 #   foundation_embed_at_coords()  : point-wise encoder extraction
@@ -117,25 +117,21 @@
 #'     lon  = c(-49.50, -48.70, -49.10, -46.20, -49.96),
 #'     lat  = c(-15.40, -14.60, -15.50, -15.00, -15.40))
 #'
-#'   # Put the encoder in eval mode before extracting anything.
-#'   # foundation_moco_pretrain() hands it back in TRAINING mode and
-#'   # the backbone is full of BatchNorm, which in training mode
-#'   # standardises with the statistics of the batch in front of it:
-#'   # a site's embedding then depends on which other sites share its
-#'   # batch, and `batch_size` stops being only a memory knob.
-#'   b32 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
-#'                                     batch_size = 32L)
-#'   b01 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
-#'                                     batch_size = 1L)
-#'   invisible(moco$encoder_q$eval())
+#'   # foundation_moco_pretrain() hands the encoder back in TRAINING
+#'   # mode, and the backbone is full of BatchNorm, which in training
+#'   # mode standardises with the statistics of the batch in front of
+#'   # it. foundation_embed_at_coords() therefore runs the forward pass
+#'   # in eval mode itself, so a site's embedding does not depend on
+#'   # which other sites share its batch, and then puts the encoder
+#'   # back in the mode (and on the device) it found it in.
 #'   e32 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
 #'                                     batch_size = 32L)
 #'   e01 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
 #'                                     batch_size = 1L)
-#'   # First entry is the size of the leak; the second is zero to
-#'   # numerical precision.
-#'   print(c(train_mode = max(abs(b32 - b01), na.rm = TRUE),
-#'           eval_mode  = max(abs(e32 - e01), na.rm = TRUE)))
+#'   # Zero to numerical precision; the encoder is still in training
+#'   # mode afterwards.
+#'   print(max(abs(e32 - e01), na.rm = TRUE))
+#'   print(moco$encoder_q$training)
 #'
 #'   # One row per site, in the order supplied, `feature_dim` columns
 #'   # named emb_001 ... emb_008.
@@ -157,10 +153,12 @@
 #'   print(is.na(foundation_embed_at_coords(moco, transect, cerrado,
 #'                                          tiles)[, 1]))
 #'
-#'   # NA is only ever a geometric verdict.  Missing covariate values
-#'   # inside the window are imputed at the channel mean, so a site
-#'   # sitting on a NoData hole still gets a full embedding row --
-#'   # only terra::extract() will tell you it is uninformed.
+#'   # A few missing covariate values inside the window are imputed at
+#'   # the channel mean, so a site sitting on a small NoData hole still
+#'   # gets a full embedding row -- only terra::extract(), or the
+#'   # `na_share` attribute, tells you it is partly uninformed. (A
+#'   # patch with more than `max_na_share` missing values, or one whose
+#'   # read fails, gets an NA row and a warning instead.)
 #'   holed <- cerrado
 #'   hole  <- terra::cellFromXY(holed, as.matrix(expand.grid(
 #'     lon = -49.10 + c(-0.05, 0, 0.05),
@@ -173,6 +171,7 @@
 #'   # yet the embedding row is finite.
 #'   print(terra::extract(holed, sites[3, c("lon", "lat")]))
 #'   print(all(is.finite(emb_holed[3, ])))
+#'   print(attr(emb_holed, "na_share")[3])   # 0.09375: 6 of its 64 cells
 #'
 #'   # `projection = TRUE` returns the L2-normalised projection head
 #'   # instead of the backbone features: `proj_dim` columns, and every
@@ -224,8 +223,18 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
   # CPU input through GPU-resident weights throws a device mismatch (surfacing
   # on macOS as "Mismatched Tensor types in NNPack convolutionOutput"). Embedding
   # is a one-shot forward pass, so move the encoder to the CPU for it and put it
-  # in eval mode; the returned embeddings are already `$cpu()` below.
+  # in eval mode; the returned embeddings are already `$cpu()` below. torch
+  # modules are reference objects, so both changes would otherwise outlive
+  # this call and leak into the caller's `moco`: the original device and
+  # training mode are restored on exit.
   if (inherits(enc, "nn_module")) {
+    pars <- enc$parameters
+    orig_dev <- if (length(pars)) pars[[1L]]$device else NULL
+    was_training <- isTRUE(enc$training)
+    on.exit({
+      if (!is.null(orig_dev)) enc$to(device = orig_dev)
+      if (was_training) enc$train()
+    }, add = TRUE)
     enc <- enc$to(device = torch::torch_device("cpu"))
     enc$eval()
   }
@@ -267,8 +276,8 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
     return(out)
   }
 
-  # Pre-allocate a single (batch_size, C, patch, patch) tensor
-  # re-used to avoid allocation churn
+  # Patches are read and forwarded in batches of `batch_size`; each
+  # batch gets its own (n_b, C, patch, patch) array.
   n_batches <- ceiling(length(valid_idx) / batch_size)
   pb_enabled <- interactive() && length(valid_idx) > 100L
 
@@ -446,6 +455,10 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
 #' @param schema One of `"v1_encoder"` (default; 31-channel encoder-
 #'   compatible stack) or `"minimal"` (10-channel legacy stack used
 #'   by the older bundles).  Pass `"minimal"` to reproduce them.
+#'   Its `ndvi` layer is not satellite NDVI: it is a climate proxy,
+#'   `bio12 / 3000 - bio1 / 300` (annual precipitation in mm over
+#'   3000, minus mean annual temperature in deg C over 300) clamped
+#'   to `[0, 1]`, kept so the older bundles can be reproduced.
 #' @return A `terra::SpatRaster` with the requested number of aligned
 #'   layers.
 #' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE)
@@ -508,7 +521,8 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
 #'
 #' # "minimal" is not a smaller stack, it is a different one: 10 layers
 #' # (soc, clay, sand, phh2o, bdod, bio1, bio12, elev, slope, ndvi) and
-#' # no monthly climate at all.  The published v1 encoder's input layer
+#' # no monthly climate at all; its "ndvi" is the climate proxy
+#' # described under `schema`, not a vegetation index.  The published v1 encoder's input layer
 #' # is fixed at 31 channels -- `foundation_weights_list()` reports
 #' # `n_channels` -- so a minimal stack cannot feed it.  It exists to
 #' # reproduce the older, 10-channel bundles.

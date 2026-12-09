@@ -60,7 +60,9 @@ reads the true target from \code{candidates}.}
 }
 \value{
 A \code{edaphos_al_model} whose \verb{$history} contains one entry per
-iteration (iter 0 is the initial fit).
+iteration (iter 0 is the initial fit). Each entry's \code{queried} holds
+the row indices, in the original \code{candidates}, labelled at that
+iteration.
 }
 \description{
 Runs the full Pillar 5 closed loop:

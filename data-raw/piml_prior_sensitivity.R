@@ -51,14 +51,18 @@ ARMS <- list(
 
 fits <- lapply(names(ARMS), function(nm) {
   message("  fitting under: ", nm, " ...")
-  # 60k rather than the 20k default: the widest arm mixes slowly (its first
-  # run returned split-Rhat 1.035 and bulk ESS 177) and a comparison across
-  # arms is only meaningful if all of them converged. Same budget for all
-  # three so the arms differ in prior and nothing else.
+  # 150k (50k burn-in) rather than the 20k default: the widest arm mixes
+  # slowly and a comparison across arms is only meaningful if all of them
+  # converged. The budget was 60k/20k until piml_prior_literature() gained a
+  # family-aware sigma_scale default (0.231 on the log scale for a lognormal
+  # fit, where it used to pass the g/kg-scale 2 unchanged). With the
+  # corrected noise prior the 3x-wider arm no longer converged at 60k
+  # (split-Rhat 1.018); at 150k it does. Same budget for all three so the
+  # arms differ in prior and nothing else.
   piml_profile_fit_bayesian(ped$depth_mid, ped$soc_g_kg,
                             top = ped$top, bottom = ped$bottom,
                             prior = ARMS[[nm]], method = "mcmc", seed = 7L,
-                            n_iter = 60000L, n_burn = 20000L)
+                            n_iter = 150000L, n_burn = 50000L)
 })
 names(fits) <- names(ARMS)
 

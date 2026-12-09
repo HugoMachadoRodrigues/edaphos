@@ -5,22 +5,24 @@
 #
 # Architecture
 # ------------
+#   (channel widths as built by .torch_ddpm_fit(), base_ch = 8; the
+#   `hidden` argument of dm_fit() sets time_dim, not these widths)
 #   Encoder:
-#     Conv2d(1 -> 16, 3x3) -> GELU -> Conv2d(16 -> 16, 3x3) -> GELU
-#     MaxPool(2)  (skip1)
-#     Conv2d(16 -> 32, 3x3) -> GELU -> Conv2d(32 -> 32, 3x3) -> GELU
-#     MaxPool(2)  (skip2)
+#     Conv2d(1 -> 8, 3x3) -> GELU -> Conv2d(8 -> 8, 3x3) -> GELU
+#     AvgPool(2)  (skip1)
+#     Conv2d(8 -> 16, 3x3) -> GELU -> Conv2d(16 -> 16, 3x3) -> GELU
+#     AvgPool(2)  (skip2)
 #   Bottleneck:
-#     Conv2d(32 -> 64, 3x3) -> GELU + time-embedding bias
+#     Conv2d(16 -> 32, 3x3) -> GELU + time-embedding bias
 #   Decoder:
-#     UpsampleNN(2) -> Conv2d(64 -> 32) -> cat(skip2) -> Conv2d(64 -> 32)
-#     UpsampleNN(2) -> Conv2d(32 -> 16) -> cat(skip1) -> Conv2d(32 -> 16)
-#     Conv2d(16 -> 1, 1x1)
+#     UpsampleNN -> Conv2d(32 -> 16) -> cat(skip2) -> Conv2d(32 -> 16)
+#     UpsampleNN -> Conv2d(16 -> 8) -> cat(skip1) -> Conv2d(16 -> 8)
+#     Conv2d(8 -> 1, 1x1)
 #   Time embedding:
-#     sinusoidal(time_dim) -> MLP(time_dim, 32)  broadcast add to
-#     bottleneck feature map.
+#     sinusoidal(time_dim) -> MLP(time_dim, 4 * time_dim, 32)  broadcast
+#     add to the bottleneck feature map.
 #   Conditioning:
-#     Linear(cond_dim -> 16) -> broadcast add to the first encoder
+#     Linear(cond_dim -> 8) -> broadcast add to the first encoder
 #     block (classifier-free style; dropout to 0 with prob 0.1 during
 #     training to enable unconditional sampling at inference).
 

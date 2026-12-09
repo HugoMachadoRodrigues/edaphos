@@ -16,24 +16,34 @@
 #   * edaphos_interval_score()  the negatively-oriented proper
 #                           scoring rule of Gneiting and Raftery
 #                           (2007) combining sharpness and calibration.
-#   * edaphos_ece()         expected calibration error for a K-bin
-#                           reliability diagram.
+#   * edaphos_ece()         quantile-calibration error averaged over
+#                           the supplied quantile levels.
 #
-# All functions expect numeric vectors. NA values in `observed` or
-# `predicted` are dropped pairwise unless explicitly noted.
+# All functions expect numeric vectors of equal length. NA values in
+# `observed` or `predicted` are dropped pairwise unless explicitly noted.
 
 .metrics_drop_na <- function(observed, predicted) {
+  # Equal lengths are REQUIRED. `&` and `-` recycle the shorter vector, so a
+  # length mismatch used to return a number computed on misaligned pairs --
+  # with at most a warning, and none at all when one length divided the other.
+  if (length(observed) != length(predicted))
+    stop(sprintf("`observed` (length %d) and `predicted` (length %d) must have the same length.",
+                 length(observed), length(predicted)), call. = FALSE)
   ok <- is.finite(observed) & is.finite(predicted)
   list(obs = observed[ok], pred = predicted[ok], n = sum(ok))
 }
 
 #' Root-mean-square error
 #'
-#' \eqn{\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}}.
+#' \eqn{\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}},
+#' in the units of the response. Pairs where either value is missing or
+#' non-finite are dropped; the two vectors must have the same length.
 #'
 #' @param observed Numeric vector of observed values.
-#' @param predicted Numeric vector of predicted values.
-#' @return Non-negative numeric scalar.
+#' @param predicted Numeric vector of predicted values, the same length as
+#'   `observed`.
+#' @return Non-negative numeric scalar, or `NA` when no complete pair
+#'   remains.
 #' @examples
 #' obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)
 #' pred <- c(11.5, 19.2, 10.4, 20.8, 15.9)
@@ -55,8 +65,14 @@ edaphos_rmse <- function(observed, predicted) {
 
 #' Mean absolute error
 #'
-#' @param observed,predicted Numeric vectors.
-#' @return Non-negative numeric scalar.
+#' \eqn{\mathrm{MAE} = \frac{1}{n} \sum_i |y_i - \hat y_i|}, in the units
+#' of the response. Less sensitive than [edaphos_rmse()] to a few large
+#' errors. Pairs where either value is missing or non-finite are dropped;
+#' the two vectors must have the same length.
+#'
+#' @param observed,predicted Numeric vectors of equal length.
+#' @return Non-negative numeric scalar, or `NA` when no complete pair
+#'   remains.
 #' @examples
 #' obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)
 #' pred <- c(11.5, 19.2, 10.4, 20.8, 15.9)
@@ -75,11 +91,17 @@ edaphos_mae <- function(observed, predicted) {
 
 #' Coefficient of determination (Nash-Sutcliffe efficiency)
 #'
-#' \eqn{R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}}.
-#' Ranges from \eqn{-\infty} to 1; negative values mean the predictor
-#' is worse than the unconditional mean.
-#' @param observed,predicted Numeric vectors.
-#' @return Numeric scalar.
+#' \eqn{R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}},
+#' where \eqn{\bar y} is the mean of `observed` itself -- the values being
+#' scored. Ranges from \eqn{-\infty} to 1; negative values mean the
+#' predictor is worse than that constant. On a held-out set \eqn{\bar y} is
+#' the mean of the test values, which no deployed map knows in advance, so
+#' this is skill against an oracle constant; use [edaphos_nse()] with the
+#' training-fold mean to score against a null a map could actually use.
+#' Pairs where either value is missing or non-finite are dropped.
+#' @param observed,predicted Numeric vectors of equal length.
+#' @return Numeric scalar, or `NA` with fewer than two complete pairs or
+#'   when `observed` is constant.
 #' @examples
 #' obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)
 #' pred <- c(11.5, 19.2, 10.4, 20.8, 15.9)
@@ -175,10 +197,13 @@ edaphos_nse <- function(observed, predicted, null_prediction) {
 
 #' Mean bias (observed minus predicted)
 #'
-#' Positive = prediction under-estimates the target; negative = over-
-#' estimate.
-#' @param observed,predicted Numeric vectors.
-#' @return Numeric scalar.
+#' \eqn{\frac{1}{n} \sum_i (y_i - \hat y_i)}, in the units of the
+#' response. Positive = prediction under-estimates the target; negative =
+#' over-estimate. Errors of opposite sign cancel, so read it next to
+#' [edaphos_rmse()]. Pairs where either value is missing or non-finite are
+#' dropped; the two vectors must have the same length.
+#' @param observed,predicted Numeric vectors of equal length.
+#' @return Numeric scalar, or `NA` when no complete pair remains.
 #' @examples
 #' obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)
 #'
@@ -292,15 +317,19 @@ edaphos_interval_score <- function(observed, lower, upper, alpha = 0.05) {
   mean(width + pen_lo + pen_hi)
 }
 
-#' Expected calibration error (ECE) for a regression reliability diagram
+#' Expected calibration error (ECE) for predictive quantiles
 #'
-#' Bins predictions by their predicted quantile, then within each bin
-#' compares the empirical miscoverage rate to the nominal level.
-#' Lower is better; 0 = perfect calibration.
-#'
-#' For each quantile level \eqn{q_k = k / K} we compute the fraction
-#' of test points whose observed value is below the predicted
-#' \eqn{q_k} quantile and compare to the nominal level.
+#' Quantile-calibration error of a set of predictive quantiles: for each
+#' nominal level \eqn{\tau_k} in `quantile_levels`, the fraction of test
+#' points whose observed value lies at or below the predicted
+#' \eqn{\tau_k}-quantile is compared with \eqn{\tau_k}, and the absolute
+#' gaps are averaged with equal weight over the levels:
+#' \deqn{\mathrm{ECE} = \frac{1}{K} \sum_{k=1}^{K}
+#'   \left| \frac{1}{n} \sum_i \mathbb 1\{y_i \le \hat q_{i,\tau_k}\}
+#'   - \tau_k \right|.}
+#' No binning of predictions is involved; the levels can be any values in
+#' (0, 1). Lower is better; 0 = perfect calibration at every level. Rows
+#' with a missing observation or any missing quantile are dropped.
 #'
 #' @param observed Numeric vector.
 #' @param predicted_quantiles A numeric matrix with one column per
@@ -308,7 +337,7 @@ edaphos_interval_score <- function(observed, lower, upper, alpha = 0.05) {
 #' @param quantile_levels Numeric vector in `(0, 1)` giving the
 #'   nominal level of each column of `predicted_quantiles`.
 #' @return Numeric scalar (mean of per-level absolute calibration
-#'   errors).
+#'   errors), or `NA` when no complete row remains.
 #' @examples
 #' set.seed(1)
 #' n     <- 400
@@ -327,7 +356,8 @@ edaphos_interval_score <- function(observed, lower, upper, alpha = 0.05) {
 edaphos_ece <- function(observed, predicted_quantiles, quantile_levels) {
   stopifnot(is.numeric(observed),
             is.matrix(predicted_quantiles),
-            length(quantile_levels) == ncol(predicted_quantiles))
+            length(quantile_levels) == ncol(predicted_quantiles),
+            length(observed) == nrow(predicted_quantiles))
   ok <- is.finite(observed) &
         apply(predicted_quantiles, 1L, function(r) all(is.finite(r)))
   if (!any(ok)) return(NA_real_)

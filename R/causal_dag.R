@@ -128,7 +128,7 @@ causal_cerrado_dag <- function() {
 #' SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 #' [causal_cerrado_dag()], which uses short schematic labels
 #' (`elev`, `slope`, `twi`, `map_mm`, `ndvi`, `soc`), this DAG is
-#' wired against `bio1`, `bio12`, `soilgrids_clay`,
+#' wired against `wc_bio_01`, `wc_bio_12`, `soilgrids_clay`,
 #' `wc_landcover_trees` etc. so that `causal_estimate_effect()` can
 #' consume the real profiles data frame without renaming.
 #'
@@ -137,10 +137,11 @@ causal_cerrado_dag <- function() {
 #' \describe{
 #'   \item{Relief -> climate}{Elevation modulates temperature
 #'     (adiabatic lapse) and precipitation (orographic forcing) via
-#'     `elev -> bio1`, `elev -> bio12`, `elev -> slope`.}
-#'   \item{Climate -> vegetation / land cover}{Bio1 (mean annual
-#'     temperature) and bio12 (mean annual precipitation) drive the
-#'     fraction of land covered by trees, grassland and cropland.}
+#'     `elev -> wc_bio_01`, `elev -> wc_bio_12`; it also sets the slope
+#'     (`elev -> slope`).}
+#'   \item{Climate -> vegetation / land cover}{`wc_bio_01` (mean annual
+#'     temperature) and `wc_bio_12` (mean annual precipitation) drive
+#'     the fraction of land covered by trees, grassland and cropland.}
 #'   \item{Relief -> texture}{Steep slopes export fine fractions
 #'     (`slope -> soilgrids_clay`) and accumulate coarse fractions
 #'     downslope (`slope -> soilgrids_sand`).}
@@ -226,6 +227,12 @@ causal_cerrado_real_dag <- function() {
 #' Wraps `dagitty::adjustmentSets()` and returns the adjustment set as a
 #' plain character vector — or `NULL` if the effect is not identifiable.
 #'
+#' When `dagitty` finds more than one valid set (common with
+#' `type = "minimal"` and always the case with `type = "all"` unless
+#' only one set exists), only the first set in `dagitty`'s order is
+#' returned and the others are not reported. Call
+#' `dagitty::adjustmentSets()` directly to see all of them.
+#'
 #' @param dag A `dagitty` DAG object.
 #' @param exposure Character, name of the exposure variable.
 #' @param outcome Character, name of the outcome variable.
@@ -234,7 +241,8 @@ causal_cerrado_real_dag <- function() {
 #' @param effect One of `"direct"` or `"total"`; forwarded to
 #'   `dagitty::adjustmentSets()`.
 #'
-#' @return A character vector of variable names to condition on, or
+#' @return A character vector of variable names to condition on (the
+#'   first valid set; `character(0)` when the empty set is valid), or
 #'   `NULL` if no valid set exists.
 #' @examples
 #' if (requireNamespace("dagitty", quietly = TRUE)) {
@@ -288,8 +296,10 @@ causal_adjustment_set <- function(dag, exposure, outcome,
 #' * `estimator = "lm"` — closed-form linear regression
 #'   \eqn{Y = \beta_0 + \beta_{\text{exposure}}\,X +
 #'             \sum_{z\in Z}\gamma_z z + \varepsilon}.
-#'   The regression coefficient on `exposure` is the direct causal
-#'   effect. Confidence intervals follow from OLS asymptotics.
+#'   The regression coefficient on `exposure` is the causal effect of
+#'   the kind requested by `effect` (direct or total), valid if the DAG
+#'   is correct and the relation is linear. Confidence intervals follow
+#'   from OLS asymptotics.
 #'
 #' * `estimator = "bart"` — non-linear Bayesian Additive Regression
 #'   Trees (Chipman, George & McCulloch 2010), via the `dbarts`
@@ -307,7 +317,8 @@ causal_adjustment_set <- function(dag, exposure, outcome,
 #' @param exposure,outcome Character column names.
 #' @param adjustment Optional character vector overriding the automatic
 #'   adjustment set.
-#' @param effect,type Forwarded to [causal_adjustment_set()].
+#' @param effect,type Forwarded to [causal_adjustment_set()]. Only the
+#'   first adjustment set it finds is used.
 #' @param estimator One of `"lm"` (default) or `"bart"` (requires
 #'   `dbarts`).
 #' @param delta Numeric finite-difference step used by the BART
@@ -322,11 +333,16 @@ causal_adjustment_set <- function(dag, exposure, outcome,
 #'     `dbarts::bart` object).}
 #'   \item{estimator}{Character; `"lm"` or `"bart"`.}
 #'   \item{adjustment}{The adjustment set used.}
-#'   \item{effect}{Numeric direct effect.}
+#'   \item{effect}{Numeric estimate of the direct or total effect, as
+#'     requested by `effect`.}
 #'   \item{effect_ci}{95 % CI (asymptotic for `"lm"`, posterior
 #'     quantile for `"bart"`).}
 #'   \item{effect_naive}{Coefficient from the unadjusted
 #'     `lm(outcome ~ exposure)` for contrast.}
+#'   \item{effect_type}{`"direct"` or `"total"`, the estimand requested.}
+#'   \item{exposure, outcome}{The column names analysed.}
+#'   \item{delta, posterior}{BART only: the finite-difference step and
+#'     the posterior draws of the effect.}
 #' }
 #' @references
 #' Chipman, H. A., George, E. I., & McCulloch, R. E. (2010). BART:

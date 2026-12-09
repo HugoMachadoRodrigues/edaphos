@@ -103,3 +103,26 @@ test_that("causal_4d_plot: returns a ggplot object", {
   p <- causal_4d_plot(res)
   expect_s3_class(p, "ggplot")
 })
+
+test_that("causal_effect_time_varying never falls back silently to an unadjusted fit", {
+  frame <- .mk_4d_frame()
+  expect_error(
+    causal_effect_time_varying(frame, NULL, exposure = "map",
+                               outcome = "soc", window = 20L, step = 5L,
+                               B = 0L),
+    "Pass `dag`")
+  skip_if_not_installed("dagitty")
+  # map <-> soc confounded by a latent: not identifiable.
+  dag <- dagitty::dagitty("dag { map -> soc  map <-> soc }")
+  expect_error(
+    causal_effect_time_varying(frame, dag, exposure = "map",
+                               outcome = "soc", window = 20L, step = 5L,
+                               B = 0L),
+    "not identifiable")
+  # An explicit empty set is still allowed.
+  res <- causal_effect_time_varying(frame, NULL, exposure = "map",
+                                    outcome = "soc", window = 20L,
+                                    step = 5L, adjustment = character(0),
+                                    B = 0L)
+  expect_identical(attr(res, "adjustment"), character(0))
+})

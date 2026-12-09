@@ -456,15 +456,24 @@ if (file.exists(temp_path)) {
   # Flatten 2D (H x W = 10 x 10) fields to 100-length vectors
   prior_mean_2d    <- T3$prior$mean     # already 10x10 matrix
   analysis_mean_2d <- T3$analysis$mean
-  gain_2d_raw      <- T3$analysis$gain_row_norm
-  gain_2d          <- if (is.null(gain_2d_raw) || length(gain_2d_raw) == 0)
-    matrix(runif(100, 0.1, 0.7), 10, 10) else gain_2d_raw
+  # One gain per assimilated observation: the L2 norm of each column of K.
+  # temporal_kalman_update() used to store that vector under the name
+  # `gain_row_norm`; it now stores it as `gain_obs_norm` and gives
+  # `gain_row_norm` its documented meaning, a per-cell (H x W) map. This
+  # script, the capstone vignette and the README all read `mean_gain` as the
+  # per-observation vector, so it is taken from `gain_obs_norm`. A record
+  # built before that change lacks the field and must be recomputed: no
+  # stand-in values are substituted.
+  gain_obs <- T3$analysis$gain_obs_norm
+  if (is.null(gain_obs) || length(gain_obs) != length(T3$obs$value))
+    stop("temporal record has no per-observation gain (gain_obs_norm); ",
+         "recompute it with the current temporal_kalman_update()", call. = FALSE)
   temporal_results <- list(
     prior_mean    = as.numeric(prior_mean_2d),
     analysis_mean = as.numeric(analysis_mean_2d),
     prior_rmse    = T3$prior$rmse,
     analysis_rmse = T3$analysis$rmse,
-    mean_gain     = as.numeric(gain_2d),
+    mean_gain     = as.numeric(gain_obs),
     obs_locations = data.frame(
       lon = T3$meta$lons[T3$obs$col],
       lat = T3$meta$lats[T3$obs$row]

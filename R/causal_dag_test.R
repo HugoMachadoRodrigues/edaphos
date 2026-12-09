@@ -24,15 +24,18 @@
 
 #' Test a DAG against the conditional independencies it implies
 #'
-#' Restricts a graph to the nodes for which `data` has columns, enumerates the
-#' conditional independencies the restricted graph implies, and tests each one.
+#' Treats the nodes for which `data` has no column as unobserved (latent),
+#' enumerates the conditional independencies the graph implies among the
+#' observed nodes, and tests each one.
 #' Reports how many the data reject, which ones, and — optionally — the same
 #' test after large-scale spatial structure has been removed.
 #'
 #' @param dag A `dagitty` graph, e.g. from [causal_cerrado_real_dag()].
 #' @param data A data frame whose columns are named after the graph's nodes.
-#'   Nodes without a column are dropped from the tested sub-graph and reported
-#'   in `nodes_without_data`.
+#'   Nodes without a column, and nodes the graph declares latent, are
+#'   marginalised out rather than deleted: an unobserved common cause still
+#'   makes its children dependent, and bidirected (`<->`) edges are kept as
+#'   such. The nodes without a column are reported in `nodes_without_data`.
 #' @param alpha Significance level for calling an implied independence
 #'   rejected. Applied twice: per test (unadjusted counts) and as the
 #'   family-wise level of a Holm adjustment over all implied independencies,
@@ -91,19 +94,19 @@ causal_dag_test <- function(dag, data, alpha = 0.05, coords = NULL, k = 100L) {
   stopifnot(is.data.frame(data), is.numeric(alpha), alpha > 0, alpha < 1)
 
   allnodes <- names(dagitty::coordinates(dag)$x)
-  have <- intersect(allnodes, names(data))
+  declared_latent <- dagitty::latents(dag)
+  have <- intersect(setdiff(allnodes, declared_latent), names(data))
   if (length(have) < 3L) {
     stop("only ", length(have), " of the graph's ", length(allnodes),
          " nodes have a column in `data`; at least 3 are needed to imply a ",
          "testable independence.", call. = FALSE)
   }
-  E <- dagitty::edges(dag)
-  keep <- vapply(seq_len(nrow(E)), function(i)
-    as.character(E$v[i]) %in% have && as.character(E$w[i]) %in% have,
-    logical(1))
-  sub <- dagitty::dagitty(paste0(
-    "dag{", paste(sprintf("%s -> %s", E$v[keep], E$w[keep]), collapse = " "),
-    "}"))
+  # Marginalise the unobserved nodes by declaring them latent. Deleting
+  # them (and their edges) instead would claim that two children of an
+  # unmeasured common cause are independent, and rewriting the edge list
+  # as text turned every `<->` into `->`.
+  sub <- dag
+  dagitty::latents(sub) <- union(declared_latent, setdiff(allnodes, have))
 
   need <- if (is.null(coords)) have else c(have, coords)
   ok <- stats::complete.cases(data[, need, drop = FALSE])
@@ -151,7 +154,7 @@ causal_dag_test <- function(dag, data, alpha = 0.05, coords = NULL, k = 100L) {
     max_abs_r          = max(abs(pooled$estimate)),
     alpha              = alpha,
     nodes_tested       = have,
-    nodes_without_data = setdiff(allnodes, have)
+    nodes_without_data = setdiff(allnodes, c(have, declared_latent))
   ), class = "edaphos_dag_test")
 }
 

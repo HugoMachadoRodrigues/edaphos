@@ -145,16 +145,45 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
   invisible(path)
 }
 
-.record_hash <- function(rec) {
+.record_hash <- function(rec, backend = "", model = "") {
+  # Stable MD5 of backend + model + abstract id + first 200 chars, so a
+  # cache filled by one extractor is never replayed for another. Uses
+  # tools::md5sum (base R) so the key does not depend on whether the
+  # suggested `digest` package is installed; a truncated abstract_id
+  # used to stand in for the hash then, and ids sharing their first
+  # eight characters collided.
   body <- paste(
+    backend %||% "", model %||% "",
     rec$abstract_id %||% "",
     substr(rec$abstract_text %||% "", 1, 200)
   )
-  # Stable MD5 of abstract id + first 200 chars
-  tryCatch(digest::digest(body, algo = "md5"),
-            error = function(e) substr(rec$abstract_id %||% "", 1, 8))
+  tf <- tempfile(fileext = ".txt")
+  on.exit(unlink(tf), add = TRUE)
+  writeLines(enc2utf8(body), tf, useBytes = TRUE)
+  unname(as.character(tools::md5sum(tf)))
 }
 
+
+# Set the RNG seed for the rest of the calling function and restore the
+# caller's `.Random.seed` (or its absence) when that function exits --
+# the base-R equivalent of withr::local_seed(), which is only a Suggests.
+.local_rng_seed <- function(seed, envir = parent.frame()) {
+  genv <- globalenv()
+  had  <- exists(".Random.seed", envir = genv, inherits = FALSE)
+  old  <- if (had) get(".Random.seed", envir = genv, inherits = FALSE)
+  restore <- function() {
+    if (had) {
+      assign(".Random.seed", old, envir = genv)
+    } else if (exists(".Random.seed", envir = genv, inherits = FALSE)) {
+      rm(".Random.seed", envir = genv)
+    }
+  }
+  # The closure itself is inlined into the deferred call, so nothing is
+  # added to the caller's frame.
+  do.call(on.exit, list(bquote(.(restore)()), add = TRUE), envir = envir)
+  set.seed(seed)
+  invisible(NULL)
+}
 
 # ---------------------------------------------------------------------------
 # Pre-annotation
@@ -163,8 +192,9 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
 #' Pre-annotate a corpus with an LLM to produce draft claims
 #'
 #' Runs [`causal_llm_extract()`] (real Ollama / OpenAI / Anthropic) or
-#' the deterministic [`llm_benchmark_simulate()`] fallback over every
-#' abstract in the corpus, and writes a **draft JSONL** in the same
+#' a deterministic offline simulator (`backend = "simulator"`, described
+#' below; it is not [`llm_benchmark_simulate()`]) over every abstract in
+#' the corpus, and writes a **draft JSONL** in the same
 #' schema as `cerrado_gold_standard_v1.jsonl` but with `claims`
 #' marked `status = "draft"` so the Shiny reviewer can distinguish
 #' machine-generated entries from human-added ones.
@@ -185,9 +215,13 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
 #' @param output_path Path to write the draft JSONL. Required: there is
 #'   no default location.
 #' @param cache_dir Optional directory for per-record JSON caches.
-#'   When set, re-running the function over the same corpus
-#'   short-circuits to cached extractions, so interrupted jobs resume
-#'   exactly where they left off.  Defaults to `NULL` (no cache).
+#'   When set, re-running the function over the same corpus with the
+#'   same `backend` and `model` short-circuits to cached extractions, so
+#'   interrupted jobs resume exactly where they left off.  The cache key
+#'   is the backend, the model, the `abstract_id` and the first 200
+#'   characters of the text.  An extraction that failed with an error
+#'   is not cached, so it is retried on the next run.  Defaults to
+#'   `NULL` (no cache).
 #' @param max_abstracts Optional integer cap on how many abstracts to
 #'   process (useful for staged runs).
 #' @param verbose Logical; print per-abstract progress.
@@ -237,20 +271,20 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
 #' # never a gold standard you want to keep.
 #'
 #' # The simulator keys on `abstract_id` alone, so its draft is stable
-#' # across sessions -- but it does that with a bare set.seed(), which
-#' # silently resets the CALLER's stream.  Draw what you need before
-#' # the call, or re-seed after it.
+#' # across sessions.  It seeds its own draws and then restores the
+#' # caller's random-number stream, so a script's later draws do not
+#' # depend on whether it ran the simulator.
 #' set.seed(42); before <- runif(1)
 #' set.seed(42)
 #' invisible(llm_preannotate(corpus, backend = "simulator", verbose = FALSE,
 #'                           output_path = tempfile(fileext = ".jsonl")))
-#' c(before = before, after = runif(1))
+#' c(before = before, after = runif(1))   # identical
 #'
-#' # `cache_dir` keys on abstract_id plus the FIRST 200 CHARACTERS of
-#' # the text, so fixing a typo past character 200 is a cache hit and
+#' # `cache_dir` keys on backend, model, abstract_id and the FIRST 200
+#' # CHARACTERS of the text, so fixing a typo past character 200 is a cache hit and
 #' # silently reuses the stale extraction.  Two texts, one cache entry;
 #' # edit the opening instead and a second entry appears.
-#' if (requireNamespace("digest", quietly = TRUE)) {
+#' {
 #'   head200 <- paste(rep("Cerrado Oxisol rainfall carbon", 12), collapse = " ")
 #'   cache <- file.path(tempdir(), "preann_cache")
 #'   run1 <- function(txt) llm_preannotate(
@@ -311,7 +345,7 @@ llm_preannotate <- function(corpus,
     # Check cache
     cache_hit <- FALSE
     if (!is.null(cache_dir)) {
-      h <- .record_hash(r)
+      h <- .record_hash(r, backend = backend, model = model)
       cache_path <- file.path(cache_dir, paste0(h, ".json"))
       if (file.exists(cache_path)) {
         claims <- jsonlite::fromJSON(cache_path, simplifyVector = TRUE)
@@ -321,6 +355,7 @@ llm_preannotate <- function(corpus,
 
     if (!cache_hit) {
       # Extract claims
+      failed <- FALSE
       extracted <- tryCatch({
         if (backend == "simulator") {
           .llm_simulator_on_abstract(r)
@@ -333,6 +368,7 @@ llm_preannotate <- function(corpus,
           )
         }
       }, error = function(e) {
+        failed <<- TRUE
         message(sprintf("    [warn] extraction failed: %s",
                          conditionMessage(e)))
         data.frame(cause = character(), effect = character(),
@@ -360,8 +396,10 @@ llm_preannotate <- function(corpus,
                            "confidence", "rationale", "status"),
                        drop = FALSE]
       }
-      # Cache
-      if (!is.null(cache_dir)) {
+      # Cache -- but never an error: a cached empty frame would make the
+      # failure permanent, because the next run would read it as "this
+      # abstract has no claims" and skip the extraction.
+      if (!is.null(cache_dir) && !failed) {
         jsonlite::write_json(claims, cache_path, pretty = TRUE)
       }
     }
@@ -389,7 +427,8 @@ llm_preannotate <- function(corpus,
 .llm_simulator_on_abstract <- function(record) {
   vocab <- llm_annotation_vocabulary()
   id_chr <- as.character(record$abstract_id %||% "X")
-  set.seed(abs(sum(utf8ToInt(id_chr))))
+  # Seed locally and give the caller's random-number stream back on exit.
+  .local_rng_seed(abs(sum(utf8ToInt(id_chr))))
   n_claims <- sample(2:5, 1L)
   causes  <- sample(vocab, n_claims, replace = TRUE)
   effects <- sample(vocab, n_claims, replace = TRUE)
@@ -540,8 +579,9 @@ llm_annotation_validate <- function(path, strict_vocab = TRUE) {
 #' Export a reviewed JSONL into the canonical gold-standard format
 #'
 #' Drops claims flagged as `rejected`, drops draft-only claims that
-#' have not been reviewed, removes the internal `status` field, and
-#' re-validates the result.
+#' have not been reviewed, and removes the internal `status` field. The
+#' result is not validated here: run [llm_annotation_validate()] on
+#' `output_path` before depositing it.
 #'
 #' @param reviewed_path Path to the reviewed JSONL (output of the
 #'   Shiny reviewer).
@@ -655,8 +695,10 @@ llm_annotation_export <- function(reviewed_path, output_path,
 #' into the package's CITATION.cff / .zenodo.json.
 #'
 #' @param reviewed_path Path to the reviewed JSONL.
-#' @param output_dir Directory to create.  Will be made if it doesn't
-#'   exist.  Existing contents are overwritten.
+#' @param output_dir Directory to write the bundle into.  Created if it
+#'   does not exist.  The four bundle files listed above are overwritten
+#'   if present; any other file already in the directory is left alone
+#'   (earlier versions deleted the whole directory first).
 #' @param title Deposit title (will appear on Zenodo).
 #' @param authors Data frame with one row per creator and all four of
 #'   `family_name`, `given_name`, `orcid`, `affiliation` as columns.
@@ -738,8 +780,12 @@ llm_annotation_to_zenodo <- function(reviewed_path,
                                        version = NULL,
                                        zip = TRUE) {
   stopifnot(file.exists(reviewed_path))
-  if (dir.exists(output_dir)) unlink(output_dir, recursive = TRUE)
-  dir.create(output_dir, recursive = TRUE)
+  # Never delete `output_dir` itself: it is a user-supplied path and may
+  # hold unrelated files. Only the bundle's own files are replaced.
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  bundle_files <- file.path(output_dir, c("gold_standard.jsonl", "kg.ttl",
+                                          "metadata.json", "README.md"))
+  unlink(bundle_files[file.exists(bundle_files)])
 
   # -- 1. Cleaned gold-standard ----------------------------------------
   gs_path <- file.path(output_dir, "gold_standard.jsonl")
@@ -822,7 +868,11 @@ llm_annotation_to_zenodo <- function(reviewed_path,
     "",
     "## How to cite",
     "",
-    "> Rodrigues, H. (2026). *Cerrado gold-standard KG (edaphos)*.",
+    sprintf("> %s (%s). *%s*.",
+            paste(sprintf("%s, %s.", authors$family_name,
+                          substr(authors$given_name, 1L, 1L)),
+                  collapse = "; "),
+            format(Sys.Date(), "%Y"), title),
     "> Zenodo.  [DOI to be assigned on deposit]",
     "",
     "## Provenance",
@@ -865,7 +915,10 @@ llm_annotation_to_zenodo <- function(reviewed_path,
     "@prefix ped:  <https://edaphos.org/ns/pedometry/> .",
     ""
   )
-  doc <- c(prefixes, sprintf('<> dct:title "%s" .', title), "")
+  # Literals go through the escaper shared with causal_kg_to_turtle()
+  # and local names through its CURIE sanitiser, so quotes, backslashes,
+  # newlines or spaces in a title, rationale or id cannot break the file.
+  doc <- c(prefixes, sprintf("<> dct:title %s .", .ttl_literal(title)), "")
   stmt_id <- 0L
   for (r in records) {
     cl <- r$claims
@@ -873,33 +926,33 @@ llm_annotation_to_zenodo <- function(reviewed_path,
     for (i in seq_len(nrow(cl))) {
       stmt_id <- stmt_id + 1L
       s <- sprintf("eda:stmt_%06d", stmt_id)
-      abs <- sprintf("eda:abs_%s", r$abstract_id)
-      cause  <- sprintf("ped:%s", cl$cause[i])
-      effect <- sprintf("ped:%s", cl$effect[i])
-      rationale <- gsub('"', '\\\\"', cl$rationale[i] %||% "", fixed = TRUE)
+      abs <- sprintf("eda:abs_%s", .ttl_curie_fragment(r$abstract_id))
+      cause  <- sprintf("ped:%s", .ttl_curie_fragment(cl$cause[i]))
+      effect <- sprintf("ped:%s", .ttl_curie_fragment(cl$effect[i]))
+      rationale <- .ttl_literal(cl$rationale[i] %||% "")
       doc <- c(doc,
         sprintf("%s a rdf:Statement ;", s),
         sprintf("  rdf:subject %s ;", cause),
         sprintf("  rdf:predicate eda:causes ;"),
         sprintf("  rdf:object %s ;", effect),
-        sprintf("  eda:polarity \"%s\" ;", cl$polarity[i] %||% "+"),
+        sprintf("  eda:polarity %s ;", .ttl_literal(cl$polarity[i] %||% "+")),
         sprintf("  eda:confidence \"%.3f\"^^xsd:decimal ;",
                 as.numeric(cl$confidence[i] %||% 0.5)),
         sprintf("  dct:source %s ;", abs),
-        sprintf("  rdfs:comment \"%s\" .", rationale),
+        sprintf("  rdfs:comment %s .", rationale),
         ""
       )
     }
     if (!is.null(r$abstract_id)) {
-      safe_title <- gsub('"', '\\\\"', r$title %||% "", fixed = TRUE)
       doc <- c(doc,
-        sprintf("eda:abs_%s a eda:Abstract ;", r$abstract_id),
-        sprintf("  dct:title \"%s\" ;", safe_title),
+        sprintf("eda:abs_%s a eda:Abstract ;",
+                .ttl_curie_fragment(r$abstract_id)),
+        sprintf("  dct:title %s ;", .ttl_literal(r$title %||% "")),
         if (!is.null(r$year))
           sprintf("  dct:issued \"%d\"^^xsd:gYear ;", as.integer(r$year))
           else NULL,
         if (!is.null(r$doi))
-          sprintf("  dct:identifier \"%s\" .", r$doi)
+          sprintf("  dct:identifier %s .", .ttl_literal(r$doi))
           else "  .",
         ""
       )

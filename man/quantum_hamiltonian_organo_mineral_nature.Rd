@@ -59,11 +59,14 @@ it recovers only 0.5 mHartree of correlation energy against
 34.2 mHartree for \code{"formic_acid"}, so the two are not
 interchangeable as demonstrations even though they cost the
 same to run. See \code{\link[=quantum_nature_total_energy]{quantum_nature_total_energy()}}.}
-\item{\code{"ferric_formate"}}{Monodentate Fe(III)–OOCH complex in
+\item{\code{"ferric_formate"}}{Monodentate Fe–OOCH complex in
 STO-3G, intended as the \emph{minimum viable} representation of an
 organo-mineral coordination event at the clay–humus interface.
 \strong{This variant does not currently build.} The shipped
-geometry is neutral and open-shell (49 electrons, \code{spin = 5});
+geometry is neutral and open-shell (49 electrons, \code{spin = 5}).
+Neutral, it is not the Fe(III) centre the name describes: with a
+formate ligand of charge -1, Fe(III) would need \code{charge = 2}
+(47 electrons). As shipped,
 after \code{FreezeCoreTransformer} it carries 25 active electrons,
 an odd number, and \code{ActiveSpaceTransformer} then rejects every
 reachable configuration: an even \code{num_active_electrons} leaves

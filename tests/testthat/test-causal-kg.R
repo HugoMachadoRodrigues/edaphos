@@ -110,3 +110,34 @@ test_that("causal_augment_dag rejects KG edges that would create a cycle", {
   )
   expect_true(dagitty::isAcyclic(aug))
 })
+
+test_that("node normalisation transliterates accented letters instead of dropping them", {
+  x <- c("Matéria Orgânica", "saturação por bases",
+         "soil-organic carbon")
+  expect_identical(edaphos:::.normalise_node(x),
+                   c("materia_organica", "saturacao_por_bases",
+                     "soil_organic_carbon"))
+})
+
+test_that("causal_augment_dag keeps bidirected edges and latent declarations", {
+  skip_if_not_installed("dagitty")
+  skip_if_not_installed("igraph")
+  base <- dagitty::dagitty("dag { U [latent]  U -> x  U -> y  x -> y  x <-> z  z -> y }")
+  kg <- causal_kg_add_edge(causal_kg_new(), "w", "y", confidence = 0.9)
+  aug <- causal_augment_dag(base, kg)
+  e <- dagitty::edges(aug)
+  expect_true(any(e$e == "<->" & e$v == "x" & e$w == "z"))
+  expect_identical(dagitty::latents(aug), "U")
+  expect_equal(attr(aug, "n_added_edges"), 1L)
+})
+
+test_that("causal_augment_dag maps KG nodes onto the base DAG's spelling", {
+  skip_if_not_installed("dagitty")
+  skip_if_not_installed("igraph")
+  base <- dagitty::dagitty("dag { Clay -> SOC  MAP -> SOC }")
+  kg <- causal_kg_add_edge(causal_kg_new(), "map", "clay", confidence = 0.9)
+  aug <- causal_augment_dag(base, kg, allow_new_nodes = FALSE)
+  expect_setequal(names(aug), c("Clay", "SOC", "MAP"))
+  e <- dagitty::edges(aug)
+  expect_true(any(e$v == "MAP" & e$w == "Clay"))
+})

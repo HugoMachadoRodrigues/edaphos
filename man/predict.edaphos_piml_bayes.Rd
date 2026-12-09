@@ -30,8 +30,11 @@ per depth (symmetric central credible interval). When \code{NULL}
 (default), returns the full \code{n_draws}-by-length(newdepths) matrix
 of predictive draws.}
 
-\item{include_obs_noise}{Logical — if \code{TRUE}, Gaussian observation
-noise \code{N(0, sigma^2)} is added to every predictive draw so the
+\item{include_obs_noise}{Logical — if \code{TRUE}, observation noise from
+the family the model was fitted with (Gaussian \code{N(0, sigma^2)}, or
+mean-preserving lognormal / gamma noise with coefficient of
+variation \code{sigma}), using each draw's own \code{sigma}, is added to
+every predictive draw so the
 interval represents the predictive distribution of a \emph{future
 observation}. If \code{FALSE} (default), the interval represents the
 uncertainty on the \emph{mean function} \eqn{g(z; \theta)} alone.}
@@ -73,10 +76,12 @@ values <- c(25, 18, 12, 8, 6.5)
 fit <- piml_profile_fit_bayesian(depths, values, seed = 1)
 predict(fit, newdepths = c(10, 20, 40, 80), interval = 0.95, seed = 1)
 
-# At depth 10 that prints mean 21.00 with a 95\% interval of
-# [20.75, 21.24] for the mean function. `include_obs_noise = TRUE`
-# widens it to [20.58, 21.39], the interval for a single future
-# observation rather than for the mean function:
+# At depth 10 that prints mean 20.60 with a 95\% interval of
+# [19.21, 21.08] for the mean function. `include_obs_noise = TRUE`
+# gives [19.32, 21.29], the interval for a single future observation
+# rather than for the mean function: wider (1.97 against 1.86 g/kg),
+# though not nested in the first, because the default lognormal noise
+# is right-skewed while the mean-function posterior is left-skewed:
 predict(fit, newdepths = 10, interval = 0.95, seed = 1,
         include_obs_noise = TRUE)
 }

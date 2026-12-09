@@ -45,7 +45,7 @@ observations.}
 Wraps \code{\link[=piml_neural_ode_fit]{piml_neural_ode_fit()}} in a K-member ensemble, each member
 trained from an independent random initialisation. The returned
 object behaves like a single \code{edaphos_piml_neural_ode} for the
-purposes of \code{\link[=predict]{predict()}} — except that the method returns the full
+purposes of \code{\link[stats:predict]{stats::predict()}} — except that the method returns the full
 \verb{K × length(newdepths)} matrix of member-wise predictions, or
 (optionally) a tidy \verb{(mean, sd, lower, upper)} credible-interval
 summary.

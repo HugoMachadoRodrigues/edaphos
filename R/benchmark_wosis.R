@@ -156,6 +156,11 @@
 #'   predictive posterior carries BOTH epistemic (bootstrap-spread)
 #'   AND aleatoric (residual) uncertainty.  Set to `FALSE` to
 #'   reproduce the original epistemic-only behaviour.
+#' @param outcome Name of the outcome node in `dag`. `NULL` (default)
+#'   uses `"soc_topsoil_gkg"` when the DAG has that node (the name used by
+#'   the package's Cerrado DAGs) and otherwise `"soc"`, the response column.
+#'   When the DAG has no node by that name, or the outcome has no parents,
+#'   the wrapper warns and keeps the full covariate set.
 #' @return An `edaphos_posterior` with
 #'   `method = "bootstrap"`, `query_type = "map"`.
 #' @examples
@@ -167,8 +172,9 @@
 #' # bootstrap is a plain row resample. So the split below is RANDOM, not
 #' # spatial, and the interval it produces does not account for spatial
 #' # dependence between train and test. For a spatially blocked
-#' # comparison see `data-raw/benchmark_wosis_6pillar.R`, which is what
-#' # the published six-pillar figures use.
+#' # comparison see `data-raw/benchmark_wosis_6pillar.R` in the package's
+#' # source repository (it is not installed with the package), which is
+#' # what the published six-pillar figures use.
 #' set.seed(1)
 #' sub <- br_cerrado[sample(nrow(br_cerrado), 300L), ]
 #' covs  <- c("elev", "slope", "twi", "map_mm", "ndvi")
@@ -204,21 +210,30 @@
 #'         mpiw90_cal = cal$mpiw[["0.90"]],
 #'         se90 = sqrt(0.9 * 0.1 / nrow(test))), 3)
 #'
-#' # TRAP: the DAG filter asks for the parents of a hard-coded outcome node
-#' # named "soc_topsoil_gkg".  A DAG that calls its outcome anything else
-#' # raises inside dagitty::parents(), and the fallback keeps every node
-#' # NAME in the graph -- so `elev` and `slope`, parents of nothing but
-#' # `ndvi` and `twi`, survive a selection advertised as causal.
+#' # The DAG filter keeps the direct parents of the outcome node. The
+#' # outcome is "soc_topsoil_gkg" when the DAG has that node, else "soc";
+#' # name another one with `outcome`.  Here `elev` and `slope` are parents
+#' # of `ndvi` and `twi` only, so they are not kept.
 #' if (requireNamespace("dagitty", quietly = TRUE)) {
-#'   d_wrong <- dagitty::dagitty(
+#'   d_soc <- dagitty::dagitty(
 #'     "dag { elev -> ndvi ; ndvi -> soc ; map_mm -> soc ; slope -> twi }")
-#'   print(dagitty::parents(d_wrong, "soc"))     # map_mm, ndvi
-#'   print(benchmark_fit_p1_causal(train, test, covs, dag = d_wrong,
+#'   print(dagitty::parents(d_soc, "soc"))     # map_mm, ndvi
+#'   print(benchmark_fit_p1_causal(train, test, covs, dag = d_soc,
 #'                                 n_boot = 50L,
 #'                                 seed = 1L)$metadata$adjusted_features)
 #'
-#'   # Name the outcome the way the wrapper expects and the parent set is
-#'   # honoured: three covariates instead of five.
+#'   # A DAG whose outcome node has neither name needs `outcome`; without
+#'   # it the wrapper warns and keeps all five covariates.
+#'   d_y <- dagitty::dagitty("dag { ndvi -> y ; map_mm -> y ; twi -> y }")
+#'   print(suppressWarnings(benchmark_fit_p1_causal(
+#'     train, test, covs, dag = d_y, n_boot = 50L,
+#'     seed = 1L))$metadata$adjusted_features)
+#'   print(benchmark_fit_p1_causal(train, test, covs, dag = d_y,
+#'                                 outcome = "y", n_boot = 50L,
+#'                                 seed = 1L)$metadata$adjusted_features)
+#'
+#'   # The Cerrado DAGs name the outcome "soc_topsoil_gkg", which is found
+#'   # without help: three covariates instead of five.
 #'   d_ok <- dagitty::dagitty(
 #'     "dag { map_mm -> soc_topsoil_gkg ; ndvi -> soc_topsoil_gkg ;
 #'            twi -> soc_topsoil_gkg ; elev -> map_mm ; slope -> twi }")
@@ -238,7 +253,7 @@
 #' @export
 benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
                                         n_boot = 300L, seed = 1L,
-                                        calibrate = TRUE) {
+                                        calibrate = TRUE, outcome = NULL) {
   stopifnot("soc" %in% names(train),
              all(cov_cols %in% names(train)),
              all(cov_cols %in% names(test)))
@@ -251,11 +266,31 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
     # subset was silently the full covariate set.  The filter was a no-op and
     # the row was labelled as if a causal selection had happened.  Fall back
     # to names(dag) only if the parent set cannot be resolved.
-    outcome  <- "soc_topsoil_gkg"
-    dag_vars <- tryCatch({
-      pr <- dagitty::parents(dag, outcome)
-      if (length(pr)) pr else names(dag)
-    }, error = function(e) names(dag))
+    #
+    # The outcome node used to be hard-coded as "soc_topsoil_gkg". A DAG
+    # naming it anything else -- including "soc", the response column this
+    # wrapper requires -- raised inside dagitty::parents() and fell back,
+    # silently, to every node name in the graph. It is now an argument, "soc"
+    # is tried when "soc_topsoil_gkg" is absent, and the fallbacks warn.
+    # A DAG with a "soc_topsoil_gkg" node is handled exactly as before.
+    nodes <- names(dag)
+    if (is.null(outcome))
+      outcome <- if ("soc_topsoil_gkg" %in% nodes) "soc_topsoil_gkg" else "soc"
+    if (!outcome %in% nodes) {
+      warning(sprintf(paste("benchmark_fit_p1_causal(): the DAG has no node",
+                            "named '%s'; keeping all %d covariates. Name the",
+                            "outcome node with `outcome`."),
+                      outcome, length(cov_cols)), call. = FALSE)
+      dag_vars <- cov_cols
+    } else {
+      dag_vars <- dagitty::parents(dag, outcome)
+      if (!length(dag_vars)) {
+        warning(sprintf(paste("benchmark_fit_p1_causal(): '%s' has no parents",
+                              "in the DAG; keeping all %d covariates."),
+                        outcome, length(cov_cols)), call. = FALSE)
+        dag_vars <- cov_cols
+      }
+    }
     # DAGs can be written with either the "friendly" WoSIS nickname
     # (e.g. `trees`) or the underlying SoilGrids / WorldClim variable
     # name (e.g. `wc_landcover_trees`).  Accept a covariate if EITHER
@@ -306,7 +341,8 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
 #' Benchmark wrapper: Pillar 6 -- bootstrap-ensembled quantum KRR
 #'
 #' PCA-reduces the covariate matrix to `n_pcs` components rescaled to
-#' `[-pi, pi]`, then trains `n_boot` quantum-kernel ridge regressors
+#' `[-pi, pi]` (fitted on the training rows; the test rows are projected
+#' with the training rotation and range), then trains `n_boot` quantum-kernel ridge regressors
 #' on bootstrap resamples and aggregates their predictions into a
 #' predictive posterior.
 #'
@@ -342,40 +378,30 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
 #' dim(post$samples)                  # 5 bootstrap members x 30 sites
 #'
 #' # Do not read this as a working model.  Against the training mean and
-#' # against OLS on the same five covariates: 7.047 / 7.048 / 4.361.
+#' # against OLS on the same five covariates: 6.815 / 7.048 / 4.361.
 #' cal <- uncertainty_calibrate(post, truth = test$soc)
 #' ols <- lm(soc ~ elev + slope + twi + map_mm + ndvi, data = train)
 #' round(c(qkrr = cal$point_rmse,
 #'         null = sqrt(mean((mean(train$soc) - test$soc)^2)),
 #'         ols  = sqrt(mean((predict(ols, test) - test$soc)^2))), 3)
 #'
-#' # It ties the null because it has collapsed onto it.  At 4 qubits the
-#' # ZZFeatureMap Gram matrix is nearly the identity (mean off-diagonal
-#' # 0.063), the dual weights explain almost nothing, and predictions fall
-#' # back on the offset that quantum_krr_fit() centres the response with --
-#' # i.e. mean(train$soc).  The predictions vary by 1.75 g/kg where the
-#' # truth varies by 7.13.
+#' # It barely beats the null because it has nearly collapsed onto it.  At
+#' # 4 qubits the ZZFeatureMap Gram matrix is nearly the identity (mean
+#' # off-diagonal 0.062), the dual weights explain little, and predictions
+#' # fall back on the offset that quantum_krr_fit() centres the response
+#' # with -- i.e. mean(train$soc).  The predictions vary by 1.72 g/kg where
+#' # the truth varies by 7.13.
 #' pt <- colMeans(post$samples)
-#' red <- qf_embed_reduce(as.matrix(rbind(train[, covs], test[, covs])),
-#'                        n_pcs = 4L)
-#' K <- quantum_kernel(red$X_q[1:90, ], reps = 1L)
+#' red <- qf_embed_reduce(as.matrix(train[, covs]), n_pcs = 4L)
+#' K <- quantum_kernel(red$X_q, reps = 1L)
 #' round(c(sd_pred = sd(pt), sd_truth = sd(test$soc),
 #'         mean_pred = mean(pt), train_mean = mean(train$soc),
 #'         gram_offdiag = mean(K[upper.tri(K)])), 3)
 #'
-#' # Note which rows went into that PCA: the wrapper reduces
-#' # rbind(train, test) jointly, so the rotation and the [-pi, pi] rescale
-#' # have seen the test covariates.  Fine for a benchmark of the kernel,
-#' # not a clean out-of-sample protocol -- PC1 takes 0.489 of the variance
-#' # jointly against 0.477 on the training rows alone.
-#' round(rbind(joint = red$variance_explained,
-#'             train_only = qf_embed_reduce(as.matrix(train[, covs]),
-#'                                          n_pcs = 4L)$variance_explained), 3)
-#'
 #' # The interval story is separate, and n_boot bounds it: a 90% interval
 #' # read off 5 members cannot be wider than their range.  More members
 #' # widen it, but they cannot rescue a posterior centred in the wrong
-#' # place -- coverage is still 0.467 at n_boot = 50.
+#' # place -- coverage is 0.433, 0.533 and 0.700 at n_boot = 5, 20, 50.
 #' picp <- vapply(c(5L, 20L, 50L), function(nb) {
 #'   p <- benchmark_fit_p6_quantum(train, test, covs, n_pcs = 4L, reps = 1L,
 #'                                 n_boot = nb, lambda = 0.5, seed = 1L)
@@ -396,9 +422,14 @@ benchmark_fit_p6_quantum <- function(train, test, cov_cols,
   X_te <- as.matrix(test[,  cov_cols, drop = FALSE])
   y_tr <- as.numeric(train$soc)
   n_tr <- nrow(X_tr)
-  red_all <- qf_embed_reduce(rbind(X_tr, X_te), n_pcs = n_pcs)
-  Xq_tr <- red_all$X_q[seq_len(n_tr),          , drop = FALSE]
-  Xq_te <- red_all$X_q[seq(n_tr + 1L, nrow(red_all$X_q)), , drop = FALSE]
+  # The PCA and the [-pi, pi] rescale are fitted on the TRAINING rows only;
+  # the test rows are projected with those constants. Reducing
+  # rbind(train, test) jointly let the test covariates shape the encoding
+  # the model is scored on.
+  colnames(X_tr) <- colnames(X_te) <- cov_cols
+  red_tr <- qf_embed_reduce(X_tr, n_pcs = n_pcs)
+  Xq_tr  <- red_tr$X_q
+  Xq_te  <- .qf_project(red_tr, X_te[, red_tr$kept_columns, drop = FALSE])
   pred_mat <- matrix(NA_real_, nrow = n_boot, ncol = nrow(test))
   for (b in seq_len(n_boot)) {
     ix <- sample.int(n_tr, n_tr, replace = TRUE)
@@ -494,6 +525,12 @@ benchmark_fit_p6_quantum <- function(train, test, cov_cols,
 #' @param calibrate Logical (default `TRUE`).  When `TRUE`, residual
 #'   noise from a representative full-data GAT fit is injected on
 #'   every posterior sample (see Pillar-1 wrapper for the rationale).
+#' @param buffer_km Buffer (km) of the inner spatially blocked CV that
+#'   estimates the residual scale when `calibrate = TRUE`. Set it to the
+#'   buffer of the OUTER folds the wrapper is called in (default `68`, the
+#'   benchmark's buffer), so the residual scale is estimated under the same
+#'   spatial regime it is applied in; an unbuffered outer run needs
+#'   `buffer_km = 0`.
 #' @return An `edaphos_posterior` with
 #'   `method = "ensemble"`, `query_type = "map"`.
 #' @examples
@@ -581,7 +618,8 @@ benchmark_fit_p10_gat <- function(train, test, cov_cols,
                                       n_layers = 2L, epochs = 100L,
                                       lr = 0.03, n_ensemble = 10L,
                                       seed = 1L,
-                                      calibrate = TRUE) {
+                                      calibrate = TRUE,
+                                      buffer_km = 68) {
   stopifnot(all(c("soc", "lon", "lat") %in% names(train)),
              all(c("lon", "lat")        %in% names(test)),
              all(cov_cols %in% names(train)),
@@ -623,7 +661,8 @@ benchmark_fit_p10_gat <- function(train, test, cov_cols,
     sigma_total <- .p10_inner_sigma(train, cov_cols, k = k, hidden = hidden,
                                         n_heads = n_heads, n_layers = n_layers,
                                         epochs = epochs, lr = lr,
-                                        n_ensemble = n_ensemble, seed = seed)
+                                        n_ensemble = n_ensemble, seed = seed,
+                                        buffer_km = buffer_km)
     sigma_source <- "inner blocked CV"
     if (!is.finite(sigma_total)) {
       # Fall back, but on the record: an interval built from training
@@ -646,6 +685,7 @@ benchmark_fit_p10_gat <- function(train, test, cov_cols,
                                         n_ensemble = n_ensemble,
                                         calibrate = calibrate,
                                         sigma_resid = sigma_resid,
+                                        buffer_km = buffer_km,
                                         sigma_total = if (isTRUE(calibrate)) sigma_total else NA_real_,
                                         sigma_source = if (isTRUE(calibrate)) sigma_source else NA_character_))
 }

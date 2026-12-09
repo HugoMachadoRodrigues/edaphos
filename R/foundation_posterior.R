@@ -42,8 +42,9 @@
 #'   (e.g. `epochs`, `batch_size`, `lr`, `dropout`, `hidden`,
 #'   `freeze_backbone`, `device`, `verbose`).
 #' @return A list with class `edaphos_foundation_ensemble` containing
-#'   `members` (list of K fits), `task`, `K_ens`, `encoder` (a
-#'   reference to the fit-time encoder), and `final_losses` /
+#'   `members` (list of K fits), `task`, `K_ens`, `encoder` (the
+#'   encoder object passed in, unchanged; each member holds its own
+#'   deep copy, fine-tuned or not), and `final_losses` /
 #'   `loss_histories`.
 #' @references
 #' Lakshminarayanan, B., Pritzel, A. and Blundell, C. (2017). Simple

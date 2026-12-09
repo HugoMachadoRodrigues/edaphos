@@ -7,13 +7,17 @@
 edaphos_mae(observed, predicted)
 }
 \arguments{
-\item{observed, predicted}{Numeric vectors.}
+\item{observed, predicted}{Numeric vectors of equal length.}
 }
 \value{
-Non-negative numeric scalar.
+Non-negative numeric scalar, or \code{NA} when no complete pair
+remains.
 }
 \description{
-Mean absolute error
+\eqn{\mathrm{MAE} = \frac{1}{n} \sum_i |y_i - \hat y_i|}, in the units
+of the response. Less sensitive than \code{\link[=edaphos_rmse]{edaphos_rmse()}} to a few large
+errors. Pairs where either value is missing or non-finite are dropped;
+the two vectors must have the same length.
 }
 \examples{
 obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)

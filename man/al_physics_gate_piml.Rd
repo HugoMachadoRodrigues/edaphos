@@ -20,7 +20,11 @@ al_physics_gate_piml(
 
 \item{lower}{Optional hard lower bound in the target units
 (e.g. \code{0} for mass fractions). Applied as \code{max(lo_env, lower)}, so
-it can only raise the floor, never widen the envelope downwards.}
+it can only raise the floor, never widen the envelope downwards.
+When \code{NULL} (the default) the floor is \code{0} for a
+\code{edaphos_piml_profile} fit (which only accepts positive
+observations), and \code{0} for a \code{edaphos_piml_neural_ode} fit only if
+all its training values are positive; otherwise there is no floor.}
 
 \item{upper}{Optional hard upper bound, applied as
 \code{min(hi_env, upper)}: likewise it can only lower the ceiling. Both
@@ -28,7 +32,8 @@ clamp inwards; use \code{safety_factor} to widen.}
 }
 \value{
 A function \verb{function(candidates, predicted_mean)} suitable for
-\verb{al_query(..., physics_gate = <this>)}.
+\verb{al_query(..., physics_gate = <this>)}. It returns \code{FALSE}, never
+\code{NA}, for a missing prediction.
 }
 \description{
 Convenience helper for constructing the \code{physics_gate} argument of

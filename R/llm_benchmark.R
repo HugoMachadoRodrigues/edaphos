@@ -67,13 +67,17 @@
 #' canonicalisation.  A predicted claim is a **true positive** if the
 #' canonicalised pair appears in the gold set for the same abstract; a
 #' **false positive** if the pair is not in gold; gold entries not in
-#' predictions are **false negatives**.
+#' predictions are **false negatives**.  Polarity is not scored: a
+#' claim with the right endpoints and the wrong sign counts as a true
+#' positive, so the metrics measure edge detection, not the direction
+#' of the effect.
 #'
 #' @param predicted Data frame with columns `abstract_id`, `cause`,
 #'   `effect` (and optional `confidence`). Every edge found by the
 #'   backend for a given abstract.
-#' @param gold Data frame with columns `abstract_id`, `cause`, `effect`
-#'   (and optional `polarity`). One row per annotated claim.
+#' @param gold Data frame with columns `abstract_id`, `cause`, `effect`.
+#'   One row per annotated claim. Other columns (`polarity`, for
+#'   instance) are accepted but ignored.
 #' @param fuzzy Logical; if `TRUE` (default), also count a predicted
 #'   edge as TP when the Levenshtein distances of its two endpoints
 #'   *sum* to no more than `fuzzy_threshold`. If `FALSE`, require
@@ -404,9 +408,14 @@ llm_benchmark_kappa <- function(claims_by_backend, gold = NULL) {
 #'
 #' Uses published list prices as of 2026-04: Gemma 4 local $0,
 #' GPT-4o-mini input $0.15 / 1M tokens + output $0.60 / 1M tokens,
-#' Claude Sonnet-4.5 input $3 / 1M + output $15 / 1M.  Assumes mean
-#' abstract is 220 tokens in + 110 tokens out + 480 tokens of system
-#' prompt.
+#' Claude Sonnet-4.5 input $3 / 1M + output $15 / 1M.  The default
+#' token counts are assumptions, not measurements: `tokens_in = 700`
+#' was budgeted as 220 tokens of abstract plus 480 of system prompt,
+#' and `tokens_out = 110`.  The system prompt that
+#' [causal_llm_extract()] now sends lists the whole canonical
+#' vocabulary and is about 3 800 characters long, so 480 tokens is
+#' likely an underestimate and the default understates the input cost.
+#' Pass token counts measured on your own backend.
 #'
 #' @param backend String, one of `"ollama"`, `"openai"`, `"anthropic"`.
 #' @param model Optional exact model id for documentation.
@@ -501,9 +510,13 @@ llm_benchmark_cost <- function(backend,
 #' and CI builds where real LLM APIs are unreachable.
 #'
 #' The simulator is **deterministic given a seed** and parameterised
-#' by the three probabilities.  Default profiles approximate published
-#' benchmarks for the three backends (Gemma 4, GPT-4o-mini,
-#' Claude Sonnet-4.5) on soil-science causal-claim extraction.
+#' by the three probabilities.  The defaults, and the per-backend
+#' profiles used in `data-raw/llm_benchmark_run.R`, are chosen by hand;
+#' they are not calibrated to any published or measured benchmark.
+#'
+#' With a `seed` the function calls `set.seed(seed)` on the global
+#' random-number stream and does not restore it, so any random draw
+#' the caller makes afterwards depends on that seed.
 #'
 #' @param gold Gold-standard data frame with `abstract_id`, `cause`,
 #'   `effect`.

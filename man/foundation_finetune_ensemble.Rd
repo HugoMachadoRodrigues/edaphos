@@ -34,8 +34,9 @@ fine-tune functions (4-D array \verb{(N, C, H, W)} + vector \code{y}).}
 }
 \value{
 A list with class \code{edaphos_foundation_ensemble} containing
-\code{members} (list of K fits), \code{task}, \code{K_ens}, \code{encoder} (a
-reference to the fit-time encoder), and \code{final_losses} /
+\code{members} (list of K fits), \code{task}, \code{K_ens}, \code{encoder} (the
+encoder object passed in, unchanged; each member holds its own
+deep copy, fine-tuned or not), and \code{final_losses} /
 \code{loss_histories}.
 }
 \description{

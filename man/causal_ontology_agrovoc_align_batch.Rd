@@ -76,8 +76,10 @@ changes.
 
 The cache is a named list keyed by normalised term, persisted as a
 single \code{.rds} file. On entry every cached term is short-circuited
-without a network call. Failed terms are \strong{not} cached, so a
-resumed run retries them; successful terms become permanent.
+without a network call. Terms that did not resolve -- whether the
+request failed or AGROVOC had no match -- are \strong{not} cached, so a
+resumed run retries them; resolved terms become permanent. Terms are
+lower-cased and trimmed before duplicates are removed.
 Pointing a fresh \code{cache_path} at an existing \code{.rds} keeps the
 cache; passing \code{NULL} disables persistence (in-memory only).
 }

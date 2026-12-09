@@ -31,7 +31,8 @@ the client and unlock the "polite" rate-limit pool.}
 }
 \value{
 A data frame with columns \code{source}, \code{title}, \code{abstract},
-\code{year}, \code{doi}, \code{url}.
+\code{year}, \code{doi}, \code{url}. If a request fails, a warning is raised and
+the records fetched before the failure are returned.
 }
 \description{
 Thin wrapper around the \strong{OpenAlex Works API} (no account needed;

@@ -132,9 +132,9 @@
         n_select      : 3
         top-3 candidates:
         pool_index   leverage expected_var_reduction
-      8          8 0.12741947             0.11301869
-      5          5 0.11088379             0.09981583
-      2          2 0.08684346             0.07990429
+      5          5 0.11088379             0.06447547
+      6          6 0.07195684             0.03647155
+      4          4 0.05484605             0.03042235
 
 # print.edaphos_spatial_folds
 
@@ -242,7 +242,7 @@
         n_ens  : 20
         n_obs  : 1
         innovation : mean=+2.8585  |max|=2.8585
-        gain_row_norm : mean=2.2027  max=2.2027
+        gain_row_norm : mean=0.3021  max=0.9858
         analysis_sd   : mean=0.9572  max=1.5119
 
 # print.edaphos_temporal_al_query
@@ -393,8 +393,8 @@
       <edaphos_piml_qkrr>  (Pillar 2 x Pillar 6 bridge)
         n_qubits = 2   reps = 1   lambda = 0.1
         alpha    = 0.50  (quantum weight; 1-alpha on physics)
-        sigma    = 1.22  (residual RBF bandwidth)
-        n_train  = 12   training RMSE = 2.025
+        sigma    = 0.693  (residual RBF bandwidth)
+        n_train  = 12   training RMSE = 1.384
 
 # print.edaphos_gnn_graph
 

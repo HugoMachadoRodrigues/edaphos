@@ -34,7 +34,9 @@ raster's global statistics.}
 \value{
 A list of class \code{edaphos_tile_dataset} with slots
 \code{stack}, \code{patch_size}, \code{n_patches}, \code{n_channels}, \code{means},
-\code{sds}, \code{valid_cells}; and a \code{sample(batch_size)} function that
+\code{sds}, \code{patch_cells} (the raster cell indices of the
+\code{n_patches} sampled patch centres); and a \code{sample(batch_size)}
+function that
 returns a \verb{(batch_size, C, H, W)} R array.
 }
 \description{

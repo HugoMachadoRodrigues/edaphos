@@ -2,7 +2,7 @@
 % Please edit documentation in R/edaphos_metrics.R
 \name{edaphos_ece}
 \alias{edaphos_ece}
-\title{Expected calibration error (ECE) for a regression reliability diagram}
+\title{Expected calibration error (ECE) for predictive quantiles}
 \usage{
 edaphos_ece(observed, predicted_quantiles, quantile_levels)
 }
@@ -17,17 +17,20 @@ nominal level of each column of \code{predicted_quantiles}.}
 }
 \value{
 Numeric scalar (mean of per-level absolute calibration
-errors).
+errors), or \code{NA} when no complete row remains.
 }
 \description{
-Bins predictions by their predicted quantile, then within each bin
-compares the empirical miscoverage rate to the nominal level.
-Lower is better; 0 = perfect calibration.
-}
-\details{
-For each quantile level \eqn{q_k = k / K} we compute the fraction
-of test points whose observed value is below the predicted
-\eqn{q_k} quantile and compare to the nominal level.
+Quantile-calibration error of a set of predictive quantiles: for each
+nominal level \eqn{\tau_k} in \code{quantile_levels}, the fraction of test
+points whose observed value lies at or below the predicted
+\eqn{\tau_k}-quantile is compared with \eqn{\tau_k}, and the absolute
+gaps are averaged with equal weight over the levels:
+\deqn{\mathrm{ECE} = \frac{1}{K} \sum_{k=1}^{K}
+  \left| \frac{1}{n} \sum_i \mathbb 1\{y_i \le \hat q_{i,\tau_k}\}
+  - \tau_k \right|.}
+No binning of predictions is involved; the levels can be any values in
+(0, 1). Lower is better; 0 = perfect calibration at every level. Rows
+with a missing observation or any missing quantile are dropped.
 }
 \examples{
 set.seed(1)

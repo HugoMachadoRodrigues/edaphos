@@ -115,7 +115,10 @@ for (fd in seq_len(K)) {
   t10 <- system.time(p10 <- tryCatch(
     benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
                           n_heads = 2L, n_layers = 2L, epochs = 80L,
-                          lr = 0.03, n_ensemble = 8L),
+                          lr = 0.03, n_ensemble = 8L,
+                          # inner residual-scale CV under the SAME regime
+                          # as these outer folds: no buffer.
+                          buffer_km = 0),
     error = function(e) NULL))["elapsed"]
   add("P10 GAT (trained attention)", p10, t10)
 }

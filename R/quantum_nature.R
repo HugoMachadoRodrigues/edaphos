@@ -184,10 +184,12 @@ quantum_nature_available <- function() {
 #' @param freeze_core Logical — apply the frozen-core approximation
 #'   before the active-space transformation. Default `TRUE`.
 #' @param num_active_electrons Optional integer — size of the active
-#'   electron space (after freezing the core). When `NULL`, no
-#'   active-space reduction is applied (all frontier orbitals kept).
+#'   electron space (after freezing the core). When both this and
+#'   `num_active_orbitals` are `NULL`, no active-space reduction is
+#'   applied (all frontier orbitals kept). Supplying only one of the two
+#'   is an error.
 #' @param num_active_orbitals Optional integer — size of the active
-#'   orbital space.
+#'   orbital space; see `num_active_electrons`.
 #' @param mapper Character — fermion-to-qubit mapping. One of
 #'   `"parity"` (default, with tapering by particle-number symmetry),
 #'   `"jordan_wigner"`, `"bravyi_kitaev"`.
@@ -200,8 +202,10 @@ quantum_nature_available <- function() {
 #'     \item{`frozen_core_shift`}{Constant energy shift introduced by
 #'       the frozen-core transformation (0 when
 #'       `freeze_core = FALSE`).}
-#'     \item{`reference_energy`}{Hartree-Fock reference energy of the
-#'       active-space problem.}
+#'     \item{`reference_energy`}{Hartree-Fock total energy of the full
+#'       molecule, as computed by the driver; qiskit-nature carries it
+#'       through the frozen-core and active-space transformations
+#'       unchanged.}
 #'     \item{`num_particles`}{Length-2 integer vector
 #'       `c(alpha, beta)` — the number of spin-up and spin-down
 #'       electrons in the active space.}
@@ -238,9 +242,14 @@ quantum_hamiltonian_from_pyscf <- function(atom,
                                              mapper = c("parity",
                                                         "jordan_wigner",
                                                         "bravyi_kitaev")) {
-  .qn_require()
   stopifnot(is.character(atom), length(atom) == 1L, nzchar(atom))
   mapper <- match.arg(mapper)
+  # The active space needs both numbers. Supplying one used to skip the
+  # reduction without a word, returning the full frozen-core Hamiltonian.
+  if (xor(is.null(num_active_electrons), is.null(num_active_orbitals)))
+    stop("Supply both `num_active_electrons` and `num_active_orbitals`, ",
+         "or neither (no active-space reduction).", call. = FALSE)
+  .qn_require()
 
   driver <- .qk_env$qn_drivers$PySCFDriver(
     atom   = atom,
@@ -364,7 +373,9 @@ quantum_hamiltonian_from_pyscf <- function(atom,
   # Formate anion HCOO- bound to a bare Fe(III) centre via a single
   # monodentate Fe-O contact -- a minimal cartoon of a carboxylate
   # group coordinating a ferric oxide surface site in a clay-humus
-  # complex. 4 atoms plus Fe(III); open-shell (S=5/2). NOT executed
+  # complex. 4 atoms plus Fe; open-shell (S=5/2). Built at charge 0,
+  # which with a formate(-1) ligand is formally Fe(I), not Fe(III): the
+  # Fe(III) fragment would be charge +2, 47 electrons. NOT executed
   # in tests, and currently NOT constructible: 49 electrons at
   # spin = 5 leave 25 active electrons after FreezeCoreTransformer,
   # an odd count that ActiveSpaceTransformer rejects for every
@@ -407,11 +418,14 @@ quantum_hamiltonian_from_pyscf <- function(atom,
 #'     34.2 mHartree for `"formic_acid"`, so the two are not
 #'     interchangeable as demonstrations even though they cost the
 #'     same to run. See [quantum_nature_total_energy()].}
-#'   \item{`"ferric_formate"`}{Monodentate Fe(III)–OOCH complex in
+#'   \item{`"ferric_formate"`}{Monodentate Fe–OOCH complex in
 #'     STO-3G, intended as the *minimum viable* representation of an
 #'     organo-mineral coordination event at the clay–humus interface.
 #'     **This variant does not currently build.** The shipped
-#'     geometry is neutral and open-shell (49 electrons, `spin = 5`);
+#'     geometry is neutral and open-shell (49 electrons, `spin = 5`).
+#'     Neutral, it is not the Fe(III) centre the name describes: with a
+#'     formate ligand of charge -1, Fe(III) would need `charge = 2`
+#'     (47 electrons). As shipped,
 #'     after `FreezeCoreTransformer` it carries 25 active electrons,
 #'     an odd number, and `ActiveSpaceTransformer` then rejects every
 #'     reachable configuration: an even `num_active_electrons` leaves
@@ -504,16 +518,16 @@ quantum_hamiltonian_organo_mineral_nature <- function(
 #' @examplesIf interactive() && quantum_nature_available()
 #' ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
 #'
-#' # `seed` does NOT pin quantum_vqe_fit(): it seeds NumPy, while
-#' # the random starting point of the ansatz is drawn by Qiskit's
-#' # own RNG. Five runs at seed = 1L give five different energies:
-#' # the spread was 6e-06, 7e-05 and 8e-05 Hartree in three sessions
-#' # here. Fix `initial_point` when you need a stable number.
+#' # `seed` pins quantum_vqe_fit(): it seeds NumPy and the
+#' # qiskit-algorithms generator that draws the ansatz's random
+#' # starting point, so five runs at seed = 1L give one energy.
 #' reps <- vapply(1:5,
 #'                 function(i) quantum_vqe_fit(ham, seed = 1L)$energy,
 #'                 numeric(1))
-#' diff(range(reps))                             # not 0
+#' diff(range(reps))                             # 0
 #'
+#' # An explicit `initial_point` (12 = 2 qubits x 2 x (reps + 1)
+#' # EfficientSU2 angles) fixes the start independently of the seed.
 #' fit   <- quantum_vqe_fit(ham, seed = 1L, initial_point = rep(0.1, 12))
 #' e_tot <- quantum_nature_total_energy(fit)
 #' sprintf("%.6f", e_tot)                        # "-186.223195"

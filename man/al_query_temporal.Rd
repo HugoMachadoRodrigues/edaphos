@@ -13,13 +13,11 @@ al_query_temporal(
 )
 }
 \arguments{
-\item{kalman_update}{A \code{edaphos_temporal_kalman} object whose
-\code{gain_row_norm} and \code{analysis_sd} slots are both \verb{H x W} matrices
-of per-cell values.  \code{analysis_sd} already is one, but note that
-\code{\link[=temporal_kalman_update]{temporal_kalman_update()}} fills \code{gain_row_norm} with one number
-per \emph{observation} (the column norms of the Kalman gain), so a
-result taken straight from it is rejected: write a per-cell
-informativeness map into that slot first.  See the examples.}
+\item{kalman_update}{A \code{edaphos_temporal_kalman} object, as returned
+by \code{\link[=temporal_kalman_update]{temporal_kalman_update()}}, whose \code{gain_row_norm} (per-cell
+Kalman-gain row norms) and \code{analysis_sd} slots are both \verb{H x W}
+matrices. Any other per-cell informativeness map of the same shape
+may be written into \code{gain_row_norm} instead.}
 
 \item{candidate_coords}{Optional data frame with integer \code{row} and
 \code{col} grid indices (not lon / lat) that restrict scoring to a
@@ -67,18 +65,10 @@ ku <- temporal_kalman_update(fc,
                              obs_sd = 0.5, localization_radius = 3,
                              seed = 9L)
 
-# Trap first: ku$gain_row_norm holds one number per OBSERVATION, not
-# the H x W per-cell map this function ranks, so the raw EnKF result
-# is refused.
-c(is_matrix = is.matrix(ku$gain_row_norm),
-  length    = length(ku$gain_row_norm))
-tryCatch(al_query_temporal(ku), error = function(e) conditionMessage(e))
-
-# Supply a per-cell informativeness map instead. The realised spread
-# shrinkage (forecast sd - analysis sd) is the one you can build
-# from what the EnKF actually returns; with localization_radius = 3
-# it is 1.099 at the sampled cells and ~0 (median 0.002) elsewhere.
-ku$gain_row_norm <- apply(fc, c(2, 3), stats::sd) - ku$analysis_sd
+# ku$gain_row_norm is the per-cell map of Kalman-gain row norms:
+# 0.90 at the sampled cells, falling to a grid median of 0.015 under
+# the localization taper (zero beyond 2 * localization_radius = 6
+# cells from every observation).
 round(c(at_observed = mean(ku$gain_row_norm[cbind(obs_row, obs_col)]),
         grid_median = stats::median(ku$gain_row_norm),
         far_corner  = ku$gain_row_norm[1L, 1L]), 4)
@@ -107,8 +97,9 @@ cand <- grid[!(paste(grid$row, grid$col) \%in\%
 as.data.frame(al_query_temporal(ku, cand, n_select = 3L,
                                 combine = "gain"))
 
-# "gain_sd_normalised" rescales within the candidate set, so these
-# two rankings over the identical 141 cells disagree on the order.
+# "gain_sd_normalised" rescales each factor within the candidate set,
+# so it can order cells differently from the raw product; on these
+# 141 cells the two agree on the top four.
 a <- al_query_temporal(ku, cand, n_select = 141L,
                        combine = "gain_sd_normalised")
 b <- al_query_temporal(ku, cand, n_select = 141L, combine = "gain_sd")

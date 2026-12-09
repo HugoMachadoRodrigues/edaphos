@@ -22,8 +22,14 @@
 .normalise_node <- function(x) {
   # Lower-case, trim, replace whitespace and hyphens with underscores,
   # strip any remaining non-[A-Za-z0-9_] characters so that the label
-  # round-trips safely through `dagitty`'s DAG grammar.
-  x <- tolower(trimws(as.character(x)))
+  # round-trips safely through `dagitty`'s DAG grammar. Accented letters
+  # are transliterated to ASCII first ("materia organica", not
+  # "matria_orgnica"), so Portuguese and Spanish labels keep their
+  # letters instead of losing them to the strip.
+  x <- as.character(x)
+  ascii <- iconv(enc2utf8(x), "UTF-8", "ASCII//TRANSLIT", sub = "")
+  x <- ifelse(is.na(ascii), x, ascii)
+  x <- tolower(trimws(x))
   x <- gsub("[-\\s]+", "_", x, perl = TRUE)
   x <- gsub("[^a-z0-9_]", "", x)
   # Collapse runs of underscores, trim underscores at the edges.
@@ -70,7 +76,10 @@ causal_kg_new <- function() {
 #'
 #' @param kg An `edaphos_causal_kg` returned by [causal_kg_new()].
 #' @param cause,effect Character scalar — the causal exposure and the
-#'   outcome node. Node names are normalised to lower-snake-case.
+#'   outcome node. Node names are normalised to lower-snake-case:
+#'   accented letters are transliterated to ASCII, spaces and hyphens
+#'   become underscores, and any other character outside `[a-z0-9_]`
+#'   is dropped.
 #' @param source Character scalar with a bibliographic key or human
 #'   description of the evidence source (e.g. `"Jenny 1941"`,
 #'   `"Minasny et al. 2017"`).

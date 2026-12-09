@@ -28,16 +28,20 @@ threshold are dropped before insertion.}
 \value{
 The updated \code{edaphos_causal_kg}. A \code{claims} attribute
 carries the tidy consensus data frame that was actually
-inserted, and a \code{per_backend} attribute carries the raw
-per-backend claims for audit / debugging.
+inserted (also available as \code{voted_claims}), and a \code{per_backend}
+attribute carries the raw per-backend claims for audit /
+debugging.
 }
 \description{
 Single-call equivalent of running \code{\link[=causal_llm_vote]{causal_llm_vote()}} and then
-\code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}} on every surviving edge. The resulting KG
-has a \code{source} tag of the form
-\code{"<abstract_source> | vote(<voting>, n=<N_backends>)"} so the
-provenance of every edge records both the underlying abstract and
-the backends that agreed on the claim.
+\code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}} on every surviving edge. Each edge gets a
+\code{source} tag of the form
+\code{"<abstract_source> [vote(<voting>,n=<n_backends>)]"}, where
+\code{n_backends} is the number of backends that asserted that edge, so
+the provenance records both the underlying abstract and the size of
+the agreement. The tag contains no \code{" | "}, which is the separator
+\code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}} uses when it merges the sources of a
+duplicate edge.
 }
 \examples{
 \dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY"))) withAutoprint(\{ # examplesIf}

@@ -46,7 +46,9 @@ with a message. Added in v1.2.0.}
 epochs.}
 
 \item{resume}{Optional path to a checkpoint directory to restart
-from.}
+from. Training continues at the stored epoch up to \code{epochs}; if the
+checkpoint is already at or past \code{epochs}, no step is taken and the
+restored encoder is returned.}
 }
 \value{
 An \code{edaphos_foundation_moco} (identical structure to

@@ -187,3 +187,84 @@ test_that("llm_kg_pipeline_run: max_abstracts caps the run", {
     .package = "edaphos"
   )
 })
+
+.ok_check <- function(...) list(reachable = TRUE, model_present = TRUE,
+                                 models_available = "mock")
+
+test_that("llm_kg_pipeline_run: a resumed run returns the graph of the whole job", {
+  skip_if_not_installed("igraph")
+  corpus <- .mk_corpus(2L)
+  out_path <- tempfile(fileext = ".jsonl")
+  on.exit(unlink(c(corpus, out_path, paste0(out_path, c(".done", ".errors")))),
+          add = TRUE)
+  with_mocked_bindings(
+    causal_llm_extract = .mock_llm_extract, llm_kg_ollama_check = .ok_check,
+    {
+      llm_kg_pipeline_run(corpus, out_path, backend = "ollama", model = "mock",
+                          verbose = FALSE, max_retries = 0L)
+      res2 <- llm_kg_pipeline_run(corpus, out_path, backend = "ollama",
+                                  model = "mock", verbose = FALSE,
+                                  max_retries = 0L)
+      expect_equal(res2$n_skipped, 2L)
+      expect_equal(nrow(causal_kg_edges(res2$kg)), 2L)
+    },
+    .package = "edaphos"
+  )
+})
+
+test_that("llm_kg_pipeline_run: claims with NA confidence are not written", {
+  skip_if_not_installed("igraph")
+  corpus <- .mk_corpus(1L)
+  out_path <- tempfile(fileext = ".jsonl")
+  on.exit(unlink(c(corpus, out_path, paste0(out_path, c(".done", ".errors")))),
+          add = TRUE)
+  na_extract <- function(text, ...) {
+    out <- .mock_llm_extract(text)
+    out$confidence[2] <- NA_real_
+    out
+  }
+  with_mocked_bindings(
+    causal_llm_extract = na_extract, llm_kg_ollama_check = .ok_check,
+    {
+      llm_kg_pipeline_run(corpus, out_path, backend = "ollama", model = "mock",
+                          verbose = FALSE, max_retries = 0L)
+    },
+    .package = "edaphos"
+  )
+  lines <- readLines(out_path)
+  expect_length(lines, 1L)
+  expect_false(any(grepl('"cause":"NA"|"cause":null', lines)))
+})
+
+test_that("llm_kg_pipeline_run: an unparseable reply is retried and logged, not marked done", {
+  skip_if_not_installed("igraph")
+  corpus <- .mk_corpus(1L)
+  out_path <- tempfile(fileext = ".jsonl")
+  on.exit(unlink(c(corpus, out_path, paste0(out_path, c(".done", ".errors")))),
+          add = TRUE)
+  calls <- 0L
+  garbled <- function(text, ...) {
+    calls <<- calls + 1L
+    out <- edaphos:::.causal_llm_parse_claims("Sorry, I cannot help")
+    attr(out, "raw_response") <- "Sorry, I cannot help"
+    out
+  }
+  with_mocked_bindings(
+    causal_llm_extract = garbled, llm_kg_ollama_check = .ok_check,
+    {
+      res <- llm_kg_pipeline_run(corpus, out_path, backend = "ollama",
+                                 model = "mock", verbose = FALSE,
+                                 max_retries = 1L)
+    },
+    .package = "edaphos"
+  )
+  expect_equal(calls, 2L)
+  expect_equal(res$n_errors, 1L)
+  expect_false(file.exists(paste0(out_path, ".done")))
+})
+
+test_that("a valid but empty claims reply is a success", {
+  expect_true(edaphos:::.causal_llm_reply_parses('{"claims": []}'))
+  expect_false(edaphos:::.causal_llm_reply_parses("no json here"))
+  expect_false(edaphos:::.causal_llm_reply_parses('{"claims": [ '))
+})

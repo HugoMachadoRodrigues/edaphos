@@ -76,3 +76,10 @@ test_that("al_loop forwards physics_gate to al_query and decreases RMSE", {
   expect_s3_class(m, "edaphos_al_model")
   expect_lte(h$rmse_oob[nrow(h)], h$rmse_oob[1] * 1.15)
 })
+
+test_that("al_physics_gate_piml returns FALSE, not NA, for a missing prediction", {
+  pf <- piml_profile_fit(c(30, 50, 80, 120, 200), c(11.5, 9.2, 7.4, 6.1, 5.2))
+  g <- al_physics_gate_piml(pf, safety_factor = 1.2)
+  out <- g(NULL, c(10, NA, NaN, 100))
+  expect_identical(out, c(TRUE, FALSE, FALSE, FALSE))
+})

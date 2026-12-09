@@ -57,3 +57,38 @@ test_that("causal_kg_rename collapses synonymous nodes and merges edges", {
   expect_equal(edges$effect, "nitrogen")
   expect_equal(edges$confidence, 0.9)
 })
+
+test_that("AGROVOC align does not cache a failed request and folds case first", {
+  cache <- tempfile(fileext = ".rds")
+  on.exit(unlink(cache), add = TRUE)
+  calls <- 0L
+  testthat::local_mocked_bindings(
+    causal_ontology_agrovoc = function(query, ...) {
+      calls <<- calls + 1L
+      if (query == "gibbsite") stop("endpoint down")
+      data.frame(uri = "http://x/1", term = "kaolinite", label = "kaolinite",
+                 stringsAsFactors = FALSE)
+    }
+  )
+  out <- causal_ontology_agrovoc_align(c("Gibbsite", "gibbsite ", "kaolinite"),
+                                       cache_path = cache)
+  expect_equal(nrow(out), 2L)
+  expect_equal(calls, 2L)
+  cached <- readRDS(cache)
+  expect_setequal(names(cached), "kaolinite")
+})
+
+test_that("AGROVOC batch align does not persist unresolved terms", {
+  skip_if_not_installed("httr2")
+  cache <- tempfile(fileext = ".rds")
+  on.exit(unlink(cache), add = TRUE)
+  out <- httr2::with_mocked_responses(
+    mock = function(req) httr2::response(status_code = 503L),
+    causal_ontology_agrovoc_align_batch(c("Gibbsite", "gibbsite"),
+                                        cache_path = cache, max_active = 1L,
+                                        max_retries = 0L)
+  )
+  expect_equal(nrow(out), 1L)
+  expect_true(is.na(out$uri))
+  expect_length(readRDS(cache), 0L)
+})

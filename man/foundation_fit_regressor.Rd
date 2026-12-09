@@ -21,7 +21,8 @@ foundation_fit_regressor(
   val_split = 0.2,
   device = c("cpu", "mps", "cuda"),
   seed = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  feature_dim = NULL
 )
 }
 \arguments{
@@ -31,7 +32,7 @@ foundation_fit_regressor(
 
 \item{y}{Numeric vector of length \code{N} with the target values.}
 
-\item{freeze_backbone, head, hidden, dropout, epochs, batch_size, lr, weight_decay, backbone_lr_mult, val_split, device, seed, verbose}{See \code{\link[=foundation_fit_classifier]{foundation_fit_classifier()}}.}
+\item{freeze_backbone, head, hidden, dropout, epochs, batch_size, lr, weight_decay, backbone_lr_mult, val_split, device, seed, verbose, feature_dim}{See \code{\link[=foundation_fit_classifier]{foundation_fit_classifier()}}.}
 
 \item{loss}{One of \code{"mse"} (default) or \code{"huber"}. Huber is more
 robust to outlier pedons with extreme SOC / clay contents.}

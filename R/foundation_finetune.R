@@ -72,10 +72,68 @@
        "or a bare nn_module.", call. = FALSE)
 }
 
-.ft_feature_dim <- function(object) {
-  object$feature_dim %||%
-    stop("Could not determine encoder feature_dim; pass it explicitly.",
-         call. = FALSE)
+# Copy the encoder before training. torch modules are reference
+# objects: moving, freezing or fine-tuning the caller's encoder in
+# place would change the object the user passed in, and every member
+# of foundation_finetune_ensemble() would train (and keep) one shared
+# backbone. A deep clone gives each fit its own copy.
+.ft_prepare_encoder <- function(object, dev) {
+  enc <- .ft_extract_encoder(object)
+  enc <- enc$clone(deep = TRUE)
+  enc$to(device = dev)
+}
+
+# Width of the embedding fed to the head: an explicit `feature_dim`
+# wins, then the fit object's `feature_dim` slot, then a dry forward
+# pass of one patch through the (already prepared) encoder.
+.ft_feature_dim <- function(object, feature_dim = NULL, enc = NULL,
+                             x = NULL, dev = NULL) {
+  if (!is.null(feature_dim)) {
+    stopifnot(is.numeric(feature_dim), length(feature_dim) == 1L,
+              feature_dim >= 1)
+    return(as.integer(feature_dim))
+  }
+  fd <- tryCatch(object$feature_dim, error = function(e) NULL)
+  if (is.numeric(fd) && length(fd) == 1L) return(as.integer(fd))
+  if (!is.null(enc) && !is.null(x)) {
+    was_training <- isTRUE(enc$training)
+    enc$eval()
+    on.exit(if (was_training) enc$train(), add = TRUE)
+    x1 <- torch::torch_tensor(x[1L, , , , drop = FALSE])$to(
+      dtype = torch::torch_float(), device = dev)
+    out <- torch::with_no_grad(.ft_embed(enc, x1))
+    if (out$dim() == 2L) return(as.integer(out$size(2L)))
+  }
+  stop("Could not determine the encoder feature_dim; pass ",
+       "`feature_dim` explicitly.", call. = FALSE)
+}
+
+# Labels and patches must be complete: torch would otherwise carry NA
+# (NaN) through the loss and silently produce a NaN model.
+.ft_check_finite <- function(x, y) {
+  if (anyNA(x)) {
+    stop("`x` contains NA / NaN values; drop or impute those patches ",
+         "before fine-tuning.", call. = FALSE)
+  }
+  if (anyNA(y) || (is.numeric(y) && any(!is.finite(y)))) {
+    stop("`y` contains missing or non-finite values; drop those ",
+         "patches before fine-tuning.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# Evaluate `expr` with encoder and head in eval mode (dropout off,
+# BatchNorm using running statistics, which are then not updated by
+# validation data), restoring the previous modes afterwards.
+.ft_with_eval <- function(enc, head_mod, expr) {
+  enc_tr  <- isTRUE(enc$training)
+  head_tr <- isTRUE(head_mod$training)
+  enc$eval(); head_mod$eval()
+  on.exit({
+    if (enc_tr) enc$train()
+    if (head_tr) head_mod$train()
+  }, add = TRUE)
+  torch::with_no_grad(expr)
 }
 
 # Build a classification / regression head as a torch nn_module.
@@ -108,10 +166,12 @@
 # `MoCoEncoder$forward()` returns the L2-normalised projection (used
 # for the contrastive InfoNCE loss at pretraining time), which is a
 # poor feature for downstream heads. We explicitly call the
-# backbone-feature path when available. For encoders without a
-# `backbone_features` slot we fall back to `forward()`.
+# backbone-feature path when available: `backbone_features()` on the
+# MoCo encoder, `backbone()` on the SimCLR encoder (whose `forward()`
+# returns the `proj_dim`-wide normalised projection). For encoders
+# with neither we fall back to `forward()`.
 .ft_embed <- function(encoder, x) {
-  bf <- encoder$backbone_features %||% NULL
+  bf <- encoder$backbone_features %||% encoder$backbone %||% NULL
   if (is.function(bf)) return(bf(x))
   out <- encoder(x)
   # Some user-supplied encoders return a named list with a `feature`
@@ -163,7 +223,11 @@
 #' @param encoder An `edaphos_foundation_moco` or
 #'   `edaphos_foundation_simclr` fit, or a bare `nn_module` that
 #'   accepts `(batch, C, H, W)` input and returns either an embedding
-#'   tensor or a list with a `feature` field.
+#'   tensor or a list with a `feature` field. The head is fed the
+#'   backbone features (`backbone_features()` or `backbone()` when the
+#'   module has one), not the contrastive projection. The encoder is
+#'   deep-copied before training, so the object passed in is never
+#'   moved, frozen or modified; the returned fit holds its own copy.
 #' @param x A 4-dimensional R array `(N, C, H, W)` of labelled patches,
 #'   of the same shape that was used to pretrain the encoder.
 #' @param y A factor (or coercible character / integer) of length `N`
@@ -189,6 +253,15 @@
 #' @param seed Optional integer — seeds torch, NumPy and the
 #'   train/val split.
 #' @param verbose Logical — print loss / accuracy every 10 epochs.
+#' @param feature_dim Optional integer width of the encoder
+#'   embedding. By default it is read from the fit object's
+#'   `feature_dim` slot or, for a bare `nn_module` without one,
+#'   inferred from a forward pass of the first patch.
+#' @details `x` and `y` must be complete: patches or labels with
+#'   NA values raise an error. Validation metrics are computed with
+#'   the encoder and head in eval mode, so dropout is off and BatchNorm
+#'   running statistics are neither used in batch mode nor updated by
+#'   the validation patches.
 #' @return An `edaphos_foundation_classifier` list with:
 #' \describe{
 #'   \item{encoder, head}{The trained torch modules.}
@@ -273,11 +346,13 @@ foundation_fit_classifier <- function(encoder, x, y,
                                         val_split = 0.2,
                                         device = c("cpu", "mps", "cuda"),
                                         seed    = NULL,
-                                        verbose = FALSE) {
+                                        verbose = FALSE,
+                                        feature_dim = NULL) {
   .ft_require_torch()
   head <- match.arg(head)
   stopifnot(is.array(x), length(dim(x)) == 4L,
             length(y) == dim(x)[1L])
+  .ft_check_finite(x, y)
 
   y <- factor(y)
   classes <- levels(y)
@@ -290,8 +365,7 @@ foundation_fit_classifier <- function(encoder, x, y,
   dev <- .ft_resolve_device(device)
 
   # Build the forward graph.
-  enc <- .ft_extract_encoder(encoder)
-  enc <- enc$to(device = dev)
+  enc <- .ft_prepare_encoder(encoder, dev)
   if (isTRUE(freeze_backbone)) {
     enc$eval()
     for (p in enc$parameters) p$requires_grad_(FALSE)
@@ -299,7 +373,7 @@ foundation_fit_classifier <- function(encoder, x, y,
     enc$train()
     for (p in enc$parameters) p$requires_grad_(TRUE)
   }
-  feature_dim <- .ft_feature_dim(encoder)
+  feature_dim <- .ft_feature_dim(encoder, feature_dim, enc, x, dev)
   head_mod <- .ft_build_head(feature_dim, length(classes),
                                head = head, hidden = hidden,
                                dropout = dropout)$to(device = dev)
@@ -352,10 +426,9 @@ foundation_fit_classifier <- function(encoder, x, y,
     loss_history[ep] <- ep_loss / max(n_batches, 1L)
 
     if (!is.null(x_val)) {
-      torch::with_no_grad({
+      .ft_with_eval(enc, head_mod, {
         xv <- torch::torch_tensor(x_val)$to(dtype = torch::torch_float(),
                                               device = dev)
-        yv <- torch::torch_tensor(y_val, dtype = torch::torch_long())$to(device = dev)
         logits_v <- .ft_forward(enc, head_mod, xv)
         pred_v   <- as.integer(torch::torch_argmax(logits_v, dim = 2L))
         val_acc_history[ep] <- mean(pred_v == y_val)
@@ -472,7 +545,7 @@ predict.edaphos_foundation_classifier <- function(object, x,
 #' @param encoder See [foundation_fit_classifier()].
 #' @param x A 4-D array `(N, C, H, W)` of patches.
 #' @param y Numeric vector of length `N` with the target values.
-#' @param freeze_backbone,head,hidden,dropout,epochs,batch_size,lr,weight_decay,backbone_lr_mult,val_split,device,seed,verbose
+#' @param freeze_backbone,head,hidden,dropout,epochs,batch_size,lr,weight_decay,backbone_lr_mult,val_split,device,seed,verbose,feature_dim
 #'   See [foundation_fit_classifier()].
 #' @param loss One of `"mse"` (default) or `"huber"`. Huber is more
 #'   robust to outlier pedons with extreme SOC / clay contents.
@@ -544,12 +617,14 @@ foundation_fit_regressor <- function(encoder, x, y,
                                        val_split = 0.2,
                                        device = c("cpu", "mps", "cuda"),
                                        seed    = NULL,
-                                       verbose = FALSE) {
+                                       verbose = FALSE,
+                                       feature_dim = NULL) {
   .ft_require_torch()
   head <- match.arg(head)
   loss_fn_name <- match.arg(loss)
   stopifnot(is.array(x), length(dim(x)) == 4L,
             is.numeric(y), length(y) == dim(x)[1L])
+  .ft_check_finite(x, y)
 
   y_mean <- mean(y, na.rm = TRUE)
   y_sd   <- max(stats::sd(y, na.rm = TRUE), 1e-6)
@@ -560,8 +635,7 @@ foundation_fit_regressor <- function(encoder, x, y,
   }
   dev <- .ft_resolve_device(device)
 
-  enc <- .ft_extract_encoder(encoder)
-  enc <- enc$to(device = dev)
+  enc <- .ft_prepare_encoder(encoder, dev)
   if (isTRUE(freeze_backbone)) {
     enc$eval()
     for (p in enc$parameters) p$requires_grad_(FALSE)
@@ -569,7 +643,7 @@ foundation_fit_regressor <- function(encoder, x, y,
     enc$train()
     for (p in enc$parameters) p$requires_grad_(TRUE)
   }
-  feature_dim <- .ft_feature_dim(encoder)
+  feature_dim <- .ft_feature_dim(encoder, feature_dim, enc, x, dev)
   head_mod <- .ft_build_head(feature_dim, 1L, head = head,
                                hidden = hidden, dropout = dropout)$to(device = dev)
 
@@ -618,7 +692,7 @@ foundation_fit_regressor <- function(encoder, x, y,
     loss_history[ep] <- ep_loss / max(n_batches, 1L)
 
     if (!is.null(x_val)) {
-      torch::with_no_grad({
+      .ft_with_eval(enc, head_mod, {
         xv <- torch::torch_tensor(x_val)$to(dtype = torch::torch_float(),
                                               device = dev)
         pred_v_n <- as.numeric(

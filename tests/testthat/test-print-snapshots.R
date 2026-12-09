@@ -197,9 +197,9 @@ test_that("print.edaphos_temporal_kalman", {
 })
 
 test_that("print.edaphos_temporal_al_query", {
-  # al_query_temporal() needs per-cell gain / sd maps; temporal_kalman_update()
-  # returns gain_row_norm per observation, so build the per-cell input here
-  # (as test-temporal-active-learning.R does).
+  # al_query_temporal() needs per-cell gain / sd maps. temporal_kalman_update()
+  # now returns them, but a hand-built input keeps this snapshot independent
+  # of the filter (as test-temporal-active-learning.R does).
   set.seed(1L)
   ku <- structure(list(gain_row_norm = matrix(stats::runif(16), 4L, 4L),
                        analysis_sd   = matrix(stats::runif(16), 4L, 4L)),

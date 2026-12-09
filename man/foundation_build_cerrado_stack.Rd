@@ -29,7 +29,11 @@ every source arrives on.}
 
 \item{schema}{One of \code{"v1_encoder"} (default; 31-channel encoder-
 compatible stack) or \code{"minimal"} (10-channel legacy stack used
-by the older bundles).  Pass \code{"minimal"} to reproduce them.}
+by the older bundles).  Pass \code{"minimal"} to reproduce them.
+Its \code{ndvi} layer is not satellite NDVI: it is a climate proxy,
+\code{bio12 / 3000 - bio1 / 300} (annual precipitation in mm over
+3000, minus mean annual temperature in deg C over 300) clamped
+to \verb{[0, 1]}, kept so the older bundles can be reproduced.}
 }
 \value{
 A \code{terra::SpatRaster} with the requested number of aligned
@@ -138,7 +142,8 @@ stk_fresh <- foundation_build_cerrado_stack(force = TRUE, cache_dir = cache_dir)
 
 # "minimal" is not a smaller stack, it is a different one: 10 layers
 # (soc, clay, sand, phh2o, bdod, bio1, bio12, elev, slope, ndvi) and
-# no monthly climate at all.  The published v1 encoder's input layer
+# no monthly climate at all; its "ndvi" is the climate proxy
+# described under `schema`, not a vegetation index.  The published v1 encoder's input layer
 # is fixed at 31 channels -- `foundation_weights_list()` reports
 # `n_channels` -- so a minimal stack cannot feed it.  It exists to
 # reproduce the older, 10-channel bundles.

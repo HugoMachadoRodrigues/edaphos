@@ -49,11 +49,19 @@
         mult <- mult$permute(c(1L, 3L, 2L))    # (1, width, n_modes)
         n_freq <- h_spec$size(3L)
         keep_m <- min(self$n_modes, n_freq)
-        # Zero-pad multiplier to full freq axis, then multiply
+        # Zero-pad the multiplier to the full frequency axis, then multiply.
+        #
+        # ZEROS, on the input's device. The pad used to be torch_ones() on the
+        # default (CPU) device: every mode above n_modes passed through
+        # untouched, so the spectrum was never truncated as documented, and
+        # on mps / cuda torch_cat() failed on the mixed devices. Modes above
+        # n_modes now carry nothing through the spectral path; the pointwise
+        # W path below still carries the full signal, as in Li et al. (2021).
         pad_shape <- c(1L, self$width, n_freq - keep_m)
         mult_full <- torch::torch_cat(
           list(mult[, , 1:keep_m, drop = FALSE],
-                torch::torch_ones(pad_shape)),
+                torch::torch_zeros(pad_shape, dtype = mult$dtype,
+                                   device = mult$device)),
           dim = 3L
         )
         h_spec_new <- h_spec * mult_full

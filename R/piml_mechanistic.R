@@ -136,17 +136,21 @@
 #'
 #' On accuracy the two are a tie, and the honest statement of that took two
 #' attempts. Under a Gaussian likelihood this model appeared to win decisively
-#' on leave-the-deepest-horizon-out prediction across the 875 monotone profiles
-#' in `inst/extdata/piml_wosis_cerrado.rds` (p = 2e-6). Correcting the
-#' likelihood for BOTH models removed the difference: RMSE 1.483 against 1.507,
-#' winning on 454 of 875 profiles against 421, paired Wilcoxon p = 0.25. The
-#' Gaussian had been penalising the attenuating-rate form more heavily, because
-#' weighting every horizon by the same absolute error hurts the model whose
-#' flexibility lies in the deep tail.
+#' on leave-the-deepest-horizon-out prediction. Correcting the likelihood for
+#' BOTH models (the lognormal default) removed the difference. The shipped
+#' benchmark `inst/extdata/piml_depth_benchmark.rds` (element
+#' `extrapolation_monotone`: 935 WoSIS profiles whose training horizons
+#' decrease with depth, deepest horizon held out) gives MAE 1.760 g/kg for
+#' this model against 1.819 for [piml_profile_fit()], RMSE 14.741 against
+#' 14.740, the attenuating-rate form closer on 486 profiles against 449, and a
+#' paired Wilcoxon p = 0.248. The Gaussian had been penalising the
+#' attenuating-rate form more heavily, because weighting every horizon by the
+#' same absolute error hurts the model whose flexibility lies in the deep tail.
 #'
 #' Prefer this model because it can be defended, not because it predicts
-#' better. On the nine-horizon pedon shipped with the package it does fit
-#' markedly better (RMSE 0.44 against 2.52 g/kg), but one pedon is one pedon.
+#' better. On the simulated nine-horizon pedon of
+#' `edaphos_example_profiles(what = "pedon")` it does fit markedly better
+#' (RMSE 0.037 against 0.112 g/kg), but one simulated pedon is one pedon.
 #'
 #' @param depths Numeric vector of horizon mid-depths (cm).
 #' @param values Numeric vector of concentrations, same length, strictly

@@ -160,7 +160,7 @@ cat(paste0("  ", changed, collapse = "\n"), "\n")
 # description would be worse than an honest omission.
 # ---------------------------------------------------------------------------
 
-inv_hdr <- grep("^\\| File\\s+\\| Size\\s+\\|", readme)
+inv_hdr <- grep("^\\| File\\s+\\|\\s+Size\\s+\\|", readme)
 if (length(inv_hdr) == 1L) {
   i <- inv_hdr + 2L                       # skip the |:---| rule
   listed <- character(0)

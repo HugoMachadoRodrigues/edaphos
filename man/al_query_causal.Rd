@@ -33,16 +33,19 @@ unlabelled candidate pool to query.}
 columns.  Inferred from \code{dag} via \code{\link[=causal_adjustment_set]{causal_adjustment_set()}}
 when \code{NULL}.}
 
-\item{n_select}{Integer; how many candidates to return.  Default
-\code{5L}.}
+\item{n_select}{Integer; how many top candidates \code{print()} shows as
+the recommended next samples.  Default \code{5L}.  The returned frame
+always ranks the whole pool.}
 
-\item{strategy}{One of \code{"leverage"} (hat-matrix diagonal,
-closed-form, fast, deterministic) or \code{"bootstrap"} (re-bootstrap
-\code{Var(beta_hat)} once per candidate). \code{"bootstrap"} costs
-\verb{B * (|pool| + 1)} OLS fits and its ranking is a Monte-Carlo
-estimate: at \code{B = 100} on 80 sites the ordering of five candidates
-changes with \code{seed} (see the examples), so raise \code{B} until the
-ordering stabilises before reading anything into it.}
+\item{strategy}{One of \code{"leverage"} (closed-form Sherman-Morrison
+update of the OLS variance of the exposure coefficient; fast,
+deterministic) or \code{"bootstrap"} (re-bootstrap \code{Var(beta_hat)} once
+per candidate). The bootstrap adds each candidate with its outcome
+set to the current OLS prediction, because the true outcome of an
+unsampled site is unknown; any outcome values in \code{pool} are
+ignored. \code{"bootstrap"} costs \verb{B * (|pool| + 1)} OLS fits and its
+ranking is a Monte-Carlo estimate, so raise \code{B} until the ordering
+stabilises before reading anything into it.}
 
 \item{B}{Bootstrap replications when \code{strategy = "bootstrap"}.}
 
@@ -50,9 +53,11 @@ ordering stabilises before reading anything into it.}
 }
 \value{
 A data frame with one row per candidate, columns
-\code{pool_index}, \code{leverage}, \code{expected_var_reduction}, sorted by
-descending expected reduction.  The top-\code{n_select} rows are the
-recommended next samples.
+\code{pool_index}, \code{leverage} (hat value \eqn{h} of the candidate under
+the current design) and \code{expected_var_reduction} (the expected
+relative reduction of \code{Var(beta_hat)} for the exposure, in
+\verb{[0, 1)}), sorted by descending expected reduction.  The
+top-\code{n_select} rows are the recommended next samples.
 }
 \description{
 Closes the loop between Pillar 1 (causal identification via
@@ -94,16 +99,16 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
           pool_index  = q$pool_index[1],
           resolves_to = rownames(pool)[q$pool_index[1]]))
 
-  # Leverage is a property of the design matrix alone: blank out every
-  # outcome in the pool and the ranking does not move one place.
+  # The ranking is a property of the design matrix alone: blank out
+  # every outcome in the pool and it does not move one place.
   pool_na <- pool; pool_na$soc <- NA_real_
   print(identical(q$pool_index,
                   al_query_causal(dat, pool_na, dag, exposure = "map_mm",
                                   outcome = "soc")$pool_index))   # TRUE
 
-  # And it is JOINT, not marginal. Row 187 sits at the 40th percentile
-  # of the exposure yet ranks 4th, on the strength of being at the 6th
-  # percentile of elev and the maximum of ndvi.
+  # The criterion rewards exposure values the adjustment set does not
+  # already explain: four of the top five sit at the 94th-100th
+  # percentile of map_mm, and row 171 at its minimum.
   top <- utils::head(q$pool_index, 5)
   pct <- function(cc, i) round(100 * mean(pool[[cc]] <= pool[[cc]][i]))
   print(t(sapply(top, function(i)
@@ -118,15 +123,20 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
   print(length(intersect(top, al_query(m, pool, n = 5,
                                        strategy = "uncertainty"))))
 
-  # `expected_var_reduction` is h / (1 + h), a monotone relabelling of
-  # `leverage`: under strategy = "leverage" the two columns always
-  # rank identically, and neither is a variance in the units of beta.
+  # `leverage` is the hat value h, which counts information about EVERY
+  # coefficient (intercept and adjustment set included). It is not the
+  # ranking criterion: its rank correlation with the exposure-specific
+  # `expected_var_reduction` is 0.19 here, and the two top fives share
+  # a single site.
   print(stats::cor(rank(q$leverage), rank(q$expected_var_reduction)))
+  print(length(intersect(top, utils::head(q$pool_index[order(-q$leverage)], 5))))
 
   # strategy = "bootstrap" re-bootstraps Var(beta_hat) once per
-  # candidate. At B = 100 the answer is Monte-Carlo noise: three seeds
-  # give three orderings of the same five candidates, none of them the
-  # closed-form one. Raise B until the ordering stops moving.
+  # candidate, adding it at its predicted outcome (its true value is
+  # unknown before sampling). At B = 100 the answer is Monte-Carlo
+  # noise: three seeds give three orderings of the same five
+  # candidates, none of them the closed-form one. Raise B until the
+  # ordering stops moving.
   ord <- function(s) al_query_causal(dat, pool[1:5, ], dag,
                                      exposure = "map_mm",
                                      outcome  = "soc",

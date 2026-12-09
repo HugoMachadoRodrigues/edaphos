@@ -39,6 +39,13 @@
 #' returned DAG is guaranteed to be acyclic and usable for
 #' [causal_adjustment_set()].
 #'
+#' Bidirected edges (`<->`, latent confounding) of `base_dag` are kept,
+#' as are its latent, exposure and outcome declarations. KG node names
+#' are lower snake case (see [causal_kg_add_edge()]); a KG node that
+#' matches a base node after the same normalisation (e.g. `"clay"` and
+#' a base node `Clay`) is mapped onto the base spelling instead of
+#' becoming a second node.
+#'
 #' @param base_dag A `dagitty` DAG (e.g. [causal_cerrado_dag()]).
 #' @param kg An `edaphos_causal_kg` (from [causal_kg_new()] / LLM
 #'   ingestion).
@@ -104,6 +111,11 @@ causal_augment_dag <- function(base_dag, kg,
             min_confidence >= 0, min_confidence <= 1)
 
   base_edges <- .dagitty_edges(base_dag)
+  base_e_all <- dagitty::edges(base_dag)
+  bidirected <- if (nrow(base_e_all) == 0L) character(0) else {
+    bi <- base_e_all[base_e_all$e == "<->", , drop = FALSE]
+    sprintf("  %s <-> %s", as.character(bi$v), as.character(bi$w))
+  }
   base_nodes <- tryCatch(
     as.character(names(base_dag)),
     error = function(e) unique(c(base_edges$cause, base_edges$effect))
@@ -116,6 +128,18 @@ causal_augment_dag <- function(base_dag, kg,
   kg_edges <- kg_edges[!is.na(kg_edges$confidence) &
                         kg_edges$confidence >= min_confidence, ,
                        drop = FALSE]
+  # Map KG labels (always lower snake case) onto the base DAG's own
+  # spelling of the same node, so "clay" joins `Clay` instead of
+  # creating a parallel node.
+  if (length(base_nodes) > 0L && nrow(kg_edges) > 0L) {
+    base_key <- .normalise_node(base_nodes)
+    to_base  <- function(v) {
+      hit <- match(v, base_key)
+      ifelse(is.na(hit) | v %in% base_nodes, v, base_nodes[hit])
+    }
+    kg_edges$cause  <- to_base(kg_edges$cause)
+    kg_edges$effect <- to_base(kg_edges$effect)
+  }
 
   if (!allow_new_nodes && length(base_nodes) > 0L) {
     keep <- kg_edges$cause %in% base_nodes & kg_edges$effect %in% base_nodes
@@ -139,7 +163,8 @@ causal_augment_dag <- function(base_dag, kg,
     edge_line <- sprintf("  %s -> %s", all_edges$cause[i],
                           all_edges$effect[i])
     candidate_txt <- paste0("dag {\n",
-      paste(c(sprintf("  %s", acc_nodes), unlist(acc_edges), edge_line),
+      paste(c(sprintf("  %s", acc_nodes), bidirected, unlist(acc_edges),
+              edge_line),
             collapse = "\n"),
       "\n}")
     cand_dag <- try(dagitty::dagitty(candidate_txt), silent = TRUE)
@@ -161,11 +186,18 @@ causal_augment_dag <- function(base_dag, kg,
 
   final_txt <- paste0(
     "dag {\n",
-    paste(c(sprintf("  %s", acc_nodes), unlist(acc_edges)),
+    paste(c(sprintf("  %s", acc_nodes), bidirected, unlist(acc_edges)),
           collapse = "\n"),
     "\n}"
   )
   augmented <- dagitty::dagitty(final_txt)
+  # Carry over the base DAG's node roles, which the text rebuild drops.
+  if (length(dagitty::latents(base_dag)))
+    dagitty::latents(augmented) <- dagitty::latents(base_dag)
+  if (length(dagitty::exposures(base_dag)))
+    dagitty::exposures(augmented) <- dagitty::exposures(base_dag)
+  if (length(dagitty::outcomes(base_dag)))
+    dagitty::outcomes(augmented) <- dagitty::outcomes(base_dag)
   attr(augmented, "n_base_edges") <- nrow(base_edges)
   attr(augmented, "n_added_edges") <- length(acc_edges) - nrow(base_edges)
   attr(augmented, "n_rejected")   <- length(rejected)
@@ -174,10 +206,12 @@ causal_augment_dag <- function(base_dag, kg,
 
 #' Diff between a base DAG and an augmented DAG
 #'
-#' Convenience helper that shows which edges are inherited from the
-#' `base_dag`, which are new from the Knowledge Graph, and (if any)
-#' which were rejected as cycle-forming. Handy for vignettes and
-#' auditing.
+#' Convenience helper that shows which directed edges are inherited
+#' from the `base_dag` and which are new from the Knowledge Graph.
+#' Handy for vignettes and auditing. It compares the two DAGs only, so
+#' edges [causal_augment_dag()] rejected as cycle-forming do not appear
+#' (their count is the `n_rejected` attribute of the augmented DAG),
+#' and bidirected (`<->`) edges are not listed.
 #'
 #' @param base_dag,augmented_dag Two `dagitty` DAG objects — typically
 #'   the second is the return value of [causal_augment_dag()].

@@ -11,7 +11,9 @@ piml_prior_literature(
   y0_sd = 0.8,
   z_scale = 35,
   kappa_mean = 3,
-  sigma_scale = 2
+  sigma_sd = 2,
+  family = c("lognormal", "gaussian", "gamma"),
+  sigma_scale = NULL
 )
 }
 \arguments{
@@ -31,9 +33,27 @@ used to centre \code{mu}. The default, 35 cm, follows the Jackson et al.
 \item{kappa_mean}{Prior mean for the total relaxation \code{lambda0/mu}.
 \code{kappa = 3} means the profile closes 95\% of its gap.}
 
-\item{sigma_scale}{Scale of the half-t(3) prior on the observation noise,
-in the property's units. The default, 2 g/kg, reflects laboratory plus
-short-range spatial variability rather than the spread of this profile.}
+\item{sigma_sd}{Observation noise in the property's units that the
+prior on \code{sigma} is built from. The default, 2 g/kg, reflects
+laboratory plus short-range spatial variability rather than the
+spread of any one profile.}
+
+\item{family}{The observation family of the fit this prior is for, as
+in \code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}} (default \code{"lognormal"}, that
+function's default). It fixes the units of \code{sigma_scale}.}
+
+\item{sigma_scale}{Scale of the half-t(3) prior on the observation
+noise, in the units \code{family} gives \code{sigma}: an SD in the property's
+units for \code{"gaussian"}, a coefficient of variation for \code{"lognormal"}
+and \code{"gamma"}. By default it is derived from \code{sigma_sd}: used as is
+for \code{"gaussian"}, and for the other two families converted to the CV
+that \code{sigma_sd} represents at the geometric mean of the prior surface
+and deep concentrations, \code{sigma_sd / sqrt(y0_mean * y_asym_mean)}
+(2 / sqrt(25 * 3) = 0.231 with the defaults). The geometric mean is
+used because lognormal and gamma noise act on the log scale, where the
+profile's midpoint between 25 and 3 g/kg is their geometric mean.
+Earlier versions passed 2 through unchanged, which the default
+lognormal fit read as a CV of 200\%. Supply a value to override.}
 }
 \value{
 A list in the form \code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}} expects for its

@@ -181,6 +181,22 @@ voc_lines, "\n",
      drop = FALSE]
 }
 
+# TRUE when a raw model reply contains a JSON object with a `claims`
+# key, i.e. when an empty parse result is a genuine "no claims" answer
+# rather than a malformed reply.
+.causal_llm_reply_parses <- function(raw_text) {
+  if (is.null(raw_text) || length(raw_text) != 1L || is.na(raw_text))
+    return(FALSE)
+  s <- trimws(raw_text)
+  first <- regexpr("\\{", s)[[1L]]
+  last  <- max(gregexpr("\\}", s)[[1L]])
+  if (first < 1L || last < first) return(FALSE)
+  obj <- tryCatch(jsonlite::fromJSON(substr(s, first, last),
+                                     simplifyDataFrame = TRUE),
+                  error = function(e) NULL)
+  is.list(obj) && "claims" %in% names(obj)
+}
+
 .causal_llm_default_model <- function(backend) {
   switch(
     backend,
@@ -331,19 +347,11 @@ causal_llm_extract <- function(text,
 #'                                      source = "Silva et al. 2019",
 #'                                      min_confidence = 0)
 #'
-#' # Trap: a cause and effect that differ only in spacing or hyphens
-#' # ("soil organic carbon" vs "soil-organic-carbon") pass the JSON
-#' # parser, then collapse onto one node, and causal_kg_add_edge()
-#' # raises "Self-loops are not allowed". That error aborts the whole
-#' # call, so every other claim in the abstract is lost too. Wrap the
-#' # ingest whenever the passages are not hand-checked.
-#' kg <- tryCatch(
-#'   causal_llm_ingest_abstract(kg, abstract, source = "Silva 2019"),
-#'   error = function(e) {
-#'     message("skipped abstract: ", conditionMessage(e))
-#'     kg
-#'   }
-#' )
+#' # A cause and effect that differ only in spacing or hyphens
+#' # ("soil organic carbon" vs "soil-organic-carbon") would collapse onto
+#' # one node and form a self-loop. Such claims are dropped before
+#' # insertion (and are absent from the "claims" attribute), so the other
+#' # claims of the abstract are still added.
 #' @export
 causal_llm_ingest_abstract <- function(kg, abstract, source,
                                         min_confidence = 0.5, ...) {
@@ -352,7 +360,7 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
             is.character(source),   length(source)   == 1L)
   claims <- causal_llm_extract(abstract, ...)
   keep   <- !is.na(claims$confidence) & claims$confidence >= min_confidence
-  claims <- claims[keep, , drop = FALSE]
+  claims <- .llm_drop_normalised_self_loops(claims[keep, , drop = FALSE])
   for (i in seq_len(nrow(claims))) {
     kg <- causal_kg_add_edge(
       kg,
@@ -365,6 +373,15 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
   }
   attr(kg, "claims") <- claims
   kg
+}
+
+# Drop claims whose cause and effect become the same node once
+# `.normalise_node()` is applied: causal_kg_add_edge() refuses those as
+# self-loops, and that error would abort the whole ingest.
+.llm_drop_normalised_self_loops <- function(claims) {
+  if (is.null(claims) || nrow(claims) == 0L) return(claims)
+  loop <- .normalise_node(claims$cause) == .normalise_node(claims$effect)
+  claims[!loop %in% TRUE, , drop = FALSE]
 }
 
 .cache_fallback_key <- function(source, abstract) {
@@ -408,7 +425,8 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
 #' @param cache_dir Optional directory for per-row cached JSON
 #'   responses. Enables resumable runs.
 #' @param max_retries Integer — how many times to retry a failed LLM
-#'   call before giving up on that row.
+#'   call before giving up on that row, so a row costs at most
+#'   `max_retries + 1` calls.
 #' @param progress Optional `function(i, n, source)` callback. When
 #'   `NULL`, a `txtProgressBar` is shown.
 #' @param ... Forwarded to [causal_llm_extract()] (`backend`,
@@ -500,7 +518,10 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
         jsonlite::fromJSON(cache_file, simplifyDataFrame = TRUE),
         error = function(e) NULL
       )
-      if (is.null(claims) || nrow(claims) == 0L) claims <- NULL
+      # An empty claim set is cached as `[]`, which jsonlite reads back
+      # as an empty list rather than a data frame. Treat it, and any
+      # other non-tabular content, as a miss so the row is re-queried.
+      if (!is.data.frame(claims) || nrow(claims) == 0L) claims <- NULL
     }
     # Cache miss -- call LLM with retries -----------------------------
     if (is.null(claims)) {
@@ -515,7 +536,7 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
           }
         )
         if (!inherits(claims, "error") && nrow(claims) > 0L) break
-        if (attempts >= max_retries) {
+        if (attempts > max_retries) {
           failed <- c(failed, src)
           claims <- data.frame(
             cause = character(0), effect = character(0),
@@ -538,7 +559,7 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
     if (nrow(claims) > 0L) {
       keep <- !is.na(claims$confidence) &
               claims$confidence >= min_confidence
-      claims <- claims[keep, , drop = FALSE]
+      claims <- .llm_drop_normalised_self_loops(claims[keep, , drop = FALSE])
       for (j in seq_len(nrow(claims))) {
         kg <- suppressWarnings(causal_kg_add_edge(
           kg,

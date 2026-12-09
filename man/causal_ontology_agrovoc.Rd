@@ -13,8 +13,8 @@ causal_ontology_agrovoc(
 }
 \arguments{
 \item{query}{Character concept label to search for (e.g.
-\code{"soil organic carbon"}). A \code{rdfs:label} filter with English
-language tag is applied.}
+\code{"soil organic carbon"}). Matched case-insensitively as a substring
+of each concept's English \code{skos:prefLabel}.}
 
 \item{limit}{Integer, max number of matches returned.}
 
@@ -24,8 +24,9 @@ language tag is applied.}
 (mirror / proxy).}
 }
 \value{
-A data frame with columns \code{uri} (AGROVOC concept URI) and
-\code{term} (canonical lower-snake-case label).
+A data frame with columns \code{uri} (AGROVOC concept URI),
+\code{term} (canonical lower-snake-case label) and \code{label} (the English
+\code{skos:prefLabel} as AGROVOC spells it).
 }
 \description{
 Thin wrapper around the FAO AGROVOC SPARQL endpoint

@@ -7,15 +7,21 @@
 edaphos_r2(observed, predicted)
 }
 \arguments{
-\item{observed, predicted}{Numeric vectors.}
+\item{observed, predicted}{Numeric vectors of equal length.}
 }
 \value{
-Numeric scalar.
+Numeric scalar, or \code{NA} with fewer than two complete pairs or
+when \code{observed} is constant.
 }
 \description{
-\eqn{R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}}.
-Ranges from \eqn{-\infty} to 1; negative values mean the predictor
-is worse than the unconditional mean.
+\eqn{R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}},
+where \eqn{\bar y} is the mean of \code{observed} itself -- the values being
+scored. Ranges from \eqn{-\infty} to 1; negative values mean the
+predictor is worse than that constant. On a held-out set \eqn{\bar y} is
+the mean of the test values, which no deployed map knows in advance, so
+this is skill against an oracle constant; use \code{\link[=edaphos_nse]{edaphos_nse()}} with the
+training-fold mean to score against a null a map could actually use.
+Pairs where either value is missing or non-finite are dropped.
 }
 \examples{
 obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)

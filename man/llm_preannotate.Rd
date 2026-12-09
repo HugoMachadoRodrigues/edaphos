@@ -36,9 +36,13 @@ Ollama.}
 no default location.}
 
 \item{cache_dir}{Optional directory for per-record JSON caches.
-When set, re-running the function over the same corpus
-short-circuits to cached extractions, so interrupted jobs resume
-exactly where they left off.  Defaults to \code{NULL} (no cache).}
+When set, re-running the function over the same corpus with the
+same \code{backend} and \code{model} short-circuits to cached extractions, so
+interrupted jobs resume exactly where they left off.  The cache key
+is the backend, the model, the \code{abstract_id} and the first 200
+characters of the text.  An extraction that failed with an error
+is not cached, so it is retried on the next run.  Defaults to
+\code{NULL} (no cache).}
 
 \item{max_abstracts}{Optional integer cap on how many abstracts to
 process (useful for staged runs).}
@@ -52,8 +56,9 @@ Invisibly, the list of records written.
 }
 \description{
 Runs \code{\link[=causal_llm_extract]{causal_llm_extract()}} (real Ollama / OpenAI / Anthropic) or
-the deterministic \code{\link[=llm_benchmark_simulate]{llm_benchmark_simulate()}} fallback over every
-abstract in the corpus, and writes a \strong{draft JSONL} in the same
+a deterministic offline simulator (\code{backend = "simulator"}, described
+below; it is not \code{\link[=llm_benchmark_simulate]{llm_benchmark_simulate()}}) over every abstract in
+the corpus, and writes a \strong{draft JSONL} in the same
 schema as \code{cerrado_gold_standard_v1.jsonl} but with \code{claims}
 marked \code{status = "draft"} so the Shiny reviewer can distinguish
 machine-generated entries from human-added ones.
@@ -101,20 +106,20 @@ c(true = length(truth), drafted = length(edges(sim)),
 # never a gold standard you want to keep.
 
 # The simulator keys on `abstract_id` alone, so its draft is stable
-# across sessions -- but it does that with a bare set.seed(), which
-# silently resets the CALLER's stream.  Draw what you need before
-# the call, or re-seed after it.
+# across sessions.  It seeds its own draws and then restores the
+# caller's random-number stream, so a script's later draws do not
+# depend on whether it ran the simulator.
 set.seed(42); before <- runif(1)
 set.seed(42)
 invisible(llm_preannotate(corpus, backend = "simulator", verbose = FALSE,
                           output_path = tempfile(fileext = ".jsonl")))
-c(before = before, after = runif(1))
+c(before = before, after = runif(1))   # identical
 
-# `cache_dir` keys on abstract_id plus the FIRST 200 CHARACTERS of
-# the text, so fixing a typo past character 200 is a cache hit and
+# `cache_dir` keys on backend, model, abstract_id and the FIRST 200
+# CHARACTERS of the text, so fixing a typo past character 200 is a cache hit and
 # silently reuses the stale extraction.  Two texts, one cache entry;
 # edit the opening instead and a second entry appears.
-if (requireNamespace("digest", quietly = TRUE)) {
+{
   head200 <- paste(rep("Cerrado Oxisol rainfall carbon", 12), collapse = " ")
   cache <- file.path(tempdir(), "preann_cache")
   run1 <- function(txt) llm_preannotate(

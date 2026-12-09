@@ -2,6 +2,7 @@
 % Please edit documentation in R/pillar8_neural_operators.R
 \name{no_deeponet_fit}
 \alias{no_deeponet_fit}
+\alias{predict.edaphos_no_deeponet}
 \title{Fit a DeepONet for depth-profile operators}
 \usage{
 no_deeponet_fit(
@@ -17,6 +18,8 @@ no_deeponet_fit(
   backend = c("auto", "r", "torch"),
   device = c("cpu", "mps", "cuda")
 )
+
+\method{predict}{edaphos_no_deeponet}(object, newcovariates, newdepths = NULL, ...)
 }
 \arguments{
 \item{depths}{Numeric vector of depths (length \code{n_depths}).}
@@ -46,6 +49,18 @@ readout — it does learn, but is not the full DeepONet.}
 
 \item{device}{\code{"cpu"}, \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}
+
+\item{object}{An \code{edaphos_no_deeponet} fit, for \code{predict()}.}
+
+\item{newcovariates}{For \code{predict()}: an \verb{(n_new, p)} matrix of the same
+per-site covariates, in the same column order, as \code{covariates}.}
+
+\item{newdepths}{For \code{predict()}: optional depths to predict at; \code{NULL}
+(default) uses the training \code{depths}. Depths outside the training range
+hold the per-depth un-standardisation constants flat at the nearest
+training depth (see the example).}
+
+\item{...}{Unused.}
 }
 \value{
 An \code{edaphos_no_deeponet} fit: a list carrying \code{backend}, the
@@ -56,9 +71,19 @@ and the per-epoch loss \code{history}. The trained network is stored as
 weight matrices (\code{W_b1} ... \code{b_t2}, \code{bias}) for \code{backend = "r"}, or
 as \code{torch_module} plus \code{device} for \code{backend = "torch"}. Predict with
 \code{predict()}.
+
+\code{predict()}: an \verb{(n_new, length(newdepths))} matrix of predicted
+values, in the units of \code{targets}.
 }
 \description{
-Fit a DeepONet for depth-profile operators
+Learns the operator from a site's static covariates to its depth profile
+as a Deep Operator Network (Lu et al., 2021): a branch network encodes the
+covariate vector, a trunk network encodes the query depth, and the
+prediction is their inner product plus a bias. Because the trunk takes the
+depth as an input, \code{predict()} can return the profile at depths that were
+never in the training grid. Missing values in \code{targets} are treated as a
+mask -- a depth node that observation does not constrain -- so pedons
+measured on different horizons can share one rectangular matrix.
 }
 \examples{
 set.seed(11)
@@ -80,10 +105,13 @@ tr <- 1:30; te <- 31:50
 
 # The branch net takes a per-site covariate MATRIX -- not the depth
 # cube no_fno_fit() wants -- and the trunk net takes the depth.
+#
+# `backend = "r"` is pinned so the output matches the commentary on any
+# machine; "auto" would train the torch DeepONet where libtorch exists.
 don <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
                        branch_hidden = 16L, trunk_hidden = 16L,
                        output_dim = 8L, epochs = 300L, lr = 0.02,
-                       seed = 1L)
+                       seed = 1L, backend = "r")
 don
 
 # Targets are standardised per depth, so the mean-profile predictor
@@ -126,7 +154,7 @@ round(c(mean_pred_300  = mean(deep[, 2]),
 don1 <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
                         branch_hidden = 16L, trunk_hidden = 16L,
                         output_dim = 8L, epochs = 1L, lr = 0.02,
-                        seed = 1L)
+                        seed = 1L, backend = "r")
 c(branch_hidden_frozen = identical(don1$W_b1, don$W_b1),
   trunk_hidden_frozen  = identical(don1$W_t1, don$W_t1),
   second_layer_trained = !identical(don1$W_b2, don$W_b2))

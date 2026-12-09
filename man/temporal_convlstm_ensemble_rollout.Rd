@@ -10,15 +10,24 @@ temporal_convlstm_ensemble_rollout(object, past_sequence, future_drivers)
 \item{object}{An \code{edaphos_temporal_convlstm_ensemble}.}
 
 \item{past_sequence, future_drivers}{Passed through to
-\code{\link[=temporal_convlstm_rollout]{temporal_convlstm_rollout()}} for each member.}
+\code{\link[=temporal_convlstm_rollout]{temporal_convlstm_rollout()}} for each member. One scene at a
+time: \code{past_sequence} must have batch size 1.}
 }
 \value{
-A 4-D numeric array \verb{(K_ens, T_future, H, W)}.
+A 4-D numeric array \verb{(K_ens, T_future, H, W)} with an \code{axes}
+attribute naming those four axes.
 }
 \description{
-Produces the \verb{(K_ens, T_future, H, W)} array that
-\code{\link[=temporal_kalman_update]{temporal_kalman_update()}} and
-\code{\link[=as_edaphos_posterior]{as_edaphos_posterior()}} consume.
+Produces the \verb{(K_ens, T_future, H, W)} array of member forecasts.
+}
+\details{
+Note the axis order: \code{\link[=temporal_kalman_update]{temporal_kalman_update()}} documents its 4-D
+input as \verb{(N_ens, H, W, T)}, with time LAST. The array returned here
+carries \code{attr(, "axes") = c("member", "time", "row", "col")}, and
+\code{\link[=temporal_kalman_update]{temporal_kalman_update()}} permutes an array carrying that attribute
+itself; once the attribute is gone (any subsetting drops it), either
+pass one lead time, \code{rolls[, t, , ]}, which is the 3-D \verb{(N_ens, H, W)}
+form, or permute with \code{aperm(rolls, c(1, 3, 4, 2))}.
 }
 \examples{
 \donttest{

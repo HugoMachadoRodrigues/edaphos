@@ -4,8 +4,12 @@
 ## regression forest on the WoSIS Cerrado benchmark.
 ##
 ## PROTOCOL.  The outer loop is the same 5 spatially blocked folds the main
-## benchmark uses, and its test folds are never seen during tuning.  Inside
-## each outer training set an inner blocked split selects hyperparameters; the
+## benchmark uses, WITH the same 68 km buffer (training rows within 68 km of
+## any test row are dropped), read from the P4/P5/P7 bundle exactly as
+## benchmark_wosis_6pillar.R reads it, so this comparison and Table 14 score
+## the same split.  Its test folds are never seen during tuning.  Inside
+## each outer training set an inner blocked split, buffered the same way,
+## selects hyperparameters; the
 ## chosen configuration is then refitted on the full outer training set and
 ## scored once on the untouched outer test fold.  Both methods get a tuning
 ## budget, because giving one method a grid search and the other its defaults
@@ -34,7 +38,12 @@ set.seed(20260726L)
 # code, so a change to it never reuses an old score.
 CACHE_DIR <- file.path("data-raw", "build", "gat_tuning")
 dir.create(CACHE_DIR, recursive = TRUE, showWarnings = FALSE)
-CODE_KEY <- digest::digest(lapply(c(Sys.glob("R/pillar10*.R"), Sys.glob("data-raw/build/records/*6pillar.rds"),
+# The script itself is part of the key: a change of protocol must not reuse
+# scores computed under the old one.
+CODE_KEY <- digest::digest(lapply(c(Sys.glob("R/pillar10*.R"), Sys.glob("R/spatial_folds.R"),
+                                    "data-raw/pillar10_gat_tuning.R",
+                                    "data-raw/build/benchmark_wosis_p4_p5_p7.rds",
+                                    Sys.glob("data-raw/build/records/*6pillar.rds"),
                                     Sys.glob("data-raw/build/records/causal_cerrado_real.rds")),
                                   digest::digest, file = TRUE))
 
@@ -52,17 +61,23 @@ cov_cols <- bench$cov_cols
 prof <- prof[stats::complete.cases(prof[, cov_cols]), ]
 outer_folds <- bench$folds
 stopifnot(length(outer_folds) == nrow(prof))
+# The buffered split itself (training indices with the 68 km buffer removed).
+SF <- readRDS(file.path("data-raw", "build", "benchmark_wosis_p4_p5_p7.rds"))$spatial_folds
+stopifnot(!is.null(SF), SF$buffer_km == 68,
+          identical(as.integer(unname(outer_folds)), as.integer(SF$fold)))
+BUFFER_KM <- SF$buffer_km
 message(sprintf("n = %d, outer folds = %s", nrow(prof),
                 paste(table(outer_folds), collapse = "/")))
 
-# inner folds: k-means blocks inside each outer training set, so the inner
-# split is spatially blocked too and the tuning sees the same kind of shift
-# the outer evaluation will apply
+# inner folds: spatial blocks inside each outer training set, built by the
+# same helper and with the same buffer as the outer split, so the tuning sees
+# the same kind of shift the outer evaluation will apply. Indices returned
+# are rows of `prof`.
 inner_blocks <- function(idx, n_inner = 3L, seed = 1L) {
-  set.seed(seed)
-  km <- stats::kmeans(prof[idx, c("lon", "lat")], centers = n_inner,
-                       nstart = 5L)
-  km$cluster
+  isf <- spatial_block_folds(prof[idx, c("lon", "lat")], k = n_inner,
+                             buffer_km = BUFFER_KM, seed = seed)
+  list(train = lapply(isf$train, function(j) idx[j]),
+       test  = lapply(isf$test,  function(j) idx[j]))
 }
 
 nse <- function(truth, pred, null_pred)
@@ -126,8 +141,9 @@ rows <- list(); chosen <- list()
 pred_gat <- pred_qrf <- null_v <- rep(NA_real_, nrow(prof))
 
 for (of in sort(unique(outer_folds))) {
-  te_i <- which(outer_folds == of)
-  tr_i <- which(outer_folds != of)
+  te_i <- SF$test[[of]]
+  tr_i <- SF$train[[of]]   # buffered: rows within 68 km of the test fold dropped
+  stopifnot(setequal(te_i, which(outer_folds == of)))
   message(sprintf("\n=== outer fold %d  (train %d / test %d) ===",
                   of, length(tr_i), length(te_i)))
   inner <- inner_blocks(tr_i, seed = of)
@@ -143,8 +159,8 @@ for (of in sort(unique(outer_folds))) {
       cf <- file.path(CACHE_DIR, sprintf("%s_fold%d_%s.rds", label, of,
                                          digest::digest(list(cfg, N_ENSEMBLE, CODE_KEY))))
       if (file.exists(cf)) return(readRDS(cf))
-      v <- vapply(sort(unique(inner)), function(inf) {
-        i_te <- tr_i[inner == inf]; i_tr <- tr_i[inner != inf]
+      v <- vapply(seq_along(inner$test), function(inf) {
+        i_te <- inner$test[[inf]]; i_tr <- inner$train[[inf]]
         p <- tryCatch(fitter(prof[i_tr, ], prof[i_te, ], cfg, seed = of * 10L + inf),
                       error = function(e) rep(NA_real_, length(i_te)))
         nse(prof$soc[i_te], p, rep(mean(prof$soc[i_tr]), length(i_te)))
@@ -210,7 +226,9 @@ cat(sprintf("P(GAT beats QRF) = %.3f\n", mean(d_boot > 0, na.rm = TRUE)))
 
 saveRDS(list(
   provenance = edaphos_provenance(),
-  protocol = "nested CV: outer = 5 spatially blocked folds (never tuned on), inner = 3 k-means blocks within each outer training set",
+  protocol = "nested CV: outer = the 5 spatially blocked folds of Table 14 with their 68 km buffer (never tuned on); inner = 3 spatial blocks within each outer training set, built by spatial_block_folds() with the same 68 km buffer",
+  buffer_km = BUFFER_KM,
+  edges_dedup = "hybrid graphs keep one edge per (src, dst) pair (fixed December 2026)",
   response_scale = "log1p(g/kg)",
   n_profiles = nrow(prof), cov_cols = cov_cols,
   gat_grid = gat_grid, qrf_grid = qrf_grid, gat_n_ensemble = N_ENSEMBLE,
