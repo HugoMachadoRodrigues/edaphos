@@ -25,7 +25,9 @@
   error and with every flagged claim set aside.
 * The reviewed v2 extraction gold standard is archived on Zenodo under
   CC BY 4.0 (DOI 10.5281/zenodo.25017084), built by
-  `data-raw/llm_gold_v2_zenodo.R`.
+  `data-raw/llm_gold_v2_zenodo.R`. Version 2.1 is archived as a new
+  version of the same record (DOI 10.5281/zenodo.25018184), built by
+  `data-raw/llm_gold_v21_zenodo.R`.
 
 * `edaphos_map()` maps a fitted model over a `terra` raster of covariates,
   an `sf` set of points, or a data frame, and returns the prediction with

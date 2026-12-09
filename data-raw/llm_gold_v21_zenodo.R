@@ -2,14 +2,14 @@
 # ---------------------------------------------------------------------------
 # data-raw/llm_gold_v21_zenodo.R
 #
-# Builds the Zenodo deposit of the Cerrado gold standard v2.1, a new version
-# of record 10.5281/zenodo.25017084. The labels are those of v2; v2.1 adds
+# Builds the Zenodo deposit of the Cerrado gold standard v2.1, published on
+# 2026-12-09 as 10.5281/zenodo.25018184, a new version of
+# 10.5281/zenodo.25017084. The labels are those of v2; v2.1 adds
 # evidence spans, the frozen train/test split, per-claim flags, the
 # annotation rules, the deterministic checks and the sensitivity analysis.
 #
-# DOI: Zenodo reserves a new DOI for the new version. Set it with
-#   EDAPHOS_V21_DOI=10.5281/zenodo.NNNNNNNN Rscript data-raw/llm_gold_v21_zenodo.R
-# Without it the README names the v2 concept record only.
+# DOI: reserved for this version, 10.5281/zenodo.25018184 (override with
+#   EDAPHOS_V21_DOI).
 #
 # Output: tools/zenodo/cerrado-gold-v2.1/ and tools/zenodo/cerrado-gold-v2.1.zip
 #         (not tracked by git)
@@ -18,7 +18,7 @@
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 GOLD <- "inst/extdata/cerrado_gold_standard_v2.1.jsonl"
 OUT  <- "tools/zenodo/cerrado-gold-v2.1"
-DOI  <- Sys.getenv("EDAPHOS_V21_DOI", "")
+DOI  <- Sys.getenv("EDAPHOS_V21_DOI", "10.5281/zenodo.25018184")
 
 lic <- vapply(.jsonl_read(GOLD), function(r) r$license %||% NA_character_, "")
 stopifnot(all(lic %in% c("cc-by", "public-domain")))
@@ -50,6 +50,21 @@ llm_annotation_to_zenodo(
   license       = "CC-BY-4.0",
   version       = "2.1",
   zip           = FALSE)
+
+# The helper re-serialises the records and drops empty fields; write them
+# back with explicit nulls so every claim carries the same fields.
+gj <- file.path(OUT, "gold_standard.jsonl")
+fields <- c("evidence_start", "evidence_end")
+recs <- lapply(readLines(gj), jsonlite::fromJSON)
+src <- .jsonl_read(GOLD)
+for (i in seq_along(recs)) if (NROW(recs[[i]]$claims)) {
+  stopifnot(identical(recs[[i]]$claims$cause, src[[i]]$claims$cause))
+  recs[[i]]$claims$evidence_start <- as.integer(src[[i]]$claims$evidence_start %||% NA)
+  recs[[i]]$claims$evidence_end   <- as.integer(src[[i]]$claims$evidence_end %||% NA)
+}
+writeLines(vapply(recs, function(r) as.character(jsonlite::toJSON(
+  r, dataframe = "rows", auto_unbox = TRUE, null = "null", na = "null")), ""),
+  gj, useBytes = TRUE)
 
 # extra files of v2.1
 file.copy("inst/extdata/cerrado_gold_v2_split.csv", file.path(OUT, "split.csv"))
