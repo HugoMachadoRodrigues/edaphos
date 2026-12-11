@@ -52,7 +52,7 @@ The default parameters \\(\varepsilon\_\mathrm{Fe},
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 om <- quantum_hamiltonian_organo_mineral()
 om                                  # 4 qubits, 8 Pauli terms
 
@@ -94,5 +94,5 @@ round(range(gaps) / (lv[2] - lv[1]), 2)
 # iterations: reps = 3 with max_iter = 2000 (about 6 s a run)
 # brought five restarts down to a 0.0000-0.0450 Ha spread.
 round(quantum_vqe_fit(om, ansatz_reps = 3L, max_iter = 2000L)$gap, 4)
-} # }
+}
 ```

@@ -106,7 +106,8 @@ al_loop(
 ## Value
 
 A `edaphos_al_model` whose `$history` contains one entry per iteration
-(iter 0 is the initial fit).
+(iter 0 is the initial fit). Each entry's `queried` holds the row
+indices, in the original `candidates`, labelled at that iteration.
 
 ## Details
 

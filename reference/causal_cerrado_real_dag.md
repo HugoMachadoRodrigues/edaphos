@@ -5,7 +5,7 @@ appear in the v1.3.1 case-study bundle (WoSIS 0-10 cm topsoil SOC +
 SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 [`causal_cerrado_dag()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_cerrado_dag.md),
 which uses short schematic labels (`elev`, `slope`, `twi`, `map_mm`,
-`ndvi`, `soc`), this DAG is wired against `bio1`, `bio12`,
+`ndvi`, `soc`), this DAG is wired against `wc_bio_01`, `wc_bio_12`,
 `soilgrids_clay`, `wc_landcover_trees` etc. so that
 [`causal_estimate_effect()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_estimate_effect.md)
 can consume the real profiles data frame without renaming.
@@ -30,13 +30,14 @@ The edges encode six classes of Cerrado pedogenetic relations:
 - Relief -\> climate:
 
   Elevation modulates temperature (adiabatic lapse) and precipitation
-  (orographic forcing) via `elev -> bio1`, `elev -> bio12`,
-  `elev -> slope`.
+  (orographic forcing) via `elev -> wc_bio_01`, `elev -> wc_bio_12`; it
+  also sets the slope (`elev -> slope`).
 
 - Climate -\> vegetation / land cover:
 
-  Bio1 (mean annual temperature) and bio12 (mean annual precipitation)
-  drive the fraction of land covered by trees, grassland and cropland.
+  `wc_bio_01` (mean annual temperature) and `wc_bio_12` (mean annual
+  precipitation) drive the fraction of land covered by trees, grassland
+  and cropland.
 
 - Relief -\> texture:
 

@@ -348,6 +348,14 @@ when the priority is information-theoretically optimal deduplication
 across a clustered pool. Both share the `physics_gate` interface, so any
 Pillar 2 PIML rejection rule plugs into both without change.
 
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`al_query_neural_operator()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_neural_operator.md),
+[`al_query_diffusion()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_diffusion.md)
+and
+[`al_query_bhs()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_bhs.md),
+which rank sites with Pillars 8, 9 and 7.
+
 ## References
 
 Brus, D. J. 2019. “Sampling for Digital Soil Mapping: A Tutorial

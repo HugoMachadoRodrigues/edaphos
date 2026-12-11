@@ -11,6 +11,7 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/RELEASE.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/SECURITY.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/STATUS.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/articles/bridges.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/articles/capstone-cerrado-campaign.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/articles/case-cerrado-end-to-end.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/articles/causal-discovery-trio.html</loc></url>
@@ -98,6 +99,7 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_ingest_abstract_voted.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_ingest_corpus.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_vote.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_vote_weights.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_ontology_agrovoc.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_ontology_agrovoc_align.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/causal_ontology_agrovoc_align_batch.html</loc></url>
@@ -118,6 +120,7 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_interval_score.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_mae.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_map.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_metrics_summary.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_nse.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_picp.html</loc></url>
@@ -147,12 +150,14 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_download.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_list.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_load.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_norm_stats.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/gnn_build_graph.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/gnn_causal_discovery.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/gnn_embed.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/gnn_fit.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/gnn_fit_ensemble.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/index.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_agreement.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_export.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_launch.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_to_zenodo.html</loc></url>
@@ -163,6 +168,7 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_benchmark_match.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_benchmark_metrics.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_benchmark_simulate.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_evidence_span.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_kg_ollama_check.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_kg_pipeline_run.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/llm_preannotate.html</loc></url>

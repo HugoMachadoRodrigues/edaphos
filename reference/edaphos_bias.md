@@ -1,7 +1,11 @@
 # Mean bias (observed minus predicted)
 
-Positive = prediction under-estimates the target; negative = over-
-estimate.
+\\\frac{1}{n} \sum_i (y_i - \hat y_i)\\, in the units of the response.
+Positive = prediction under-estimates the target; negative =
+over-estimate. Errors of opposite sign cancel, so read it next to
+[`edaphos_rmse()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_rmse.md).
+Pairs where either value is missing or non-finite are dropped; the two
+vectors must have the same length.
 
 ## Usage
 
@@ -13,11 +17,11 @@ edaphos_bias(observed, predicted)
 
 - observed, predicted:
 
-  Numeric vectors.
+  Numeric vectors of equal length.
 
 ## Value
 
-Numeric scalar.
+Numeric scalar, or `NA` when no complete pair remains.
 
 ## Examples
 

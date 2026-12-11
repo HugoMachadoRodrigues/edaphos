@@ -45,7 +45,9 @@ causal_iv_from_embeddings(
 - n_pcs:
 
   Integer; number of top principal components to keep as instruments.
-  Default `5L`.
+  Default `5L`. Must not exceed the number of non-constant embedding
+  columns (constant ones are dropped before the PCA) nor
+  `nrow(embeddings) - 1`.
 
 ## Value
 

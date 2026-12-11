@@ -74,9 +74,14 @@ temporal_convlstm_fit(
 
 - physics_k_in, physics_k_out:
 
-  Numeric rate coefficients of the mass-balance prior in the
-  *normalised* units the model sees at training time. Setting both to
-  zero collapses the physics loss to a pure temporal smoothness penalty.
+  Numeric rate coefficients of the mass-balance prior in the property's
+  RAW units (for
+  [`temporal_synth_soc_cube()`](https://hugomachadorodrigues.github.io/edaphos/reference/temporal_synth_soc_cube.md),
+  g/kg of SOC per mm of precipitation), not in the standardised units
+  the model sees: the residual is formed in raw units through
+  `physics_scaling` and mapped back. The defaults are the generator's
+  own `k_in` and `k_out`. Setting both to zero collapses the physics
+  loss to a pure temporal smoothness penalty.
 
 - physics_driver_channel:
 
@@ -203,22 +208,5 @@ if (requireNamespace("torch", quietly = TRUE) &&
   # so training optimised the guard rather than the soil. That is why
   # the scaling constants are now required rather than optional.
 }
-#> <edaphos_temporal_convlstm>
-#>   input_dim = 2   hidden = [4]   kernel = 3
-#>   return_sequence = FALSE   epochs = 150   final loss = 0.00911
-#>    final baseline    ratio 
-#>   0.0091   0.5382   0.0169 
-#> [1] 7
-#> [1] 885
-#>    lambda phys_loss 
-#>        10         0 
-#> [1] -7.465918e-17
-#> [1] "try-error"
-#>   fit  phys ratio 
-#> 1.070 0.307 0.287 
-#> phys_first  phys_last 
-#>     0.3070     0.0151 
-#>   no_physics with_physics 
-#>      0.06453      0.06992 
 # }
 ```

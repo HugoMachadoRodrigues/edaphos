@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -98,18 +99,18 @@
 
 <div id="edaphos--development-status" class="section level1">
 
-<p><strong>Commit</strong> <code>3f3181a</code> (<code>Hugo/cran-comments-resubmission</code>) — <strong>DESCRIPTION version</strong> <code>2.0.0</code> — <strong>measured</strong> 2026-11-09T03:51:27Z</p>
+<p><strong>Commit</strong> <code>dc84b66</code> (<code>Hugo/cran-resubmit-3</code>) — <strong>DESCRIPTION version</strong> <code>2.0.0</code> — <strong>measured</strong> 2026-12-08T20:36:28Z</p>
 <p>Every quantity in this document is measured at render time by <a href="tools/status/facts.R"><code>tools/status/facts.R</code></a> and rendered by <a href="tools/status/render.R"><code>tools/status/render.R</code></a>. Nothing is typed by hand. A quantity that could not be measured prints <code>_not measured_</code> rather than a plausible-looking value. The findings register comes from <a href="tools/status/findings.json"><code>tools/status/findings.json</code></a>, the frozen output of an adversarial audit of commit <code>272b378</code>.</p>
 <div class="section level2">
 <h2 id="id_1-headline">1. Headline<a class="anchor" aria-label="anchor" href="#id_1-headline"></a></h2>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Measure</th>
 <th>Value</th>
 </tr></thead><tbody><tr><td>Commits</td>
-<td>260</td>
+<td>265</td>
 </tr><tr><td>First → last commit</td>
-<td>2026-04-20 → 2026-11-08 (202.0 calendar days, 31 with commits)</td>
+<td>2026-04-20 → 2026-12-01 (224.6 calendar days, 32 with commits)</td>
 </tr><tr><td>Days since last commit</td>
-<td>0</td>
+<td>7</td>
 </tr><tr><td>NEWS release sections</td>
 <td>1</td>
 </tr><tr><td>Git tags</td>
@@ -117,13 +118,13 @@
 </tr><tr><td>NEWS versions with no tag</td>
 <td>0</td>
 </tr><tr><td>R/ source lines</td>
-<td>31 635</td>
+<td>31 608</td>
 </tr><tr><td>Exported functions</td>
 <td>177</td>
 </tr><tr><td>Test blocks</td>
 <td>750</td>
 </tr><tr><td>Tests passing</td>
-<td>2 679</td>
+<td>2 683</td>
 </tr><tr><td>Tests skipped</td>
 <td>19</td>
 </tr><tr><td>Test failures + errors</td>
@@ -138,7 +139,7 @@
 <td>122</td>
 </tr></tbody></table><div class="section level3">
 <h3 id="stage-assessment">Stage assessment<a class="anchor" aria-label="anchor" href="#stage-assessment"></a></h3>
-<p>From the audit’s completeness critic (editorial, not measured). It describes the tree at <code>272b378</code>, not at <code>3f3181a</code>: several of the specifics it cites have since been closed — see “Closed since the audit” in section 11 for which ones, and on what measurement. The verdict is quoted unedited because a stage assessment that gets revised alongside the work it judges is worth nothing.</p>
+<p>From the audit’s completeness critic (editorial, not measured). It describes the tree at <code>272b378</code>, not at <code>dc84b66</code>: several of the specifics it cites have since been closed — see “Closed since the audit” in section 11 for which ones, and on what measurement. The verdict is quoted unedited because a stage assessment that gets revised alongside the work it judges is worth nothing.</p>
 <blockquote>
 <p>Late-stage prototype dressed as a release candidate — call it prototype-to-alpha, not beta and nowhere near release-candidate. The eight audits read the artefact as a mature project that had drifted; the git clock says the opposite: this is a single 8-day build (2026-04-20 → 2026-04-27, 82 commits) that emitted 43 NEWS “releases”, 19,700 lines of R, 10 “research pillars”, 185 man pages, 14 vignettes, a Dockerfile, a Zenodo dossier and an rOpenSci submission draft, and has had no commit in the 90 days since. That single fact explains nearly every finding the other auditors reported as independent drift: metadata “9 minor versions stale”, 32 untagged releases, four contradictory citation versions, four contradictory test counts, a README frozen at v2.8.0 and a homepage that still says six pillars — none of these are decay, they are the natural state of version labels that were minted faster than any of them could be verified, because no version was ever cut, installed or consumed by a third party. The structural tell is that the project’s own roadmap agrees with me: README’s terminal milestone is still <code>| v3.0.0 | CRAN + rOpenSci submission | 📝 |</code> — unstarted — while DESCRIPTION reads 3.10.0, so the package shipped ten minor versions past its own submission gate without submitting. The code itself is genuinely substantial and much of it works (the pkgdown site does build and deploy at HEAD, 184 reference pages, 1022 passing expectations), which is why this is alpha rather than a sketch; but the outer shell is systematically unverified. Documentation artefacts fail the cheapest possible check — cheatsheets/pilar4.md’s entire “Core API” block calls four functions that exist nowhere in R/; the README’s vignette table advertises four vignettes that are not in the tarball or on the site while omitting <code>getting-started</code>, whose name appears nowhere in the 84 KB README; pillars 8-10 cite their source papers only in <code>#</code> comments and have no bibliography entries at all; and the two deep-learning pillars render as empty stubs on the live public site. A beta means the outside of the box has been checked once against the inside; here it demonstrably never has.</p>
 </blockquote>
@@ -162,13 +163,13 @@
 <td>no</td>
 </tr><tr><td>Local vs origin/main</td>
 <td>
-<code>0 / 48</code> (ahead / behind)</td>
+<code>0 / 59</code> (ahead / behind)</td>
 </tr><tr><td>Optional deps missing</td>
 <td>0</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="id_3-the-git-clock">3. The git clock<a class="anchor" aria-label="anchor" href="#id_3-the-git-clock"></a></h2>
-<p><code>3f3181a</code> — 260 commits across 31 active days.</p>
+<p><code>dc84b66</code> — 265 commits across 32 active days.</p>
 <table class="table"><thead><tr><th>Date</th>
 <th align="right">Commits</th>
 </tr></thead><tbody><tr><td>2026-04-20</td>
@@ -232,8 +233,10 @@
 </tr><tr><td>2026-11-07</td>
 <td align="right">4</td>
 </tr><tr><td>2026-11-08</td>
-<td align="right">8</td>
-</tr></tbody></table><p>Releases declared in <code>NEWS.md</code>: <strong>1</strong>. Git tags: <strong>18</strong>. Tags present: <code>v0.1.0</code>, <code>v0.2.0</code>, <code>v0.3.0</code>, <code>v0.4.0</code>, <code>v0.5.0</code>, <code>v0.6.0</code>, <code>v0.7.0</code>, <code>v0.8.0</code>, <code>v0.9.0</code>, <code>v1.0.0</code>, <code>v1.1.0</code>, <code>v1.2.0</code>, <code>v1.3.0</code>, <code>v1.3.1</code>, <code>v1.4.0</code>, <code>v1.5.0</code>, <code>v1.6.0</code>, <code>v2.0.0</code>. Commits since the newest tag (<code>v2.0.0</code>): <strong>15</strong>.</p>
+<td align="right">10</td>
+</tr><tr><td>2026-12-01</td>
+<td align="right">3</td>
+</tr></tbody></table><p>Releases declared in <code>NEWS.md</code>: <strong>1</strong>. Git tags: <strong>18</strong>. Tags present: <code>v0.1.0</code>, <code>v0.2.0</code>, <code>v0.3.0</code>, <code>v0.4.0</code>, <code>v0.5.0</code>, <code>v0.6.0</code>, <code>v0.7.0</code>, <code>v0.8.0</code>, <code>v0.9.0</code>, <code>v1.0.0</code>, <code>v1.1.0</code>, <code>v1.2.0</code>, <code>v1.3.0</code>, <code>v1.3.1</code>, <code>v1.4.0</code>, <code>v1.5.0</code>, <code>v1.6.0</code>, <code>v2.0.0</code>. Commits since the newest tag (<code>v2.0.0</code>): <strong>20</strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="id_4-version-coherence">4. Version coherence<a class="anchor" aria-label="anchor" href="#id_4-version-coherence"></a></h2>
@@ -244,9 +247,9 @@
 </tr><tr><td>DESCRIPTION version has a git tag</td>
 <td>✅ (<code>v2.0.0</code>)</td>
 </tr><tr><td>HEAD is the tagged release commit</td>
-<td>❌ (15 commits past <code>v2.0.0</code>)</td>
+<td>❌ (20 commits past <code>v2.0.0</code>)</td>
 </tr><tr><td>Every NEWS release is tagged</td>
-<td>✅ (0 of 1 untagged)</td>
+<td>❌ (0 of 1 untagged; 1 tagged at a commit that predates the entry: <code>2.0.0</code>)</td>
 </tr></tbody></table><p>Version strings each artefact claims for the package:</p>
 <table class="table"><thead><tr><th>Artefact</th>
 <th>Claims</th>
@@ -306,19 +309,19 @@
 </tr><tr><td>URLs flagged as invalid</td>
 <td>0</td>
 </tr></tbody></table><p>Installed size, verbatim from the log:</p>
-<pre><code>  installed size is  7.0Mb
+<pre><code>  installed size is  6.9Mb
   sub-directories of 1Mb or more:
     doc       2.9Mb
     extdata   1.0Mb
-    help      1.6Mb</code></pre>
-<p>Log: <code>tools/status/check.log</code> (104 lines, sha256 <code>5881cee4a6057c4c</code>). Verbatim tail:</p>
+    help      1.5Mb</code></pre>
+<p>Log: <code>tools/status/check.log</code> (104 lines, sha256 <code>2c73fc3e00768d33</code>). Verbatim tail:</p>
 <pre><code>* checking tests ...
-  Running testthat.R [60s/54s]
- [60s/54s] OK
+  Running testthat.R [79s/168s]
+ [80s/168s] OK
 * checking for unstated dependencies in vignettes ... OK
 * checking package vignettes ... OK
-* checking re-building of vignette outputs ... [35s/35s] OK
-* checking PDF version of manual ... OK
+* checking re-building of vignette outputs ... [44s/86s] OK
+* checking PDF version of manual ... [12s/27s] OK
 * checking HTML version of manual ... NOTE
 Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.
 Please obtain a recent version of HTML Tidy by downloading a binary
@@ -328,7 +331,7 @@ release or compiling the source code from &lt;https://www.html-tidy.org/&gt;.
 * DONE
 Status: 2 NOTEs
 See
-  /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-edaphos--claude-worktrees-practical-pike-b07d22/7a3065cd-02f9-4662-acb5-6be8a621d770/scratchpad/resub6/edaphos.Rcheck/00check.log
+  /private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log
 for details.</code></pre>
 </div>
 <div class="section level4">
@@ -344,6 +347,11 @@ for details.</code></pre>
 <td>environment</td>
 <td>no</td>
 <td>README.md (<a href="https://hugomachadorodrigues.github.io/edaphos" class="uri">https://hugomachadorodrigues.github.io/edaphos</a> needs a trailing slash) and inst/doc/case-cerrado-end-to-end.html (<a href="https://github.com/ipeaGIT/geobr" class="external-link uri">https://github.com/ipeaGIT/geobr</a> moved to <a href="https://github.com/ipea/geobr" class="external-link uri">https://github.com/ipea/geobr</a>); both fixed. Tarball was 15734027 bytes at the baseline commit and is 6740328 bytes now.</td>
+</tr><tr><td><code>checking examples</code></td>
+<td>NOTE</td>
+<td>environment</td>
+<td>no</td>
+<td>measuring machine: other long computations were running (load average about 500, swap nearly full) and the examples took 73 s of CPU over 521 s of wall clock. One example, al_query_neural_operator, also exceeded 5 s of CPU (8.0 s).</td>
 </tr><tr><td><code>checking tests</code></td>
 <td>ERROR</td>
 <td><strong>defect</strong></td>
@@ -404,10 +412,12 @@ for details.</code></pre>
 <td>environment</td>
 <td>no</td>
 <td>measuring machine; see the Test environments section</td>
-</tr></tbody></table><p>Of 13 reported items, <strong>8 are package defects</strong> and 3 are artefacts of this measuring environment. 3 block CRAN acceptance.</p>
+</tr></tbody></table><p>Of 14 reported items, <strong>8 are package defects</strong> and 4 are artefacts of this measuring environment. 3 block CRAN acceptance.</p>
 <p>Fixes, per item:</p>
 <ul><li>
 <code>checking CRAN incoming feasibility</code> — Nothing to fix: ‘New submission’ is accurate. edaphos has GitHub and Zenodo releases (2.0.0 is DOI 10.5281/zenodo.24017391) but has never been on CRAN.</li>
+<li>
+<code>checking examples</code> — None needed in the package. al_query_neural_operator was timed again, alone, against the same installed build on the same loaded machine: 4.5, 3.3 and 2.8 s of CPU in three runs. Neither that example nor no_deeponet_fit changed in this resubmission.</li>
 <li>
 <code>checking tests</code> — See findings FC68E1D (move .moco_require_torch below the argument validation in R/foundation_weights.R) and FAEC54C (validate num.trees in R/active_fit.R, seed the test).</li>
 <li>
@@ -448,7 +458,7 @@ for details.</code></pre>
 <th align="center">Breaks LaTeX</th>
 </tr></thead><tbody><tr><td>&lt;U+2014&gt;</td>
 <td><code>U+2014</code></td>
-<td align="right">198</td>
+<td align="right">197</td>
 <td align="center">❌</td>
 </tr><tr><td>&lt;U+2013&gt;</td>
 <td><code>U+2013</code></td>
@@ -488,7 +498,7 @@ for details.</code></pre>
 <td>750</td>
 </tr><tr><td>
 <code>expect_*</code> calls</td>
-<td>2 140</td>
+<td>2 143</td>
 </tr><tr><td>
 <code>skip_if_not_installed</code> gates</td>
 <td>103</td>
@@ -502,7 +512,7 @@ for details.</code></pre>
 <table class="table"><thead><tr><th>Outcome</th>
 <th>Count</th>
 </tr></thead><tbody><tr><td>Passed</td>
-<td>2 679</td>
+<td>2 683</td>
 </tr><tr><td>Skipped</td>
 <td>19</td>
 </tr><tr><td>Failed</td>
@@ -512,7 +522,7 @@ for details.</code></pre>
 </tr><tr><td>Warnings</td>
 <td>4</td>
 </tr><tr><td>Wall clock (s)</td>
-<td>493.8</td>
+<td>1 315.3</td>
 </tr></tbody></table><p>Conditional skipping by dependency (static gate count):</p>
 <table class="table"><thead><tr><th>Dependency</th>
 <th align="right">Gate sites</th>
@@ -558,12 +568,14 @@ for details.</code></pre>
 <td>179</td>
 </tr><tr><td>— wrapping <code>\dontrun</code>
 </td>
-<td>41</td>
+<td>0</td>
 </tr><tr><td>— wrapping <code>\donttest</code>
 </td>
-<td>45</td>
+<td>53</td>
+</tr><tr><td>— with a part run only under a condition (<code>@examplesIf</code>)</td>
+<td>32</td>
 </tr><tr><td>— with an example <code>R CMD check</code> runs</td>
-<td>95</td>
+<td>96</td>
 </tr><tr><td>Exports with no example anywhere</td>
 <td>0</td>
 </tr><tr><td>Exports with no <code>.Rd</code>
@@ -630,13 +642,13 @@ for details.</code></pre>
 <td align="right">1.37 MB</td>
 <td align="center">✅</td>
 </tr><tr><td><code>R</code></td>
-<td align="right">1.35 MB</td>
+<td align="right">1.36 MB</td>
 <td align="center">✅</td>
 </tr><tr><td><code>inst</code></td>
 <td align="right">1011 KB</td>
 <td align="center">✅</td>
 </tr><tr><td><code>tools</code></td>
-<td align="right">895 KB</td>
+<td align="right">898 KB</td>
 <td align="center">❌</td>
 </tr><tr><td><code>tests</code></td>
 <td align="right">644 KB</td>
@@ -648,7 +660,7 @@ for details.</code></pre>
 <td align="right">441 KB</td>
 <td align="center">✅</td>
 </tr><tr><td><code>&lt;root&gt;</code></td>
-<td align="right">382 KB</td>
+<td align="right">386 KB</td>
 <td align="center">✅</td>
 </tr><tr><td><code>data</code></td>
 <td align="right">64 KB</td>
@@ -662,7 +674,7 @@ for details.</code></pre>
 </tr><tr><td><code>cheatsheets</code></td>
 <td align="right">16 KB</td>
 <td align="center">❌</td>
-</tr></tbody></table><p>Git-tracked bytes that ship: <strong>5.00 MB</strong>. That is not the figure CRAN applies its 5 MB guidance to — the built tarball is, and it is larger, because <code>R CMD build</code> renders the vignettes into <code>inst/doc</code>, which does not exist in the repository.</p>
+</tr></tbody></table><p>Git-tracked bytes that ship: <strong>5.01 MB</strong>. That is not the figure CRAN applies its 5 MB guidance to — the built tarball is, and it is larger, because <code>R CMD build</code> renders the vignettes into <code>inst/doc</code>, which does not exist in the repository.</p>
 <p>Largest tracked files that ship:</p>
 <table class="table"><thead><tr><th>File</th>
 <th align="right">Size</th>
@@ -687,7 +699,7 @@ for details.</code></pre>
 </tr><tr><td><code>man/figures/pillar3-4d.png</code></td>
 <td align="right">55 KB</td>
 </tr><tr><td><code>R/piml_bayesian.R</code></td>
-<td align="right">53 KB</td>
+<td align="right">54 KB</td>
 </tr><tr><td><code>man/figures/pillar5-al-learning.png</code></td>
 <td align="right">51 KB</td>
 </tr></tbody></table></div>
@@ -895,7 +907,7 @@ for details.</code></pre>
 </ul></div>
 <div class="section level3">
 <h3 id="closed-since-the-audit-measured-not-asserted">Closed since the audit (measured, not asserted)<a class="anchor" aria-label="anchor" href="#closed-since-the-audit-measured-not-asserted"></a></h3>
-<p>122 findings were true at <code>272b378</code> and cannot be reproduced at <code>3f3181a</code>. Each line states the measurement that closed it, not a claim that it was addressed.</p>
+<p>122 findings were true at <code>272b378</code> and cannot be reproduced at <code>dc84b66</code>. Each line states the measurement that closed it, not a claim that it was addressed.</p>
 <table style="width:100%;" class="table"><colgroup><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%"></colgroup><thead><tr><th>ID</th>
 <th>Sev</th>
 <th>Area</th>

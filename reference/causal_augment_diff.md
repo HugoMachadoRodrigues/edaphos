@@ -1,8 +1,12 @@
 # Diff between a base DAG and an augmented DAG
 
-Convenience helper that shows which edges are inherited from the
-`base_dag`, which are new from the Knowledge Graph, and (if any) which
-were rejected as cycle-forming. Handy for vignettes and auditing.
+Convenience helper that shows which directed edges are inherited from
+the `base_dag` and which are new from the Knowledge Graph. Handy for
+vignettes and auditing. It compares the two DAGs only, so edges
+[`causal_augment_dag()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_augment_dag.md)
+rejected as cycle-forming do not appear (their count is the `n_rejected`
+attribute of the augmented DAG), and bidirected (`<->`) edges are not
+listed.
 
 ## Usage
 

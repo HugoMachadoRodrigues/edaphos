@@ -42,7 +42,7 @@ operator predicts the depth profile at new sites without re-fitting."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ operator predicts the depth profile at new sites without re-fitting."><meta prop
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -121,7 +122,10 @@ operator predicts the depth profile at new sites without re-fitting.</p>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"r"</span>, <span class="st">"torch"</span><span class="op">)</span>,</span>
 <span>  device <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cpu"</span>, <span class="st">"mps"</span>, <span class="st">"cuda"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'edaphos_no_fno'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newcovariates</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -149,7 +153,10 @@ and treated as <code>n_channels = 1</code>.</p></dd>
 
 <dt id="arg-n-modes">n_modes<a class="anchor" aria-label="anchor" href="#arg-n-modes"></a></dt>
 <dd><p>Integer; number of Fourier modes retained in each
-spectral convolution.  Default <code>4L</code>.</p></dd>
+spectral convolution (capped at <code>n_depths %/% 2</code>). Modes above it are
+zeroed in the spectral path, which is the truncation of Li et al.
+(2021); the pointwise linear path of each block still carries the full
+signal. Default <code>4L</code>.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -179,17 +186,37 @@ otherwise falls back to the pure-R path. The pure-R path is a
 <strong>frozen-spectral random-feature reference</strong> that does not learn the
 operator (near-zero skill); it exists for illustration and torch-less
 checks, and emits a one-time note when used. Use <code>"torch"</code> for the trained
-Fourier Neural Operator (full autograd via <code><a href="https://torch.mlverse.org/docs/reference/optim_adam.html" class="external-link">torch::optim_adam</a></code>).</p></dd>
+Fourier Neural Operator (full autograd via <code><a href="https://torch.mlverse.org/docs/reference/optim_adam.html" class="external-link">torch::optim_adam</a></code>).
+With <code>options(edaphos.torch = FALSE)</code>, <code>"auto"</code> always resolves to
+<code>"r"</code>.</p></dd>
 
 
 <dt id="arg-device">device<a class="anchor" aria-label="anchor" href="#arg-device"></a></dt>
 <dd><p><code>"cpu"</code> (default), <code>"mps"</code> (Apple Silicon) or
 <code>"cuda"</code> when <code>backend = "torch"</code>.</p></dd>
 
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>An <code>edaphos_no_fno</code> fit, for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>.</p></dd>
+
+
+<dt id="arg-newcovariates">newcovariates<a class="anchor" aria-label="anchor" href="#arg-newcovariates"></a></dt>
+<dd><p>For <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>: covariate trajectories at the sites
+to predict, an <code>(n_new, n_depths, n_channels)</code> array on the training
+depth grid and with the training channel count (a matrix is read as one
+channel). Anything else is an error: an FNO fit is tied to its training
+grid.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Unused.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>edaphos_no_fno</code> fit.</p>
+<p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>: an <code>(n_new, n_depths)</code> matrix of predicted profiles
+on the training depth grid, in the units of <code>targets</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -229,14 +256,20 @@ Machine Learning Research</em> <strong>24</strong>, 1-97.</p>
 <span class="r-in"><span>  <span class="va">a</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">30</span>; <span class="va">te</span> <span class="op">&lt;-</span> <span class="fl">31</span><span class="op">:</span><span class="fl">50</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `backend = "r"` is pinned: everything this example says is about the</span></span></span>
+<span class="r-in"><span><span class="co"># pure-R reference. Left at "auto", the trained torch operator runs</span></span></span>
+<span class="r-in"><span><span class="co"># wherever libtorch is installed and the output below no longer matches</span></span></span>
+<span class="r-in"><span><span class="co"># the commentary.</span></span></span>
 <span class="r-in"><span><span class="va">fno</span> <span class="op">&lt;-</span> <span class="fu">no_fno_fit</span><span class="op">(</span><span class="va">depths</span>, <span class="va">soc</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span>, <span class="fu">cube</span><span class="op">(</span><span class="va">site</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  n_modes <span class="op">=</span> <span class="fl">4L</span>, width <span class="op">=</span> <span class="fl">8L</span>, n_blocks <span class="op">=</span> <span class="fl">1L</span>,</span></span>
-<span class="r-in"><span>                  epochs <span class="op">=</span> <span class="fl">20L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                  epochs <span class="op">=</span> <span class="fl">20L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span>, backend <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [no_fno_fit] backend = 'r' is a frozen-spectral random-feature reference and does NOT learn the operator; use backend = 'torch' (the default when libtorch is present) for the trained Fourier Neural Operator.</span>
 <span class="r-in"><span><span class="va">fno</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_no_fno&gt;  (Pillar 8 -- Fourier Neural Operator)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_depths = 8   n_modes = 4   width = 8   blocks = 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_train  = 30   C_in = 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   initial MSE = 1.338  final MSE = 0.1523</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   initial MSE = 0.9664  final MSE = 0.9598</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Read that MSE against the only baseline that matters.  Targets are</span></span></span>
 <span class="r-in"><span><span class="co"># standardised PER DEPTH, so predicting the mean profile scores</span></span></span>
@@ -245,7 +278,7 @@ Machine Learning Research</em> <strong>24</strong>, 1-97.</p>
 <span class="r-in"><span>        final   <span class="op">=</span> <span class="va">fno</span><span class="op">$</span><span class="va">history</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">fno</span><span class="op">$</span><span class="va">history</span><span class="op">)</span><span class="op">]</span>,</span></span>
 <span class="r-in"><span>        mean_profile <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      initial        final mean_profile </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1.3378       0.1523       1.0000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       0.9664       0.9598       1.0000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Same story on held-out sites, and it vanishes if you score against</span></span></span>
 <span class="r-in"><span><span class="co"># the GRAND mean: that null does not know the shape of an average</span></span></span>
@@ -260,7 +293,7 @@ Machine Learning Research</em> <strong>24</strong>, 1-97.</p>
 <span class="r-in"><span>        nse_vs_grand_mean   <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">pred</span> <span class="op">-</span> <span class="va">soc</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span></span></span>
 <span class="r-in"><span>                                  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            rmse_fno           rmse_null nse_vs_mean_profile   nse_vs_grand_mean </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              0.8720              1.6746              0.7288              0.9595 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              1.6693              1.6746              0.0063              0.8517 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Why so weak: with backend = "r" the lift and the spectral</span></span></span>
 <span class="r-in"><span><span class="co"># multipliers stay at their random initialisation, and of the</span></span></span>
@@ -268,25 +301,24 @@ Machine Learning Research</em> <strong>24</strong>, 1-97.</p>
 <span class="r-in"><span><span class="co"># ELM regime, and a one-epoch fit proves it.</span></span></span>
 <span class="r-in"><span><span class="va">fno1</span> <span class="op">&lt;-</span> <span class="fu">no_fno_fit</span><span class="op">(</span><span class="va">depths</span>, <span class="va">soc</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span>, <span class="fu">cube</span><span class="op">(</span><span class="va">site</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   n_modes <span class="op">=</span> <span class="fl">4L</span>, width <span class="op">=</span> <span class="fl">8L</span>, n_blocks <span class="op">=</span> <span class="fl">1L</span>,</span></span>
-<span class="r-in"><span>                   epochs <span class="op">=</span> <span class="fl">1L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                   epochs <span class="op">=</span> <span class="fl">1L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span>, backend <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lift_frozen     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fno1</span><span class="op">$</span><span class="va">W_in</span>, <span class="va">fno</span><span class="op">$</span><span class="va">W_in</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  spectral_frozen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fno1</span><span class="op">$</span><span class="va">R_list</span>, <span class="va">fno</span><span class="op">$</span><span class="va">R_list</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  bias_frozen     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fno1</span><span class="op">$</span><span class="va">b_out</span>, <span class="va">fno</span><span class="op">$</span><span class="va">b_out</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  decoder_trained <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fno1</span><span class="op">$</span><span class="va">W_out</span>, <span class="va">fno</span><span class="op">$</span><span class="va">W_out</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     lift_frozen spectral_frozen     bias_frozen decoder_trained </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            TRUE            TRUE            TRUE           FALSE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            TRUE            TRUE            TRUE            TRUE </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>trained_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">fno</span><span class="op">$</span><span class="va">W_out</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> trained_weights </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               8 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># predict() takes no `newdepths`: an FNO fit is tied to its training</span></span></span>
-<span class="r-in"><span><span class="co"># grid.  A cube with a different depth extent is silently RECYCLED</span></span></span>
-<span class="r-in"><span><span class="co"># into that grid (with a warning) rather than rejected, so check the</span></span></span>
-<span class="r-in"><span><span class="co"># shape of what you pass -- the result looks perfectly normal.</span></span></span>
+<span class="r-in"><span><span class="co"># grid, and a cube with a different depth extent is rejected.</span></span></span>
 <span class="r-in"><span><span class="va">short</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">te</span><span class="op">)</span>, <span class="fl">6L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span> <span class="va">short</span><span class="op">[</span>, , <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">site</span><span class="op">[</span><span class="va">te</span>, <span class="va">j</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fno</span>, <span class="va">short</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 20  8</span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fno</span>, <span class="va">short</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : [.no_fno_newcovariates] `newcovariates` must be an (n_new, 8, 3) array -- the training depth grid and channel count -- got 20 x 6 x 3.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Hint: An FNO fit is tied to its training depth grid.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

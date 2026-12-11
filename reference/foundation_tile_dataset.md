@@ -55,7 +55,8 @@ foundation_tile_dataset(
 ## Value
 
 A list of class `edaphos_tile_dataset` with slots `stack`, `patch_size`,
-`n_patches`, `n_channels`, `means`, `sds`, `valid_cells`; and a
+`n_patches`, `n_channels`, `means`, `sds`, `patch_cells` (the raster
+cell indices of the `n_patches` sampled patch centres); and a
 `sample(batch_size)` function that returns a `(batch_size, C, H, W)` R
 array.
 

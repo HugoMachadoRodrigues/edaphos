@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -132,14 +133,15 @@ Rodrigues</h4>
 <div class="section level2">
 <h2 id="why-scale-the-gold-standard">Why scale the gold standard<a class="anchor" aria-label="anchor" href="#why-scale-the-gold-standard"></a>
 </h2>
-<p>The extraction benchmark (<code>vignette("llm-kg-benchmark")</code>)
-runs on 30 synthetic abstracts × 72 claims – enough to validate the
-infrastructure, not enough for a paper. With 300 claims annotated on
+<p>The first extraction benchmark (the web-only <a href="https://hugomachadorodrigues.github.io/edaphos/articles/llm-kg-benchmark.html">LLM-KG
+benchmark article</a>, not a package vignette) runs on 30 synthetic
+abstracts × 72 claims – enough to validate the infrastructure, not
+enough for a paper. With a few hundred claims annotated on
 <strong>real</strong> abstracts from OpenAlex / SciELO:</p>
 <ul>
-<li>The 95% Wilson confidence interval on F1 narrows from
-<code>[0.69, 0.88]</code> to <code>[0.75, 0.84]</code> – narrow enough
-to declare differences between backends.</li>
+<li>The confidence interval on F1 narrows roughly as one over the square
+root of the number of claims – narrow enough to declare differences
+between backends.</li>
 <li>With subgroups by topic (management, climate, texture, …) each cell
 holds at least 30 claims, the statistical minimum for subgroup
 analysis.</li>
@@ -147,9 +149,16 @@ analysis.</li>
 pedological jargon (Latin names of grass species, WRB acronyms,
 etc.).</li>
 </ul>
-<p>Annotating 300 claims from scratch would take a pedologist about two
-days. This tool cuts that to about three hours through pre-annotation
-plus review.</p>
+<p>Pre-annotation plus review is meant to make that a matter of hours
+rather than days.</p>
+<p><strong>Status: done once.</strong> This workflow produced the
+shipped <code>inst/extdata/cerrado_gold_standard_v2.jsonl</code>: 350
+claims over 169 of the 260 open-licence abstracts in
+<code>cerrado_gold_v2_corpus.jsonl</code> (the other 91 carry none),
+with every accept, edit, reject and add decision in
+<code>cerrado_gold_v2_review_audit.csv</code>. The benchmark on it is
+<code>data-raw/llm_benchmark_v2_run.R</code>, whose results ship as
+<code>llm_benchmark_v2.rds</code>.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -211,7 +220,7 @@ pedogenesis from OpenAlex:</p>
 <span><span class="co"># Write JSONL</span></span>
 <span><span class="va">con</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">file</a></span><span class="op">(</span><span class="st">"cerrado_corpus_openalex_2026.jsonl"</span>, <span class="st">"w"</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="va">corpus_records</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span></span>
-<span>  <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">toJSON</a></span><span class="op">(</span><span class="va">r</span>, auto_unbox <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="va">con</span><span class="op">)</span></span>
+<span>  <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">toJSON</a></span><span class="op">(</span><span class="va">r</span>, auto_unbox <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="va">con</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">close</a></span><span class="op">(</span><span class="va">con</span><span class="op">)</span></span></code></pre></div>
 <p>Option B (demo): use the 30 synthetic abstracts already shipped:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -350,14 +359,15 @@ did not touch them – we exclude them conservatively).</li>
 <div class="section level2">
 <h2 id="step-4-re-run-the-benchmark">Step 4 – Re-run the benchmark<a class="anchor" aria-label="anchor" href="#step-4-re-run-the-benchmark"></a>
 </h2>
-<p>With the expanded gold standard, point the benchmark runner at the
-new file:</p>
+<p>With the expanded gold standard, run the benchmark that reads it.
+<code>data-raw/llm_benchmark_run.R</code> still scores the 30-abstract
+synthetic seed; <code>data-raw/llm_benchmark_v2_run.R</code> scores
+local models against <code>cerrado_gold_standard_v2.jsonl</code> and
+writes <code>inst/extdata/llm_benchmark_v2.rds</code>:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Edit data-raw/llm_benchmark_run.R line 22:</span></span>
-<span><span class="co"># gold_path &lt;- "inst/extdata/cerrado_gold_standard_v2_final.jsonl"</span></span>
-<span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/llm_benchmark_run.R"</span><span class="op">)</span></span></code></pre></div>
-<p>The P/R/F1/κ figures are then publication-grade.</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/llm_benchmark_v2_run.R"</span><span class="op">)</span></span></code></pre></div>
+<p>To benchmark your own gold standard, change the corpus and gold paths
+at the top of that script.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -443,7 +453,7 @@ Zenodo-ready directory:</p>
 <span>  authors       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    family_name <span class="op">=</span> <span class="st">"Rodrigues"</span>, given_name <span class="op">=</span> <span class="st">"Hugo"</span>,</span>
 <span>    orcid       <span class="op">=</span> <span class="st">"0000-0002-8070-8126"</span>,</span>
-<span>    affiliation <span class="op">=</span> <span class="st">"Your institution"</span></span>
+<span>    affiliation <span class="op">=</span> <span class="st">"University of Florida"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  keywords      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cerrado"</span>, <span class="st">"pedometrics"</span>, <span class="st">"soil organic carbon"</span>,</span>
 <span>                     <span class="st">"knowledge graph"</span>, <span class="st">"causal inference"</span><span class="op">)</span>,</span>
@@ -488,20 +498,206 @@ DOI in your paper’s <code>CITATION.cff</code>.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+<h2 id="voting-across-models">Voting across models<a class="anchor" aria-label="anchor" href="#voting-across-models"></a>
 </h2>
-<p>These are open items, named rather than numbered.</p>
+<p><code><a href="../reference/causal_llm_ingest_abstract_voted.html">causal_llm_ingest_abstract_voted()</a></code> runs several backends
+on the same abstract and keeps the claims their votes support. Its
+default rule weights each backend by its model’s precision against this
+gold standard (<code><a href="../reference/causal_llm_vote_weights.html">causal_llm_vote_weights()</a></code>), and keeps a
+claim when the weighted confidence reaches half the summed weights. The
+choice was scored before it was made the default
+(<code>data-raw/llm_vote_benchmark.R</code>, with the weights
+cross-fitted over five folds of abstracts):</p>
+<table class="table">
+<colgroup>
+<col width="28%">
+<col width="10%">
+<col width="7%">
+<col width="15%">
+<col width="10%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">rule</th>
+<th align="right">n_pred</th>
+<th align="right">n_tp</th>
+<th align="right">precision</th>
+<th align="right">recall</th>
+<th align="right">f1</th>
+<th align="right">f1_lo</th>
+<th align="right">f1_hi</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">best_single</td>
+<td align="right">643</td>
+<td align="right">187</td>
+<td align="right">0.291</td>
+<td align="right">0.534</td>
+<td align="right">0.377</td>
+<td align="right">0.327</td>
+<td align="right">0.426</td>
+</tr>
+<tr class="even">
+<td align="left">union</td>
+<td align="right">2039</td>
+<td align="right">193</td>
+<td align="right">0.095</td>
+<td align="right">0.551</td>
+<td align="right">0.162</td>
+<td align="right">0.140</td>
+<td align="right">0.184</td>
+</tr>
+<tr class="odd">
+<td align="left">majority</td>
+<td align="right">168</td>
+<td align="right">45</td>
+<td align="right">0.268</td>
+<td align="right">0.129</td>
+<td align="right">0.174</td>
+<td align="right">0.118</td>
+<td align="right">0.232</td>
+</tr>
+<tr class="even">
+<td align="left">intersection</td>
+<td align="right">13</td>
+<td align="right">4</td>
+<td align="right">0.308</td>
+<td align="right">0.011</td>
+<td align="right">0.022</td>
+<td align="right">0.000</td>
+<td align="right">0.050</td>
+</tr>
+<tr class="odd">
+<td align="left">weighted_uniform</td>
+<td align="right">154</td>
+<td align="right">44</td>
+<td align="right">0.286</td>
+<td align="right">0.126</td>
+<td align="right">0.175</td>
+<td align="right">0.116</td>
+<td align="right">0.235</td>
+</tr>
+<tr class="even">
+<td align="left">weighted_precision</td>
+<td align="right">467</td>
+<td align="right">161</td>
+<td align="right">0.345</td>
+<td align="right">0.460</td>
+<td align="right">0.394</td>
+<td align="right">0.340</td>
+<td align="right">0.448</td>
+</tr>
+</tbody>
+</table>
+<p>A majority of two out of three keeps few claims, because the least
+precise model seldom agrees with the others, so recall collapses. The
+weighted vote keeps most of what the best model finds and drops some of
+its false claims; its F1 is level with that model alone and well above
+the majority. Models outside the benchmark have no calibrated weight:
+for them the function says so and votes by majority, unless you pass
+<code>weights</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="how-far-the-gold-standard-can-be-trusted">How far the gold standard can be trusted<a class="anchor" aria-label="anchor" href="#how-far-the-gold-standard-can-be-trusted"></a>
+</h2>
+<p>The gold standard has one annotator, who reviewed a model’s drafts
+rather than reading unaided, so its error rate cannot be measured: that
+would take a second, independent reader. Version 2.1
+(<code>inst/extdata/cerrado_gold_standard_v2.1.jsonl</code>, built by
+<code>data-raw/llm_gold_v21_build.R</code>) keeps every label of version
+2 and asks a different question, by fixed rules and without any model
+deciding a label: how wrong would the labels have to be to change what
+the benchmark concludes?</p>
 <ul>
 <li>
-<strong>Full production run</strong>: fetcher → Gemma 4 → human
-annotation → Zenodo deposit with a real DOI. About three hours of a
-pedologist’s time plus about 40 minutes of machine time.</li>
+<strong>Checks</strong>
+(<code>data-raw/llm_gold_v2_checks.R</code>): vocabulary, self-loops,
+duplicates, contradictory polarities, reversed pairs, the audit against
+the gold file, and whether each evidence is a verbatim passage of its
+abstract. Only the last fails, for 52 claims the author edited or added
+with paraphrased evidence.</li>
 <li>
-<strong>Weighted voting by default</strong>: make weighted voting
-(Gemma + Claude) the default of
-<code><a href="../reference/causal_llm_ingest_abstract_voted.html">causal_llm_ingest_abstract_voted()</a></code>, calibrated by the
-backend-vs-gold κ derived from the benchmark.</li>
+<strong>Evidence spans</strong> (<code><a href="../reference/llm_evidence_span.html">llm_evidence_span()</a></code>):
+each claim records where its evidence sits in the abstract. Verbatim
+evidence is located directly; paraphrased evidence takes the abstract
+sentence that shares at least half its words, or stays without a
+span.</li>
+<li>
+<strong>Flags</strong>, never used to change a claim: paraphrased
+evidence, increase-words against a negative polarity (or the reverse),
+and low confidence.</li>
+<li>
+<strong>A frozen test split</strong>
+(<code>cerrado_gold_v2_split.csv</code>): 72 abstracts, stratified by
+vocabulary term, on which nothing is tuned.</li>
+<li>
+<strong>Sensitivity</strong>
+(<code>data-raw/llm_gold_v21_sensitivity.R</code>, pre-declared):</li>
 </ul>
+<table class="table">
+<colgroup>
+<col width="9%">
+<col width="19%">
+<col width="9%">
+<col width="13%">
+<col width="26%">
+<col width="22%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">error rate</th>
+<th align="right">claims changed each way</th>
+<th align="right">replicates</th>
+<th align="right">P(ranking holds)</th>
+<th align="right">P(weighted vote beats majority)</th>
+<th align="right">median F1 gain of the vote</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.05</td>
+<td align="right">18</td>
+<td align="right">1000</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0.215</td>
+</tr>
+<tr class="even">
+<td align="right">0.10</td>
+<td align="right">35</td>
+<td align="right">1000</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0.208</td>
+</tr>
+<tr class="odd">
+<td align="right">0.20</td>
+<td align="right">70</td>
+<td align="right">1000</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0.195</td>
+</tr>
+</tbody>
+</table>
+<p>Deleting a share of the gold claims at random and adding as many of
+the drafts the author rejected simulates annotator error in both
+directions. At every rate tested, up to one claim in five, the ranking
+of the three models and the advantage of the weighted vote held in every
+replicate; so did they with every flagged claim set aside. The
+conclusions do not rest on the gold being exact.</p>
+</div>
+<div class="section level2">
+<h2 id="archived-gold-standard">Archived gold standard<a class="anchor" aria-label="anchor" href="#archived-gold-standard"></a>
+</h2>
+<p>The reviewed v2 gold standard is archived on Zenodo under CC BY 4.0:
+the 260 abstracts, the 350 claims, the claims as an RDF Turtle graph,
+and DataCite metadata, built by
+<code>data-raw/llm_gold_v2_zenodo.R</code> (DOI <a href="https://doi.org/10.5281/zenodo.25017084" class="external-link">10.5281/zenodo.25017084</a>).
+Version 2.1, with the same labels plus evidence spans, the split, the
+flags, the annotation rules and the sensitivity analysis, is built by
+<code>data-raw/llm_gold_v21_zenodo.R</code> (DOI <a href="https://doi.org/10.5281/zenodo.25018184" class="external-link">10.5281/zenodo.25018184</a>).</p>
 <hr>
 </div>
 <div class="section level2">

@@ -44,7 +44,7 @@ per sample."><meta property="og:image" content="https://hugomachadorodrigues.git
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ per sample."><meta property="og:image" content="https://hugomachadorodrigues.git
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -142,13 +143,16 @@ unconditionally.</p></dd>
 
 
 <dt id="arg-candidate-cells">candidate_cells<a class="anchor" aria-label="anchor" href="#arg-candidate-cells"></a></dt>
-<dd><p>Optional integer matrix with columns <code>row</code>,
-<code>col</code> restricting the candidate pool to accessible sites.
+<dd><p>Optional data frame or integer matrix with
+columns <code>row</code>, <code>col</code> restricting the candidate pool to accessible
+sites.
 Defaults to the full H x W grid.</p></dd>
 
 
 <dt id="arg-n-select">n_select<a class="anchor" aria-label="anchor" href="#arg-n-select"></a></dt>
-<dd><p>Integer; how many cells to return.</p></dd>
+<dd><p>Integer; how many top cells the print method shows.
+It is stored as an attribute and does not subset: every candidate
+cell is returned, ranked.</p></dd>
 
 
 <dt id="arg-combine">combine<a class="anchor" aria-label="anchor" href="#arg-combine"></a></dt>

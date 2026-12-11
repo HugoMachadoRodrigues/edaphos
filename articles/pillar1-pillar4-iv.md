@@ -439,7 +439,7 @@ post <- causal_iv_posterior(
                    "trees","cropland","grass","clay"),
   B = 500, cluster = "kmeans_cluster", seed = 1
 )
-uncertainty_calibrate(post, truth = ...)   # same API as all pillars
+uncertainty_calibrate(post, truth = ...)   # same API as the other pillars with an adapter
 autoplot(post)
 ```
 
@@ -524,19 +524,16 @@ effect**.
 ### Sensitivity table by estimator
 
 This table is read from `causal_sensitivity_cerrado.rds`, produced by
-`data-raw/causal_sensitivity_run.R`. **It belongs to an earlier analysis
-on 1,095 profiles**, with an engineered-proxy IV alongside the real
-encoder, and not to the 3,020-profile benchmark above; its estimates
-differ accordingly.
+`data-raw/causal_sensitivity_run.R`. **It is a separate analysis on
+1,095 profiles**, whose IV rows use the v1 encoder over the real
+SoilGrids/WorldClim/SRTM stack (`causal_iv_cerrado_real.rds`), not the
+3,020-profile benchmark above; its estimates differ accordingly.
 
 ``` r
 
 S <- readRDS(system.file("extdata", "causal_sensitivity_cerrado.rds",
                          package = "edaphos"))
 sens <- S$sensitivity_table
-# The bundle labels two estimators with internal version tags that were
-# never releases; they are dropped for display.
-sens$estimator <- sub(" \\(v[0-9.]+\\)$", "", sens$estimator)
 knitr::kable(
   data.frame(exposure  = sens$exposure,
              estimator = sens$estimator,
@@ -546,45 +543,51 @@ knitr::kable(
   caption = "Robustness values by exposure and estimator (1,095-profile analysis).")
 ```
 
-| exposure       | estimator    |  effect | RV    | RV_alpha |
-|:---------------|:-------------|--------:|:------|:---------|
-| MAP (mm/a)     | Naive OLS    | 0.00720 | 9.2%  | 3.7%     |
-| MAP (mm/a)     | Backdoor OLS | 0.00769 | 8.3%  | 2.6%     |
-| MAP (mm/a)     | Proxy IV     | 0.00809 | 8.6%  | 3.0%     |
-| MAP (mm/a)     | Real MoCo IV | 0.01690 | 3.9%  | 0.0%     |
-| Tree cover (%) | Naive OLS    | 0.89800 | 1.5%  | 0.0%     |
-| Tree cover (%) | Backdoor OLS | 6.54000 | 6.3%  | 0.5%     |
-| Tree cover (%) | Proxy IV     | 5.08000 | 4.9%  | 0.0%     |
-| Tree cover (%) | Real MoCo IV | 4.98000 | 0.9%  | 0.0%     |
-| Clay (%)       | Naive OLS    | 0.52600 | 24.4% | 19.8%    |
-| Clay (%)       | Backdoor OLS | 0.19200 | 5.0%  | 0.0%     |
-| Clay (%)       | Proxy IV     | 0.24900 | 6.0%  | 0.2%     |
-| Clay (%)       | Real MoCo IV | 0.85800 | 3.9%  | 0.0%     |
+| exposure              | estimator       |   effect | RV    | RV_alpha |
+|:----------------------|:----------------|---------:|:------|:---------|
+| MAP (mm/a)            | Naive OLS       |  0.00720 | 9.2%  | 3.7%     |
+| MAP (mm/a)            | Backdoor OLS    |  0.00769 | 8.3%  | 2.6%     |
+| MAP (mm/a)            | Real MoCo v1 IV |  0.00803 | 7.7%  | 2.0%     |
+| Tree cover (fraction) | Naive OLS       |  0.89800 | 1.5%  | 0.0%     |
+| Tree cover (fraction) | Backdoor OLS    |  6.54000 | 6.3%  | 0.5%     |
+| Tree cover (fraction) | Real MoCo v1 IV | 73.40000 | 14.5% | 9.2%     |
+| Clay (%)              | Naive OLS       |  0.52600 | 24.4% | 19.8%    |
+| Clay (%)              | Backdoor OLS    |  0.19200 | 5.0%  | 0.0%     |
+| Clay (%)              | Real MoCo v1 IV | -0.15300 | 1.0%  | 0.0%     |
 
 Robustness values by exposure and estimator (1,095-profile analysis).
 {.table}
 
+``` r
+
+IVR <- readRDS(system.file("extdata", "causal_iv_cerrado_real.rds",
+                           package = "edaphos"))$benchmark_table
+IVR <- IVR[IVR$estimator == "2SLS (real MoCo v1)", ]
+rv  <- function(e, est) 100 * sens$rv[sens$exposure == e & sens$estimator == est]
+ivf <- function(e, col) IVR[[col]][IVR$exposure == e]
+pc  <- function(x) sprintf("%.0f%%", x)
+# the reading below names tree cover as the exposure Sargan does not reject
+stopifnot(identical(IVR$exposure[IVR$sargan_p > 0.05], "Tree cover (fraction)"))
+```
+
 ### Scientific reading
 
-1.  **Clay → SOC under naive OLS is the only robust effect here** (RV ≈
-    24%) – a latent confounder would have to explain a quarter of the
-    residual variance of both clay and SOC to cancel it. That is
-    consistent with the literature: clay is the most direct predictor of
-    SOC and little confounded.
-2.  **MAP → SOC has RV ≈ 8-9% under OLS, backdoor and proxy IV** –
-    robust to moderate confounding, vulnerable to any latent variable
-    explaining more than about 9% of the residual variance at both ends.
-3.  **The real-encoder IV estimates have small RVs (0.9-3.9%)** because
-    their SE is several times the backdoor’s. A run on real covariates
-    might raise the first-stage F and lower the SE. Note that
-    `EDAPHOS_IV_REAL_STACK` is read nowhere in the package – this text
-    once announced it as a switch, and it is not. The real-stack path is
-    not implemented yet.
+1.  **Clay → SOC has the largest RV under naive OLS** (24%), but it
+    falls to 5% once the backdoor set is adjusted for: most of the naive
+    association is confounding.
+2.  **MAP → SOC is the most stable across estimators**: RV 9% naive, 8%
+    under backdoor OLS.
+3.  **None of the IV rows is an effect.** Every first stage is strong (F
+    from 14.5 to 815), but the Sargan test rejects the instruments for
+    MAP and Clay (p = 5.8e-08 and 8.8e-08). Where it does not reject,
+    the estimate is 11 times the backdoor one; a test that does not
+    reject is not evidence of validity. Tree cover is a fraction from 0
+    to 1.
 
-On the 3,077-profile analysis in `causal_cerrado_real_v2.rds`, the
-effects that are both robust and significant are MAP → SOC (RV ≈ 16%)
-and clay → SOC (RV ≈ 18%); temperature and tree cover do not survive the
-adjustment.
+On the 1,096-profile analysis in `causal_cerrado_real_v2.rds` (WoSIS
+topsoil profiles inside the IBGE Cerrado polygon), the effects that are
+both robust and significant are MAP → SOC (RV ≈ 10%) and clay → SOC (RV
+≈ 25%); the intervals for temperature and tree cover include zero.
 
 ### Bias contour: MAP → SOC under backdoor
 
@@ -662,11 +665,13 @@ carry (v1.9.0 to v2.0.0) were internal labels that were never released.
 - **Sensitivity analysis (done)**: Cinelli-Hazlett sensitivity analysis
   through `causal_sensitivity_*` – RV and RV_alpha per estimator, a
   bias-contour grid, and the runner `data-raw/causal_sensitivity_run.R`.
-  For the v2 encoder: lifting the first-stage F needs the real-stack
-  path, not implemented yet.
-- **200 k-step MoCo v2 encoder (to do)**: training and re-benchmark. The
-  quantum kernel (Pillar 6) over the embeddings (Pillar 4 × Pillar 6) is
-  already done; see
+  The IV rows use the real covariate stack
+  (`data-raw/causal_iv_benchmark_real.R` with
+  `EDAPHOS_IV_REAL_STACK=1`).
+- **200 k-step MoCo v2 encoder (done)**: trained and re-benchmarked; it
+  scores worse than the 20 k-step v1
+  (`inst/extdata/p4_encoder_variants.rds`), so the IV analysis keeps v1.
+  The quantum kernel (Pillar 6) over the embeddings is in
   [`vignette("pillar4-pillar6-quantum")`](https://hugomachadorodrigues.github.io/edaphos/articles/pillar4-pillar6-quantum.md).
 
 ------------------------------------------------------------------------

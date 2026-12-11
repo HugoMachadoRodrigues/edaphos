@@ -50,9 +50,10 @@ causal_llm_extract(
 
 ## Value
 
-A data frame with columns `cause`, `effect`, `evidence`, `confidence`.
-Empty (zero rows) when the model returns no claims or the response
-cannot be parsed.
+A data frame with columns `cause`, `effect`, `polarity` (`"+"`, `"-"`,
+or `NA` when the model gave none), `evidence` and `confidence`. Empty
+(zero rows) when the model returns no claims or the response cannot be
+parsed.
 
 ## Details
 
@@ -77,10 +78,10 @@ work the same regardless of which model produced the claims.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  abstract <- "In Cerrado soils, higher mean annual precipitation is
-    associated with significantly increased topsoil organic carbon."
-  causal_llm_extract(abstract, backend = "ollama",
-                     model = "gemma4:latest")
-} # }
+if (FALSE) { # interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
+abstract <- "In Cerrado soils, higher mean annual precipitation is
+  associated with significantly increased topsoil organic carbon."
+causal_llm_extract(abstract, backend = "ollama",
+                   model = "gemma4:latest")
+}
 ```

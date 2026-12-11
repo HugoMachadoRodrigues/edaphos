@@ -64,7 +64,8 @@ llm_kg_pipeline_run(
 
 - min_confidence:
 
-  Numeric; claims below this confidence are discarded. Default `0.5`.
+  Numeric; claims below this confidence, or with no confidence at all,
+  are discarded. Default `0.5`.
 
 - verbose:
 
@@ -76,8 +77,9 @@ llm_kg_pipeline_run(
 
 ## Value
 
-Invisibly, a list with `n_processed`, `n_skipped`, `n_errors`, and the
-final `kg` object.
+Invisibly, a list with `n_processed`, `n_skipped`, `n_errors`,
+`output_path`, and `kg`, the graph built from every claim in
+`output_path` (including those written by earlier, interrupted runs).
 
 ## Resumability
 
@@ -85,20 +87,24 @@ On every successful per-abstract extraction, claims are appended to
 `output_path` and the source identifier is appended to
 `output_path.done`. When `llm_kg_pipeline_run()` is restarted on the
 same `output_path`, abstracts whose source is already in the `.done`
-file are skipped automatically. This makes the pipeline safe under
-arbitrary process kills, network drops, or Ollama restarts.
+file are skipped automatically, and the claims already in `output_path`
+are read back into the returned `kg`, so `kg` always holds the whole
+job, not only this call. This makes the pipeline safe under arbitrary
+process kills, network drops, or Ollama restarts.
 
 ## Throttle / retry
 
 Transient errors (HTTP 5xx, timeouts, JSON parse failures) are retried
-up to `max_retries` times with exponential back-off (1s, 2s, 4s, ...).
-Persistent errors are logged to `output_path.errors` and skipped without
-halting the run.
+up to `max_retries` times with exponential back-off (1s, 2s, 4s, ...). A
+response counts as a parse failure when the model's reply contains no
+JSON object with a `claims` key; a valid reply with an empty `claims`
+array is a success. Persistent errors are logged to `output_path.errors`
+and skipped without halting the run.
 
 ## Examples
 
 ``` r
-# Everything outside \dontrun{} below runs offline: the corpus is
+# Everything before the networked path at the end runs offline: the corpus is
 # arranged so that no record ever reaches an LLM.  The pipeline
 # opens an `edaphos_causal_kg` on every path, so it needs igraph
 # (a Suggests) even when it extracts nothing -- and R CMD check
@@ -140,37 +146,23 @@ if (requireNamespace("igraph", quietly = TRUE)) {
   # logged.  Errors are logged and stepped over, never fatal.
   print(readLines(paste0(out, ".errors")))  # "[reis2019]\tempty abstract"
 
-  # The trap: `res$kg` holds only the edges extracted in THIS call.
-  # Resumed sources are skipped and their claims are never read
-  # back from `output_path`, so the returned graph is empty while
-  # the claims file has two rows.  Never treat `res$kg` as the
-  # accumulated graph of a resumed job.
-  print(nrow(causal_kg_edges(res$kg)))      # 0
-  print(length(readLines(out)))             # 2
-
-  # The claims file is the durable artefact; rebuild the graph from
-  # it.  Node labels are normalised on insertion, so the two rows
+  # Resumed sources are skipped, but the claims they left in
+  # `output_path` are read back, so `res$kg` is the graph of the whole
+  # job.  Node labels are normalised on insertion, so the two rows
   # become mean_annual_precipitation -> soil_organic_carbon and
   # clay_content -> soil_organic_carbon.
-  prev <- jsonlite::stream_in(file(out), verbose = FALSE)
-  kg <- causal_kg_new()
-  for (i in seq_len(nrow(prev)))
-    kg <- causal_kg_add_edge(kg, prev$cause[i], prev$effect[i],
-                             source     = prev$source[i],
-                             evidence   = prev$evidence[i],
-                             confidence = prev$confidence[i])
-  print(causal_kg_edges(kg)[, c("cause", "effect", "confidence")])
+  print(causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")])
+  print(length(readLines(out)))             # 2
 
   unlink(c(corpus, out, paste0(out, c(".done", ".errors"))))
 }
 #> [1] 0 1 1
 #> [1] 3
 #> [1] "[reis2019]\tempty abstract"
-#> [1] 0
-#> [1] 2
 #>                       cause              effect confidence
 #> 1 mean_annual_precipitation soil_organic_carbon        0.9
 #> 2              clay_content soil_organic_carbon        0.7
+#> [1] 2
 
 # A missing credential is treated as a TRANSIENT failure: it is put
 # on the back-off ladder and then written off, instead of failing
@@ -201,8 +193,7 @@ if (requireNamespace("igraph", quietly = TRUE) &&
 #> [1] 1
 #> [1] "[silva2021]\tSet OPENAI_API_KEY or pass `api_key`."
 #> [1] FALSE
-
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
 # The networked path.  No key is ever passed as an argument: each
 # backend reads its own environment variable, and `host` reaches
 # exactly one of them.
@@ -214,9 +205,11 @@ if (FALSE) { # \dontrun{
 # when it is non-NULL, so leaving it NULL starts the run happily
 # and then fails on every single abstract if the default
 # "gemma4:latest" was never pulled.
+corpus <- tempfile(fileext = ".jsonl")      # {source, abstract} per line
+writeLines('{"source":"silva2021","abstract":"MAP raised SOC."}', corpus)
 res <- llm_kg_pipeline_run(
-  corpus_path    = "cerrado_10k.jsonl",   # {source, abstract} per line
-  output_path    = "cerrado_claims.jsonl",
+  corpus_path    = corpus,
+  output_path    = tempfile(fileext = ".jsonl"),
   backend        = "ollama",
   model          = "gemma4:latest",
   min_confidence = 0.6,
@@ -230,5 +223,5 @@ res$n_processed
 # it does not revisit what is already in `.done`: delete
 # <output_path>.done to re-extract a corpus at a new threshold.
 causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")]
-} # }
+}
 ```

@@ -2,11 +2,12 @@
 
 Runs
 [`causal_llm_extract()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_extract.md)
-(real Ollama / OpenAI / Anthropic) or the deterministic
-[`llm_benchmark_simulate()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_benchmark_simulate.md)
-fallback over every abstract in the corpus, and writes a **draft JSONL**
-in the same schema as `cerrado_gold_standard_v1.jsonl` but with `claims`
-marked `status = "draft"` so the Shiny reviewer can distinguish
+(real Ollama / OpenAI / Anthropic) or a deterministic offline simulator
+(`backend = "simulator"`, described below; it is not
+[`llm_benchmark_simulate()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_benchmark_simulate.md))
+over every abstract in the corpus, and writes a **draft JSONL** in the
+same schema as `cerrado_gold_standard_v1.jsonl` but with `claims` marked
+`status = "draft"` so the Shiny reviewer can distinguish
 machine-generated entries from human-added ones.
 
 ## Usage
@@ -16,7 +17,7 @@ llm_preannotate(
   corpus,
   backend = c("ollama", "openai", "anthropic", "simulator"),
   model = NULL,
-  output_path = "cerrado_draft_gold.jsonl",
+  output_path,
   cache_dir = NULL,
   max_abstracts = NULL,
   verbose = TRUE,
@@ -49,14 +50,17 @@ llm_preannotate(
 
 - output_path:
 
-  Path to write the draft JSONL.
+  Path to write the draft JSONL. Required: there is no default location.
 
 - cache_dir:
 
   Optional directory for per-record JSON caches. When set, re-running
-  the function over the same corpus short-circuits to cached
-  extractions, so interrupted jobs resume exactly where they left off.
-  Defaults to `NULL` (no cache).
+  the function over the same corpus with the same `backend` and `model`
+  short-circuits to cached extractions, so interrupted jobs resume
+  exactly where they left off. The cache key is the backend, the model,
+  the `abstract_id` and the first 200 characters of the text. An
+  extraction that failed with an error is not cached, so it is retried
+  on the next run. Defaults to `NULL` (no cache).
 
 - max_abstracts:
 
@@ -100,9 +104,9 @@ vapply(d, function(r) nrow(r$claims), integer(1))
 # what makes llm_annotation_export() throw it away: nothing reaches
 # the gold standard until a human changes it in the reviewer.
 d[[1]]$claims[1:2, c("cause", "effect", "polarity", "status")]
-#>        cause effect polarity status
-#> 1 weathering   clay        +  draft
-#> 2       silt   sand        +  draft
+#>   cause             effect polarity status
+#> 1  silt integrated_systems        +  draft
+#> 2  sand      fertilization        +  draft
 
 # The simulator is a placeholder, not a weak extractor.  Draft the
 # first 5 abstracts of the bundled gold standard and score its
@@ -120,29 +124,29 @@ truth <- edges(lapply(readLines(gs, warn = FALSE)[1:5], jsonlite::fromJSON))
 c(true = length(truth), drafted = length(edges(sim)),
   hits = length(intersect(truth, edges(sim))))
 #>    true drafted    hits 
-#>      17      17       1 
+#>      17      16       0 
 
 # Note what that run also did: it overwrote the human `claims` of
 # CER_01..CER_05 with machine drafts.  Pre-annotate a corpus file,
 # never a gold standard you want to keep.
 
 # The simulator keys on `abstract_id` alone, so its draft is stable
-# across sessions -- but it does that with a bare set.seed(), which
-# silently resets the CALLER's stream.  Draw what you need before
-# the call, or re-seed after it.
+# across sessions.  It seeds its own draws and then restores the
+# caller's random-number stream, so a script's later draws do not
+# depend on whether it ran the simulator.
 set.seed(42); before <- runif(1)
 set.seed(42)
 invisible(llm_preannotate(corpus, backend = "simulator", verbose = FALSE,
                           output_path = tempfile(fileext = ".jsonl")))
-c(before = before, after = runif(1))
-#>    before     after 
-#> 0.9148060 0.6117337 
+c(before = before, after = runif(1))   # identical
+#>   before    after 
+#> 0.914806 0.914806 
 
-# `cache_dir` keys on abstract_id plus the FIRST 200 CHARACTERS of
-# the text, so fixing a typo past character 200 is a cache hit and
+# `cache_dir` keys on backend, model, abstract_id and the FIRST 200
+# CHARACTERS of the text, so fixing a typo past character 200 is a cache hit and
 # silently reuses the stale extraction.  Two texts, one cache entry;
 # edit the opening instead and a second entry appears.
-if (requireNamespace("digest", quietly = TRUE)) {
+{
   head200 <- paste(rep("Cerrado Oxisol rainfall carbon", 12), collapse = " ")
   cache <- file.path(tempdir(), "preann_cache")
   run1 <- function(txt) llm_preannotate(

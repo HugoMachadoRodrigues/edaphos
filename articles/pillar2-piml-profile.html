@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -252,7 +253,7 @@ concentrations of clay, sand, Ca, Mg, K, CEC and CF.</p>
 <span><span class="co">#&gt;  [9] "mendocino"      "shasta-trinity"</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="mono-pedon-fit-a-real-multi-horizon-profile">3. Mono-pedon fit: a real multi-horizon profile<a class="anchor" aria-label="anchor" href="#mono-pedon-fit-a-real-multi-horizon-profile"></a>
+<h2 id="mono-pedon-fit-a-multi-horizon-profile">3. Mono-pedon fit: a multi-horizon profile<a class="anchor" aria-label="anchor" href="#mono-pedon-fit-a-multi-horizon-profile"></a>
 </h2>
 <p>Earlier versions of this vignette fitted the <code>napa</code> pedon
 and called it “a canonical argillic-horizon case … converging to a
@@ -263,12 +264,15 @@ converge to, and no bulge. A monotone increase is not an argillic
 horizon — an argillic horizon is a clay <em>maximum</em> with depletion
 above and below it, and equation (1) is monotone by construction, so it
 cannot represent one at all (Section 4).</p>
-<p>We therefore fit a real multi-horizon profile from the WoSIS extract
-the package ships: 1,105 Cerrado profiles with four or more horizons,
-built by <code>data-raw/piml_wosis_multihorizon.R</code> from the cached
-ISRIC WFS layers. Horizon boundaries are known, so the model is matched
-to the layer average of each horizon rather than to a point at its
-mid-depth.</p>
+<p>We therefore fit a multi-horizon profile. The package ships no real
+soil data, so the profile below is <strong>simulated</strong>: a
+WoSIS-shaped profile from <code><a href="../reference/edaphos_example_profiles.html">edaphos_example_profiles()</a></code>. The
+real-data fits behind the published results use WoSIS Cerrado profiles
+with four or more horizons, built by
+<code>data-raw/piml_wosis_multihorizon.R</code> from cached ISRIC WFS
+layers that stay outside the package. Horizon boundaries are known, so
+the model is matched to the layer average of each horizon rather than to
+a point at its mid-depth.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Simulated profiles: this package ships no real soil data.</span></span>
 <span><span class="co"># See `edaphos_example_profiles()` for how these values are generated.</span></span>
@@ -324,12 +328,12 @@ journey the profile completes.</p>
 <span>            linewidth <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pedon</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">soc_g_kg</span>, <span class="va">depth_mid</span><span class="op">)</span>,</span>
 <span>             size <span class="op">=</span> <span class="fl">3</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu">edaphos</span><span class="fu">:::</span><span class="fu">.piml_asymptote</span><span class="op">(</span><span class="va">fit_pedon</span><span class="op">$</span><span class="va">params</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_pedon</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
 <span>             linetype <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Organic carbon (g kg"</span><span class="op">^</span><span class="op">-</span><span class="fl">1</span>, <span class="st">")"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Depth (cm)"</span>,</span>
-<span>       title <span class="op">=</span> <span class="st">"A real WoSIS profile and the fitted pedogenetic ODE"</span>,</span>
+<span>       title <span class="op">=</span> <span class="st">"A simulated WoSIS-shaped profile and the fitted pedogenetic ODE"</span>,</span>
 <span>       subtitle <span class="op">=</span> <span class="st">"dashed line: y(Inf), the value the solution actually reaches"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pillar2-piml-profile_files/figure-html/plot-single-1.png"><!-- --></p>
@@ -353,7 +357,7 @@ table where every row has a direct pedological meaning.</p>
 <span>    y0       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">y0</span>,      <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    <span class="co"># the value the profile reaches -- NOT y_inf, which is reported</span></span>
 <span>    <span class="co"># alongside it to show how far apart the two can be</span></span>
-<span>    y_attain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu">edaphos</span><span class="fu">:::</span><span class="fu">.piml_asymptote</span><span class="op">(</span><span class="va">p</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>    y_attain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fits</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    y_inf    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">y_inf</span>,   <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    rmse     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">fits</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">rmse</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -462,9 +466,6 @@ back-propagates the squared-error loss through the whole trajectory:
 <span>  seed    <span class="op">=</span> <span class="fl">1L</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">nn_fit</span></span>
-<span><span class="co">#&gt; &lt;edaphos_piml_neural_ode&gt;</span></span>
-<span><span class="co">#&gt;   dy/dz = f_theta(z, y), MLP hidden = 16 -&gt; 16 </span></span>
-<span><span class="co">#&gt;   n obs = 8  rmse = 1.426  final loss = 0.02386</span></span>
 <span><span class="va">pred_nn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>depth <span class="op">=</span> <span class="va">grid_z</span>,</span>
 <span>                      soc   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">nn_fit</span>, <span class="va">grid_z</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
@@ -480,9 +481,8 @@ back-propagates the squared-error loss through the whole trajectory:
 <span>                                  <span class="st">"Neural ODE"</span>    <span class="op">=</span> <span class="st">"darkgreen"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Organic carbon (g kg"</span><span class="op">^</span><span class="op">-</span><span class="fl">1</span>, <span class="st">")"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Depth (cm)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>       title <span class="op">=</span> <span class="st">"Parametric vs. Neural ODE on the same real profile"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>       title <span class="op">=</span> <span class="st">"Parametric vs. Neural ODE on the same simulated profile"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>
-<p><img src="pillar2-piml-profile_files/figure-html/plot-neural-1.png"><!-- --></p>
 </div>
 <div class="section level2">
 <h2 id="pillar-2-pillar-5-the-physics-gate">7. Pillar 2 × Pillar 5 — the physics gate<a class="anchor" aria-label="anchor" href="#pillar-2-pillar-5-the-physics-gate"></a>
@@ -504,8 +504,7 @@ requires to be positive.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/al_physics_gate_piml.html">al_physics_gate_piml</a></span><span class="op">(</span><span class="va">fit_pedon</span>, safety_factor <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span>
 <span><span class="va">cand_dummy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dummy <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span>
-<span><span class="fu">gate</span><span class="op">(</span><span class="va">cand_dummy</span>, predicted_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">200</span>, <span class="op">-</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]  TRUE  TRUE FALSE FALSE</span></span></code></pre></div>
+<span><span class="fu">gate</span><span class="op">(</span><span class="va">cand_dummy</span>, predicted_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">200</span>, <span class="op">-</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>A hierarchical extension
 ([<code><a href="../reference/piml_hierarchical_fit.html">piml_hierarchical_fit()</a></code>][piml_hierarchical_fit]) jointly
 fits a covariate-conditioned Neural ODE across pedons, delivering a
@@ -625,12 +624,7 @@ variance approximate the Bayesian predictive posterior <span class="citation">(<
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/piml_neural_ode_fit_ensemble.html">piml_neural_ode_fit_ensemble</a></span><span class="op">(</span><span class="va">depths</span>, <span class="va">values</span>,</span>
 <span>                                       K <span class="op">=</span> <span class="fl">5L</span>, epochs <span class="op">=</span> <span class="fl">300L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ens</span>, newdepths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, interval <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   depth      mean         sd     lower     upper lower_sim upper_sim</span></span>
-<span><span class="co">#&gt; 1    10 21.200158 0.07963331 21.102597 21.281575 21.102597 21.281575</span></span>
-<span><span class="co">#&gt; 2    20 16.308584 0.06012354 16.252340 16.382850 16.252340 16.382850</span></span>
-<span><span class="co">#&gt; 3    40  9.482652 0.09347463  9.368812  9.572736  9.368812  9.572736</span></span>
-<span><span class="co">#&gt; 4    80  7.153997 0.04868603  7.104254  7.206688  7.104254  7.206688</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ens</span>, newdepths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, interval <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="discussion-and-roadmap">9. Discussion and roadmap<a class="anchor" aria-label="anchor" href="#discussion-and-roadmap"></a>
@@ -660,6 +654,12 @@ already exposes for single pedons, with covariate-conditioned priors
 over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mn>0</mn></msub><mo>,</mo><mi>μ</mi><mo>,</mo><msub><mi>y</mi><mi>∞</mi></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\lambda_0, \mu, y_\infty, y_0)</annotation></semantics></math>.</li>
 </ul>
+<p>The bridges from this pillar to the others are demonstrated in the
+<code>bridges</code> vignette: <code><a href="../reference/temporal_piml_loss.html">temporal_piml_loss()</a></code> (with
+Pillar 3), <code><a href="../reference/piml_quantum_kernel.html">piml_quantum_kernel()</a></code> and
+<code><a href="../reference/piml_qkrr_fit.html">piml_qkrr_fit()</a></code> (with Pillar 6), and
+<code><a href="../reference/al_query_neural_operator.html">al_query_neural_operator()</a></code>, which uses the ODE as its
+reference.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

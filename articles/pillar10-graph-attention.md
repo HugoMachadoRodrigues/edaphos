@@ -262,6 +262,13 @@ for the analogous construction.
   profiles see
   [`vignette("case-cerrado-end-to-end")`](https://hugomachadorodrigues.github.io/edaphos/articles/case-cerrado-end-to-end.md).
 
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`qf_krr_on_gat_embeddings()`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_on_gat_embeddings.md)
+(with Pillar 6) and
+[`gnn_causal_discovery()`](https://hugomachadorodrigues.github.io/edaphos/reference/gnn_causal_discovery.md)
+(with Pillar 1).
+
 ## References
 
 Meinshausen, N. 2006. “Quantile Regression Forests.” *Journal of Machine

@@ -86,19 +86,25 @@ if (requireNamespace("torch", quietly = TRUE) &&
 
   # Each candidate is judged against ITS OWN predicted profile:
   # [min, max] over `envelope_depths`, widened by
-  # (safety_factor - 1) * (max - min) on each side.
+  # (safety_factor - 1) * (max - min) on each side, and then widened
+  # again to at least the range of SOC in the training pedons
+  # (fit$value_range). `lo` / `hi` below are the model envelope
+  # before that last step.
   env <- piml_hierarchical_predict(fit, cand, c(0, 30, 60))
   print(data.frame(pred = round(pm, 2),
                    lo   = round(apply(env, 1L, min), 2),
                    hi   = round(apply(env, 1L, max), 2),
                    keep = gate(cand, pm)))
 
-  # Six of the eight are rejected even though every predicted value
-  # lies inside the SOC actually measured in br_cerrado.  The
-  # envelope inherits everything wrong with a five-pedon fit, so
-  # read the rejection rate -- and sweep safety_factor -- before
-  # wiring a gate into al_loop().
+  # Two of the eight are rejected (candidates 1 and 2): their
+  # predicted means lie above both their own envelope and the
+  # highest SOC in the five training pedons, although they are inside
+  # the SOC range of br_cerrado as a whole. The envelope inherits
+  # everything wrong with a five-pedon fit, so read the rejection
+  # rate -- and sweep safety_factor -- before wiring a gate into
+  # al_loop().
   print(round(range(pm), 1))
+  print(round(fit$value_range, 1))
   print(round(range(br_cerrado$soc), 1))
   # \donttest{
   print(vapply(c(1, 1.2, 2, 5), function(s)
@@ -107,17 +113,18 @@ if (requireNamespace("torch", quietly = TRUE) &&
           envelope_depths = c(0, 30, 60))(cand, pm)), 0))
   # }
 
-  # A gate can also shrink the batch: al_query() clamps `n` to the
-  # number of survivors, so n = 3 returns 2 rows here -- and none
-  # of the three ungated picks is among them.
+  # The gate changes the batch: the ungated query picks candidate 2,
+  # which the gate rejects, so the gated batch takes candidate 8 in
+  # its place. (al_query() also clamps `n` to the number of
+  # survivors, so a stricter gate can return fewer rows than asked.)
   print(al_query(m, cand, n = 3L, physics_gate = gate))
   print(al_query(m, cand, n = 3L))
 
   # \donttest{
   # `candidate_covariate_cols` is a positional rename, not a lookup.
   # Given in training order it reproduces the gate above; permuted,
-  # it feeds rainfall into the twi input and silently flips two of
-  # the eight decisions -- no error, no warning.
+  # it feeds rainfall into the twi input and silently flips one of
+  # the eight decisions here -- no error, no warning.
   cand2 <- cand
   names(cand2)[match(c("twi", "ndvi", "map_mm"), names(cand2))] <-
     c("wetness", "greenness", "rain")
@@ -132,25 +139,9 @@ if (requireNamespace("torch", quietly = TRUE) &&
   # }
 
   # Cost: one ODE integration per candidate per call, times
-  # length(envelope_depths).  Eight rows are instant, 400 rows with
-  # the default five depths take a few seconds -- gate a subset,
-  # not a whole raster.
+  # length(envelope_depths).  Eight rows are instant; 400 rows with
+  # the default five depths took about 7 s of CPU time when this
+  # example was written -- gate a subset, not a whole raster.
 }
-#>    pred    lo    hi  keep
-#> 1 23.65  7.81 18.75 FALSE
-#> 2 30.43  8.42 23.04 FALSE
-#> 3 21.65  9.29 21.61  TRUE
-#> 4 20.26  7.31 15.53  TRUE
-#> 5 12.71  3.54  7.55  TRUE
-#> 6 15.96  6.60 10.67  TRUE
-#> 7 16.90  6.90 13.97  TRUE
-#> 8 26.21 12.39 26.77  TRUE
-#> [1] 12.7 30.4
-#> [1]  5.0 38.4
-#> [1] 6 6 8 8
-#> [1] 5 4 8
-#> [1] 5 4 8
-#> [1] TRUE
-#> [1] 1
 # }
 ```

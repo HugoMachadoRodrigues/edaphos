@@ -243,29 +243,29 @@ if (is.null(claims)) {
 }
 ```
 
-| cause | effect | confidence |
-|:---|:---|---:|
-| mean_annual_precipitation | soc | 0.9 |
-| mean_annual_precipitation | above_ground_biomass_input | 0.8 |
-| seasonal_moisture_regulation | decomposition | 0.7 |
-| elevation | soc | 0.5 |
-| parent_material | clay_content_bt_horizon | 0.9 |
-| time_since_parent_material_exposure | primary_mineral_dissolution_rate | 0.8 |
-| temperature | primary_mineral_dissolution_rate | 0.8 |
-| clay_content_bt_horizon | cec_effective | 0.9 |
-| slope_angle | local_drainage | 0.9 |
-| twi | surface_layer_soil_moisture | 0.8 |
-| twi | bulk_density | 0.8 |
-| twi | soc_retention | 0.7 |
+|     | cause                        | effect               | confidence |
+|:----|:-----------------------------|:---------------------|-----------:|
+| 1   | mean_annual_precipitation    | soc                  |        0.9 |
+| 2   | mean_annual_precipitation    | above_ground_biomass |        0.9 |
+| 3   | mean_annual_precipitation    | decomposition        |        0.9 |
+| 4   | elevation                    | soc                  |        0.9 |
+| 5   | parent_material              | clay                 |        0.9 |
+| 6   | parent_material              | cec                  |        0.9 |
+| 10  | twi                          | soil_moisture        |        0.9 |
+| 11  | twi                          | bulk_density         |        0.9 |
+| 13  | native_vegetation_conversion | soc                  |        0.9 |
+| 14  | native_vegetation_conversion | root_biomass         |        0.9 |
+| 17  | slope                        | erosion              |        0.9 |
+| 18  | erosion                      | soc_loss             |        0.9 |
 
-A sample of the 35 causal edges extracted from the 10 real Cerrado
+A sample of the 38 causal edges extracted from the 10 real Cerrado
 abstracts shipped in `cerrado_abstracts.jsonl`, via
 `causal_llm_extract(backend = "ollama", model = "llama3.1:8b")`. The
-model uses only 4 distinct confidence values (0.5, 0.7, 0.8, 0.9) across
-the 35 edges, so the confidence gives a coarse ordering and does not
+model uses only 2 distinct confidence values (0.8, 0.9) across the 38
+edges, so the confidence gives a coarse ordering and does not
 discriminate between individual edges. {.table}
 
-Many of the 35 extracted claims name processes, such as decomposition,
+Many of the 38 extracted claims name processes, such as decomposition,
 primary-mineral dissolution, effective cation exchange capacity or
 surface soil moisture, that **have no counterpart among the 11 nodes of
 the DAG**, so they cannot enter the adjustment-set computation. The
@@ -273,12 +273,12 @@ bottleneck is not the extractor; it is the set of observed covariates.
 The LLM’s knowledge graph widens the *causal vocabulary* well beyond
 what 10 covariates can identify.
 
-The bundle’s `llm_edges` field labels 2 edges as LLM-added
-(wc_landcover_trees -\> soc_topsoil_gkg, soilgrids_clay -\>
-soc_topsoil_gkg). These are written into
+The bundle’s `llm_edges` field labels 3 edges as LLM-added
+(wc_bio_12-\>soc_topsoil_gkg, elev-\>soc_topsoil_gkg,
+slope-\>soc_topsoil_gkg). These are written into
 `data-raw/capstone_campaign_run.R` by hand, not derived from the
-extracted claims, and every one of them is already an edge of the expert
-DAG. The extraction therefore did not change the DAG used below.
+extracted claims, and not all of them are edges of the expert DAG. The
+extraction therefore did not change the DAG used below.
 
 ### The causal DAG
 
@@ -306,17 +306,18 @@ if (requireNamespace("ggdag", quietly = TRUE) &&
 ```
 
 ![The Cerrado causal DAG used for the backdoor adjustments below (11
-nodes, 22 edges). Edges are not coloured by
+nodes, 23 edges). Edges are not coloured by
 origin.](capstone-cerrado-campaign_files/figure-html/dag-plot-1.png)
 
 The Cerrado causal DAG used for the backdoor adjustments below (11
-nodes, 22 edges). Edges are not coloured by origin.
+nodes, 23 edges). Edges are not coloured by origin.
 
 ### Adjusted associations (backdoor adjustment)
 
-For each exposure of interest (MAP (mm/yr), Tree cover (%), Clay (%)),
-we compute the minimal adjustment set by the backdoor criterion and fit
-a linear estimator with a spatial block bootstrap (k-means on lon/lat).
+For each exposure of interest (MAP (mm/yr), MAT (°C), Tree cover (0–1),
+Clay (%)), we compute the minimal adjustment set by the backdoor
+criterion and fit a linear estimator with a spatial block bootstrap
+(k-means on lon/lat).
 
 ``` r
 
@@ -341,12 +342,13 @@ knitr::kable(
 
 | Exposure | Adjusted association | CI 2.5% | CI 97.5% | RV | Backdoor adjustment set |
 |:---|---:|---:|---:|---:|:---|
-| MAP (mm/yr) | 0.002 | -0.008 | 0.014 | 0.019 | slope, wc_bio_01, wc_landcover_cropland, wc_landcover_grassland, wc_landcover_trees |
-| Tree cover (%) | 2.975 | -2.019 | 12.174 | 0.048 | wc_bio_01, wc_bio_12 |
-| Clay (%) | -0.097 | -0.858 | 0.394 | 0.019 | slope, soilgrids_bdod, soilgrids_sand |
+| MAP (mm/yr) | 0.008 | 0.001 | 0.015 | 0.096 | slope, wc_bio_01 |
+| MAT (°C) | -0.347 | -1.233 | 1.090 | 0.037 | slope, wc_bio_12 |
+| Tree cover (0–1) | 1.442 | -1.999 | 5.625 | 0.026 | wc_bio_01, wc_bio_12 |
+| Clay (%) | 0.538 | 0.375 | 0.727 | 0.248 | slope |
 
 Backdoor-adjusted associations in the Cerrado DAG (LM estimator, spatial
-block bootstrap with B = 300 on real WoSIS profiles). Following Zhang &
+block bootstrap with B = 500 on real WoSIS profiles). Following Zhang &
 Wadoux (2026), we report adjusted associations, not identified causal
 effects, each with the Cinelli–Hazlett robustness value (RV): the
 fraction of residual variance that an unobserved confounder would have
@@ -383,19 +385,19 @@ ggplot(draws_df, aes(x = draw, fill = exposure)) +
   )
 ```
 
-![Block-bootstrap distributions (B = 300) of the adjusted associations.
+![Block-bootstrap distributions (B = 500) of the adjusted associations.
 Solid vertical line: point estimate. Dashed line:
 zero.](capstone-cerrado-campaign_files/figure-html/causal-posterior-plot-1.png)
 
-Block-bootstrap distributions (B = 300) of the adjusted associations.
+Block-bootstrap distributions (B = 500) of the adjusted associations.
 Solid vertical line: point estimate. Dashed line: zero.
 
 **Reading the table in the light of Zhang and Wadoux
 ([2026](#ref-Zhang2026causal)).** These are *adjusted associations*, not
 identified causal effects, and the table is read through its robustness
-values as much as through its signs. In this bundle, all 3 95 %
-intervals contain zero, and the robustness values run from 0.019 to
-0.048: a confounder explaining 4.8 % of the residual variance of both
+values as much as through its signs. In this bundle, 2 of the 4 95 %
+intervals contain zero, and the robustness values run from 0.026 to
+0.248: a confounder explaining 24.8 % of the residual variance of both
 exposure and outcome would be enough to bring even the most robust
 estimate to zero. None of the three associations can carry a causal
 reading on its own. The *generative* causal claim proper does not come
@@ -1060,7 +1062,7 @@ knitr::kable(
 | P3 4D     | ensemble  | 16.861 |      0.032 |       2.02 | 24.317 |
 | P4 Found. | ensemble  |  8.814 |      0.400 |      13.47 | 16.917 |
 | P5 AL     | loo_cv    |  7.333 |      0.532 |      12.84 | 16.619 |
-| P6 Q-KRR  | analytic  | 13.194 |      0.920 |      69.57 | 25.668 |
+| P6 Q-KRR  | analytic  |  9.303 |      0.964 |      69.57 | 18.999 |
 
 *Naive* reading: the six pillars forced onto the same SOC-map query.
 P1–P3 have low PICP because the query violates their native domain: the
@@ -1108,14 +1110,14 @@ if (!is.null(N)) {
 }
 ```
 
-| Pillar    | Native query        |   n |   CRPS | PICP (90%) | MPIW (90%) |   RMSE |
-|:----------|:--------------------|----:|-------:|-----------:|-----------:|-------:|
-| P1 Causal | effect              |  40 |  0.004 |      0.775 |      0.020 |  0.007 |
-| P2 PIML   | depth_profile       |   9 |  1.971 |      0.778 |      6.608 |  4.096 |
-| P3 4D     | future_map          | 100 |  0.366 |      0.700 |      1.268 |  0.637 |
-| P4 Found. | spatial_cv_map      | 250 |  7.738 |      0.248 |      8.327 | 12.522 |
-| P5 AL     | held_out_map        |  71 |  6.394 |      0.901 |     38.015 | 12.938 |
-| P6 Q-KRR  | held_out_regression |  75 | 12.821 |      0.613 |     32.875 | 23.112 |
+| Pillar    | Native query        |   n |  CRPS | PICP (90%) | MPIW (90%) |   RMSE |
+|:----------|:--------------------|----:|------:|-----------:|-----------:|-------:|
+| P1 Causal | effect              |  40 | 0.004 |      0.775 |      0.020 |  0.007 |
+| P2 PIML   | depth_profile       |   9 | 1.971 |      0.778 |      6.608 |  4.096 |
+| P3 4D     | future_map          | 100 | 0.366 |      0.700 |      1.268 |  0.637 |
+| P4 Found. | spatial_cv_map      | 250 | 7.738 |      0.248 |      8.327 | 12.522 |
+| P5 AL     | held_out_map        |  71 | 6.394 |      0.901 |     38.015 | 12.938 |
+| P6 Q-KRR  | held_out_regression |  75 | 8.176 |      0.853 |     32.875 | 16.410 |
 
 **Native** reading: each pillar evaluated in its natural domain. A PICP
 close to 0.90 is ideal; CRPS and RMSE depend on the scale of the query
@@ -1142,9 +1144,10 @@ close to 0.90 is ideal; CRPS and RMSE depend on the scale of the query
 - **P5 AL (spatial hold-out map)**: PICP = 0.901 over 71 held-out
   profiles, from the native quantile intervals of the QRF. Of the six
   pillars, P5 AL is the closest to the nominal 0.90.
-- **P6 Q-KRR (regression)**: PICP = 0.613 over 75 held-out profiles,
+- **P6 Q-KRR (regression)**: PICP = 0.853 over 75 held-out profiles,
   with a training set capped at 50 profiles: the GP-equivalent posterior
-  of the quantum kernel under-covers in this data-scarce regime.
+  of the quantum kernel under-covers only modestly, even in this
+  data-scarce regime.
 
 ``` r
 
@@ -1182,12 +1185,12 @@ if (!is.null(N) && length(N$reliability_list) > 0L) {
 its own domain). The diagonal is perfect calibration. Largest gap from
 the diagonal per pillar: P1 Causal = 0.13; P2 PIML = 0.23; P3 4D = 0.23;
 P4 Found. = 0.66; P5 AL = 0.09; P6 Q-KRR =
-0.29.](capstone-cerrado-campaign_files/figure-html/reliability-plot-native-1.png)
+0.14.](capstone-cerrado-campaign_files/figure-html/reliability-plot-native-1.png)
 
 Reliability curves for the **native** calibration (each pillar in its
 own domain). The diagonal is perfect calibration. Largest gap from the
 diagonal per pillar: P1 Causal = 0.13; P2 PIML = 0.23; P3 4D = 0.23; P4
-Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.29.
+Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.14.
 
 #### Pillar 5 learning curve: AL vs. random sampling
 
@@ -1397,4 +1400,4 @@ Mapping Be Causal?” *European Journal of Soil Science* 77: e70284.
 
 ------------------------------------------------------------------------
 
-*Built with* **edaphos** 2.0.0 · R version 4.6.2 (2026-10-29)
+*Built with* **edaphos** 2.1.0 · R version 4.6.2 (2026-10-29)

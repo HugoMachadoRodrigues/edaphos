@@ -44,7 +44,7 @@ handles the full forward pipeline."><meta property="og:image" content="https://h
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ handles the full forward pipeline."><meta property="og:image" content="https://h
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -202,9 +203,9 @@ handles the full forward pipeline.</p>
 <span class="r-in"><span><span class="va">rng</span>                              <span class="co"># training PC span, pre-rescale</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] -8.441388  8.382292</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Keep column names on newdata as well: an unnamed matrix against</span></span></span>
-<span class="r-in"><span><span class="co"># a named training embedding falls back to positional alignment</span></span></span>
-<span class="r-in"><span><span class="co"># and warns "NAs introduced by coercion".</span></span></span>
+<span class="r-in"><span><span class="co"># An unnamed newdata matrix is read positionally, in the column</span></span></span>
+<span class="r-in"><span><span class="co"># order of the training embedding; with names, columns are matched</span></span></span>
+<span class="r-in"><span><span class="co"># by name. Keep the names when you have them.</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

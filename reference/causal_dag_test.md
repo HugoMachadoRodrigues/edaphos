@@ -1,9 +1,10 @@
 # Test a DAG against the conditional independencies it implies
 
-Restricts a graph to the nodes for which `data` has columns, enumerates
-the conditional independencies the restricted graph implies, and tests
-each one. Reports how many the data reject, which ones, and — optionally
-— the same test after large-scale spatial structure has been removed.
+Treats the nodes for which `data` has no column as unobserved (latent),
+enumerates the conditional independencies the graph implies among the
+observed nodes, and tests each one. Reports how many the data reject,
+which ones, and — optionally — the same test after large-scale spatial
+structure has been removed.
 
 ## Usage
 
@@ -21,8 +22,10 @@ causal_dag_test(dag, data, alpha = 0.05, coords = NULL, k = 100L)
 - data:
 
   A data frame whose columns are named after the graph's nodes. Nodes
-  without a column are dropped from the tested sub-graph and reported in
-  `nodes_without_data`.
+  without a column, and nodes the graph declares latent, are
+  marginalised out rather than deleted: an unobserved common cause still
+  makes its children dependent, and bidirected (`<->`) edges are kept as
+  such. The nodes without a column are reported in `nodes_without_data`.
 
 - alpha:
 

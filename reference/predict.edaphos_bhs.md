@@ -58,9 +58,12 @@ predict(
 
 ## Value
 
-A data frame with `newdata` rows plus columns `mean`, `sd`, and one
-column per quantile; with `draws = TRUE`, additionally carrying the
-draws matrix in the `"draws"` attribute.
+A data frame with one row per `newdata` row and columns `mean`, `sd`,
+and one column per quantile; with `draws = TRUE`, additionally carrying
+the draws matrix in the `"draws"` attribute. Rows of `newdata` with a
+missing covariate or coordinate get `NA` throughout (and an `NA` column
+in the draws matrix) rather than being dropped, so the result stays
+aligned with `newdata`.
 
 ## Examples
 
@@ -111,17 +114,17 @@ round(c(bhs  = sqrt(mean((pred$mean - test$soc)^2)),
 # The kriging correction is the only reason to prefer this over lm(), so
 # check it is doing something.  phi came back interior to its bracket
 # here -- 804, no warning -- and that is necessary, not sufficient: the
-# implied correlation range is 0.0012 degrees, a fifth of the distance
-# to the nearest other profile, so the "spatial" field handed 94% of the
-# residual variance correlates 0.004 with the closest site.
+# implied practical range (3 / phi) is 0.0037 degrees, about half the
+# distance to the nearest other profile, so the "spatial" field handed
+# 94% of the residual variance correlates 0.004 with the closest site.
 d <- as.matrix(dist(as.matrix(train[, c("lon", "lat")])))
 s2 <- mean(fit$sigma2_draws); t2 <- mean(fit$tau2_draws)
-round(c(phi = fit$phi_hat, range_deg = 1 / fit$phi_hat,
+round(c(phi = fit$phi_hat, practical_range_deg = 3 / fit$phi_hat,
         min_spacing = min(d[d > 0]),
         corr_at_min_spacing = exp(-fit$phi_hat * min(d[d > 0])),
         spatial_share = s2 / (s2 + t2)), 4)
-#>                 phi           range_deg         min_spacing corr_at_min_spacing 
-#>            804.1428              0.0012              0.0068              0.0042 
+#>                 phi practical_range_deg         min_spacing corr_at_min_spacing 
+#>            804.1433              0.0037              0.0068              0.0042 
 #>       spatial_share 
 #>              0.9382 
 
@@ -159,9 +162,13 @@ round(c(kept = nrow(fit$beta_draws), gap_300 = mc_gap(300L),
 #> 400.000   0.663   1.689 
 
 # `newdata` must carry the coordinate columns under their training
-# names as well as every covariate; neither omission gets a friendly
-# message.
+# names as well as every covariate; the error names what is missing.
 try(predict(fit, test[, c("elev", "slope", "twi", "map_mm", "ndvi")]))
-#> Error in `[.data.frame`(newdata, , coord_cols, drop = FALSE) : 
-#>   undefined columns selected
+#> Error : `newdata` lacks column(s) the fit needs: lon, lat.
+
+# A row with a missing covariate is predicted as NA, in place, so the
+# result stays aligned with `newdata`.
+gap <- test[1:3, ]; gap$ndvi[2] <- NA
+predict(fit, gap, n_draws = 50L)$mean
+#> [1] 18.47683       NA 19.13244
 ```

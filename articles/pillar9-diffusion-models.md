@@ -290,8 +290,10 @@ field.
 
 ## 7. The torch backend
 
-`backend = "torch"` trains every layer by autograd, which is what the
-architecture needs to learn a spatial score function:
+`backend = "torch"` uses a different denoiser — a small convolutional
+2-D U-Net rather than the R backend’s MLP over the flattened patch — and
+trains every layer by autograd, which is what is needed to learn a
+spatial score function:
 
 ``` r
 
@@ -361,13 +363,19 @@ simulator.
 - Nothing here stitches patches into a seamless map. Tiling generated
   patches produces visible seams — patch-to-map assembly is not
   implemented.
-- The denoiser is an MLP over the flattened patch, not a 2-D U-Net, so
-  it has no translation-equivariant inductive bias. This is the main
-  architectural gap between this pillar and the diffusion literature.
+- The R backend’s denoiser, the one used throughout this vignette, is an
+  MLP over the flattened patch, so it has no translation-equivariant
+  inductive bias. The torch backend’s 2-D U-Net (§7) has one, but it is
+  small, and this vignette does not evaluate it.
 - `br_cerrado` is synthesised, and §2 models `twi` rather than a soil
   property because `soc` in this grid is near-white at patch scale. This
   vignette demonstrates the sampler and its diagnostic, not a finding
   about Cerrado soils.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`al_query_diffusion()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_diffusion.md),
+which ranks sampling sites by the spread of the model’s samples.
 
 ## References
 

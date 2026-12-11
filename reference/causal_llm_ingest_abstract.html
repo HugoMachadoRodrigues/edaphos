@@ -44,7 +44,7 @@ min_confidence are discarded."><meta property="og:image" content="https://hugoma
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ min_confidence are discarded."><meta property="og:image" content="https://hugoma
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -151,58 +152,50 @@ inserted.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="co"># Ollama needs no credentials, only a reachable server. The hosted</span></span></span>
-<span class="r-in"><span>  <span class="co"># backends take their key from the environment instead:</span></span></span>
-<span class="r-in"><span>  <span class="co"># backend = "openai" reads OPENAI_API_KEY, backend = "anthropic"</span></span></span>
-<span class="r-in"><span>  <span class="co"># reads ANTHROPIC_API_KEY, and both ignore `host`.</span></span></span>
-<span class="r-in"><span>  <span class="va">abstract</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="st">"Across 212 Cerrado profiles, mean annual precipitation was the"</span>,</span></span>
-<span class="r-in"><span>    <span class="st">"dominant control on topsoil organic carbon, whereas slope"</span>,</span></span>
-<span class="r-in"><span>    <span class="st">"position governed erosion losses under conventional tillage."</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)</span></span></span>
+<span class="r-in"><span><span class="co"># Ollama needs no credentials, only a reachable server. The hosted</span></span></span>
+<span class="r-in"><span><span class="co"># backends take their key from the environment instead:</span></span></span>
+<span class="r-in"><span><span class="co"># backend = "openai" reads OPENAI_API_KEY, backend = "anthropic"</span></span></span>
+<span class="r-in"><span><span class="co"># reads ANTHROPIC_API_KEY, and both ignore `host`.</span></span></span>
+<span class="r-in"><span><span class="va">abstract</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"Across 212 Cerrado profiles, mean annual precipitation was the"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"dominant control on topsoil organic carbon, whereas slope"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"position governed erosion losses under conventional tillage."</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_kg_new.html">causal_kg_new</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu">causal_llm_ingest_abstract</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">kg</span>, <span class="va">abstract</span>,</span></span>
-<span class="r-in"><span>    source  <span class="op">=</span> <span class="st">"Silva et al. 2019"</span>,</span></span>
-<span class="r-in"><span>    backend <span class="op">=</span> <span class="st">"ollama"</span>, model <span class="op">=</span> <span class="st">"gemma4:latest"</span>,</span></span>
-<span class="r-in"><span>    host    <span class="op">=</span> <span class="st">"http://localhost:11434"</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_kg_new.html">causal_kg_new</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu">causal_llm_ingest_abstract</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">kg</span>, <span class="va">abstract</span>,</span></span>
+<span class="r-in"><span>  source  <span class="op">=</span> <span class="st">"Silva et al. 2019"</span>,</span></span>
+<span class="r-in"><span>  backend <span class="op">=</span> <span class="st">"ollama"</span>, model <span class="op">=</span> <span class="st">"gemma4:latest"</span>,</span></span>
+<span class="r-in"><span>  host    <span class="op">=</span> <span class="st">"http://localhost:11434"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># The "claims" attribute is what was INSERTED, not what the model</span></span></span>
-<span class="r-in"><span>  <span class="co"># returned -- anything below `min_confidence` is already gone. To</span></span></span>
-<span class="r-in"><span>  <span class="co"># audit what was discarded, call causal_llm_extract() yourself.</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">kg</span>, <span class="st">"claims"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># The "claims" attribute is what was INSERTED, not what the model</span></span></span>
+<span class="r-in"><span><span class="co"># returned -- anything below `min_confidence` is already gone. To</span></span></span>
+<span class="r-in"><span><span class="co"># audit what was discarded, call causal_llm_extract() yourself.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">kg</span>, <span class="st">"claims"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># It also carries the model's own labels, which the graph does not:</span></span></span>
-<span class="r-in"><span>  <span class="co"># node names are snake_cased on insertion, so a claim about</span></span></span>
-<span class="r-in"><span>  <span class="co"># "mean annual precipitation" becomes the node</span></span></span>
-<span class="r-in"><span>  <span class="co"># "mean_annual_precipitation".</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="causal_kg_edges.html">causal_kg_edges</a></span><span class="op">(</span><span class="va">kg</span><span class="op">)</span><span class="op">$</span><span class="va">cause</span></span></span>
+<span class="r-in"><span><span class="co"># It also carries the model's own labels, which the graph does not:</span></span></span>
+<span class="r-in"><span><span class="co"># node names are snake_cased on insertion, so a claim about</span></span></span>
+<span class="r-in"><span><span class="co"># "mean annual precipitation" becomes the node</span></span></span>
+<span class="r-in"><span><span class="co"># "mean_annual_precipitation".</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="causal_kg_edges.html">causal_kg_edges</a></span><span class="op">(</span><span class="va">kg</span><span class="op">)</span><span class="op">$</span><span class="va">cause</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Trap: min_confidence = 0 does not mean "keep everything". The</span></span></span>
-<span class="r-in"><span>  <span class="co"># filter is `!is.na(confidence) &amp; confidence &gt;= min_confidence`, so</span></span></span>
-<span class="r-in"><span>  <span class="co"># a claim whose confidence field the model omitted is dropped at</span></span></span>
-<span class="r-in"><span>  <span class="co"># every threshold, silently.</span></span></span>
-<span class="r-in"><span>  <span class="va">kg_all</span> <span class="op">&lt;-</span> <span class="fu">causal_llm_ingest_abstract</span><span class="op">(</span><span class="fu"><a href="causal_kg_new.html">causal_kg_new</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">abstract</span>,</span></span>
-<span class="r-in"><span>                                       source <span class="op">=</span> <span class="st">"Silva et al. 2019"</span>,</span></span>
-<span class="r-in"><span>                                       min_confidence <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Trap: min_confidence = 0 does not mean "keep everything". The</span></span></span>
+<span class="r-in"><span><span class="co"># filter is `!is.na(confidence) &amp; confidence &gt;= min_confidence`, so</span></span></span>
+<span class="r-in"><span><span class="co"># a claim whose confidence field the model omitted is dropped at</span></span></span>
+<span class="r-in"><span><span class="co"># every threshold, silently.</span></span></span>
+<span class="r-in"><span><span class="va">kg_all</span> <span class="op">&lt;-</span> <span class="fu">causal_llm_ingest_abstract</span><span class="op">(</span><span class="fu"><a href="causal_kg_new.html">causal_kg_new</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">abstract</span>,</span></span>
+<span class="r-in"><span>                                     source <span class="op">=</span> <span class="st">"Silva et al. 2019"</span>,</span></span>
+<span class="r-in"><span>                                     min_confidence <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Trap: a cause and effect that differ only in spacing or hyphens</span></span></span>
-<span class="r-in"><span>  <span class="co"># ("soil organic carbon" vs "soil-organic-carbon") pass the JSON</span></span></span>
-<span class="r-in"><span>  <span class="co"># parser, then collapse onto one node, and causal_kg_add_edge()</span></span></span>
-<span class="r-in"><span>  <span class="co"># raises "Self-loops are not allowed". That error aborts the whole</span></span></span>
-<span class="r-in"><span>  <span class="co"># call, so every other claim in the abstract is lost too. Wrap the</span></span></span>
-<span class="r-in"><span>  <span class="co"># ingest whenever the passages are not hand-checked.</span></span></span>
-<span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="fu">causal_llm_ingest_abstract</span><span class="op">(</span><span class="va">kg</span>, <span class="va">abstract</span>, source <span class="op">=</span> <span class="st">"Silva 2019"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"skipped abstract: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>      <span class="va">kg</span></span></span>
-<span class="r-in"><span>    <span class="op">}</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># A cause and effect that differ only in spacing or hyphens</span></span></span>
+<span class="r-in"><span><span class="co"># ("soil organic carbon" vs "soil-organic-carbon") would collapse onto</span></span></span>
+<span class="r-in"><span><span class="co"># one node and form a self-loop. Such claims are dropped before</span></span></span>
+<span class="r-in"><span><span class="co"># insertion (and are absent from the "claims" attribute), so the other</span></span></span>
+<span class="r-in"><span><span class="co"># claims of the abstract are still added.</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

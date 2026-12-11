@@ -101,7 +101,7 @@ rng <- range(fit$reduction$range_min, fit$reduction$range_max)
 rng                              # training PC span, pre-rescale
 #> [1] -8.441388  8.382292
 
-# Keep column names on newdata as well: an unnamed matrix against
-# a named training embedding falls back to positional alignment
-# and warns "NAs introduced by coercion".
+# An unnamed newdata matrix is read positionally, in the column
+# order of the training embedding; with names, columns are matched
+# by name. Keep the names when you have them.
 ```

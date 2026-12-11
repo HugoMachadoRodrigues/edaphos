@@ -26,7 +26,7 @@ temporal_synth_soc_cube(
 
 - T_total:
 
-  Integer, total number of months.
+  Integer `>= 1`, total number of months.
 
 - seed:
 

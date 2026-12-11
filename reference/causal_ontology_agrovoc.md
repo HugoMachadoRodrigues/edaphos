@@ -20,7 +20,8 @@ causal_ontology_agrovoc(
 - query:
 
   Character concept label to search for (e.g. `"soil organic carbon"`).
-  A `rdfs:label` filter with English language tag is applied.
+  Matched case-insensitively as a substring of each concept's English
+  `skos:prefLabel`.
 
 - limit:
 
@@ -36,13 +37,20 @@ causal_ontology_agrovoc(
 
 ## Value
 
-A data frame with columns `uri` (AGROVOC concept URI) and `term`
-(canonical lower-snake-case label).
+A data frame with columns `uri` (AGROVOC concept URI), `term` (canonical
+lower-snake-case label) and `label` (the English `skos:prefLabel` as
+AGROVOC spells it).
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  causal_ontology_agrovoc("soil organic carbon", limit = 5)
-} # }
+# \donttest{
+# A live query; try() keeps an unreachable endpoint from being an error.
+try(causal_ontology_agrovoc("soil organic carbon", limit = 5,
+                            timeout_sec = 10))
+#>                                          uri                term
+#> 1 http://aims.fao.org/aos/agrovoc/c_389fe908 soil_organic_carbon
+#>                 label
+#> 1 soil organic carbon
+# }
 ```

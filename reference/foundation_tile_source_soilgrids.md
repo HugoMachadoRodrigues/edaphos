@@ -67,7 +67,7 @@ to show it.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("geodata", quietly = TRUE)
 # A 2 x 2 degree window over the Brazilian Cerrado. The AoI is
 # c(xmin, xmax, ymin, ymax) in WGS84 degrees -- not the
 # c(north, west, south, east) that Copernicus and NASA services use.
@@ -76,7 +76,7 @@ aoi <- c(-50, -48, -16, -14)
 soil <- foundation_tile_source_soilgrids(
   variables = c("soc", "clay", "phh2o"),
   depth = "0-5cm", stat = "mean", aoi = aoi,
-  path = tools::R_user_dir("edaphos", "cache")
+  path = tempdir()
 )
 names(soil)   # one layer per variable, prefixed "soilgrids_"
 
@@ -89,7 +89,7 @@ by_integer <- foundation_tile_source_soilgrids("soc", depth = 5,
 
 # Anything outside the six standard intervals is rejected before a
 # single byte is downloaded, and the message names all six:
-foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi)
+try(foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi))
 ## Error: Unknown depth string '0-10cm'. Use one of: 0-5cm, 5-15cm,
 ##   15-30cm, 30-60cm, 60-100cm, 100-200cm (or an integer in
 ##   c(5, 15, 30, 60, 100, 200)).
@@ -110,6 +110,7 @@ terra::res(soil)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 
 # `path` is geodata's download cache, not scratch space. The default
 # tempdir() dies with the session, so every new R process re-fetches
-# the whole global mosaic before cropping to `aoi`.
-} # }
+# the whole global mosaic before cropping to `aoi`; pass a directory
+# of your own to keep it.
+}
 ```

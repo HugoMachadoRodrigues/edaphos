@@ -19,8 +19,9 @@ llm_benchmark_match(predicted, gold, fuzzy = TRUE, fuzzy_threshold = 2L)
 
 - gold:
 
-  Data frame with columns `abstract_id`, `cause`, `effect` (and optional
-  `polarity`). One row per annotated claim.
+  Data frame with columns `abstract_id`, `cause`, `effect`. One row per
+  annotated claim. Other columns (`polarity`, for instance) are accepted
+  but ignored.
 
 - fuzzy:
 
@@ -47,6 +48,9 @@ Matching is done on the (cause, effect) pair after canonicalisation. A
 predicted claim is a **true positive** if the canonicalised pair appears
 in the gold set for the same abstract; a **false positive** if the pair
 is not in gold; gold entries not in predictions are **false negatives**.
+Polarity is not scored: a claim with the right endpoints and the wrong
+sign counts as a true positive, so the metrics measure edge detection,
+not the direction of the effect.
 
 ## Examples
 

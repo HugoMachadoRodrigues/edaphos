@@ -48,7 +48,7 @@ agrovoc.fao.org) dominates the runtime."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ agrovoc.fao.org) dominates the runtime."><meta property="og:image" content="http
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -206,8 +207,10 @@ changes.</p>
 
 <p>The cache is a named list keyed by normalised term, persisted as a
 single <code>.rds</code> file. On entry every cached term is short-circuited
-without a network call. Failed terms are <strong>not</strong> cached, so a
-resumed run retries them; successful terms become permanent.
+without a network call. Terms that did not resolve – whether the
+request failed or AGROVOC had no match – are <strong>not</strong> cached, so a
+resumed run retries them; resolved terms become permanent. Terms are
+lower-cased and trimmed before duplicates are removed.
 Pointing a fresh <code>cache_path</code> at an existing <code>.rds</code> keeps the
 cache; passing <code>NULL</code> disables persistence (in-memory only).</p>
     </div>
@@ -219,20 +222,26 @@ variant; <code><a href="causal_kg_alignment.html">causal_kg_alignment()</a></cod
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="co"># 100-term vocabulary extracted from a KG built over 10k abstracts.</span></span></span>
-<span class="r-in"><span>  <span class="va">vocab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="causal_kg_edges.html">causal_kg_edges</a></span><span class="op">(</span><span class="va">kg</span><span class="op">)</span><span class="op">$</span><span class="va">cause</span>,</span></span>
-<span class="r-in"><span>                     <span class="fu"><a href="causal_kg_edges.html">causal_kg_edges</a></span><span class="op">(</span><span class="va">kg</span><span class="op">)</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">ag</span> <span class="op">&lt;-</span> <span class="fu">causal_ontology_agrovoc_align_batch</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">vocab</span>,</span></span>
-<span class="r-in"><span>    cache_path <span class="op">=</span> <span class="st">"tools/.agrovoc_cache.rds"</span>,</span></span>
-<span class="r-in"><span>    max_active <span class="op">=</span> <span class="fl">8L</span>,</span></span>
-<span class="r-in"><span>    max_retries <span class="op">=</span> <span class="fl">2L</span>,</span></span>
-<span class="r-in"><span>    verbose <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># Resolution rate:</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ag</span><span class="op">$</span><span class="va">uri</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># Live queries, several at a time. In real use `vocab` is the set of</span></span></span>
+<span class="r-in"><span><span class="co"># causes and effects of a knowledge graph.</span></span></span>
+<span class="r-in"><span><span class="va">vocab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"soil organic carbon"</span>, <span class="st">"gibbsite"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ag</span> <span class="op">&lt;-</span> <span class="fu">causal_ontology_agrovoc_align_batch</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">vocab</span>,</span></span>
+<span class="r-in"><span>  cache_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"agrovoc_batch_cache.rds"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  max_active <span class="op">=</span> <span class="fl">2L</span>,</span></span>
+<span class="r-in"><span>  max_retries <span class="op">=</span> <span class="fl">0L</span>,</span></span>
+<span class="r-in"><span>  timeout_sec <span class="op">=</span> <span class="fl">10</span>,</span></span>
+<span class="r-in"><span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [agrovoc-batch] 0 cached, 2 to resolve (max_active=2, max_retries=0)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [working] (0 + 0) -&gt; 1 -&gt; 1 | <span style="color: #00BB00;">■■■■■■■■■■■■■■■■                </span>  50%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [working] (0 + 0) -&gt; 0 -&gt; 2 | <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ </span> 100%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [agrovoc-batch] round 1: 1 / 2 resolved</span>
+<span class="r-in"><span><span class="co"># Resolution rate:</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ag</span><span class="op">$</span><span class="va">uri</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

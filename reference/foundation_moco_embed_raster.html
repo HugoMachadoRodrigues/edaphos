@@ -3,13 +3,19 @@
 stride stride, extracts each patch, encodes it with the
 backbone of moco$encoder_q, and writes the resulting embedding
 vector back as a multi-layer terra::SpatRaster whose layer count
-equals moco$feature_dim. Patches whose centre cell is NA in the
-input produce an NA row in the output."><meta property="og:description" content="Slides a patch_size x patch_size window over the input raster at
+equals moco$feature_dim. Missing input is not propagated: NA cells
+are set to the channel mean before encoding, so a patch whose centre
+cell – or every cell – is NA still gets a finite embedding. Carry a
+separate mask if you need to know where the gaps were (the examples
+show this)."><meta property="og:description" content="Slides a patch_size x patch_size window over the input raster at
 stride stride, extracts each patch, encodes it with the
 backbone of moco$encoder_q, and writes the resulting embedding
 vector back as a multi-layer terra::SpatRaster whose layer count
-equals moco$feature_dim. Patches whose centre cell is NA in the
-input produce an NA row in the output."><meta property="og:image" content="https://hugomachadorodrigues.github.io/edaphos/reference/figures/logo.png"><meta property="og:image:alt" content="edaphos — Digital Soil Mapping with Causal, Physics-Informed and Generative Methods"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@Hugo_MRodrigues"><meta name="twitter:site" content="@Hugo_MRodrigues"><!-- SUBRESOURCE INTEGRITY, and a version that cannot move under it.
+equals moco$feature_dim. Missing input is not propagated: NA cells
+are set to the channel mean before encoding, so a patch whose centre
+cell – or every cell – is NA still gets a finite embedding. Carry a
+separate mask if you need to know where the gaps were (the examples
+show this)."><meta property="og:image" content="https://hugomachadorodrigues.github.io/edaphos/reference/figures/logo.png"><meta property="og:image:alt" content="edaphos — Digital Soil Mapping with Causal, Physics-Informed and Generative Methods"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@Hugo_MRodrigues"><meta name="twitter:site" content="@Hugo_MRodrigues"><!-- SUBRESOURCE INTEGRITY, and a version that cannot move under it.
      This read `mermaid@11` with no integrity attribute: a floating major
      tag, so the bytes the CDN serves change whenever upstream publishes,
      and nothing checked what arrived. SECURITY.md:37 declares this site
@@ -48,7 +54,7 @@ input produce an NA row in the output."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +91,7 @@ input produce an NA row in the output."><meta property="og:image" content="https
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -112,8 +119,11 @@ input produce an NA row in the output."><meta property="og:image" content="https
 stride <code>stride</code>, extracts each patch, encodes it with the
 backbone of <code>moco$encoder_q</code>, and writes the resulting embedding
 vector back as a multi-layer <code><a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a></code> whose layer count
-equals <code>moco$feature_dim</code>. Patches whose centre cell is NA in the
-input produce an NA row in the output.</p>
+equals <code>moco$feature_dim</code>. Missing input is not propagated: NA cells
+are set to the channel mean before encoding, so a patch whose centre
+cell – or every cell – is NA still gets a finite embedding. Carry a
+separate mask if you need to know where the gaps were (the examples
+show this).</p>
     </div>
 
     <div class="section level2">
@@ -168,7 +178,9 @@ layers.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Normalisation uses the global per-layer mean and sd stored in
+    <p>The encoder runs in eval mode (BatchNorm on its running statistics);
+its previous train/eval mode is restored on exit.</p>
+<p>Normalisation uses the global per-layer mean and sd stored in
 <code>dataset</code>, so the embedding pipeline is consistent between
 pretraining and inference.</p>
     </div>
@@ -259,24 +271,6 @@ pretraining and inference.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>layers <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">embp</span><span class="op">)</span>, proj_dim <span class="op">=</span> <span class="va">moco</span><span class="op">$</span><span class="va">proj_dim</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">embp</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      layers feature_dim </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           8           8 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           xmin      xmax      ymin      ymax</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> covs -47.95398 -47.59602 -16.00341 -15.69659</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> emb  -47.95398 -47.63580 -15.96932 -15.69659</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    covered      input overshoots </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         48         45          1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   elev  slope    twi map_mm   ndvi </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     64     64     64     64     64 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> na_in_output </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     blank_to_mean real_to_mean_mean  real_to_mean_max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.057             0.028             0.038 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   layers proj_dim </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        4        4 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 1</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

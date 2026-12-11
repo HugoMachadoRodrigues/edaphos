@@ -52,7 +52,7 @@ causal_adjustment_set()."><meta property="og:image" content="https://hugomachado
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,7 @@ causal_adjustment_set()."><meta property="og:image" content="https://hugomachado
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -155,6 +156,15 @@ when the analyst wants to lock the structural vocabulary.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>dagitty</code>, augmented.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Bidirected edges (<code>&lt;-&gt;</code>, latent confounding) of <code>base_dag</code> are kept,
+as are its latent, exposure and outcome declarations. KG node names
+are lower snake case (see <code><a href="causal_kg_add_edge.html">causal_kg_add_edge()</a></code>); a KG node that
+matches a base node after the same normalisation (e.g. <code>"clay"</code> and
+a base node <code>Clay</code>) is mapped onto the base spelling instead of
+becoming a second node.</p>
     </div>
 
     <div class="section level2">

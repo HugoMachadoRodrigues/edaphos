@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -177,14 +178,21 @@ below consumes this same object.</p>
 <div class="section level2">
 <h2 id="pillar-1-causal-ai-with-backdoor-adjustment">Pillar 1 – Causal AI with backdoor adjustment<a class="anchor" aria-label="anchor" href="#pillar-1-causal-ai-with-backdoor-adjustment"></a>
 </h2>
-<p>A pedogenetic DAG gives the minimally sufficient set of adjustment
-variables; <code><a href="../reference/benchmark_fit_p1_causal.html">benchmark_fit_p1_causal()</a></code> then runs a bootstrap
-OLS restricted to that set and produces a predictive posterior.</p>
+<p>A pedogenetic DAG names the direct causes of SOC;
+<code><a href="../reference/benchmark_fit_p1_causal.html">benchmark_fit_p1_causal()</a></code> then runs a bootstrap OLS
+restricted to the covariates that are parents of the outcome node
+(<code>soc_topsoil_gkg</code>) and produces a predictive posterior. With
+<code>dag = NULL</code>, or without the <code>dagitty</code> package, no
+selection happens and every covariate is used.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">post_p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_fit_p1_causal.html">benchmark_fit_p1_causal</a></span><span class="op">(</span><span class="va">tr</span>, <span class="va">te</span>, <span class="va">cov_cols</span>,</span>
-<span>                                       dag <span class="op">=</span> <span class="cn">NULL</span>, n_boot <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"dagitty"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html" class="external-link">dagitty</a></span><span class="op">(</span><span class="st">"dag { mat ; sand ; mat -&gt; trees ;</span></span>
+<span><span class="st">                          map -&gt; soc_topsoil_gkg ; clay -&gt; soc_topsoil_gkg ;</span></span>
+<span><span class="st">                          trees -&gt; soc_topsoil_gkg }"</span><span class="op">)</span></span>
+<span><span class="va">post_p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_fit_p1_causal.html">benchmark_fit_p1_causal</a></span><span class="op">(</span><span class="va">tr</span>, <span class="va">te</span>, <span class="va">cov_cols</span>,</span>
+<span>                                       dag <span class="op">=</span> <span class="va">dag</span>, n_boot <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post_p1</span>, truth <span class="op">=</span> <span class="va">te</span><span class="op">$</span><span class="va">soc</span><span class="op">)</span><span class="op">$</span><span class="va">crps</span></span>
-<span><span class="co">#&gt; [1] 1.273975</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1.239079</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="pillar-2-physics-informed-profile-ode">Pillar 2 – Physics-Informed profile ODE<a class="anchor" aria-label="anchor" href="#pillar-2-physics-informed-profile-ode"></a>
@@ -254,14 +262,15 @@ next 3 profiles to sample from a pool of candidates.</p>
 <div class="section level2">
 <h2 id="pillar-6-quantum-krr">Pillar 6 – Quantum KRR<a class="anchor" aria-label="anchor" href="#pillar-6-quantum-krr"></a>
 </h2>
-<p>A 6-qubit ZZFeatureMap kernel ridge regression trained on the PCA of
-the covariates, with a bootstrap-ensemble posterior.</p>
+<p>A 4-qubit ZZFeatureMap kernel ridge regression (one qubit per
+principal component, <code>n_pcs = 4L</code>) trained on the PCA of the
+covariates, with a bootstrap-ensemble posterior.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post_p6</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_fit_p6_quantum.html">benchmark_fit_p6_quantum</a></span><span class="op">(</span><span class="va">tr</span>, <span class="va">te</span>, <span class="va">cov_cols</span>,</span>
 <span>                                         n_pcs <span class="op">=</span> <span class="fl">4L</span>, reps <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>                                         n_boot <span class="op">=</span> <span class="fl">5L</span>, lambda <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post_p6</span>, truth <span class="op">=</span> <span class="va">te</span><span class="op">$</span><span class="va">soc</span><span class="op">)</span><span class="op">$</span><span class="va">crps</span></span>
-<span><span class="co">#&gt; [1] 3.096894</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 3.140009</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="pillar-7-bayesian-hierarchical-spatial">Pillar 7 – Bayesian Hierarchical Spatial<a class="anchor" aria-label="anchor" href="#pillar-7-bayesian-hierarchical-spatial"></a>
@@ -295,6 +304,7 @@ the covariates, with a bootstrap-ensemble posterior.</p>
 <span><span class="va">no_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/no_deeponet_fit.html">no_deeponet_fit</a></span><span class="op">(</span><span class="va">depth_grid</span>, <span class="va">targets</span>,</span>
 <span>                              <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">tr</span><span class="op">[</span>, <span class="va">cov_cols</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>                              epochs <span class="op">=</span> <span class="fl">50L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [no_deeponet_fit] backend = 'r' freezes the branch/trunk hidden layers and trains a random-feature readout; use backend = 'torch' (the default when libtorch is present) to train the full DeepONet.</span></span>
 <span><span class="va">no_pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">no_fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">te</span><span class="op">[</span>, <span class="va">cov_cols</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">no_pred</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 15  8</span></span></code></pre></div>
@@ -308,6 +318,7 @@ the covariates, with a bootstrap-ensemble posterior.</p>
 <code class="sourceCode R"><span><span class="va">patches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">16L</span> <span class="op">*</span> <span class="fl">6L</span> <span class="op">*</span> <span class="fl">6L</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16L</span>, <span class="fl">6L</span>, <span class="fl">6L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dm_fit.html">dm_fit</a></span><span class="op">(</span><span class="va">patches</span>, T <span class="op">=</span> <span class="fl">8L</span>, epochs <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>               hidden <span class="op">=</span> <span class="fl">8L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [dm_fit] backend = 'r' is a reference sampler whose draws are over-dispersed and spatially incoherent (not calibrated to the field's spatial statistics); use backend = 'torch' (the default when libtorch is present) for coherent samples.</span></span>
 <span><span class="va">samps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dm_sample.html">dm_sample</a></span><span class="op">(</span><span class="va">dm</span>, n_samples <span class="op">=</span> <span class="fl">4L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">samps</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4 6 6</span></span></code></pre></div>
@@ -355,14 +366,17 @@ Here we show a representative pair per cluster.</p>
 <span><span class="co">#&gt;   pool_index posterior_var posterior_sd</span></span>
 <span><span class="co">#&gt; 7          7      3.810010     1.951925</span></span>
 <span><span class="co">#&gt; 3          3      3.730268     1.931390</span></span>
-<span><span class="co">#&gt; 2          2      3.224361     1.795651</span></span></code></pre></div>
+<span><span class="co">#&gt; 1          1      3.224361     1.795651</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="head-to-head-unified-uncertainty-scoring">Head-to-head: unified uncertainty scoring<a class="anchor" aria-label="anchor" href="#head-to-head-unified-uncertainty-scoring"></a>
 </h2>
-<p>All six methods producing <code>edaphos_posterior</code> objects can
-be scored side-by-side through <code><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate()</a></code>.</p>
+<p>Every method that produces an <code>edaphos_posterior</code> object
+(seven of the ten pillars carry an <code><a href="../reference/as_edaphos_posterior.html">as_edaphos_posterior()</a></code>
+method) can be scored side-by-side through
+<code><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate()</a></code>. Here, the two point regressions
+fitted above:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">crps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  P1_Causal   <span class="op">=</span> <span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post_p1</span>, <span class="va">te</span><span class="op">$</span><span class="va">soc</span><span class="op">)</span><span class="op">$</span><span class="va">crps</span>,</span>
@@ -370,27 +384,93 @@ be scored side-by-side through <code><a href="../reference/uncertainty_calibrate
 <span><span class="op">)</span></span>
 <span><span class="va">crps</span></span>
 <span><span class="co">#&gt;  P1_Causal P6_Quantum </span></span>
-<span><span class="co">#&gt;   1.273975   3.096894</span></span></code></pre></div>
+<span><span class="co">#&gt;   1.239079   3.140009</span></span></code></pre></div>
 <p>For the full 1 095-profile WoSIS Cerrado benchmark comparing all six
 “static point regression” methods, load
 <code>inst/extdata/benchmark_wosis_6pillar.rds</code> and inspect
 <code>cv_aggregate</code> (vignette:
-<code>case-cerrado-end-to-end.Rmd</code>).</p>
+<code>edaphos-paper.Rmd</code>).</p>
+</div>
+<div class="section level2">
+<h2 id="from-a-fitted-model-to-a-map">From a fitted model to a map<a class="anchor" aria-label="anchor" href="#from-a-fitted-model-to-a-map"></a>
+</h2>
+<p>Everything above predicts at points. A soil map needs a prediction,
+and its uncertainty, at every cell of a covariate raster.
+<code><a href="../reference/edaphos_map.html">edaphos_map()</a></code> does that for any of the supported models: it
+takes the fitted model and a <code>terra</code> raster whose layer names
+match the covariates, and returns a raster with <code>mean</code>,
+<code>sd</code> and quantile layers. Given an <code>sf</code> object or
+a data frame, it returns the same kind of object.</p>
+<p><code>br_cerrado</code> is a <strong>synthetic</strong> 45 × 45 grid
+of covariates near Brasília, shipped with the package so this runs
+offline. We pretend 80 cells were sampled, fit the Pillar 7 spatial
+model to them, and map the whole grid.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span></span>
+<span><span class="va">samp</span> <span class="op">&lt;-</span> <span class="va">br_cerrado</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span>, <span class="fl">80L</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">fit_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bhs_fit.html">bhs_fit</a></span><span class="op">(</span><span class="va">samp</span>, <span class="va">soc</span> <span class="op">~</span> <span class="va">elev</span> <span class="op">+</span> <span class="va">slope</span> <span class="op">+</span> <span class="va">twi</span> <span class="op">+</span> <span class="va">map_mm</span> <span class="op">+</span> <span class="va">ndvi</span>,</span>
+<span>                   coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, nmcmc <span class="op">=</span> <span class="fl">600L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">covs</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"elev"</span>, <span class="st">"slope"</span>, <span class="st">"twi"</span>,</span>
+<span>                                   <span class="st">"map_mm"</span>, <span class="st">"ndvi"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>                    type <span class="op">=</span> <span class="st">"xyz"</span>, crs <span class="op">=</span> <span class="st">"EPSG:4326"</span><span class="op">)</span></span>
+<span><span class="va">soc_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/edaphos_map.html">edaphos_map</a></span><span class="op">(</span><span class="va">fit_map</span>, <span class="va">covs</span>, n_draws <span class="op">=</span> <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="va">soc_map</span></span>
+<span><span class="co">#&gt; class       : SpatRaster</span></span>
+<span><span class="co">#&gt; size        : 45, 45, 5  (nrow, ncol, nlyr)</span></span>
+<span><span class="co">#&gt; resolution  : 0.007954545, 0.006818182  (x, y)</span></span>
+<span><span class="co">#&gt; extent      : -47.95398, -47.59602, -16.00341, -15.69659  (xmin, xmax, ymin, ymax)</span></span>
+<span><span class="co">#&gt; coord. ref. : lon/lat WGS 84 (EPSG:4326)</span></span>
+<span><span class="co">#&gt; source(s)   : memory</span></span>
+<span><span class="co">#&gt; names       :     mean,       sd,        q5,       q50,      q95</span></span>
+<span><span class="co">#&gt; min values  : 5.428224, 1.676348, -0.610223,   5.34581, 9.561479</span></span>
+<span><span class="co">#&gt; max values  : 38.08641, 4.292083, 32.781907, 38.241181, 43.22998</span></span>
+<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">soc_map</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>            main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SOC, posterior mean (g/kg)"</span>, <span class="st">"posterior sd (g/kg)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/map-1.png" class="r-plt" alt="" width="90%"></p>
+<p>The uncertainty comes from the model itself: for Pillar 7 it is the
+posterior predictive, kriging variance included, so <code>sd</code>
+drops at the sampled cells. Here it drops only there: the fitted spatial
+range is shorter than the spacing between samples
+(<code><a href="../reference/bhs_fit.html">bhs_fit()</a></code> warns about this), so a sample says nothing
+about the cell beside it. Because the grid is synthetic, the true SOC is
+known, and we can check how often the 90% interval (<code>q5</code> to
+<code>q95</code>) contains it, at the cells that were not sampled:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/edaphos_map.html">edaphos_map</a></span><span class="op">(</span><span class="va">fit_map</span>, <span class="va">br_cerrado</span>, n_draws <span class="op">=</span> <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="va">unsampled</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">samp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cover90</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">$</span><span class="va">soc</span><span class="op">[</span><span class="va">unsampled</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">out</span><span class="op">$</span><span class="va">q5</span><span class="op">[</span><span class="va">unsampled</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>               <span class="va">br_cerrado</span><span class="op">$</span><span class="va">soc</span><span class="op">[</span><span class="va">unsampled</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">out</span><span class="op">$</span><span class="va">q95</span><span class="op">[</span><span class="va">unsampled</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">cover90</span></span>
+<span><span class="co">#&gt; [1] 0.7953728</span></span></code></pre></div>
+<p>Here 80% of the unsampled cells fall inside their 90% interval. The
+shortfall is the model’s, not the map’s: the synthetic SOC
+(<code>data-raw/prepare_br_cerrado.R</code>) has noise that grows with
+slope and an interaction between covariates, and the model above assumes
+neither, so its intervals are too narrow where the noise is largest. On
+real data the truth is not known everywhere, so run this check on
+held-out samples before publishing a map.</p>
+<p>Write the map to disk with
+<code>terra::writeRaster(soc_map, "soc.tif")</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
 <li>
-<strong>Per-pillar deep dives</strong> – 17 vignettes, one per
-pillar + key case studies, cover the full feature surface.</li>
+<strong>Per-pillar deep dives</strong> – the other vignettes, at
+least one per pillar plus case studies, cover the full feature surface
+(<code>browseVignettes("edaphos")</code>).</li>
 <li>
 <strong><code><a href="../reference/edaphos-package.html">?edaphos</a></code></strong> – package-level help page
 with the complete function index.</li>
 <li>
 <strong>Cross-pillar bridges</strong> – see
-<code>causal-discovery-trio.Rmd</code> for how P1, P5 and P7 combine to
-run a DAG-driven AL loop.</li>
+<code>pillar1-pillar4-iv.Rmd</code> (foundation embeddings as
+instruments) and <code>pillar4-pillar6-quantum.Rmd</code> (a quantum
+kernel over embeddings); <code>causal-discovery-trio.Rmd</code> compares
+expert, LLM and data-driven DAGs; <code>bridges.Rmd</code> walks through
+the other eleven bridge functions, one small example each.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -398,8 +478,9 @@ run a DAG-driven AL loop.</li>
 </h2>
 <p>Please cite edaphos as:</p>
 <blockquote>
-<p>Rodrigues, H. (2026). <em>edaphos: Disruptive algorithms for digital
-soil mapping.</em> R package version 2.0.0. <a href="https://github.com/HugoMachadoRodrigues/edaphos" class="external-link uri">https://github.com/HugoMachadoRodrigues/edaphos</a></p>
+<p>Rodrigues, H. (2026). <em>edaphos: Digital Soil Mapping with Causal,
+Physics-Informed and Generative Methods.</em> R package version 2.1.0.
+<a href="https://github.com/HugoMachadoRodrigues/edaphos" class="external-link uri">https://github.com/HugoMachadoRodrigues/edaphos</a></p>
 </blockquote>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

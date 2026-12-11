@@ -144,6 +144,33 @@ ggplot(df, aes(estimator, coef, fill = estimator)) +
 
 ![](pillar1-causal_files/figure-html/plot-compare-1.png)
 
+### 4.1 Testing the DAG against the data
+
+A DAG is also a testable claim: it implies conditional independencies
+among the observed variables.
+\[[`causal_dag_test()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_dag_test.md)\]\[causal_dag_test\]
+enumerates them and tests each one, so a graph that the data contradict
+is caught before any effect is estimated from it.
+
+``` r
+
+tst <- causal_dag_test(g, br_cerrado)
+tst
+#> <edaphos_dag_test>
+#>   2025 profiles, 6 of the graph's 6 nodes have data
+#>   implied conditional independencies : 2
+#>   rejected, pooled, p < 0.05         : 0 (0.1 expected if all hold)
+#>   rejected, pooled, Holm FWER 5%     : 0
+#>   largest |partial r|, all tests     : 0.021
+```
+
+Here the graph is the one that generated `br_cerrado`, so none of its
+implications should be rejected, and 0 of 2 are (Holm-adjusted). On real
+profiles the same test is the one that matters: pass
+`coords = c("lon", "lat")` to repeat it after removing large-scale
+spatial structure, which would otherwise inflate the effective sample
+size.
+
 ## 5. CLORPT baseline DAG
 
 For problems beyond `br_cerrado`,
@@ -211,7 +238,8 @@ Three interchangeable backends are supported behind a single extractor:
 
 ### 6.1 Corpus and cached extractions
 
-Ten curated Cerrado-pedology abstracts ship in
+Ten simulated Cerrado-pedology abstracts (written for the purpose, with
+invented citation keys; not drawn from the literature) ship in
 `inst/extdata/cerrado_abstracts.jsonl`, together with the Gemma-4
 extractions ready to load from `inst/extdata/cerrado_claims.jsonl`.
 Loading the cached JSON lets the vignette build offline, reproducibly,
@@ -493,7 +521,9 @@ Both
 and
 \[[`causal_corpus_scielo()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_corpus_scielo.md)\]\[causal_corpus_scielo\]
 now page transparently through the upstream APIs (cursor-based for
-OpenAlex, limit-offset for SciELO) until `max_results` is reached. A
+OpenAlex, and for the Crossref query that
+[`causal_corpus_scielo()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_corpus_scielo.md)
+now uses to reach SciELO) until `max_results` is reached. A
 multi-thousand pull is a single R call:
 
 ``` r
@@ -849,6 +879,16 @@ gracefully rather than crashing an 8-hour corpus ingestion.
   threshold of §13 with a continuous Bayesian aggregation (Dawid and
   Skene 1979) that estimates each backend’s accuracy jointly with the
   consensus claims.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`causal_effect_time_varying()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_effect_time_varying.md),
+[`causal_effect_trend_test()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_effect_trend_test.md)
+and
+[`causal_4d_plot()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_4d_plot.md)
+(with Pillar 3), and
+[`gnn_causal_discovery()`](https://hugomachadorodrigues.github.io/edaphos/reference/gnn_causal_discovery.md)
+(with Pillar 10).
 
 ## References
 

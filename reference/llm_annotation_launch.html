@@ -46,7 +46,7 @@ they left off."><meta property="og:image" content="https://hugomachadorodrigues.
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ they left off."><meta property="og:image" content="https://hugomachadorodrigues.
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -117,7 +118,7 @@ they left off.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">llm_annotation_launch</span><span class="op">(</span></span>
 <span>  <span class="va">draft_path</span>,</span>
-<span>  output_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">output_path</span>,</span>
 <span>  keyboard_shortcuts <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  port <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -133,8 +134,9 @@ they left off.</p>
 
 
 <dt id="arg-output-path">output_path<a class="anchor" aria-label="anchor" href="#arg-output-path"></a></dt>
-<dd><p>Where to write the reviewed JSONL.  Defaults to
-<code>draft_path</code> (in-place review).</p></dd>
+<dd><p>Where to write the reviewed JSONL.  Required: there
+is no default location.  Pass the same path as <code>draft_path</code> to review
+in place.</p></dd>
 
 
 <dt id="arg-keyboard-shortcuts">keyboard_shortcuts<a class="anchor" aria-label="anchor" href="#arg-keyboard-shortcuts"></a></dt>
@@ -156,11 +158,15 @@ returns the path of the reviewed JSONL.</p>
 <code>a</code> – accept all and next | <code>r</code> – reject all | <code>n</code> – next abstract
 (save) | <code>p</code> – previous | <code>+</code> – add claim | <code>1..9</code> – toggle
 accept on claim <em>n</em>.</p>
+<p>Each claim records the reviewer's certainty in the decision
+(<code>"low"</code>, <code>"medium"</code> or <code>"high"</code>) and, on save, the character span of
+its evidence in the abstract (<code><a href="llm_evidence_span.html">llm_evidence_span()</a></code>); an evidence that
+is not a verbatim passage is flagged.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive()</span></span></span>
 <span class="r-in"><span><span class="co"># Phase 2.  This blocks until the browser tab is closed, so it only</span></span></span>
 <span class="r-in"><span><span class="co"># makes sense from an interactive session, and it needs shiny, DT,</span></span></span>
 <span class="r-in"><span><span class="co"># bslib and shinyjs installed.</span></span></span>
@@ -171,10 +177,9 @@ accept on claim <em>n</em>.</p>
 <span class="r-in"><span><span class="va">draft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cerrado_draft.jsonl"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="llm_preannotate.html">llm_preannotate</a></span><span class="op">(</span><span class="va">corpus</span>, backend <span class="op">=</span> <span class="st">"simulator"</span>, output_path <span class="op">=</span> <span class="va">draft</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># In-place review: `output_path` defaults to `draft_path`, and the</span></span></span>
-<span class="r-in"><span><span class="co"># app rewrites the file after every abstract, so an interrupted</span></span></span>
-<span class="r-in"><span><span class="co"># session loses at most the abstract you were on.</span></span></span>
-<span class="r-in"><span><span class="fu">llm_annotation_launch</span><span class="op">(</span><span class="va">draft</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># In-place review: the app rewrites the file after every abstract, so</span></span></span>
+<span class="r-in"><span><span class="co"># an interrupted session loses at most the abstract you were on.</span></span></span>
+<span class="r-in"><span><span class="fu">llm_annotation_launch</span><span class="op">(</span><span class="va">draft</span>, output_path <span class="op">=</span> <span class="va">draft</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Better for anything you will publish: keep the machine draft</span></span></span>
 <span class="r-in"><span><span class="co"># pristine and write the human verdicts elsewhere.  In-place review</span></span></span>
@@ -193,7 +198,7 @@ accept on claim <em>n</em>.</p>
 <span class="r-in"><span><span class="co"># treating the result as a finished gold standard.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="llm_annotation_export.html">llm_annotation_export</a></span><span class="op">(</span><span class="va">reviewed</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cerrado_gold.jsonl"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="llm_annotation_validate.html">llm_annotation_validate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cerrado_gold.jsonl"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -22,9 +22,11 @@ objects were incommensurable.
 **v1.6.0** introduces one class — `edaphos_posterior` — and one
 calibration routine —
 [`uncertainty_calibrate()`](https://hugomachadorodrigues.github.io/edaphos/reference/uncertainty_calibrate.md)
-— that work identically for every pillar. This vignette walks through a
-compact end-to-end example per pillar and ends with the unified
-calibration table that is now the package’s headline diagnostic.
+— that work identically for every pillar that has an
+[`as_edaphos_posterior()`](https://hugomachadorodrigues.github.io/edaphos/reference/as_edaphos_posterior.md)
+method (seven of the ten: Pillars 1 to 7; Pillars 8, 9 and 10 have
+none). This vignette walks through a compact end-to-end example for six
+of them and ends with the unified calibration table.
 
 ``` r
 
@@ -126,34 +128,49 @@ if (!skip_p2) {
 
 ### 3.3 Pillar 3 — ConvLSTM ensemble forecast + Kalman posterior
 
-Uses the v1.5.0 Pillar 3 bundle that ships with the package.
+The real-AoI Pillar 3 run cannot be recalibrated here. Its forecast cube
+and verification field were observed NDVI and climate at 100 named
+coordinates, so `temporal_cerrado_results.rds` no longer carries them;
+only the EnKF skill summary survives. What does ship is the
+`edaphos_posterior` built from that run’s K = 10 ensemble at the target
+month, together with the calibration computed against the verification
+field before it was removed, in `capstone_native_calibration.rds`. The
+P3 row below is read from that bundle, not recomputed, and it is scored
+at 90 % rather than the 95 % of the table in Section 4, so it is shown
+separately.
 
 ``` r
 
-res_path_p3 <- system.file("extdata",
-                             "temporal_cerrado_results.rds",
-                             package = "edaphos")
-R3 <- if (nzchar(res_path_p3) && file.exists(res_path_p3))
-        readRDS(res_path_p3) else NULL
-# The forecast cube and its verification field were observed NDVI/climate at
-# 100 named coordinates, so they are no longer bundled; only the EnKF skill
-# summary survives.
-skip_p3 <- is.null(R3) || is.null(R3$ensemble_forecast)
+nat_path <- system.file("extdata", "capstone_native_calibration.rds",
+                        package = "edaphos")
+N3 <- if (nzchar(nat_path)) readRDS(nat_path) else NULL
+skip_p3 <- is.null(N3) || is.null(N3$p3$post)
 if (!skip_p3) {
-  # The bundle already carries the K=10 ConvLSTM rollout ensemble
-  # at the final forecast month (Dec 2023); we wrap it directly.
-  fc_ens_final <- R3$ensemble_forecast[,
-                                         R3$meta$T_future, , ]
-  post_p3 <- edaphos_posterior(
-    samples    = fc_ens_final,
-    method     = "ensemble",
-    query_type = "map",
-    units      = "NDVI z-units"
-  )
-  truth_p3 <- R3$truth_future[R3$meta$T_future, , ]
-  calib_p3 <- uncertainty_calibrate(post_p3, truth = truth_p3)
+  post_p3 <- N3$p3$post
+  print(post_p3)
+  p3_row <- N3$native_table[N3$native_table$pillar == "P3 4D",
+                            c("pillar", "n_truth", "crps", "picp",
+                              "mpiw", "rmse")]
+  names(p3_row) <- c("pillar", "n", "CRPS", "PICP@90", "MPIW@90",
+                     "pt_RMSE")
+  knitr::kable(p3_row, digits = 3, row.names = FALSE,
+               caption = "Pillar 3, read from capstone_native_calibration.rds.")
 }
+#> <edaphos_posterior>
+#>   method      : ensemble
+#>   query_type  : map
+#>   units       : NDVI z-units
+#>   n_samples   : 10
+#>   query shape : 100
+#>   mean range  : [-2.8414, +1.0416]  mean = +0.0143
+#>   sd   range  : [+0.2381, +1.0225]  mean = +0.4802
 ```
+
+| pillar |   n |  CRPS | <PICP@90> | <MPIW@90> | pt_RMSE |
+|:-------|----:|------:|----------:|----------:|--------:|
+| P3 4D  | 100 | 0.366 |       0.7 |     1.268 |   0.637 |
+
+Pillar 3, read from capstone_native_calibration.rds. {.table}
 
 ### 3.4 Pillar 4 — fine-tune ensemble + MC-dropout head
 
@@ -240,16 +257,14 @@ routine against the pillar’s natural ground truth (or
 pseudo-ground-truth where no true ground truth exists — typical for
 Pillar 1 where there is no observable “true” causal effect).
 
-|       | pillar             | method    |   n |    CRPS | <PICP@95> | <MPIW@95> |  pt_RMSE |
-|:------|:-------------------|:----------|----:|--------:|----------:|----------:|---------:|
-| 0.95  | P1 causal          | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
-| 0.951 | P2 PIML neural-ODE | ensemble  |   5 | 0.42500 |     0.200 |     0.196 | 0.611000 |
-| 0.952 | P4 foundation fit  | ensemble  |  10 | 2.98000 |     1.000 |    13.800 | 0.000000 |
-| 0.953 | P5 AL / QRF        | ensemble  |  38 | 0.28800 |     0.947 |     2.510 | 0.469000 |
-| 0.954 | P6 quantum KRR     | analytic  |  12 | 0.33400 |     1.000 |     3.630 | 0.539000 |
+| pillar         | method    |   n |    CRPS | <PICP@95> | <MPIW@95> |  pt_RMSE |
+|:---------------|:----------|----:|--------:|----------:|----------:|---------:|
+| P1 causal      | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
+| P5 AL / QRF    | ensemble  |  32 | 0.30000 |     0.969 |     2.140 | 0.588000 |
+| P6 quantum KRR | analytic  |  12 | 0.30000 |     1.000 |     3.210 | 0.517000 |
 
-Unified calibration across the six pillars (v1.6.0). {.table
-style="width:100%;"}
+Unified calibration of the pillars fitted in this vignette (Pillar 3 is
+reported in Section 3.3). {.table}
 
 ``` r
 
@@ -261,7 +276,8 @@ add_panel <- function(label, calib) {
   panels[[length(panels) + 1L]] <<- df
 }
 if (!skip_p2) add_panel("P2 PIML",           calib_p2)
-if (!skip_p3) add_panel("P3 4D NDVI",        calib_p3)
+if (!skip_p3) add_panel("P3 4D NDVI",
+                        list(reliability_df = N3$reliability_list[["P3 4D"]]))
 if (!skip_p4) add_panel("P4 foundation",     calib_p4)
 if (!skip_p5) add_panel("P5 AL / QRF",       calib_p5)
 add_panel("P6 quantum KRR",  calib_p6)
@@ -284,14 +300,30 @@ if (length(panels) > 0L) {
 
 ## 5. Discussion
 
-The same three-line recipe now works for every pillar:
+The same three-line recipe works for every pillar that has an adapter,
+but the argument that carries the new inputs is not the same for all of
+them:
 
 ``` r
 
-post  <- as_edaphos_posterior(fit, newdata = xnew)   # or a *_posterior() helper
+post  <- as_edaphos_posterior(fit, newdata = xnew)   # P5, P6; or a *_posterior() helper
 calib <- uncertainty_calibrate(post, truth = ynew)
 autoplot(post); uncertainty_plot_reliability(calib)
 ```
+
+- **P2** (Bayesian PIML, Neural-ODE ensemble) takes depths:
+  `as_edaphos_posterior(fit, newdepths = z)`.
+- **P4** (fine-tune ensemble) takes patches:
+  `as_edaphos_posterior(fit, newx = patches)`.
+- **P3** takes `past_sequence` and `future_drivers` for a ConvLSTM
+  ensemble, or a `time_step` for a Kalman analysis.
+- **P1** and **P7** take no new inputs. For P7,
+  `as_edaphos_posterior(fit)` is the posterior of the fitted values at
+  the *training* sites, so calibrating it against the training responses
+  is an in-sample check; for new sites use
+  `predict(fit, newdata, draws = TRUE)` and wrap its `"draws"` attribute
+  with
+  [`edaphos_posterior()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_posterior.md).
 
 Two caveats to flag:
 

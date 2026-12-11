@@ -22,10 +22,8 @@ quantum_scale(X, lower = 0, upper = pi)
 
 ## Value
 
-Numeric matrix with the same dimensions as `X`, rescaled column-wise –
-except for a single-row `X`, which the underlying
-[`apply()`](https://rdrr.io/r/base/apply.html) hands back as a plain
-named vector.
+Numeric matrix with the same dimensions as `X`, rescaled column-wise (a
+single-row `X` included).
 
 ## Examples
 
@@ -83,10 +81,9 @@ round(c(own_map   = unname(quantum_scale(val)[2L, "clay"]),   # 2.1991
 #>   own_map train_map 
 #>    2.1991    1.5025 
 
-## One site scaled on its own is doubly broken: range() has no spread
-## so every covariate collapses to pi/2, and apply() drops the result
-## to a vector rather than the 1-row matrix.
+## One site scaled on its own is still a 1-row matrix, but range() has
+## no spread, so every covariate collapses to pi/2.
 quantum_scale(val[1L, , drop = FALSE])
-#>     clay       ph 
-#> 1.570796 1.570796 
+#>          clay       ph
+#> [1,] 1.570796 1.570796
 ```

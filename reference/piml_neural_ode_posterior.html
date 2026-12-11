@@ -48,7 +48,7 @@ scalar)."><meta property="og:image" content="https://hugomachadorodrigues.github
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ scalar)."><meta property="og:image" content="https://hugomachadorodrigues.github
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -219,28 +220,6 @@ function. Default <code>FALSE</code>.</p></dd>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu"><a href="as_edaphos_posterior.html">as_edaphos_posterior</a></span><span class="op">(</span><span class="va">ens</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                 error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ensemble parametric  mean_only </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2.1506     0.1839     6.5228 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_posterior&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   method      : ensemble</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   query_type  : sample</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   units       : g/kg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n_samples   : 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   query shape : 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mean range  : [+10.7965, +20.4315]  mean = +15.5164</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sd   range  : [+0.2588, +2.1916]  mean = +1.2823</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        [,1]    [,2]    [,3]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> q05 20.1762 13.9436  8.6373</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> min 20.1351 13.7170  8.2688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> q95 20.6062 16.2354 12.1454</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> max 20.6128 16.2634 12.1667</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.5407</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              [,1]   [,2]   [,3]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mean_fn    0.2588 1.3963 2.1916</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> plus_noise 4.5354 0.6114 1.2045</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "feature"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Supply `newdepths = ...` to adapt a Neural-ODE ensemble."</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

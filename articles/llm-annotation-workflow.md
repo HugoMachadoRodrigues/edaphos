@@ -2,23 +2,32 @@
 
 ## Why scale the gold standard
 
-The extraction benchmark (`vignette("llm-kg-benchmark")`) runs on 30
-synthetic abstracts × 72 claims – enough to validate the infrastructure,
-not enough for a paper. With 300 claims annotated on **real** abstracts
-from OpenAlex / SciELO:
+The first extraction benchmark (the web-only [LLM-KG benchmark
+article](https://hugomachadorodrigues.github.io/edaphos/articles/llm-kg-benchmark.html),
+not a package vignette) runs on 30 synthetic abstracts × 72 claims –
+enough to validate the infrastructure, not enough for a paper. With a
+few hundred claims annotated on **real** abstracts from OpenAlex /
+SciELO:
 
-- The 95% Wilson confidence interval on F1 narrows from `[0.69, 0.88]`
-  to `[0.75, 0.84]` – narrow enough to declare differences between
-  backends.
+- The confidence interval on F1 narrows roughly as one over the square
+  root of the number of claims – narrow enough to declare differences
+  between backends.
 - With subgroups by topic (management, climate, texture, …) each cell
   holds at least 30 claims, the statistical minimum for subgroup
   analysis.
 - Claims in real abstracts expose each LLM’s idiosyncrasies with real
   pedological jargon (Latin names of grass species, WRB acronyms, etc.).
 
-Annotating 300 claims from scratch would take a pedologist about two
-days. This tool cuts that to about three hours through pre-annotation
-plus review.
+Pre-annotation plus review is meant to make that a matter of hours
+rather than days.
+
+**Status: done once.** This workflow produced the shipped
+`inst/extdata/cerrado_gold_standard_v2.jsonl`: 350 claims over 169 of
+the 260 open-licence abstracts in `cerrado_gold_v2_corpus.jsonl` (the
+other 91 carry none), with every accept, edit, reject and add decision
+in `cerrado_gold_v2_review_audit.csv`. The benchmark on it is
+`data-raw/llm_benchmark_v2_run.R`, whose results ship as
+`llm_benchmark_v2.rds`.
 
 ------------------------------------------------------------------------
 
@@ -197,18 +206,19 @@ Clicking “**Validate & export**” runs the logic of
 
 ## Step 4 – Re-run the benchmark
 
-With the expanded gold standard, point the benchmark runner at the new
-file:
+With the expanded gold standard, run the benchmark that reads it.
+`data-raw/llm_benchmark_run.R` still scores the 30-abstract synthetic
+seed; `data-raw/llm_benchmark_v2_run.R` scores local models against
+`cerrado_gold_standard_v2.jsonl` and writes
+`inst/extdata/llm_benchmark_v2.rds`:
 
 ``` r
 
-# Edit data-raw/llm_benchmark_run.R line 22:
-# gold_path <- "inst/extdata/cerrado_gold_standard_v2_final.jsonl"
-
-source("data-raw/llm_benchmark_run.R")
+source("data-raw/llm_benchmark_v2_run.R")
 ```
 
-The P/R/F1/κ figures are then publication-grade.
+To benchmark your own gold standard, change the corpus and gold paths at
+the top of that script.
 
 ------------------------------------------------------------------------
 
@@ -285,7 +295,7 @@ edaphos::llm_annotation_to_zenodo(
   authors       = data.frame(
     family_name = "Rodrigues", given_name = "Hugo",
     orcid       = "0000-0002-8070-8126",
-    affiliation = "Your institution"
+    affiliation = "University of Florida"
   ),
   keywords      = c("Cerrado", "pedometrics", "soil organic carbon",
                      "knowledge graph", "causal inference"),
@@ -307,17 +317,86 @@ Upload by hand at <https://zenodo.org/deposit/new>, paste the fields of
 `metadata.json` into the form, publish, and record the minted DOI in
 your paper’s `CITATION.cff`.
 
-## Next steps
+## Voting across models
 
-These are open items, named rather than numbered.
+[`causal_llm_ingest_abstract_voted()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_ingest_abstract_voted.md)
+runs several backends on the same abstract and keeps the claims their
+votes support. Its default rule weights each backend by its model’s
+precision against this gold standard
+([`causal_llm_vote_weights()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_vote_weights.md)),
+and keeps a claim when the weighted confidence reaches half the summed
+weights. The choice was scored before it was made the default
+(`data-raw/llm_vote_benchmark.R`, with the weights cross-fitted over
+five folds of abstracts):
 
-- **Full production run**: fetcher → Gemma 4 → human annotation → Zenodo
-  deposit with a real DOI. About three hours of a pedologist’s time plus
-  about 40 minutes of machine time.
-- **Weighted voting by default**: make weighted voting (Gemma + Claude)
-  the default of
-  [`causal_llm_ingest_abstract_voted()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_ingest_abstract_voted.md),
-  calibrated by the backend-vs-gold κ derived from the benchmark.
+| rule               | n_pred | n_tp | precision | recall |    f1 | f1_lo | f1_hi |
+|:-------------------|-------:|-----:|----------:|-------:|------:|------:|------:|
+| best_single        |    643 |  187 |     0.291 |  0.534 | 0.377 | 0.327 | 0.426 |
+| union              |   2039 |  193 |     0.095 |  0.551 | 0.162 | 0.140 | 0.184 |
+| majority           |    168 |   45 |     0.268 |  0.129 | 0.174 | 0.118 | 0.232 |
+| intersection       |     13 |    4 |     0.308 |  0.011 | 0.022 | 0.000 | 0.050 |
+| weighted_uniform   |    154 |   44 |     0.286 |  0.126 | 0.175 | 0.116 | 0.235 |
+| weighted_precision |    467 |  161 |     0.345 |  0.460 | 0.394 | 0.340 | 0.448 |
+
+A majority of two out of three keeps few claims, because the least
+precise model seldom agrees with the others, so recall collapses. The
+weighted vote keeps most of what the best model finds and drops some of
+its false claims; its F1 is level with that model alone and well above
+the majority. Models outside the benchmark have no calibrated weight:
+for them the function says so and votes by majority, unless you pass
+`weights`.
+
+## How far the gold standard can be trusted
+
+The gold standard has one annotator, who reviewed a model’s drafts
+rather than reading unaided, so its error rate cannot be measured: that
+would take a second, independent reader. Version 2.1
+(`inst/extdata/cerrado_gold_standard_v2.1.jsonl`, built by
+`data-raw/llm_gold_v21_build.R`) keeps every label of version 2 and asks
+a different question, by fixed rules and without any model deciding a
+label: how wrong would the labels have to be to change what the
+benchmark concludes?
+
+- **Checks** (`data-raw/llm_gold_v2_checks.R`): vocabulary, self-loops,
+  duplicates, contradictory polarities, reversed pairs, the audit
+  against the gold file, and whether each evidence is a verbatim passage
+  of its abstract. Only the last fails, for 52 claims the author edited
+  or added with paraphrased evidence.
+- **Evidence spans**
+  ([`llm_evidence_span()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_evidence_span.md)):
+  each claim records where its evidence sits in the abstract. Verbatim
+  evidence is located directly; paraphrased evidence takes the abstract
+  sentence that shares at least half its words, or stays without a span.
+- **Flags**, never used to change a claim: paraphrased evidence,
+  increase-words against a negative polarity (or the reverse), and low
+  confidence.
+- **A frozen test split** (`cerrado_gold_v2_split.csv`): 72 abstracts,
+  stratified by vocabulary term, on which nothing is tuned.
+- **Sensitivity** (`data-raw/llm_gold_v21_sensitivity.R`, pre-declared):
+
+| error rate | claims changed each way | replicates | P(ranking holds) | P(weighted vote beats majority) | median F1 gain of the vote |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | 18 | 1000 | 1 | 1 | 0.215 |
+| 0.10 | 35 | 1000 | 1 | 1 | 0.208 |
+| 0.20 | 70 | 1000 | 1 | 1 | 0.195 |
+
+Deleting a share of the gold claims at random and adding as many of the
+drafts the author rejected simulates annotator error in both directions.
+At every rate tested, up to one claim in five, the ranking of the three
+models and the advantage of the weighted vote held in every replicate;
+so did they with every flagged claim set aside. The conclusions do not
+rest on the gold being exact.
+
+## Archived gold standard
+
+The reviewed v2 gold standard is archived on Zenodo under CC BY 4.0: the
+260 abstracts, the 350 claims, the claims as an RDF Turtle graph, and
+DataCite metadata, built by `data-raw/llm_gold_v2_zenodo.R` (DOI
+[10.5281/zenodo.25017084](https://doi.org/10.5281/zenodo.25017084)).
+Version 2.1, with the same labels plus evidence spans, the split, the
+flags, the annotation rules and the sensitivity analysis, is built by
+`data-raw/llm_gold_v21_zenodo.R` (DOI
+[10.5281/zenodo.25018184](https://doi.org/10.5281/zenodo.25018184)).
 
 ------------------------------------------------------------------------
 

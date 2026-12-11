@@ -48,7 +48,7 @@ for as_edaphos_posterior()."><meta property="og:image" content="https://hugomach
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ for as_edaphos_posterior()."><meta property="og:image" content="https://hugomach
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -238,17 +239,6 @@ uncertainty wrapper.</p></div>
 <span class="r-in"><span>                   <span class="va">tt</span><span class="op">$</span><span class="va">sequence</span><span class="op">[</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">12</span>, , , , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                 error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_temporal_convlstm_ensemble&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   K_ens         : 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   hidden_dims   : 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   final_losses  : min=0.03375  median=0.04765  max=0.07133</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.0337 0.0713 0.0476</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     worst_member predict_the_mean </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           0.0713           0.6628 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.76 2.56 2.09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 16.7 52.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.6993 0.1495 0.0337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "isTRUE(object$return_sequence) is not TRUE"</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

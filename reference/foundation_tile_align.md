@@ -50,7 +50,12 @@ foundation_tile_align(
 
 A single
 [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-with one layer per input layer, aligned.
+with one layer per input layer, aligned. Layer names are kept as they
+are when they are unique across sources. When two sources carry layers
+of the same name, every layer is renamed `<source>_<layer>` (using the
+names of `sources`, or `source1`, `source2`, ... when the list is
+unnamed) and a message says so, because `[[name]]` on a stack with
+duplicated names silently returns every match.
 
 ## MODIS and ERA5
 
@@ -143,14 +148,13 @@ if (requireNamespace("terra", quietly = TRUE)) {
                                        target_crs = "EPSG:5880")
   print(terra::res(polyconic))   # near 5000 m, not exactly 5000
 
-  # Two sources that each carry a layer called "soc" give a stack with
-  # two layers called "soc", and [["soc"]] then returns both of them
-  # with only a warning. Rename before aligning, not after.
+  # Two sources that each carry a layer called "soc" would give a
+  # stack with two layers called "soc", on which [["soc"]] returns
+  # both. The layers are therefore prefixed with their source names
+  # (with a message) as soon as any name repeats.
   dup <- foundation_tile_align(list(a = soc, b = soc), target_res = 0.05)
-  print(names(dup))                  # "soc" "soc"
-  print(terra::nlyr(dup[["soc"]]))   # 2, after a warning that reads
-                                     # "[subset] using a name that is
-                                     # not unique"
+  print(names(dup))                  # "a_soc" "b_soc"
+  print(terra::nlyr(dup[["a_soc"]])) # 1
 
   # method = "bilinear" is for continuous covariates. Use "near" for
   # anything categorical -- interpolating soil-class codes invents
@@ -169,8 +173,8 @@ if (requireNamespace("terra", quietly = TRUE)) {
 #> soc  0.73
 #> clay 0.98
 #> [1] 4968.697 4990.300
-#> [1] "soc" "soc"
-#> Warning: [subset] using a name that is not unique
-#> [1] 2
+#> foundation_tile_align(): duplicated layer names across sources; layers renamed to <source>_<layer>: a_soc, b_soc
+#> [1] "a_soc" "b_soc"
+#> [1] 1
 # }
 ```

@@ -44,7 +44,7 @@ perturbation-spread uncertainty."><meta property="og:image" content="https://hug
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ perturbation-spread uncertainty."><meta property="og:image" content="https://hug
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -134,7 +135,8 @@ perturbation-spread uncertainty.</p>
 
 <dt id="arg-ode-fit">ode_fit<a class="anchor" aria-label="anchor" href="#arg-ode-fit"></a></dt>
 <dd><p>A fit from <code><a href="piml_profile_fit.html">piml_profile_fit()</a></code> or
-<code><a href="piml_profile_fit_bayesian.html">piml_profile_fit_bayesian()</a></code>.</p></dd>
+<code><a href="piml_profile_fit_bayesian.html">piml_profile_fit_bayesian()</a></code>. For a Bayesian fit the ODE curve is
+the posterior mean of the predicted profile across draws.</p></dd>
 
 
 <dt id="arg-pool-covariates">pool_covariates<a class="anchor" aria-label="anchor" href="#arg-pool-covariates"></a></dt>
@@ -148,7 +150,9 @@ the training depths of <code>no_fit</code>.</p></dd>
 
 
 <dt id="arg-n-select">n_select<a class="anchor" aria-label="anchor" href="#arg-n-select"></a></dt>
-<dd><p>Integer; number of candidates to return.</p></dd>
+<dd><p>Integer; how many top candidates the print method
+shows. It is stored as an attribute and does not subset: the full
+ranked pool is returned.</p></dd>
 
 
 <dt id="arg-n-pert">n_pert<a class="anchor" aria-label="anchor" href="#arg-n-pert"></a></dt>
@@ -158,7 +162,9 @@ candidate to estimate NO uncertainty.</p></dd>
 
 <dt id="arg-pert-sd">pert_sd<a class="anchor" aria-label="anchor" href="#arg-pert-sd"></a></dt>
 <dd><p>Numeric; standard deviation of the Gaussian
-perturbation (in covariate-standard-deviation units).</p></dd>
+perturbation, in the units of <code>pool_covariates</code> (no rescaling is
+done, so it is in covariate-SD units only if the covariates were
+standardised).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -189,7 +195,9 @@ sorted by descending score.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">no</span> <span class="op">&lt;-</span> <span class="fu"><a href="no_deeponet_fit.html">no_deeponet_fit</a></span><span class="op">(</span><span class="va">zz</span>, <span class="va">prof</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span>, <span class="va">Xc</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span>, branch_hidden <span class="op">=</span> <span class="fl">12L</span>,</span></span>
 <span class="r-in"><span>                      trunk_hidden <span class="op">=</span> <span class="fl">12L</span>, output_dim <span class="op">=</span> <span class="fl">6L</span>,</span></span>
-<span class="r-in"><span>                      epochs <span class="op">=</span> <span class="fl">300L</span>, lr <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                      epochs <span class="op">=</span> <span class="fl">300L</span>, lr <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">1L</span>,</span></span>
+<span class="r-in"><span>                      backend <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [no_deeponet_fit] backend = 'r' freezes the branch/trunk hidden layers and trains a random-feature readout; use backend = 'torch' (the default when libtorch is present) to train the full DeepONet.</span>
 <span class="r-in"><span><span class="co"># Worth checking before ranking anything by its disagreement: the</span></span></span>
 <span class="r-in"><span><span class="co"># operator is ahead of the regional mean profile, but only by 21 %.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>deeponet <span class="op">=</span> <span class="fu"><a href="edaphos_rmse.html">edaphos_rmse</a></span><span class="op">(</span><span class="va">prof</span><span class="op">[</span><span class="va">po</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">no</span>, <span class="va">Xc</span><span class="op">[</span><span class="va">po</span>, <span class="op">]</span>,</span></span>
@@ -197,7 +205,7 @@ sorted by descending score.</p>
 <span class="r-in"><span>  mean_profile <span class="op">=</span> <span class="fu"><a href="edaphos_rmse.html">edaphos_rmse</a></span><span class="op">(</span><span class="va">prof</span><span class="op">[</span><span class="va">po</span>, <span class="op">]</span>,</span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">prof</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span><span class="op">)</span>, <span class="fl">30L</span>, <span class="fl">5L</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     deeponet mean_profile </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     5.710867     3.424886 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2.715338     3.424886 </span>
 <span class="r-in"><span><span class="co"># 2.72 vs 3.42 g/kg</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pillar 2 supplies the reference kinetics, fitted to the mean</span></span></span>
@@ -210,12 +218,12 @@ sorted by descending score.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   pool size : 30</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_select  : 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   top candidates (NO vs ODE disagreement, normalised):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    pool_index    score no_ode_disagreement no_uncertainty_sd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 6.268740            2.240044         0.3573356</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           9 5.778171            7.833821         1.3557613</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30         30 5.511177            8.518347         1.5456493</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 5.402066            8.199613         1.5178662</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 5.260019            7.725521         1.4687250</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      pool_index    score no_ode_disagreement no_uncertainty_sd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1265         10 51.81502            5.089076        0.09821623</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1953          9 29.11624            4.921663        0.16903496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1949          6 24.06964            4.135874        0.17182951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1286         19 23.15280            4.229985        0.18269863</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 86            3 22.75024            3.499572        0.15382574</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># First trap: `n_select` never subsets.  The frame is the whole</span></span></span>
 <span class="r-in"><span><span class="co"># pool and n_select is an attribute the print method reads.</span></span></span>
@@ -230,7 +238,7 @@ sorted by descending score.</p>
 <span class="r-in"><span><span class="co"># profile score identically however different their soils are.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ode</span>, newdepths <span class="op">=</span> <span class="va">zz</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 18.00 15.90 13.38  9.92  7.23</span>
-<span class="r-in"><span><span class="co"># 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites</span></span></span>
+<span class="r-in"><span><span class="co"># 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Third: the denominator is a perturbation proxy, not a posterior,</span></span></span>
 <span class="r-in"><span><span class="co"># and it barely reorders anything.  Read the two together.</span></span></span>
@@ -238,7 +246,7 @@ sorted by descending score.</p>
 <span class="r-in"><span>  rank_agreement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rank.html" class="external-link">rank</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">score</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                       <span class="fu"><a href="https://rdrr.io/r/base/rank.html" class="external-link">rank</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">no_ode_disagreement</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>   <span class="co"># 0.231, 0.960</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          sd_cv rank_agreement </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.4806778      0.7090100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.2310694      0.9595106 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># It is also the only stochastic part and there is no default seed.</span></span></span>
 <span class="r-in"><span><span class="co"># Here the top five survive a change of seed but individual scores</span></span></span>
@@ -246,10 +254,10 @@ sorted by descending score.</p>
 <span class="r-in"><span><span class="va">q2</span> <span class="op">&lt;-</span> <span class="fu">al_query_neural_operator</span><span class="op">(</span><span class="va">no</span>, <span class="va">ode</span>, <span class="va">Xc</span><span class="op">[</span><span class="va">po</span>, <span class="op">]</span>, pool_depths <span class="op">=</span> <span class="va">zz</span>,</span></span>
 <span class="r-in"><span>                               n_pert <span class="op">=</span> <span class="fl">20L</span>, seed <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">pool_index</span>, <span class="fl">5L</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">q2</span><span class="op">$</span><span class="va">pool_index</span>, <span class="fl">5L</span><span class="op">)</span><span class="op">)</span>   <span class="co"># TRUE</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">score</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">pool_index</span><span class="op">)</span><span class="op">]</span> <span class="op">/</span></span></span>
 <span class="r-in"><span>        <span class="va">q2</span><span class="op">$</span><span class="va">score</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">q2</span><span class="op">$</span><span class="va">pool_index</span><span class="op">)</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>                 <span class="co"># 0.506</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4218518</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.506226</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Trap for the other operator class: predict() for an FNO has no</span></span></span>
 <span class="r-in"><span><span class="co"># `newdepths` argument at all, so `pool_depths` is swallowed by</span></span></span>

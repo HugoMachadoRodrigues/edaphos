@@ -46,7 +46,7 @@ projected identically."><meta property="og:image" content="https://hugomachadoro
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ projected identically."><meta property="og:image" content="https://hugomachadoro
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -136,8 +137,9 @@ simulable on a laptop).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with components <code>X_q</code> (the PCs in <code>[-pi, pi]</code>,
 ready for <code><a href="quantum_krr_fit.html">quantum_krr_fit()</a></code>), <code>rotation</code>, <code>variance_explained</code>,
-<code>pca_center</code>, <code>pca_scale</code>, and <code>range_min</code>/<code>range_max</code> used for
-the pi-rescale.</p>
+<code>pca_center</code>, <code>pca_scale</code>, <code>kept_columns</code> (the non-constant
+columns the PCA saw), <code>all_columns</code> (every input column, in input
+order), and <code>range_min</code>/<code>range_max</code> used for the pi-rescale.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

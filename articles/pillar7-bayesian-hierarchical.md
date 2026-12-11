@@ -231,7 +231,7 @@ c(phi_hat        = fit_drop$phi_hat,
   range_per_dmin = (3 / fit_drop$phi_hat) / d_min,
   corr_nearest   = exp(-fit_drop$phi_hat * d_min))
 #>        phi_hat       interior   range_3_over range_per_dmin   corr_nearest 
-#>   130.33663474     1.00000000     0.02301732     3.37587357     0.41120686
+#>   130.33663484     1.00000000     0.02301732     3.37587356     0.41120686
 ```
 
 No warning this time: $`\hat\phi`$ is interior, so the data — not the
@@ -339,9 +339,9 @@ covered <- test$soc >= pred$q025 & test$soc <= pred$q975
 c(picp_95    = mean(covered),
   mean_width = mean(pred$q975 - pred$q025),
   rmse       = sqrt(mean((test$soc - pred$mean)^2)),
-  r2         = 1 - sum((test$soc - pred$mean)^2) /
-                   sum((test$soc - mean(train$soc))^2))
-#>    picp_95 mean_width       rmse         r2 
+  nse_train  = edaphos_nse(test$soc, pred$mean,
+                           null_prediction = mean(train$soc)))
+#>    picp_95 mean_width       rmse  nse_train 
 #>  0.9200000 18.0049470  4.5371664  0.5702749
 ```
 
@@ -350,22 +350,35 @@ $`-\infty`$ to $`\infty`$ has perfect coverage; a degenerate one has
 perfect width. A model earns trust when coverage lands near nominal
 *while* the width stays narrow enough to inform a decision.
 
-Note the $`R^2`$ denominator: the **training** mean, not the test-set
-mean. Scoring against the test mean measures the model against an oracle
-no deployed map has, and inflates $`R^2`$ for free.
+Note the skill score’s null: the **training** mean, not the test-set
+mean.
+[`edaphos_nse()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_nse.md)
+with `null_prediction = mean(train$soc)` is Nash–Sutcliffe efficiency
+against that achievable null;
+[`edaphos_r2()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_r2.md)
+uses the test-set mean, an oracle no deployed map has, which is the
+harder bar and a different number. Name the null whenever you report
+either.
 
 ## 6. Where this connects
 
 [`bhs_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/bhs_fit.md)
 returns an object the package’s unified uncertainty layer understands,
 so the same calibration diagnostic applies here as to every other
-pillar:
+pillar. One caution: `as_edaphos_posterior(fit_drop)` is the posterior
+of the fitted values at the **training** sites, so scoring it against
+`train$soc` would be an in-sample check. For calibration, wrap the
+predictive draws at the held-out sites instead:
 
 ``` r
 
-post <- as_edaphos_posterior(fit_drop)
-class(post)
-#> [1] "edaphos_posterior"
+pd   <- predict(fit_drop, newdata = test, draws = TRUE)
+post <- edaphos_posterior(samples = attr(pd, "draws"), method = "bayesian",
+                          query_type = "map", units = "g/kg")
+cal  <- uncertainty_calibrate(post, truth = test$soc)
+c(crps = cal$crps, picp_90 = unname(cal$picp["0.90"]))
+#>     crps  picp_90 
+#> 2.541774 0.870000
 ```
 
 See
@@ -389,6 +402,11 @@ for this model inside a full sampling-campaign decision.
 - `br_cerrado` is synthesised. The numbers above demonstrate machinery,
   not a published finding about the Cerrado. For real WoSIS profiles see
   [`vignette("case-cerrado-end-to-end")`](https://hugomachadorodrigues.github.io/edaphos/articles/case-cerrado-end-to-end.md).
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`al_query_bhs()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_bhs.md),
+which ranks sampling sites by this model’s predictive variance.
 
 ## References
 

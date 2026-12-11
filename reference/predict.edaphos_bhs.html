@@ -42,7 +42,7 @@ mean and quantiles at each newdata row."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ mean and quantiles at each newdata row."><meta property="og:image" content="http
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -162,9 +163,12 @@ different object.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with <code>newdata</code> rows plus columns <code>mean</code>,
+    <p>A data frame with one row per <code>newdata</code> row and columns <code>mean</code>,
 <code>sd</code>, and one column per quantile; with <code>draws = TRUE</code>, additionally
-carrying the draws matrix in the <code>"draws"</code> attribute.</p>
+carrying the draws matrix in the <code>"draws"</code> attribute. Rows of <code>newdata</code>
+with a missing covariate or coordinate get <code>NA</code> throughout (and an <code>NA</code>
+column in the draws matrix) rather than being dropped, so the result
+stays aligned with <code>newdata</code>.</p>
     </div>
 
     <div class="section level2">
@@ -215,17 +219,17 @@ carrying the draws matrix in the <code>"draws"</code> attribute.</p>
 <span class="r-in"><span><span class="co"># The kriging correction is the only reason to prefer this over lm(), so</span></span></span>
 <span class="r-in"><span><span class="co"># check it is doing something.  phi came back interior to its bracket</span></span></span>
 <span class="r-in"><span><span class="co"># here -- 804, no warning -- and that is necessary, not sufficient: the</span></span></span>
-<span class="r-in"><span><span class="co"># implied correlation range is 0.0012 degrees, a fifth of the distance</span></span></span>
-<span class="r-in"><span><span class="co"># to the nearest other profile, so the "spatial" field handed 94% of the</span></span></span>
-<span class="r-in"><span><span class="co"># residual variance correlates 0.004 with the closest site.</span></span></span>
+<span class="r-in"><span><span class="co"># implied practical range (3 / phi) is 0.0037 degrees, about half the</span></span></span>
+<span class="r-in"><span><span class="co"># distance to the nearest other profile, so the "spatial" field handed</span></span></span>
+<span class="r-in"><span><span class="co"># 94% of the residual variance correlates 0.004 with the closest site.</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">train</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">sigma2_draws</span><span class="op">)</span>; <span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">tau2_draws</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>phi <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">phi_hat</span>, range_deg <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">fit</span><span class="op">$</span><span class="va">phi_hat</span>,</span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>phi <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">phi_hat</span>, practical_range_deg <span class="op">=</span> <span class="fl">3</span> <span class="op">/</span> <span class="va">fit</span><span class="op">$</span><span class="va">phi_hat</span>,</span></span>
 <span class="r-in"><span>        min_spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">d</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>        corr_at_min_spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">fit</span><span class="op">$</span><span class="va">phi_hat</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">d</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>        spatial_share <span class="op">=</span> <span class="va">s2</span> <span class="op">/</span> <span class="op">(</span><span class="va">s2</span> <span class="op">+</span> <span class="va">t2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 phi           range_deg         min_spacing corr_at_min_spacing </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            804.1428              0.0012              0.0068              0.0042 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 phi practical_range_deg         min_spacing corr_at_min_spacing </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            804.1433              0.0037              0.0068              0.0042 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       spatial_share </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              0.9382 </span>
 <span class="r-in"><span></span></span>
@@ -263,11 +267,15 @@ carrying the draws matrix in the <code>"draws"</code> attribute.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 400.000   0.663   1.689 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># `newdata` must carry the coordinate columns under their training</span></span></span>
-<span class="r-in"><span><span class="co"># names as well as every covariate; neither omission gets a friendly</span></span></span>
-<span class="r-in"><span><span class="co"># message.</span></span></span>
+<span class="r-in"><span><span class="co"># names as well as every covariate; the error names what is missing.</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">test</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"elev"</span>, <span class="st">"slope"</span>, <span class="st">"twi"</span>, <span class="st">"map_mm"</span>, <span class="st">"ndvi"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in `[.data.frame`(newdata, , coord_cols, drop = FALSE) : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   undefined columns selected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : `newdata` lacks column(s) the fit needs: lon, lat.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A row with a missing covariate is predicted as NA, in place, so the</span></span></span>
+<span class="r-in"><span><span class="co"># result stays aligned with `newdata`.</span></span></span>
+<span class="r-in"><span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="va">test</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span>; <span class="va">gap</span><span class="op">$</span><span class="va">ndvi</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">gap</span>, n_draws <span class="op">=</span> <span class="fl">50L</span><span class="op">)</span><span class="op">$</span><span class="va">mean</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 18.47683       NA 19.13244</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -105,7 +105,10 @@ the benchmark section below, which is a negative control and says why.
 
 ## Kernel diagnostics: how different is the quantum kernel from RBF?
 
-Using 300 WoSIS profiles and the real embeddings of the v1 encoder.
+Read from `quantum_foundation_cerrado.rds`, whose embeddings come from
+the white-noise stack of the negative control described below, so this
+measures how differently the kernels treat the same inputs, not anything
+about soil.
 
 This chunk runs: reading the published `.rds` needs neither torch nor a
 network, unlike the rest of this vignette, whose setup chunk turns
@@ -156,10 +159,10 @@ if (nzchar(f)) {
         row.names = FALSE, digits = 3)
 }
 #>                         method rmse_pooled mae_mean r2_pooled r2_mean
-#>  Quantum KRR on raw covariates        15.5     9.21   -0.0748  -0.350
 #>        ranger (raw covariates)        15.5     8.97   -0.0753  -0.795
 #>  Quantum KRR on foundation PCs        15.6     9.33   -0.0887  -0.295
-#>      RBF-KRR on foundation PCs        16.1     9.77   -0.1591  -0.449
+#>  Quantum KRR on raw covariates        15.8     9.45   -0.1090  -0.420
+#>      RBF-KRR on foundation PCs        16.0     9.76   -0.1455  -0.468
 ```
 
 ### An honest reading
@@ -180,10 +183,11 @@ reached $`R^2 > 0`$ and that the three kernel regressions “degenerate to
 R² = 0 – the applicable minimum”, predicting “essentially the mean”.
 None of that was measured. $`R^2`$ has no applicable minimum: it is the
 Nash–Sutcliffe efficiency and goes to $`-\infty`$. The function computed
-`max(0, 1 - SS_res/SS_tot)`, so every negative value – 17 of the 20
-method × fold pairs – was flattened to exactly zero. That turns *“worse
-than the mean”* into *“explains no variance”*, which are different
-things, and the flattering version was the one published.
+`max(0, 1 - SS_res/SS_tot)`, so every negative value – 16 of the 20
+method × fold pairs in the current bundle – was flattened to exactly
+zero. That turns *“worse than the mean”* into *“explains no variance”*,
+which are different things, and the flattering version was the one
+published.
 
 **Two $`R^2`$ columns, because one of them is unstable.**
 [`edaphos_r2()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_r2.md)
@@ -192,8 +196,8 @@ whose profiles happen to be homogeneous has a small denominator and a
 volatile $`R^2`$. Fold 2 of this partition has sd(SOC) = 5.9 g/kg
 against 11–21 in the other four, and `ranger` scores −4.28 there – on
 its own, that fold drags its mean to −0.80 and makes it look the worst
-of the four. Pooled over folds, `ranger` is −0.075, in the middle of the
-pack. The pooled column is the one to read.
+of the four. Pooled over folds, `ranger` is -0.075, the best of the
+four. The pooled column is the one to read.
 
 **Why is the result what it is?** The explanation lies in the design,
 not in a hypothesis still to be tested: the stack is noise. Earlier
@@ -201,10 +205,38 @@ versions of this section listed three “falsifiable hypotheses” –
 synthetic stack, under-trained encoder, too few qubits – as if they were
 reasons to expect a different answer later. They are not: each is a
 reason for the run to be *uninformative*, and none is evidence that a
-corrected run would favour the quantum kernel. Two of them have since
-been run, and both answered against it; see the six-method table in
-`inst/extdata/benchmark_wosis_6pillar.rds`, on measured SoilGrids /
-WorldClim / SRTM covariates.
+corrected run would favour the quantum kernel. One of them, the real
+stack, has since been run, and it answered against it (next subsection);
+the longer-trained encoder and more qubits have not.
+
+### The same benchmark on the real stack
+
+`data-raw/quantum_foundation_real.R` repeats the four-way benchmark with
+the v1 encoder over the real SoilGrids / WorldClim / SRTM stack, on 1095
+WoSIS profiles:
+
+``` r
+
+f_real <- system.file("extdata", "quantum_foundation_real_moco-v1.rds",
+                      package = "edaphos")
+if (nzchar(f_real)) {
+  s_real <- as.data.frame(readRDS(f_real)$cv_summary)
+  print(s_real[order(-s_real$r2_pooled),
+               c("method", "rmse_pooled", "mae_mean", "r2_pooled", "r2_mean")],
+        row.names = FALSE, digits = 3)
+}
+#>                         method rmse_pooled mae_mean r2_pooled r2_mean
+#>  Quantum KRR on raw covariates        15.7     9.46    -0.106  -0.352
+#>  Quantum KRR on foundation PCs        15.8     9.64    -0.115  -0.355
+#>      RBF-KRR on foundation PCs        16.1     9.32    -0.163  -0.303
+#>        ranger (raw covariates)        16.2     9.87    -0.182  -1.300
+```
+
+Every pooled $`R^2`$ is still negative on real inputs, so real
+covariates do not rescue the fusion on this design. The six-method
+benchmark in `inst/extdata/benchmark_wosis_6pillar.rds` scores quantum
+KRR on the same kind of measured covariates under a different protocol,
+with the same answer.
 
 ### What this means as a scientific contribution
 
@@ -223,9 +255,10 @@ did not). It is:
     ([2026](#ref-Zhang2026causal)) and of ([Schuld and Killoran
     2019](#ref-Schuld2019qml)), but it needs either a richer encoder or
     a more realistic stack.
-3.  **Leaving the decisive test ready** – once the v2 encoder and real
-    geodata are available, re-running
-    `data-raw/quantum_foundation_benchmark.R` gives a fair comparison.
+3.  **Running the decisive test** – on the real stack, with both the 20
+    k-step v1 encoder and the 200 k-step v2, the quantum kernel over the
+    embeddings does not beat the same kernel over the raw covariates,
+    and every method stays below the fold mean (see the roadmap below).
 
 ------------------------------------------------------------------------
 
@@ -238,18 +271,23 @@ and “v2.0.0” collides with the package’s 2.0.0 release.
 - **Done**: the full Pillar 4 × Pillar 6 infrastructure, the kernel
   comparison and the four-way spatial cross-validation benchmark. On the
   synthetic stack it is a negative control: see the section above.
-- **To do – v2 encoder**: re-run with the 200 k-step InfoNCE encoder. If
-  the quantum kernel over the embeddings beats *all* the baselines, the
-  hypothesis of Havlíček et al. ([2019](#ref-Havlicek2019)) gains
-  support in the DSM domain.
-- **To do – real stack**: re-run with the real raster stack. If the gain
-  appears here but not with the synthetic stack, that answers whether
-  the limitation lies in the encoder or in the stack. The real-stack
-  path is not implemented yet: `EDAPHOS_IV_REAL_STACK=1` is read nowhere
-  in the package.
-- **After that**: a paper, “Quantum kernels over foundation-model
-  embeddings for Digital Soil Mapping”, only if the results confirm a
-  gain.
+- **Done – v2 encoder**: re-run with the 200 k-step InfoNCE encoder
+  (`quantum_foundation_real_moco-v2.rds`). The quantum kernel over its
+  embeddings reaches pooled R² -0.102 against -0.106 over the raw
+  covariates: it does not beat all the baselines, so the hypothesis of
+  Havlíček et al. ([2019](#ref-Havlicek2019)) gains no support here.
+- **Done – real stack**: `data-raw/quantum_foundation_real.R` re-ran the
+  benchmark on the real raster stack with the v1 encoder
+  (`quantum_foundation_real_moco-v1.rds`, section above). Every pooled
+  $`R^2`$ was negative there too, so the limitation does not lie only in
+  the synthetic stack.
+- **Dropped**: a separate paper, “Quantum kernels over foundation-model
+  embeddings for Digital Soil Mapping”, was conditional on a gain. There
+  was none: on the real stack the mean cross-validated R² of every
+  method is negative, the quantum kernel’s included, over the v1
+  embeddings and the 200 k-step v2 embeddings alike, so no method beats
+  predicting the mean. The result is reported here and in the package
+  paper, not in a paper of its own.
 
 ------------------------------------------------------------------------
 

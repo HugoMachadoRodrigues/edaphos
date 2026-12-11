@@ -50,7 +50,7 @@ accuracy."><meta property="og:image" content="https://hugomachadorodrigues.githu
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,6 +87,7 @@ accuracy."><meta property="og:image" content="https://hugomachadorodrigues.githu
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -121,12 +122,36 @@ accuracy.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">llm_annotation_vocabulary</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">llm_annotation_vocabulary</span><span class="op">(</span>definitions <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-definitions">definitions<a class="anchor" aria-label="anchor" href="#arg-definitions"></a></dt>
+<dd><p>If <code>TRUE</code>, return a data frame with each term's
+group, definition and the gold-standard version that introduced it.</p></dd>
+
+</dl></div>
+    <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Character vector of canonical variable names.</p>
+    <p>Character vector of canonical variable names, or, with
+<code>definitions = TRUE</code>, a data frame with columns <code>term</code>, <code>group</code>,
+<code>definition</code> and <code>since</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The first 22 terms are the vocabulary of the first (synthetic) gold
+standard. The second gold standard, built on published abstracts,
+added soil properties and, above all, management terms with a defined
+direction: a claim such as "converting native Cerrado to pasture
+lowered carbon stocks" is <code>native_vegetation_conversion -&gt; soc</code> with
+polarity <code>"-"</code>, which the generic <code>land_use</code> cannot express without an
+ambiguous sign.</p>
+<p>Polarity is always read as: increasing the cause (or moving to the
+named practice, relative to its usual alternative) increases (<code>"+"</code>)
+or decreases (<code>"-"</code>) the effect.</p>
     </div>
 
     <div class="section level2">
@@ -137,6 +162,32 @@ accuracy.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "elevation"                 "slope"                    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "aspect"                    "twi"                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "clay"                      "sand"                     </span>
+<span class="r-in"><span><span class="va">voc</span> <span class="op">&lt;-</span> <span class="fu">llm_annotation_vocabulary</span><span class="op">(</span>definitions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">voc</span><span class="op">[</span><span class="va">voc</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"management"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"definition"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                            term</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36                     land_use</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37               fire_frequency</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38 native_vegetation_conversion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39          pasture_degradation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                   no_tillage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                  cover_crops</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42           integrated_systems</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                fertilization</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                       liming</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45            grazing_intensity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                   irrigation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                            definition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36 a land-use contrast no directional term below covers; avoid when one does. Polarity: the later or more intensive use relative to the earlier or less intensive one</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37                                                                                                                    burning: its frequency, or burnt versus unburnt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38                                                                              clearing native vegetation for crops, pasture or plantations: converted versus native</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39                                                                                                                                 degraded versus productive pasture</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                                                                                                              no-till or direct seeding versus conventional tillage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                                                                                                              cover crops or crop rotation with them versus without</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42                                                                                             integrated crop-livestock(-forest) or agroforestry versus a single use</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                                                               mineral or organic fertiliser, manure, sludge, vinasse, biochar or other amendment: more versus less</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                                                                                                  lime or gypsum applied versus not</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45                                                                                                                                  stocking rate or grazing pressure</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                                                                                                                                          irrigated versus rain-fed</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

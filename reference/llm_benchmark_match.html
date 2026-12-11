@@ -42,7 +42,7 @@ table with TP / FP / FN labels."><meta property="og:image" content="https://hugo
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ table with TP / FP / FN labels."><meta property="og:image" content="https://hugo
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -123,8 +124,9 @@ backend for a given abstract.</p></dd>
 
 
 <dt id="arg-gold">gold<a class="anchor" aria-label="anchor" href="#arg-gold"></a></dt>
-<dd><p>Data frame with columns <code>abstract_id</code>, <code>cause</code>, <code>effect</code>
-(and optional <code>polarity</code>). One row per annotated claim.</p></dd>
+<dd><p>Data frame with columns <code>abstract_id</code>, <code>cause</code>, <code>effect</code>.
+One row per annotated claim. Other columns (<code>polarity</code>, for
+instance) are accepted but ignored.</p></dd>
 
 
 <dt id="arg-fuzzy">fuzzy<a class="anchor" aria-label="anchor" href="#arg-fuzzy"></a></dt>
@@ -153,7 +155,10 @@ summed over the cause and the effect. Default <code>2</code>.</p></dd>
 canonicalisation.  A predicted claim is a <strong>true positive</strong> if the
 canonicalised pair appears in the gold set for the same abstract; a
 <strong>false positive</strong> if the pair is not in gold; gold entries not in
-predictions are <strong>false negatives</strong>.</p>
+predictions are <strong>false negatives</strong>.  Polarity is not scored: a
+claim with the right endpoints and the wrong sign counts as a true
+positive, so the metrics measure edge detection, not the direction
+of the effect.</p>
     </div>
 
     <div class="section level2">
@@ -164,7 +169,7 @@ predictions are <strong>false negatives</strong>.</p>
 <span class="r-in"><span><span class="va">gold_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"cerrado_gold_standard_v1.jsonl"</span>,</span></span>
 <span class="r-in"><span>                         package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">gold_path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">recs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">gold_path</span><span class="op">)</span>, <span class="fu">jsonlite</span><span class="fu">::</span><span class="va"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">recs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">gold_path</span><span class="op">)</span>, <span class="fu">jsonlite</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">gold</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">recs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    abstract_id <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">abstract_id</span>, cause <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">claims</span><span class="op">$</span><span class="va">cause</span>,</span></span>
 <span class="r-in"><span>    effect      <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">claims</span><span class="op">$</span><span class="va">effect</span>, stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>

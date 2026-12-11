@@ -44,7 +44,7 @@ foundation_fit_regressor() fit."><meta property="og:image" content="https://hugo
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ foundation_fit_regressor() fit."><meta property="og:image" content="https://hugo
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -159,8 +160,9 @@ fine-tune functions (4-D array <code>(N, C, H, W)</code> + vector <code>y</code>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with class <code>edaphos_foundation_ensemble</code> containing
-<code>members</code> (list of K fits), <code>task</code>, <code>K_ens</code>, <code>encoder</code> (a
-reference to the fit-time encoder), and <code>final_losses</code> /
+<code>members</code> (list of K fits), <code>task</code>, <code>K_ens</code>, <code>encoder</code> (the
+encoder object passed in, unchanged; each member holds its own
+deep copy, fine-tuned or not), and <code>final_losses</code> /
 <code>loss_histories</code>.</p>
     </div>
     <div class="section level2">
@@ -308,28 +310,6 @@ ensembles. <em>NeurIPS 30</em>.</p>
 <span class="r-in"><span>  <span class="co"># a standard error near 0.1: a smoke test that the plumbing runs,</span></span></span>
 <span class="r-in"><span>  <span class="co"># not a calibration result for this or any encoder.</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7.772 3.906 5.423 4.332 2.750</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    final_infonce all_logits_equal      patch_draws </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            2.750            2.833           40.000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> monotone </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    FALSE </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_foundation_ensemble&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   task    : regression</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   K_ens   : 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   final losses : min=0.5308  median=0.8053  max=0.9157</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.805 0.531 0.916</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  3 12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       [,1]  [,2]  [,3]  [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mean 21.13 20.42 23.16 21.12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sd    1.42  1.29  1.98  1.27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        member1        member2        member3  ensemble_mean average_member </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1.680          2.238          4.170          1.513          2.696 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     train_mean </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5.216 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   member1_enc_5ep same_head_enc_1ep     member_spread </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             1.680             1.889             2.490 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           picp     mean_width interval_score </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.917          5.112          8.574 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

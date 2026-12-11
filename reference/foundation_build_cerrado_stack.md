@@ -43,7 +43,11 @@ foundation_build_cerrado_stack(
 
   One of `"v1_encoder"` (default; 31-channel encoder- compatible stack)
   or `"minimal"` (10-channel legacy stack used by the older bundles).
-  Pass `"minimal"` to reproduce them.
+  Pass `"minimal"` to reproduce them. Its `ndvi` layer is not satellite
+  NDVI: it is a climate proxy, `bio12 / 3000 - bio1 / 300` (annual
+  precipitation in mm over 3000, minus mean annual temperature in deg C
+  over 300) clamped to `[0, 1]`, kept so the older bundles can be
+  reproduced.
 
 ## Value
 
@@ -94,7 +98,7 @@ shrink the download. The example measures both.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE)
 # Needs `terra`, `geodata` and `digest` installed, and a network.
 
 # The default call assembles the 31-layer "v1_encoder" stack over a
@@ -105,7 +109,10 @@ if (FALSE) { # \dontrun{
 # this is the dominant cost), and the Brazil SRTM elevation tile.
 # `slope` is not downloaded: it is derived locally from `elev` with
 # terra::terrain().
-stk <- foundation_build_cerrado_stack()
+# `cache_dir` is a temporary directory here; the default,
+# tools::R_user_dir("edaphos", "cache"), survives the session.
+cache_dir <- file.path(tempdir(), "edaphos-stacks")
+stk <- foundation_build_cerrado_stack(cache_dir = cache_dir)
 terra::nlyr(stk)             # 31
 names(stk)[c(1:5, 30:31)]    # soc clay sand phh2o bdod elev slope
 
@@ -115,13 +122,13 @@ names(stk)[c(1:5, 30:31)]    # soc clay sand phh2o bdod elev slope
 # package.  The 0.01 deg output grid is finer than the data on it;
 # the resample that put it there is interpolation, not detail.
 terra::res(stk)              # 0.01 0.01
-sg <- geodata::soil_world(var = "soc", depth = 5, vsi = TRUE)
+sg <- geodata::soil_world(var = "soc", depth = 5, vsi = TRUE,
+                         path = cache_dir)
 terra::sources(sg)           # .../soc_0-5cm_mean_30s.tif
 terra::res(sg)               # 0.008333333 = 1/120 deg = 30 arc-sec
 
 # The written file is small; the download is not, and both live in
 # cache_dir.  Measure them instead of trusting either intuition.
-cache_dir <- tools::R_user_dir("edaphos", which = "cache")
 assembled <- list.files(cache_dir, pattern = "cerrado_stack_",
                         full.names = TRUE)
 round(file.size(assembled) / 1024^2, 1)   # 200 x 200 x 31 FLT4S: a few MB
@@ -133,30 +140,31 @@ round(sum(file.size(list.files(cache_dir, recursive = TRUE,
 # the file name verbatim and the other two are md5-hashed after it,
 # giving cerrado_stack_<schema>_<md5>.tif.  A repeat of the same
 # call touches no network at all and reports "Using cached stack:".
-stk_again <- foundation_build_cerrado_stack()
+stk_again <- foundation_build_cerrado_stack(cache_dir = cache_dir)
 basename(terra::sources(stk_again))
 
 # A different AoI or resolution is a different key, hence a fresh
 # download that lands beside the first one rather than replacing it.
 # `force = TRUE` is the only way to re-fetch and overwrite the file
 # for a key you have already built; it leaves the other keys alone.
-stk_small <- foundation_build_cerrado_stack(bbox = c(-49, -15, -48, -14))
-stk_fresh <- foundation_build_cerrado_stack(force = TRUE)
+stk_small <- foundation_build_cerrado_stack(bbox = c(-49, -15, -48, -14),
+                                            cache_dir = cache_dir)
+stk_fresh <- foundation_build_cerrado_stack(force = TRUE, cache_dir = cache_dir)
 
 # `cache_dir` is handed to geodata as its own download `path`, so
 # the directory ends up holding the raw SoilGrids / WorldClim / SRTM
 # rasters as well as the assembled .tif.  Point it at a disk with
 # room, and reuse the same one across sessions.
-stk_tmp <- foundation_build_cerrado_stack(
-  cache_dir = file.path(tempdir(), "edaphos-stacks"))
 
 # "minimal" is not a smaller stack, it is a different one: 10 layers
 # (soc, clay, sand, phh2o, bdod, bio1, bio12, elev, slope, ndvi) and
-# no monthly climate at all.  The published v1 encoder's input layer
+# no monthly climate at all; its "ndvi" is the climate proxy
+# described under `schema`, not a vegetation index.  The published v1 encoder's input layer
 # is fixed at 31 channels -- `foundation_weights_list()` reports
 # `n_channels` -- so a minimal stack cannot feed it.  It exists to
 # reproduce the older, 10-channel bundles.
-legacy <- foundation_build_cerrado_stack(schema = "minimal")
+legacy <- foundation_build_cerrado_stack(schema = "minimal",
+                                         cache_dir = cache_dir)
 terra::nlyr(legacy)          # 10
 
 # If any single source is unreachable, that layer is skipped with a
@@ -180,13 +188,12 @@ terra::global(stk[[c("elev", "slope")]], "isNA")
 # pretrained encoder give one instrument row per soil profile.  Note
 # that foundation_tile_dataset() derives the normalisation
 # statistics from the stack you just built, not from the encoder's
-# training run -- v1's training means / sds were never persisted
-# (`foundation_weights_list()` reports `norm_stats_status` as
-# "unrecoverable"), so this is the documented substitute, not a
-# match.
+# training run; foundation_weights_norm_stats() returns the training
+# ones, which is what the encoder expects.
 tiles <- foundation_tile_dataset(stk, patch_size = 16L,
                                  n_patches = 2000L, seed = 1)
-moco  <- foundation_weights_load("edaphos-cerrado-moco-v1")
+moco  <- foundation_weights_load("edaphos-cerrado-moco-v1",
+                                 cache_dir = cache_dir)
 profiles <- data.frame(lon = c(-49.5, -48.7), lat = c(-15.4, -14.6))
 emb <- foundation_embed_at_coords(moco, profiles, stk, tiles)
 dim(emb)                     # 2 x 64 = registry feature_dim for v1
@@ -197,5 +204,5 @@ dim(emb)                     # 2 x 64 = registry feature_dim for v1
 # foundation_embed_at_coords() example does not apply here.  Check
 # rather than assume if you built the encoder some other way.
 moco$encoder_q$training      # FALSE
-} # }
+}
 ```

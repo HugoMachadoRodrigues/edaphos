@@ -54,9 +54,13 @@ dropped.
 ## Details
 
 The simulator is **deterministic given a seed** and parameterised by the
-three probabilities. Default profiles approximate published benchmarks
-for the three backends (Gemma 4, GPT-4o-mini, Claude Sonnet-4.5) on
-soil-science causal-claim extraction.
+three probabilities. The defaults, and the per-backend profiles used in
+`data-raw/llm_benchmark_run.R`, are chosen by hand; they are not
+calibrated to any published or measured benchmark.
+
+With a `seed` the function calls `set.seed(seed)` on the global
+random-number stream and does not restore it, so any random draw the
+caller makes afterwards depends on that seed.
 
 ## Examples
 

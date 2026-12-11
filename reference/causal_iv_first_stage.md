@@ -35,7 +35,8 @@ causal_iv_first_stage(data, exposure, instruments, covariates = NULL)
 
 ## Value
 
-Named list with `F`, `F_pvalue`, `R2`, `R2_partial`.
+Named list with `F`, `F_pvalue`, `R2`, `R2_partial`, and `full_fit`, the
+fitted first-stage `lm` (exposure on covariates and instruments).
 
 ## Examples
 

@@ -21,14 +21,12 @@ al_query_temporal(
 
 - kalman_update:
 
-  A `edaphos_temporal_kalman` object whose `gain_row_norm` and
-  `analysis_sd` slots are both `H x W` matrices of per-cell values.
-  `analysis_sd` already is one, but note that
-  [`temporal_kalman_update()`](https://hugomachadorodrigues.github.io/edaphos/reference/temporal_kalman_update.md)
-  fills `gain_row_norm` with one number per *observation* (the column
-  norms of the Kalman gain), so a result taken straight from it is
-  rejected: write a per-cell informativeness map into that slot first.
-  See the examples.
+  A `edaphos_temporal_kalman` object, as returned by
+  [`temporal_kalman_update()`](https://hugomachadorodrigues.github.io/edaphos/reference/temporal_kalman_update.md),
+  whose `gain_row_norm` (per-cell Kalman-gain row norms) and
+  `analysis_sd` slots are both `H x W` matrices. Any other per-cell
+  informativeness map of the same shape may be written into
+  `gain_row_norm` instead.
 
 - candidate_coords:
 
@@ -75,26 +73,15 @@ ku <- temporal_kalman_update(fc,
                              obs_sd = 0.5, localization_radius = 3,
                              seed = 9L)
 
-# Trap first: ku$gain_row_norm holds one number per OBSERVATION, not
-# the H x W per-cell map this function ranks, so the raw EnKF result
-# is refused.
-c(is_matrix = is.matrix(ku$gain_row_norm),
-  length    = length(ku$gain_row_norm))
-#> is_matrix    length 
-#>         0         3 
-tryCatch(al_query_temporal(ku), error = function(e) conditionMessage(e))
-#> [1] "`gain_row_norm` and `analysis_sd` must both be H x W matrices of per-cell values. temporal_kalman_update() returns `gain_row_norm` as one value per observation (the column norms of the Kalman gain), so write a per-cell informativeness map into that slot before calling."
-
-# Supply a per-cell informativeness map instead. The realised spread
-# shrinkage (forecast sd - analysis sd) is the one you can build
-# from what the EnKF actually returns; with localization_radius = 3
-# it is 1.099 at the sampled cells and ~0 (median 0.002) elsewhere.
-ku$gain_row_norm <- apply(fc, c(2, 3), stats::sd) - ku$analysis_sd
+# ku$gain_row_norm is the per-cell map of Kalman-gain row norms:
+# 0.90 at the sampled cells, falling to a grid median of 0.015 under
+# the localization taper (zero beyond 2 * localization_radius = 6
+# cells from every observation).
 round(c(at_observed = mean(ku$gain_row_norm[cbind(obs_row, obs_col)]),
         grid_median = stats::median(ku$gain_row_norm),
         far_corner  = ku$gain_row_norm[1L, 1L]), 4)
 #> at_observed grid_median  far_corner 
-#>      1.0993      0.0019     -0.0032 
+#>      0.8989      0.0154      0.0178 
 
 # combine = "gain" then hands back the three cells you have ALREADY
 # sampled as the top three. Gain is highest where an observation
@@ -106,11 +93,11 @@ al_query_temporal(ku, n_select = 5L, combine = "gain")
 #>   n_select  : 5
 #>   top-5 cells (sorted by priority):
 #>     row col      gain analysis_sd  priority
-#> 27    3   3 1.1077663   0.4628177 1.1077663
-#> 126   6  11 1.1006539   0.4096461 1.1006539
-#> 105   9   9 1.0893340   0.4550861 1.0893340
-#> 127   7  11 0.1069342   1.5825599 0.1069342
-#> 3     3   1 0.1066447   1.4231513 0.1066447
+#> 27    3   3 0.9022283   0.4628177 0.9022283
+#> 105   9   9 0.8978898   0.4550861 0.8978898
+#> 126   6  11 0.8966230   0.4096461 0.8966230
+#> 127   7  11 0.3121137   1.5825599 0.3121137
+#> 103   7   9 0.2588425   1.9640405 0.2588425
 
 # Multiplying by the remaining analysis SD is what stops that: those
 # cells are now the best-constrained on the grid (sd 0.443 against a
@@ -122,12 +109,12 @@ round(c(sd_at_observed = mean(ku$analysis_sd[cbind(obs_row, obs_col)]),
 #>          0.443          1.440 
 as.data.frame(al_query_temporal(ku, n_select = 5L,
                                 combine = "gain_sd_normalised"))
-#>     row col       gain analysis_sd   priority
-#> 103   7   9 0.08334152    1.964040 0.08917262
-#> 127   7  11 0.10693424    1.582560 0.08311628
-#> 3     3   1 0.10664468    1.423151 0.07165223
-#> 115   7  10 0.06311852    1.774312 0.06250246
-#> 80    8   7 0.06554957    1.579451 0.05520442
+#>     row col      gain analysis_sd  priority
+#> 103   7   9 0.2588425    1.964040 0.2868925
+#> 127   7  11 0.3121137    1.582560 0.2610365
+#> 115   7  10 0.2009451    1.774312 0.1955357
+#> 94   10   8 0.1800369    1.724410 0.1687841
+#> 93    9   8 0.1793883    1.571696 0.1486419
 
 # candidate_coords takes row / col grid indices -- not lon / lat --
 # and is where already-sampled cells get dropped. Even then pure
@@ -138,21 +125,22 @@ cand <- grid[!(paste(grid$row, grid$col) %in%
                paste(obs_row, obs_col)), ]
 as.data.frame(al_query_temporal(ku, cand, n_select = 3L,
                                 combine = "gain"))
-#>     row col       gain analysis_sd   priority
-#> 127   7  11 0.10693424    1.582560 0.10693424
-#> 3     3   1 0.10664468    1.423151 0.10664468
-#> 103   7   9 0.08334152    1.964040 0.08334152
+#>     row col      gain analysis_sd  priority
+#> 127   7  11 0.3121137     1.58256 0.3121137
+#> 103   7   9 0.2588425     1.96404 0.2588425
+#> 28    4   3 0.2060989     1.08593 0.2060989
 
-# "gain_sd_normalised" rescales within the candidate set, so these
-# two rankings over the identical 141 cells disagree on the order.
+# "gain_sd_normalised" rescales each factor within the candidate set,
+# so it can order cells differently from the raw product; on these
+# 141 cells the two agree on the top four.
 a <- al_query_temporal(ku, cand, n_select = 141L,
                        combine = "gain_sd_normalised")
 b <- al_query_temporal(ku, cand, n_select = 141L, combine = "gain_sd")
 rbind(normalised  = head(paste(a$row, a$col), 4L),
       raw_product = head(paste(b$row, b$col), 4L))
-#>             [,1]   [,2]   [,3]   [,4]  
-#> normalised  "7 9"  "7 11" "7 10" "3 1" 
-#> raw_product "7 11" "7 9"  "3 1"  "7 10"
+#>             [,1]  [,2]   [,3]   [,4]  
+#> normalised  "7 9" "7 11" "7 10" "10 8"
+#> raw_product "7 9" "7 11" "7 10" "10 8"
 
 # Finally, what the assimilation this ranks was worth. Three
 # profiles on 144 cells sharpen the analysis only where they sit:

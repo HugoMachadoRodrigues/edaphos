@@ -1,7 +1,7 @@
 # edaphos — development status
 
-**Commit** `3f3181a` (`Hugo/cran-comments-resubmission`) — **DESCRIPTION
-version** `2.0.0` — **measured** 2026-11-09T03:51:27Z
+**Commit** `dc84b66` (`Hugo/cran-resubmit-3`) — **DESCRIPTION version**
+`2.0.0` — **measured** 2026-12-08T20:36:28Z
 
 Every quantity in this document is measured at render time by
 [`tools/status/facts.R`](https://hugomachadorodrigues.github.io/edaphos/tools/status/facts.R)
@@ -17,16 +17,16 @@ the frozen output of an adversarial audit of commit `272b378`.
 
 | Measure | Value |
 |----|----|
-| Commits | 260 |
-| First → last commit | 2026-04-20 → 2026-11-08 (202.0 calendar days, 31 with commits) |
-| Days since last commit | 0 |
+| Commits | 265 |
+| First → last commit | 2026-04-20 → 2026-12-01 (224.6 calendar days, 32 with commits) |
+| Days since last commit | 7 |
 | NEWS release sections | 1 |
 | Git tags | 18 |
 | NEWS versions with no tag | 0 |
-| R/ source lines | 31 635 |
+| R/ source lines | 31 608 |
 | Exported functions | 177 |
 | Test blocks | 750 |
-| Tests passing | 2 679 |
+| Tests passing | 2 683 |
 | Tests skipped | 19 |
 | Test failures + errors | 0 |
 | R CMD check status | Status: 2 NOTEs |
@@ -37,7 +37,7 @@ the frozen output of an adversarial audit of commit `272b378`.
 ### Stage assessment
 
 From the audit’s completeness critic (editorial, not measured). It
-describes the tree at `272b378`, not at `3f3181a`: several of the
+describes the tree at `272b378`, not at `dc84b66`: several of the
 specifics it cites have since been closed — see “Closed since the audit”
 in section 11 for which ones, and on what measurement. The verdict is
 quoted unedited because a stage assessment that gets revised alongside
@@ -100,12 +100,12 @@ the work it judges is worth nothing.
 | Platform              | aarch64-apple-darwin23        |
 | OS                    | Darwin 27.2.0                 |
 | Worktree clean        | no                            |
-| Local vs origin/main  | `0 / 48` (ahead / behind)     |
+| Local vs origin/main  | `0 / 59` (ahead / behind)     |
 | Optional deps missing | 0                             |
 
 ## 3. The git clock
 
-`3f3181a` — 260 commits across 31 active days.
+`dc84b66` — 265 commits across 32 active days.
 
 | Date       | Commits |
 |------------|--------:|
@@ -139,13 +139,14 @@ the work it judges is worth nothing.
 | 2026-11-04 |      24 |
 | 2026-11-06 |       5 |
 | 2026-11-07 |       4 |
-| 2026-11-08 |       8 |
+| 2026-11-08 |      10 |
+| 2026-12-01 |       3 |
 
 Releases declared in `NEWS.md`: **1**. Git tags: **18**. Tags present:
 `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`, `v0.6.0`, `v0.7.0`,
 `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.2.0`, `v1.3.0`, `v1.3.1`,
 `v1.4.0`, `v1.5.0`, `v1.6.0`, `v2.0.0`. Commits since the newest tag
-(`v2.0.0`): **15**.
+(`v2.0.0`): **20**.
 
 ## 4. Version coherence
 
@@ -153,8 +154,8 @@ Releases declared in `NEWS.md`: **1**. Git tags: **18**. Tags present:
 |----|----|
 | DESCRIPTION version equals newest NEWS section | ✅ (DESCRIPTION `2.0.0`, NEWS `2.0.0`) |
 | DESCRIPTION version has a git tag | ✅ (`v2.0.0`) |
-| HEAD is the tagged release commit | ❌ (15 commits past `v2.0.0`) |
-| Every NEWS release is tagged | ✅ (0 of 1 untagged) |
+| HEAD is the tagged release commit | ❌ (20 commits past `v2.0.0`) |
+| Every NEWS release is tagged | ❌ (0 of 1 untagged; 1 tagged at a commit that predates the entry: `2.0.0`) |
 
 Version strings each artefact claims for the package:
 
@@ -212,22 +213,22 @@ log agrees.
 
 Installed size, verbatim from the log:
 
-      installed size is  7.0Mb
+      installed size is  6.9Mb
       sub-directories of 1Mb or more:
         doc       2.9Mb
         extdata   1.0Mb
-        help      1.6Mb
+        help      1.5Mb
 
-Log: `tools/status/check.log` (104 lines, sha256 `5881cee4a6057c4c`).
+Log: `tools/status/check.log` (104 lines, sha256 `2c73fc3e00768d33`).
 Verbatim tail:
 
     * checking tests ...
-      Running testthat.R [60s/54s]
-     [60s/54s] OK
+      Running testthat.R [79s/168s]
+     [80s/168s] OK
     * checking for unstated dependencies in vignettes ... OK
     * checking package vignettes ... OK
-    * checking re-building of vignette outputs ... [35s/35s] OK
-    * checking PDF version of manual ... OK
+    * checking re-building of vignette outputs ... [44s/86s] OK
+    * checking PDF version of manual ... [12s/27s] OK
     * checking HTML version of manual ... NOTE
     Skipping checking HTML validation: 'tidy' doesn't look like recent enough HTML Tidy.
     Please obtain a recent version of HTML Tidy by downloading a binary
@@ -237,7 +238,7 @@ Verbatim tail:
     * DONE
     Status: 2 NOTEs
     See
-      /private/tmp/claude-501/-Users-rodrigues-h-Library-CloudStorage-OneDrive-Personal-edaphos--claude-worktrees-practical-pike-b07d22/7a3065cd-02f9-4662-acb5-6be8a621d770/scratchpad/resub6/edaphos.Rcheck/00check.log
+      /private/tmp/claude-501/s/597053152860/scratchpad/chk3/edaphos.Rcheck/00check.log
     for details.
 
 #### Each reported item: package defect or measuring environment?
@@ -249,6 +250,7 @@ source attribution are editorial and live in
 | Item | Level | Class | Blocks CRAN | Source |
 |----|----|----|----|----|
 | `checking CRAN incoming feasibility` | NOTE | environment | no | README.md (<https://hugomachadorodrigues.github.io/edaphos> needs a trailing slash) and inst/doc/case-cerrado-end-to-end.html (<https://github.com/ipeaGIT/geobr> moved to <https://github.com/ipea/geobr>); both fixed. Tarball was 15734027 bytes at the baseline commit and is 6740328 bytes now. |
+| `checking examples` | NOTE | environment | no | measuring machine: other long computations were running (load average about 500, swap nearly full) and the examples took 73 s of CPU over 521 s of wall clock. One example, al_query_neural_operator, also exceeded 5 s of CPU (8.0 s). |
 | `checking tests` | ERROR | **defect** | yes | tests/testthat/test-foundation-weights.R:33 and tests/testthat/test-active-quantum-posterior.R:34 |
 | `checking PDF version of manual` | WARNING | **defect** | yes | R/foundation_finetune.R:165 (U+2265 GREATER-THAN OR EQUAL) and R/foundation_finetune.R:436 (U+2208 ELEMENT OF); man/\*.Rd is roxygen-generated so the fix must land in R/ and be re-documented. |
 | `checking PDF version of manual without index` | ERROR | **defect** | yes | R/foundation_finetune.R:165,436 |
@@ -262,7 +264,7 @@ source attribution are editorial and live in
 | `R CMD build (vignettes)` | ERROR | **defect** | no | vignettes/pilar1-causal.Rmd:58-65 |
 | `checking package dependencies` | INFO | environment | no | measuring machine; see the Test environments section |
 
-Of 13 reported items, **8 are package defects** and 3 are artefacts of
+Of 14 reported items, **8 are package defects** and 4 are artefacts of
 this measuring environment. 3 block CRAN acceptance.
 
 Fixes, per item:
@@ -270,6 +272,11 @@ Fixes, per item:
 - `checking CRAN incoming feasibility` — Nothing to fix: ‘New
   submission’ is accurate. edaphos has GitHub and Zenodo releases (2.0.0
   is DOI 10.5281/zenodo.24017391) but has never been on CRAN.
+- `checking examples` — None needed in the package.
+  al_query_neural_operator was timed again, alone, against the same
+  installed build on the same loaded machine: 4.5, 3.3 and 2.8 s of CPU
+  in three runs. Neither that example nor no_deeponet_fit changed in
+  this resubmission.
 - `checking tests` — See findings FC68E1D (move .moco_require_torch
   below the argument validation in R/foundation_weights.R) and FAEC54C
   (validate num.trees in R/active_fit.R, seed the test).
@@ -325,7 +332,7 @@ Distinct characters found:
 
 | Character  | Codepoint | Occurrences | Breaks LaTeX |
 |------------|-----------|------------:|:------------:|
-| \<U+2014\> | `U+2014`  |         198 |      ❌      |
+| \<U+2014\> | `U+2014`  |         197 |      ❌      |
 | \<U+2013\> | `U+2013`  |          21 |      ❌      |
 | \<U+0107\> | `U+0107`  |           3 |      ✅      |
 | \<U+010D\> | `U+010D`  |           3 |      ✅      |
@@ -346,21 +353,21 @@ lines:
 |-------------------------------|-------|
 | Test files                    | 114   |
 | `test_that` blocks            | 750   |
-| `expect_*` calls              | 2 140 |
+| `expect_*` calls              | 2 143 |
 | `skip_if_not_installed` gates | 103   |
 | `skip_on_cran` gates          | 54    |
 | `set.seed` calls              | 173   |
 
 Live run in this environment:
 
-| Outcome        | Count |
-|----------------|-------|
-| Passed         | 2 679 |
-| Skipped        | 19    |
-| Failed         | 0     |
-| Errored        | 0     |
-| Warnings       | 4     |
-| Wall clock (s) | 493.8 |
+| Outcome        | Count   |
+|----------------|---------|
+| Passed         | 2 683   |
+| Skipped        | 19      |
+| Failed         | 0       |
+| Errored        | 0       |
+| Warnings       | 4       |
+| Wall clock (s) | 1 315.3 |
 
 Conditional skipping by dependency (static gate count):
 
@@ -386,20 +393,21 @@ more).
 
 ## 7. Documentation coverage
 
-| Measure                              | Value  |
-|--------------------------------------|--------|
-| `man/*.Rd` files                     | 190    |
-| Rd with `\examples`                  | 179    |
-| — wrapping `\dontrun`                | 41     |
-| — wrapping `\donttest`               | 45     |
-| — with an example `R CMD check` runs | 95     |
-| Exports with no example anywhere     | 0      |
-| Exports with no `.Rd`                | 0      |
-| Rd with `\references`                | 37     |
-| Vignettes                            | 19     |
-| Root `articles/`                     | 0      |
-| Cheatsheets                          | 11     |
-| README size                          | 114 KB |
+| Measure                                                  | Value  |
+|----------------------------------------------------------|--------|
+| `man/*.Rd` files                                         | 190    |
+| Rd with `\examples`                                      | 179    |
+| — wrapping `\dontrun`                                    | 0      |
+| — wrapping `\donttest`                                   | 53     |
+| — with a part run only under a condition (`@examplesIf`) | 32     |
+| — with an example `R CMD check` runs                     | 96     |
+| Exports with no example anywhere                         | 0      |
+| Exports with no `.Rd`                                    | 0      |
+| Rd with `\references`                                    | 37     |
+| Vignettes                                                | 19     |
+| Root `articles/`                                         | 0      |
+| Cheatsheets                                              | 11     |
+| README size                                              | 114 KB |
 
 “six pillars” vs “ten pillars”, counted per file:
 
@@ -433,19 +441,19 @@ nowhere** in `R/` (**9** of 43 referenced): `al_batchbald`,
 |---------------|---------:|:----------------:|
 | `paper`       | 19.23 MB |        ❌        |
 | `man`         |  1.37 MB |        ✅        |
-| `R`           |  1.35 MB |        ✅        |
+| `R`           |  1.36 MB |        ✅        |
 | `inst`        |  1011 KB |        ✅        |
-| `tools`       |   895 KB |        ❌        |
+| `tools`       |   898 KB |        ❌        |
 | `tests`       |   644 KB |        ✅        |
 | `data-raw`    |   527 KB |        ❌        |
 | `vignettes`   |   441 KB |        ✅        |
-| `<root>`      |   382 KB |        ✅        |
+| `<root>`      |   386 KB |        ✅        |
 | `data`        |    64 KB |        ✅        |
 | `.github`     |    22 KB |        ❌        |
 | `src`         |    17 KB |        ✅        |
 | `cheatsheets` |    16 KB |        ❌        |
 
-Git-tracked bytes that ship: **5.00 MB**. That is not the figure CRAN
+Git-tracked bytes that ship: **5.01 MB**. That is not the figure CRAN
 applies its 5 MB guidance to — the built tarball is, and it is larger,
 because `R CMD build` renders the vignettes into `inst/doc`, which does
 not exist in the repository.
@@ -464,7 +472,7 @@ Largest tracked files that ship:
 | `man/figures/pillar5-al-map.png`               |  86 KB |
 | `man/figures/pillar2-piml.png`                 |  67 KB |
 | `man/figures/pillar3-4d.png`                   |  55 KB |
-| `R/piml_bayesian.R`                            |  53 KB |
+| `R/piml_bayesian.R`                            |  54 KB |
 | `man/figures/pillar5-al-learning.png`          |  51 KB |
 
 ## 9. CI and infrastructure
@@ -656,7 +664,7 @@ severity, which may differ from what the original auditor reported.
 ### Closed since the audit (measured, not asserted)
 
 122 findings were true at `272b378` and cannot be reproduced at
-`3f3181a`. Each line states the measurement that closed it, not a claim
+`dc84b66`. Each line states the measurement that closed it, not a claim
 that it was addressed.
 
 | ID | Sev | Area | Fixed in | Finding | Measurement |

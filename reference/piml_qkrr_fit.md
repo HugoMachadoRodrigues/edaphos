@@ -98,9 +98,9 @@ round(c(train_mean    = rmse(soc[te], mean(soc[tr])),      # 4.7919
         ode_only      = rmse(soc[te],
                              stats::predict(ref, newdepths = z[te])),
         quantum       = rmse(soc[te], p_q),                # 4.7456
-        pi_quantum    = rmse(soc[te], p_def),              # 5.5793
+        pi_quantum    = rmse(soc[te], p_def),              # 5.7098
         rbf_krr       = rmse(soc[te], p_rbf),              # 1.1869
-        pi_with_truth = rmse(soc[te], p_leak)), 4)         # 3.5720
+        pi_with_truth = rmse(soc[te], p_leak)), 4)         # 3.6269
 #>    train_mean      ode_only       quantum    pi_quantum       rbf_krr 
 #>        4.7919        3.4764        4.7456        5.7098        1.1869 
 #> pi_with_truth 
@@ -135,13 +135,9 @@ identical(p_def, stats::predict(qk, Xa[te, ], newdepths = z[te],
                                 newy = rep(mean(soc[tr]), 25L)))
 #> [1] TRUE
 
-# TRAP, sharper. Omit `newdepths` as well and predict() takes the
-# first nrow(newdata) TRAINING depths, in training-row order. No
-# error, no warning, silently misaligned depths:
-round(rmse(soc[te], stats::predict(qk, Xa[te, ])), 4)
-#> [1] 4.3063
-rbind(used = qk$depths[1:6], actual = z[te][1:6])
-#>        [,1] [,2] [,3] [,4] [,5] [,6]
-#> used      5   15  100    5    5   60
-#> actual   15   60  100   15   60    5
+# `newdepths` has no default. An earlier version took the first
+# nrow(newdata) TRAINING depths, in training-row order, without a
+# warning; the depth of each new row is now required input:
+try(stats::predict(qk, Xa[te, ]))
+#> Error : `newdepths` is required: the depth of each row of `newdata`.
 ```

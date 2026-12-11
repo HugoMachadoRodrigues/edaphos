@@ -74,7 +74,7 @@ taper off two qubits by Z2 symmetry reduction.
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,6 +111,7 @@ taper off two qubits by Z2 symmetry reduction.
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -200,13 +201,15 @@ before the active-space transformation. Default <code>TRUE</code>.</p></dd>
 
 <dt id="arg-num-active-electrons">num_active_electrons<a class="anchor" aria-label="anchor" href="#arg-num-active-electrons"></a></dt>
 <dd><p>Optional integer — size of the active
-electron space (after freezing the core). When <code>NULL</code>, no
-active-space reduction is applied (all frontier orbitals kept).</p></dd>
+electron space (after freezing the core). When both this and
+<code>num_active_orbitals</code> are <code>NULL</code>, no active-space reduction is
+applied (all frontier orbitals kept). Supplying only one of the two
+is an error.</p></dd>
 
 
 <dt id="arg-num-active-orbitals">num_active_orbitals<a class="anchor" aria-label="anchor" href="#arg-num-active-orbitals"></a></dt>
 <dd><p>Optional integer — size of the active
-orbital space.</p></dd>
+orbital space; see <code>num_active_electrons</code>.</p></dd>
 
 
 <dt id="arg-mapper">mapper<a class="anchor" aria-label="anchor" href="#arg-mapper"></a></dt>
@@ -229,8 +232,10 @@ the frozen-core transformation (0 when
 <code>freeze_core = FALSE</code>).</p></dd>
 
 <dt><code>reference_energy</code></dt>
-<dd><p>Hartree-Fock reference energy of the
-active-space problem.</p></dd>
+<dd><p>Hartree-Fock total energy of the full
+molecule, as computed by the driver; qiskit-nature carries it
+through the frozen-core and active-space transformations
+unchanged.</p></dd>
 
 <dt><code>num_particles</code></dt>
 <dd><p>Length-2 integer vector
@@ -282,15 +287,15 @@ Hamiltonian.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="co"># H2 at equilibrium bond length, 2 qubits after parity tapering:</span></span></span>
-<span class="r-in"><span>  <span class="va">h2</span> <span class="op">&lt;-</span> <span class="fu">quantum_hamiltonian_from_pyscf</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    atom <span class="op">=</span> <span class="st">"H 0 0 0; H 0 0 0.735"</span>,</span></span>
-<span class="r-in"><span>    basis <span class="op">=</span> <span class="st">"sto3g"</span>, charge <span class="op">=</span> <span class="fl">0</span>, spin <span class="op">=</span> <span class="fl">0</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="quantum_vqe_fit.html">quantum_vqe_fit</a></span><span class="op">(</span><span class="va">h2</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">fit</span><span class="op">$</span><span class="va">energy</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">h2</span>, <span class="st">"nuclear_repulsion_energy"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; quantum_nature_available()</span></span></span>
+<span class="r-in"><span><span class="co"># H2 at equilibrium bond length, 2 qubits after parity tapering:</span></span></span>
+<span class="r-in"><span><span class="va">h2</span> <span class="op">&lt;-</span> <span class="fu">quantum_hamiltonian_from_pyscf</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  atom <span class="op">=</span> <span class="st">"H 0 0 0; H 0 0 0.735"</span>,</span></span>
+<span class="r-in"><span>  basis <span class="op">=</span> <span class="st">"sto3g"</span>, charge <span class="op">=</span> <span class="fl">0</span>, spin <span class="op">=</span> <span class="fl">0</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="quantum_vqe_fit.html">quantum_vqe_fit</a></span><span class="op">(</span><span class="va">h2</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">energy</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">h2</span>, <span class="st">"nuclear_repulsion_energy"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

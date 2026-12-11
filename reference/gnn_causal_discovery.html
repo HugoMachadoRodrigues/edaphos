@@ -42,7 +42,7 @@ spatial dependence the expert DAG does not name."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ spatial dependence the expert DAG does not name."><meta property="og:image" cont
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -143,7 +144,9 @@ on which <code>gnn_fit</code> was trained.</p></dd>
 
 <dt id="arg-whitelist-blacklist">whitelist, blacklist<a class="anchor" aria-label="anchor" href="#arg-whitelist-blacklist"></a></dt>
 <dd><p>Optional edge constraints (see
-<code><a href="causal_structure_learn.html">causal_structure_learn()</a></code>).</p></dd>
+<code><a href="causal_structure_learn.html">causal_structure_learn()</a></code>). Every arc from a column of
+<code>feature_frame</code> into a <code>z_emb_*</code> conditioner is always blacklisted; a
+supplied <code>blacklist</code> is added to those.</p></dd>
 
 
 <dt id="arg-n-emb-cols">n_emb_cols<a class="anchor" aria-label="anchor" href="#arg-n-emb-cols"></a></dt>
@@ -210,8 +213,9 @@ sees the embedding nodes.</p>
 <span class="r-in"><span>                             n_emb_cols <span class="op">=</span> <span class="fl">4L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># The restriction the name promises lives in one extra field.</span></span></span>
-<span class="r-in"><span>  <span class="co"># `kg$graph` is still the augmented DAG -- 10 vertices, 25 arcs,</span></span></span>
-<span class="r-in"><span>  <span class="co"># 17 of them touching a conditioner.  Anything that reads</span></span></span>
+<span class="r-in"><span>  <span class="co"># `kg$graph` is still the augmented DAG -- 10 vertices, 23 arcs,</span></span></span>
+<span class="r-in"><span>  <span class="co"># 17 of them touching a conditioner (always FROM it: arcs from a</span></span></span>
+<span class="r-in"><span>  <span class="co"># feature into a conditioner are blacklisted).  Anything that reads</span></span></span>
 <span class="r-in"><span>  <span class="co"># `kg$graph` gets the nuisance nodes too.</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vertices     <span class="op">=</span> <span class="fu">igraph</span><span class="fu">::</span><span class="fu"><a href="https://r.igraph.org/reference/gorder.html" class="external-link">vcount</a></span><span class="op">(</span><span class="va">kg</span><span class="op">$</span><span class="va">graph</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>          arcs         <span class="op">=</span> <span class="fu">igraph</span><span class="fu">::</span><span class="fu"><a href="https://r.igraph.org/reference/gsize.html" class="external-link">ecount</a></span><span class="op">(</span><span class="va">kg</span><span class="op">$</span><span class="va">graph</span><span class="op">)</span>,</span></span>
@@ -220,7 +224,7 @@ sees the embedding nodes.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^z_emb_"</span>, <span class="va">e</span><span class="op">$</span><span class="va">cause</span><span class="op">)</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^z_emb_"</span>, <span class="va">e</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># What the conditioning bought, read against the same search with</span></span></span>
-<span class="r-in"><span>  <span class="co"># no embeddings at all: eight arcs over the six covariates</span></span></span>
+<span class="r-in"><span>  <span class="co"># no embeddings at all: six arcs over the six covariates</span></span></span>
 <span class="r-in"><span>  <span class="co"># against seven, four of them shared.</span></span></span>
 <span class="r-in"><span>  <span class="va">plain</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_structure_learn.html">causal_structure_learn</a></span><span class="op">(</span><span class="va">feats</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">feats</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                                  method <span class="op">=</span> <span class="st">"hc"</span><span class="op">)</span></span></span>
@@ -229,7 +233,7 @@ sees the embedding nodes.</p>
 <span class="r-in"><span>                  <span class="va">kg</span><span class="op">$</span><span class="va">edges_feature_only</span><span class="op">[</span>, <span class="fl">2L</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">p_arcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">cause</span>, <span class="st">"-&gt;"</span>, <span class="va">p</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">a_arcs</span>, <span class="va">p_arcs</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># "elev -&gt; map_mm" "map_mm -&gt; ndvi" "slope -&gt; soc" "twi -&gt; soc"</span></span></span>
+<span class="r-in"><span>  <span class="co"># "slope -&gt; soc" "elev -&gt; map_mm"</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">p_arcs</span>, <span class="va">a_arcs</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="co"># "soc -&gt; map_mm" "slope -&gt; map_mm" "twi -&gt; map_mm"</span></span></span>
 <span class="r-in"><span></span></span>
@@ -237,7 +241,7 @@ sees the embedding nodes.</p>
 <span class="r-in"><span>  <span class="co"># Without the embeddings three arrows run INTO mean annual</span></span></span>
 <span class="r-in"><span>  <span class="co"># rainfall, from carbon and from terrain; conditioning on four</span></span></span>
 <span class="r-in"><span>  <span class="co"># GAT dimensions removes all three, puts elevation upstream of</span></span></span>
-<span class="r-in"><span>  <span class="co"># rainfall instead, and sends slope and TWI straight to SOC.</span></span></span>
+<span class="r-in"><span>  <span class="co"># rainfall instead, and sends slope straight to SOC.</span></span></span>
 <span class="r-in"><span>  <span class="co"># Encouraging -- but a BIC score is identical across a Markov</span></span></span>
 <span class="r-in"><span>  <span class="co"># equivalence class, so arc DIRECTION out of `hc` is a search</span></span></span>
 <span class="r-in"><span>  <span class="co"># artefact and not evidence.  Pin the arrows you already know</span></span></span>
@@ -245,9 +249,9 @@ sees the embedding nodes.</p>
 <span class="r-in"><span>  <span class="co"># causally.</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     vertices         arcs feature_only </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           10           22            5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           10           23            6 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "elev -&gt; map_mm"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "slope -&gt; soc"   "elev -&gt; map_mm"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "soc -&gt; map_mm"   "slope -&gt; map_mm" "twi -&gt; map_mm"  </span>
 </code></pre></div>
     </div>

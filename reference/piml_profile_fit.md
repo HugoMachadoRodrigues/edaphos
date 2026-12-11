@@ -1,11 +1,13 @@
 # Fit a Physics-Informed depth-profile model (Pillar 2)
 
 Fits the ODE \$\$\frac{dy}{dz} = -\lambda_0 e^{-\mu z} (y -
-y\_\infty)\$\$ to one soil pedon by minimising the sum of squared errors
-between the ODE-predicted and the observed values, with an L2
-regulariser on the (re-parametrised) parameters. Physics is encoded in
-**the forward model itself** — the fit can never produce a profile that
-violates the prescribed exponential-asymptote dynamics.
+y\_\infty)\$\$ to one soil pedon by minimising the negative
+log-likelihood of the observed values under the chosen `family` (a sum
+of squared errors only for `family = "gaussian"`; relative errors for
+the default `"lognormal"`), with an L2 regulariser on the
+(re-parametrised) parameters. Physics is encoded in **the forward model
+itself** — the fit can never produce a profile that violates the
+prescribed exponential-asymptote dynamics.
 
 ## Usage
 
@@ -55,15 +57,15 @@ piml_profile_fit(
 
 - family:
 
-  Observation family. `"gaussian"` (default, for backward compatibility)
-  assumes additive error of constant absolute size; `"lognormal"` and
-  `"gamma"` assume multiplicative error of constant *relative* size,
-  which is what laboratory error on a concentration looks like, and both
-  keep the prediction as the mean of the observation. The choice is not
-  cosmetic: with a constant absolute error, a profile running from 30
-  g/kg at the surface to 2 g/kg at 5 m is fitted almost entirely by its
-  topsoil, and the deep horizons that carry the asymptote contribute
-  almost nothing.
+  Observation family: `"lognormal"` (default), `"gaussian"` or
+  `"gamma"`. `"gaussian"` assumes additive error of constant absolute
+  size; `"lognormal"` and `"gamma"` assume multiplicative error of
+  constant *relative* size, which is what laboratory error on a
+  concentration looks like, and both keep the prediction as the mean of
+  the observation. The choice is not cosmetic: with a constant absolute
+  error, a profile running from 30 g/kg at the surface to 2 g/kg at 5 m
+  is fitted almost entirely by its topsoil, and the deep horizons that
+  carry the asymptote contribute almost nothing.
 
 - start:
 

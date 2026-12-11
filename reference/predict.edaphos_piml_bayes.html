@@ -42,7 +42,7 @@ forward model to produce posterior-predictive draws of
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ forward model to produce posterior-predictive draws of
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -149,8 +150,11 @@ of predictive draws.</p></dd>
 
 
 <dt id="arg-include-obs-noise">include_obs_noise<a class="anchor" aria-label="anchor" href="#arg-include-obs-noise"></a></dt>
-<dd><p>Logical — if <code>TRUE</code>, Gaussian observation
-noise <code>N(0, sigma^2)</code> is added to every predictive draw so the
+<dd><p>Logical — if <code>TRUE</code>, observation noise from
+the family the model was fitted with (Gaussian <code>N(0, sigma^2)</code>, or
+mean-preserving lognormal / gamma noise with coefficient of
+variation <code>sigma</code>), using each draw's own <code>sigma</code>, is added to
+every predictive draw so the
 interval represents the predictive distribution of a <em>future
 observation</em>. If <code>FALSE</code> (default), the interval represents the
 uncertainty on the <em>mean function</em> \(g(z; \theta)\) alone.</p></dd>
@@ -199,10 +203,12 @@ simultaneous band always contains the pointwise one.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3    40  9.889623 0.3615814  8.863635 10.213230  8.703147 10.260745</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4    80  6.908342 0.1254720  6.569483  7.049522  6.484335  7.066974</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># At depth 10 that prints mean 21.00 with a 95% interval of</span></span></span>
-<span class="r-in"><span><span class="co"># [20.75, 21.24] for the mean function. `include_obs_noise = TRUE`</span></span></span>
-<span class="r-in"><span><span class="co"># widens it to [20.58, 21.39], the interval for a single future</span></span></span>
-<span class="r-in"><span><span class="co"># observation rather than for the mean function:</span></span></span>
+<span class="r-in"><span><span class="co"># At depth 10 that prints mean 20.60 with a 95% interval of</span></span></span>
+<span class="r-in"><span><span class="co"># [19.21, 21.08] for the mean function. `include_obs_noise = TRUE`</span></span></span>
+<span class="r-in"><span><span class="co"># gives [19.32, 21.29], the interval for a single future observation</span></span></span>
+<span class="r-in"><span><span class="co"># rather than for the mean function: wider (1.97 against 1.86 g/kg),</span></span></span>
+<span class="r-in"><span><span class="co"># though not nested in the first, because the default lognormal noise</span></span></span>
+<span class="r-in"><span><span class="co"># is right-skewed while the mean-function posterior is left-skewed:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdepths <span class="op">=</span> <span class="fl">10</span>, interval <span class="op">=</span> <span class="fl">0.95</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>        include_obs_noise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   depth     mean        sd    lower    upper lower_sim upper_sim</span>

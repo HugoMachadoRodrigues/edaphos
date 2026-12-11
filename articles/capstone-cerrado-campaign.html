@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -448,86 +449,94 @@ bundle) extracts causal claims from abstracts to compare against it.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <table class="table">
-<caption>A sample of the 35 causal edges extracted from the 10 real
+<caption>A sample of the 38 causal edges extracted from the 10 real
 Cerrado abstracts shipped in <code>cerrado_abstracts.jsonl</code>, via
 <code>causal_llm_extract(backend = "ollama", model = "llama3.1:8b")</code>.
-The model uses only 4 distinct confidence values (0.5, 0.7, 0.8, 0.9)
-across the 35 edges, so the confidence gives a coarse ordering and does
-not discriminate between individual edges.</caption>
-<colgroup>
-<col width="45%">
-<col width="41%">
-<col width="13%">
-</colgroup>
+The model uses only 2 distinct confidence values (0.8, 0.9) across the
+38 edges, so the confidence gives a coarse ordering and does not
+discriminate between individual edges.</caption>
 <thead><tr class="header">
+<th align="left"></th>
 <th align="left">cause</th>
 <th align="left">effect</th>
 <th align="right">confidence</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">1</td>
 <td align="left">mean_annual_precipitation</td>
 <td align="left">soc</td>
 <td align="right">0.9</td>
 </tr>
 <tr class="even">
+<td align="left">2</td>
 <td align="left">mean_annual_precipitation</td>
-<td align="left">above_ground_biomass_input</td>
-<td align="right">0.8</td>
+<td align="left">above_ground_biomass</td>
+<td align="right">0.9</td>
 </tr>
 <tr class="odd">
-<td align="left">seasonal_moisture_regulation</td>
+<td align="left">3</td>
+<td align="left">mean_annual_precipitation</td>
 <td align="left">decomposition</td>
-<td align="right">0.7</td>
+<td align="right">0.9</td>
 </tr>
 <tr class="even">
+<td align="left">4</td>
 <td align="left">elevation</td>
 <td align="left">soc</td>
-<td align="right">0.5</td>
+<td align="right">0.9</td>
 </tr>
 <tr class="odd">
+<td align="left">5</td>
 <td align="left">parent_material</td>
-<td align="left">clay_content_bt_horizon</td>
+<td align="left">clay</td>
 <td align="right">0.9</td>
 </tr>
 <tr class="even">
-<td align="left">time_since_parent_material_exposure</td>
-<td align="left">primary_mineral_dissolution_rate</td>
-<td align="right">0.8</td>
-</tr>
-<tr class="odd">
-<td align="left">temperature</td>
-<td align="left">primary_mineral_dissolution_rate</td>
-<td align="right">0.8</td>
-</tr>
-<tr class="even">
-<td align="left">clay_content_bt_horizon</td>
-<td align="left">cec_effective</td>
+<td align="left">6</td>
+<td align="left">parent_material</td>
+<td align="left">cec</td>
 <td align="right">0.9</td>
 </tr>
 <tr class="odd">
-<td align="left">slope_angle</td>
-<td align="left">local_drainage</td>
-<td align="right">0.9</td>
-</tr>
-<tr class="even">
+<td align="left">10</td>
 <td align="left">twi</td>
-<td align="left">surface_layer_soil_moisture</td>
-<td align="right">0.8</td>
+<td align="left">soil_moisture</td>
+<td align="right">0.9</td>
 </tr>
-<tr class="odd">
+<tr class="even">
+<td align="left">11</td>
 <td align="left">twi</td>
 <td align="left">bulk_density</td>
-<td align="right">0.8</td>
+<td align="right">0.9</td>
+</tr>
+<tr class="odd">
+<td align="left">13</td>
+<td align="left">native_vegetation_conversion</td>
+<td align="left">soc</td>
+<td align="right">0.9</td>
 </tr>
 <tr class="even">
-<td align="left">twi</td>
-<td align="left">soc_retention</td>
-<td align="right">0.7</td>
+<td align="left">14</td>
+<td align="left">native_vegetation_conversion</td>
+<td align="left">root_biomass</td>
+<td align="right">0.9</td>
+</tr>
+<tr class="odd">
+<td align="left">17</td>
+<td align="left">slope</td>
+<td align="left">erosion</td>
+<td align="right">0.9</td>
+</tr>
+<tr class="even">
+<td align="left">18</td>
+<td align="left">erosion</td>
+<td align="left">soc_loss</td>
+<td align="right">0.9</td>
 </tr>
 </tbody>
 </table>
-<p>Many of the 35 extracted claims name processes, such as
+<p>Many of the 38 extracted claims name processes, such as
 decomposition, primary-mineral dissolution, effective cation exchange
 capacity or surface soil moisture, that <strong>have no counterpart
 among the 11 nodes of the DAG</strong>, so they cannot enter the
@@ -535,13 +544,12 @@ adjustment-set computation. The bottleneck is not the extractor; it is
 the set of observed covariates. The LLM’s knowledge graph widens the
 <em>causal vocabulary</em> well beyond what 10 covariates can
 identify.</p>
-<p>The bundle’s <code>llm_edges</code> field labels 2 edges as LLM-added
-(wc_landcover_trees -&gt; soc_topsoil_gkg, soilgrids_clay -&gt;
-soc_topsoil_gkg). These are written into
+<p>The bundle’s <code>llm_edges</code> field labels 3 edges as LLM-added
+(wc_bio_12-&gt;soc_topsoil_gkg, elev-&gt;soc_topsoil_gkg,
+slope-&gt;soc_topsoil_gkg). These are written into
 <code>data-raw/capstone_campaign_run.R</code> by hand, not derived from
-the extracted claims, and every one of them is already an edge of the
-expert DAG. The extraction therefore did not change the DAG used
-below.</p>
+the extracted claims, and not all of them are edges of the expert DAG.
+The extraction therefore did not change the DAG used below.</p>
 </div>
 <div class="section level3">
 <h3 id="the-causal-dag">The causal DAG<a class="anchor" aria-label="anchor" href="#the-causal-dag"></a>
@@ -567,19 +575,19 @@ below.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">edges_df</span><span class="op">$</span><span class="va">from</span>, <span class="st">"-&gt;"</span>, <span class="va">edges_df</span><span class="op">$</span><span class="va">to</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="capstone-cerrado-campaign_files/figure-html/dag-plot-1.png" class="r-plt" alt="The Cerrado causal DAG used for the backdoor adjustments below (11 nodes, 22 edges). Edges are not coloured by origin." width="96%"><p class="caption">
+<img src="capstone-cerrado-campaign_files/figure-html/dag-plot-1.png" class="r-plt" alt="The Cerrado causal DAG used for the backdoor adjustments below (11 nodes, 23 edges). Edges are not coloured by origin." width="96%"><p class="caption">
 The Cerrado causal DAG used for the backdoor adjustments below (11
-nodes, 22 edges). Edges are not coloured by origin.
+nodes, 23 edges). Edges are not coloured by origin.
 </p>
 </div>
 </div>
 <div class="section level3">
 <h3 id="adjusted-associations-backdoor-adjustment">Adjusted associations (backdoor adjustment)<a class="anchor" aria-label="anchor" href="#adjusted-associations-backdoor-adjustment"></a>
 </h3>
-<p>For each exposure of interest (MAP (mm/yr), Tree cover (%), Clay
-(%)), we compute the minimal adjustment set by the backdoor criterion
-and fit a linear estimator with a spatial block bootstrap (k-means on
-lon/lat).</p>
+<p>For each exposure of interest (MAP (mm/yr), MAT (°C), Tree cover
+(0–1), Clay (%)), we compute the minimal adjustment set by the backdoor
+criterion and fit a linear estimator with a spatial block bootstrap
+(k-means on lon/lat).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="va">R</span><span class="op">$</span><span class="va">causal_effects</span></span>
 <span><span class="va">eff</span><span class="op">$</span><span class="va">exposure</span> <span class="op">&lt;-</span> <span class="fu">to_en</span><span class="op">(</span><span class="va">eff</span><span class="op">$</span><span class="va">exposure</span><span class="op">)</span></span>
@@ -600,19 +608,19 @@ lon/lat).</p>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Backdoor-adjusted associations in the Cerrado DAG (LM
-estimator, spatial block bootstrap with B = 300 on real WoSIS profiles).
+estimator, spatial block bootstrap with B = 500 on real WoSIS profiles).
 Following Zhang &amp; Wadoux (2026), we report adjusted associations,
 not identified causal effects, each with the Cinelli–Hazlett robustness
 value (RV): the fraction of residual variance that an unobserved
 confounder would have to explain in both exposure and outcome to bring
 the estimate to zero.</caption>
 <colgroup>
+<col width="20%">
+<col width="24%">
+<col width="9%">
 <col width="10%">
-<col width="14%">
-<col width="5%">
-<col width="6%">
-<col width="4%">
-<col width="58%">
+<col width="7%">
+<col width="28%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Exposure</th>
@@ -625,28 +633,35 @@ the estimate to zero.</caption>
 <tbody>
 <tr class="odd">
 <td align="left">MAP (mm/yr)</td>
-<td align="right">0.002</td>
-<td align="right">-0.008</td>
-<td align="right">0.014</td>
-<td align="right">0.019</td>
-<td align="left">slope, wc_bio_01, wc_landcover_cropland,
-wc_landcover_grassland, wc_landcover_trees</td>
+<td align="right">0.008</td>
+<td align="right">0.001</td>
+<td align="right">0.015</td>
+<td align="right">0.096</td>
+<td align="left">slope, wc_bio_01</td>
 </tr>
 <tr class="even">
-<td align="left">Tree cover (%)</td>
-<td align="right">2.975</td>
-<td align="right">-2.019</td>
-<td align="right">12.174</td>
-<td align="right">0.048</td>
-<td align="left">wc_bio_01, wc_bio_12</td>
+<td align="left">MAT (°C)</td>
+<td align="right">-0.347</td>
+<td align="right">-1.233</td>
+<td align="right">1.090</td>
+<td align="right">0.037</td>
+<td align="left">slope, wc_bio_12</td>
 </tr>
 <tr class="odd">
+<td align="left">Tree cover (0–1)</td>
+<td align="right">1.442</td>
+<td align="right">-1.999</td>
+<td align="right">5.625</td>
+<td align="right">0.026</td>
+<td align="left">wc_bio_01, wc_bio_12</td>
+</tr>
+<tr class="even">
 <td align="left">Clay (%)</td>
-<td align="right">-0.097</td>
-<td align="right">-0.858</td>
-<td align="right">0.394</td>
-<td align="right">0.019</td>
-<td align="left">slope, soilgrids_bdod, soilgrids_sand</td>
+<td align="right">0.538</td>
+<td align="right">0.375</td>
+<td align="right">0.727</td>
+<td align="right">0.248</td>
+<td align="left">slope</td>
 </tr>
 </tbody>
 </table>
@@ -678,18 +693,18 @@ wc_landcover_grassland, wc_landcover_trees</td>
 <span>    title <span class="op">=</span> <span class="st">"Pillar 1 — bootstrap distributions of the adjusted associations"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="capstone-cerrado-campaign_files/figure-html/causal-posterior-plot-1.png" class="r-plt" alt="Block-bootstrap distributions (B = 300) of the adjusted associations. Solid vertical line: point estimate. Dashed line: zero." width="96%"><p class="caption">
-Block-bootstrap distributions (B = 300) of the adjusted associations.
+<img src="capstone-cerrado-campaign_files/figure-html/causal-posterior-plot-1.png" class="r-plt" alt="Block-bootstrap distributions (B = 500) of the adjusted associations. Solid vertical line: point estimate. Dashed line: zero." width="96%"><p class="caption">
+Block-bootstrap distributions (B = 500) of the adjusted associations.
 Solid vertical line: point estimate. Dashed line: zero.
 </p>
 </div>
 <p><strong>Reading the table in the light of <span class="citation">Zhang and Wadoux (<a href="#ref-Zhang2026causal">2026</a>)</span>.</strong> These are
 <em>adjusted associations</em>, not identified causal effects, and the
 table is read through its robustness values as much as through its
-signs. In this bundle, all 3 95 % intervals contain zero, and the
-robustness values run from 0.019 to 0.048: a confounder explaining 4.8 %
-of the residual variance of both exposure and outcome would be enough to
-bring even the most robust estimate to zero. None of the three
+signs. In this bundle, 2 of the 4 95 % intervals contain zero, and the
+robustness values run from 0.026 to 0.248: a confounder explaining 24.8
+% of the residual variance of both exposure and outcome would be enough
+to bring even the most robust estimate to zero. None of the three
 associations can carry a causal reading on its own. The
 <em>generative</em> causal claim proper does not come from here; it
 comes from Pillar 2, whose pedogenetic ODE models the processes
@@ -1539,10 +1554,10 @@ calibration failure; it is an evaluation failure.</caption>
 <tr class="even">
 <td align="left">P6 Q-KRR</td>
 <td align="left">analytic</td>
-<td align="right">13.194</td>
-<td align="right">0.920</td>
+<td align="right">9.303</td>
+<td align="right">0.964</td>
 <td align="right">69.57</td>
-<td align="right">25.668</td>
+<td align="right">18.999</td>
 </tr>
 </tbody>
 </table>
@@ -1650,7 +1665,7 @@ per mm for P1).</caption>
 <col width="14%">
 <col width="28%">
 <col width="5%">
-<col width="10%">
+<col width="8%">
 <col width="15%">
 <col width="15%">
 <col width="10%">
@@ -1714,10 +1729,10 @@ per mm for P1).</caption>
 <td align="left">P6 Q-KRR</td>
 <td align="left">held_out_regression</td>
 <td align="right">75</td>
-<td align="right">12.821</td>
-<td align="right">0.613</td>
+<td align="right">8.176</td>
+<td align="right">0.853</td>
 <td align="right">32.875</td>
-<td align="right">23.112</td>
+<td align="right">16.410</td>
 </tr>
 </tbody>
 </table>
@@ -1751,10 +1766,10 @@ is reported as it is, not hidden.</li>
 held-out profiles, from the native quantile intervals of the QRF. Of the
 six pillars, P5 AL is the closest to the nominal 0.90.</li>
 <li>
-<strong>P6 Q-KRR (regression)</strong>: PICP = 0.613 over 75
+<strong>P6 Q-KRR (regression)</strong>: PICP = 0.853 over 75
 held-out profiles, with a training set capped at 50 profiles: the
-GP-equivalent posterior of the quantum kernel under-covers in this
-data-scarce regime.</li>
+GP-equivalent posterior of the quantum kernel under-covers only
+modestly, even in this data-scarce regime.</li>
 </ul>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">N</span><span class="op">$</span><span class="va">reliability_list</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1786,11 +1801,11 @@ data-scarce regime.</li>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="capstone-cerrado-campaign_files/figure-html/reliability-plot-native-1.png" class="r-plt" alt="Reliability curves for the **native** calibration (each pillar in its own domain). The diagonal is perfect calibration. Largest gap from the diagonal per pillar: P1 Causal = 0.13; P2 PIML = 0.23; P3 4D = 0.23; P4 Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.29." width="96%"><p class="caption">
+<img src="capstone-cerrado-campaign_files/figure-html/reliability-plot-native-1.png" class="r-plt" alt="Reliability curves for the **native** calibration (each pillar in its own domain). The diagonal is perfect calibration. Largest gap from the diagonal per pillar: P1 Causal = 0.13; P2 PIML = 0.23; P3 4D = 0.23; P4 Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.14." width="96%"><p class="caption">
 Reliability curves for the <strong>native</strong> calibration (each
 pillar in its own domain). The diagonal is perfect calibration. Largest
 gap from the diagonal per pillar: P1 Causal = 0.13; P2 PIML = 0.23; P3
-4D = 0.23; P4 Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.29.
+4D = 0.23; P4 Found. = 0.66; P5 AL = 0.09; P6 Q-KRR = 0.14.
 </p>
 </div>
 </div>
@@ -2173,7 +2188,7 @@ e70284. <a href="https://doi.org/10.1111/ejss.70284" class="external-link">https
 </div>
 </div>
 <hr>
-<p><em>Built with</em> <strong>edaphos</strong> 2.0.0 · R version 4.6.2
+<p><em>Built with</em> <strong>edaphos</strong> 2.1.0 · R version 4.6.2
 (2026-10-29)</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

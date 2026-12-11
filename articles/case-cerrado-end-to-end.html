@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -167,13 +168,14 @@ of it.</p>
 added as 19 covariates. bio15 (precipitation seasonality CV) alone is a
 strong discriminator between core Cerrado and its forest-transition
 margins.</p>
-<p><strong>(d) Encoder v2</strong>: the MoCo v2 encoder is retrained for
-<strong>200 000 InfoNCE steps</strong> (10× the v1 budget of 20 k,
-closer to the canonical MoCo v2 training budget of <span class="citation">He et al. (<a href="#ref-He2020moco">2020</a>)</span> /
-<span class="citation">Chen et al. (<a href="#ref-Chen2020moco">2020</a>)</span>). When the v2 deposit is live
-on Zenodo,
-<code>foundation_weights_load("edaphos- cerrado-moco-v2")</code>
-supersedes v1 for every downstream user.</p>
+<p><strong>(d) Encoder v2</strong>: the runner is ready for a MoCo v2
+encoder retrained for <strong>200 000 InfoNCE steps</strong> (10× the v1
+budget of 20 k, closer to the canonical MoCo v2 training budget of <span class="citation">He et al. (<a href="#ref-He2020moco">2020</a>)</span> /
+<span class="citation">Chen et al. (<a href="#ref-Chen2020moco">2020</a>)</span>). That encoder has been
+trained, and scored in the Pillar 4 benchmark it is <em>worse</em> than
+v1 (<code>inst/extdata/p4_encoder_variants.rds</code>), so the results
+shipped with this vignette keep edaphos-cerrado-moco-v1 (Zenodo, 20k
+steps).</p>
 </div>
 <div class="section level3">
 <h3 id="the-three-competing-stacks">The three competing stacks<a class="anchor" aria-label="anchor" href="#the-three-competing-stacks"></a>
@@ -197,13 +199,13 @@ Hengl-style classical DSM recipe <span class="citation">(<a href="#ref-Hengl2017
 foundation-model embedding from the
 <code>edaphos-cerrado-moco-v{1,2}</code> encoder via
 [<code><a href="../reference/foundation_moco_embed.html">foundation_moco_embed()</a></code>][foundation_moco_embed], trained
-on the same Cerrado raster stack via MoCo v2 <span class="citation">(<a href="#ref-He2020moco">He et al. 2020</a>; <a href="#ref-Chen2020moco">Chen et al. 2020</a>)</span>. The runner
-automatically picks up v2 if present locally, else falls through to the
-Zenodo-hosted v1.</li>
+on the same Cerrado raster stack via MoCo v2 <span class="citation">(<a href="#ref-He2020moco">He et al. 2020</a>; <a href="#ref-Chen2020moco">Chen et al. 2020</a>)</span>. The runner picks
+up v2 if its weights are present locally, else falls through to the
+Zenodo-hosted v1; the shipped results use v1.</li>
 </ul>
-<p>Every number reported below is computed from the real 80/20 split on
-real CC-BY-4.0 data. <strong>Nothing in this vignette is
-synthetic.</strong></p>
+<p>Every number reported below is computed by 5-fold spatial
+cross-validation on real WoSIS profiles (licences in the table below).
+<strong>Nothing in this vignette is synthetic.</strong></p>
 </div>
 <div class="section level3">
 <h3 id="data-sources-attribution">Data sources + attribution<a class="anchor" aria-label="anchor" href="#data-sources-attribution"></a>
@@ -303,10 +305,10 @@ artefact.</p>
 <div class="section level2">
 <h2 id="the-dataset-1095-real-cerrado-topsoil-profiles">3. The dataset: 1095 real Cerrado topsoil profiles<a class="anchor" aria-label="anchor" href="#the-dataset-1095-real-cerrado-topsoil-profiles"></a>
 </h2>
-<p>After the v1.3.1 quality gates —
-<code>upper_depth == 0 AND lower_depth ≤ 10 cm</code> (genuine 0–10 cm
-topsoil), <code>positional_uncertainty ≤ 500 m</code>, and fully
-observed covariates — the benchmark works with <strong>1095</strong> SOC
+<p>After the v1.3.1 quality gates — the shallowest horizon with
+<code>upper_depth == 0</code> and <code>lower_depth</code> between 5 and
+30 cm, <code>positional_uncertainty ≤ 2 km</code>, and fully observed
+covariates — the benchmark works with <strong>1095</strong> SOC
 observations from <strong>5</strong> independent Brazilian soil surveys,
 ranging from <strong>1960</strong> to <strong>2010</strong>:</p>
 <table class="table">
@@ -553,7 +555,8 @@ has the best 95% interval coverage (PICP = 0.945 vs nominal 0.95).</li>
 <strong>underperforms</strong> the raw-covariate ranger on this AoI by
 4.1 % RMSE. This is the transparent failure mode: the encoder we
 released was trained for 20 000 InfoNCE steps on a smaller core-Cerrado
-AoI; scaled pretraining on the full biome is on the v1.4.0 roadmap.</li>
+AoI; longer pretraining (the 200 000-step v2 encoder) has not
+finished.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -567,54 +570,52 @@ reproducible benchmark, built entirely from CC-BY-4.0 data and IBGE
 public biome polygons. Every subsequent release of <code>edaphos</code>
 can be re-evaluated against the same 5-fold CV by running the two
 scripts.</p></li>
-<li><p><strong>Interval calibration is where the three stacks genuinely
-differ.</strong> Point RMSE is an incomplete view of a probabilistic
-predictor. The bottom panel of the PICP plot and the interval-score
-column of the headline table are where the advantage (or lack of it)
-shows.</p></li>
+<li><p><strong>Coverage does not separate the three stacks; interval
+score does.</strong> Point RMSE is an incomplete view of a probabilistic
+predictor, but here <a href="mailto:PICP@95" class="email">PICP@95</a>
+spans only 0.940–0.945 across the stacks. The interval score, which also
+charges for width, is where they differ: lowest for B1 ranger (65.8
+against 79.9).</p></li>
 <li><p><strong>The foundation-model embedding is not a free
 lunch.</strong> When the classical covariate stack (SoilGrids +
 WorldClim + SRTM) is already rich, there is not much signal left for the
 encoder to add — exactly the result one would predict from <span class="citation">Reichstein et al. (<a href="#ref-Reichstein2019deep">2019</a>)</span>. The Pillar 4 payoff
 appears when the raw covariate stack is <em>thinner</em> than this one
-(e.g. SAR-only or MODIS-only regions) — testing that setting is the
-v1.4.0 agenda.</p></li>
+(e.g. SAR-only or MODIS-only regions) — a setting this package has not
+tested.</p></li>
 </ol>
 </div>
 <div class="section level2">
-<h2 id="cross-pillar-integration-on-this-same-case">7. Cross-pillar integration on this same case<a class="anchor" aria-label="anchor" href="#cross-pillar-integration-on-this-same-case"></a>
+<h2 id="cross-pillar-integration-on-the-same-profiles">7. Cross-pillar integration on the same profiles<a class="anchor" aria-label="anchor" href="#cross-pillar-integration-on-the-same-profiles"></a>
 </h2>
-<p>This case study is the shared backbone for every pillar’s real-data
-claim:</p>
+<p>Other pillars have since been run on WoSIS Cerrado data, each in its
+own bundle and vignette rather than in this one:</p>
 <ul>
-<li><p><strong>Pillar 1 (Causal AI).</strong> The backdoor-adjusted
-estimate of the climate→SOC effect, using the DAG
-[<code><a href="../reference/causal_cerrado_dag.html">causal_cerrado_dag()</a></code>][causal_cerrado_dag] with
-<code>mean_annual_precipitation</code> as exposure and
-<code>soc_topsoil_gkg</code> as outcome, is now reproducible on
-<em>real</em> WoSIS Cerrado data instead of the synthetic
-<code>br_cerrado</code> fixture. Scheduled for v1.5.0.</p></li>
-<li><p><strong>Pillar 2 (PIML).</strong> The 1 095-profile data is the
-input to [<code><a href="../reference/piml_hierarchical_fit.html">piml_hierarchical_fit()</a></code>][piml_hierarchical_fit]
-for a pooled Neural-ODE profile model across pedons, with the posterior
-from
-[<code><a href="../reference/piml_profile_fit_bayesian.html">piml_profile_fit_bayesian()</a></code>][piml_profile_fit_bayesian]
-propagating into the downstream Pillar 4 head.</p></li>
-<li><p><strong>Pillar 3 (4D).</strong> Scheduled for v1.4.0: the same
-Cerrado AoI gets a temporal SOC cube assembled from MODIS + ERA5 and a
-ConvLSTM rollout with sequential Bayesian update when new WoSIS profiles
-come in.</p></li>
-<li><p><strong>Pillar 5 (Active Learning).</strong>
-[<code><a href="../reference/al_query_batchbald.html">al_query_batchbald()</a></code>][al_query_batchbald] over the
-held-out pool returns the next 30 sampling locations that maximally
-reduce model uncertainty — directly usable by an EMBRAPA field team
-planning an in-situ campaign.</p></li>
-<li><p><strong>Pillar 6 (Quantum ML).</strong> Scheduled for a future
-release: quantum kernel over the Pillar 4 embedding of the 1 095
-profiles, with [<code><a href="../reference/quantum_krr_fit.html">quantum_krr_fit()</a></code>][quantum_krr_fit]
-returning a probabilistic SOC prediction that plugs into the same metric
-table.</p></li>
+<li>
+<strong>Pillar 1 (Causal AI).</strong> Backdoor-adjusted
+associations with Cinelli–Hazlett robustness values on a larger, more
+recent retrieval over the same region
+(<code>causal_cerrado_real_v2.rds</code>;
+<code><a href="../articles/edaphos-paper.html">vignette("edaphos-paper")</a></code>,
+<code><a href="../articles/pillar1-pillar4-iv.html">vignette("pillar1-pillar4-iv")</a></code>).</li>
+<li>
+<strong>Pillars 1, 4, 5, 6, 7 and 10.</strong> A matched six-method
+benchmark on 1 095 WoSIS Cerrado profiles under spatially blocked folds
+(<code>benchmark_wosis_6pillar.rds</code>;
+<code><a href="../articles/edaphos-paper.html">vignette("edaphos-paper")</a></code>).</li>
+<li>
+<strong>Pillar 3 (4D).</strong> A ConvLSTM ensemble with EnKF
+assimilation on a real Cerrado cube — of NDVI, not SOC
+(<code>temporal_cerrado_results.rds</code>; see the README).</li>
+<li>
+<strong>Pillar 6 (Quantum ML).</strong> The quantum kernel over the
+Pillar 4 embedding of 1 095 WoSIS Cerrado profiles
+(<code>quantum_foundation_real_moco-v1.rds</code>;
+<code><a href="../articles/pillar4-pillar6-quantum.html">vignette("pillar4-pillar6-quantum")</a></code>).</li>
 </ul>
+<p>None of the benchmarks among them shows a frontier method beating a
+linear model or a random forest on these data, which is the reading of
+this vignette too.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

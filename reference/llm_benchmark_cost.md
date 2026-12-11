@@ -2,8 +2,15 @@
 
 Uses published list prices as of 2026-04: Gemma 4 local \$0, GPT-4o-mini
 input \$0.15 / 1M tokens + output \$0.60 / 1M tokens, Claude Sonnet-4.5
-input \$3 / 1M + output \$15 / 1M. Assumes mean abstract is 220 tokens
-in + 110 tokens out + 480 tokens of system prompt.
+input \$3 / 1M + output \$15 / 1M. The default token counts are
+assumptions, not measurements: `tokens_in = 700` was budgeted as 220
+tokens of abstract plus 480 of system prompt, and `tokens_out = 110`.
+The system prompt that
+[`causal_llm_extract()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_extract.md)
+now sends lists the whole canonical vocabulary and is about 3 800
+characters long, so 480 tokens is likely an underestimate and the
+default understates the input cost. Pass token counts measured on your
+own backend.
 
 ## Usage
 

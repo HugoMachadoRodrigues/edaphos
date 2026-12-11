@@ -44,7 +44,7 @@ through the stored rotation."><meta property="og:image" content="https://hugomac
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ through the stored rotation."><meta property="og:image" content="https://hugomac
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -112,7 +113,10 @@ through the stored rotation.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">qf_krr_on_gat_embeddings</span><span class="op">(</span><span class="va">gnn_fit</span>, <span class="va">y</span>, n_pcs <span class="op">=</span> <span class="fl">6L</span>, reps <span class="op">=</span> <span class="fl">2L</span>, lambda <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">qf_krr_on_gat_embeddings</span><span class="op">(</span><span class="va">gnn_fit</span>, <span class="va">y</span>, n_pcs <span class="op">=</span> <span class="fl">6L</span>, reps <span class="op">=</span> <span class="fl">2L</span>, lambda <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'edaphos_qf_krr_gat'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -124,7 +128,12 @@ through the stored rotation.</p>
 
 
 <dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
-<dd><p>Numeric response (one per training node).</p></dd>
+<dd><p>Numeric response with one value per NODE of the graph
+<code>gnn_fit</code> was built on (<code>nrow(gnn_fit$emb)</code>), in node order – not one
+per node the GAT was trained on. Nodes masked out of GAT training
+(<code>NA</code> labels, <code>train_mask</code>) still need a value here, and the quantum KRR
+is fitted on all of them; see the example for what that does to any
+"held-out" score.</p></dd>
 
 
 <dt id="arg-n-pcs">n_pcs<a class="anchor" aria-label="anchor" href="#arg-n-pcs"></a></dt>
@@ -138,10 +147,22 @@ through the stored rotation.</p>
 <dt id="arg-lambda">lambda<a class="anchor" aria-label="anchor" href="#arg-lambda"></a></dt>
 <dd><p>Ridge regulariser.  Default <code>0.5</code>.</p></dd>
 
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>An <code>edaphos_qf_krr_gat</code> fit, for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>For <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>: passed to the <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method of
+<code><a href="qf_krr_fit.html">qf_krr_fit()</a></code>, typically <code>newdata</code>, a matrix of GAT embeddings with the
+columns of <code>gnn_fit$emb</code>. With nothing supplied, predicts at the
+training embeddings – in-sample for every node, see the example.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <code>edaphos_qf_krr_gat</code> fit.</p>
+    <p>An <code>edaphos_qf_krr_gat</code> fit; <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns a numeric
+vector, one prediction per embedding row.</p>
     </div>
 
     <div class="section level2">

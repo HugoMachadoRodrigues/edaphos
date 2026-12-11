@@ -1,9 +1,10 @@
 # Benchmark wrapper: Pillar 6 – bootstrap-ensembled quantum KRR
 
 PCA-reduces the covariate matrix to `n_pcs` components rescaled to
-`[-pi, pi]`, then trains `n_boot` quantum-kernel ridge regressors on
-bootstrap resamples and aggregates their predictions into a predictive
-posterior.
+`[-pi, pi]` (fitted on the training rows; the test rows are projected
+with the training rotation and range), then trains `n_boot`
+quantum-kernel ridge regressors on bootstrap resamples and aggregates
+their predictions into a predictive posterior.
 
 ## Usage
 
@@ -85,52 +86,39 @@ dim(post$samples)                  # 5 bootstrap members x 30 sites
 #> [1]  5 30
 
 # Do not read this as a working model.  Against the training mean and
-# against OLS on the same five covariates: 7.047 / 7.048 / 4.361.
+# against OLS on the same five covariates: 6.815 / 7.048 / 4.361.
 cal <- uncertainty_calibrate(post, truth = test$soc)
 ols <- lm(soc ~ elev + slope + twi + map_mm + ndvi, data = train)
 round(c(qkrr = cal$point_rmse,
         null = sqrt(mean((mean(train$soc) - test$soc)^2)),
         ols  = sqrt(mean((predict(ols, test) - test$soc)^2))), 3)
 #>  qkrr  null   ols 
-#> 7.047 7.048 4.361 
+#> 6.815 7.048 4.361 
 
-# It ties the null because it has collapsed onto it.  At 4 qubits the
-# ZZFeatureMap Gram matrix is nearly the identity (mean off-diagonal
-# 0.063), the dual weights explain almost nothing, and predictions fall
-# back on the offset that quantum_krr_fit() centres the response with --
-# i.e. mean(train$soc).  The predictions vary by 1.75 g/kg where the
-# truth varies by 7.13.
+# It barely beats the null because it has nearly collapsed onto it.  At
+# 4 qubits the ZZFeatureMap Gram matrix is nearly the identity (mean
+# off-diagonal 0.062), the dual weights explain little, and predictions
+# fall back on the offset that quantum_krr_fit() centres the response
+# with -- i.e. mean(train$soc).  The predictions vary by 1.72 g/kg where
+# the truth varies by 7.13.
 pt <- colMeans(post$samples)
-red <- qf_embed_reduce(as.matrix(rbind(train[, covs], test[, covs])),
-                       n_pcs = 4L)
-K <- quantum_kernel(red$X_q[1:90, ], reps = 1L)
+red <- qf_embed_reduce(as.matrix(train[, covs]), n_pcs = 4L)
+K <- quantum_kernel(red$X_q, reps = 1L)
 round(c(sd_pred = sd(pt), sd_truth = sd(test$soc),
         mean_pred = mean(pt), train_mean = mean(train$soc),
         gram_offdiag = mean(K[upper.tri(K)])), 3)
 #>      sd_pred     sd_truth    mean_pred   train_mean gram_offdiag 
-#>        1.754        7.130       20.420       19.938        0.063 
-
-# Note which rows went into that PCA: the wrapper reduces
-# rbind(train, test) jointly, so the rotation and the [-pi, pi] rescale
-# have seen the test covariates.  Fine for a benchmark of the kernel,
-# not a clean out-of-sample protocol -- PC1 takes 0.489 of the variance
-# jointly against 0.477 on the training rows alone.
-round(rbind(joint = red$variance_explained,
-            train_only = qf_embed_reduce(as.matrix(train[, covs]),
-                                         n_pcs = 4L)$variance_explained), 3)
-#>              PC1   PC2   PC3   PC4
-#> joint      0.489 0.275 0.169 0.051
-#> train_only 0.477 0.276 0.171 0.055
+#>        1.715        7.130       20.160       19.938        0.062 
 
 # The interval story is separate, and n_boot bounds it: a 90% interval
 # read off 5 members cannot be wider than their range.  More members
 # widen it, but they cannot rescue a posterior centred in the wrong
-# place -- coverage is still 0.467 at n_boot = 50.
+# place -- coverage is 0.433, 0.533 and 0.700 at n_boot = 5, 20, 50.
 picp <- vapply(c(5L, 20L, 50L), function(nb) {
   p <- benchmark_fit_p6_quantum(train, test, covs, n_pcs = 4L, reps = 1L,
                                 n_boot = nb, lambda = 0.5, seed = 1L)
   uncertainty_calibrate(p, truth = test$soc)$picp[["0.90"]]
 }, numeric(1))
 round(picp, 3)
-#> [1] 0.500 0.533 0.667
+#> [1] 0.433 0.533 0.700
 ```

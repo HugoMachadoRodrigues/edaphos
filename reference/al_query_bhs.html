@@ -42,7 +42,7 @@ the language of Settles (2009, Section 3.3)."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ the language of Settles (2009, Section 3.3)."><meta property="og:image" content=
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -121,12 +122,15 @@ the language of Settles (2009, Section 3.3).</p>
 
 
 <dt id="arg-pool-data">pool_data<a class="anchor" aria-label="anchor" href="#arg-pool-data"></a></dt>
-<dd><p>Data frame of candidate sites with covariates +
-coords.</p></dd>
+<dd><p>Data frame of candidate sites. Only the coordinate
+columns of the fit are read: the predictive variance depends on
+location and the variance parameters, not on covariates.</p></dd>
 
 
 <dt id="arg-n-select">n_select<a class="anchor" aria-label="anchor" href="#arg-n-select"></a></dt>
-<dd><p>Integer; number of candidates to return.</p></dd>
+<dd><p>Integer; how many top candidates the print method
+shows. It is stored as an attribute and does not subset: the full
+ranked pool is returned.</p></dd>
 
 
 <dt id="arg-n-draws">n_draws<a class="anchor" aria-label="anchor" href="#arg-n-draws"></a></dt>

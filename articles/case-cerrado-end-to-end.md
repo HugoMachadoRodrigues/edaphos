@@ -41,12 +41,13 @@ v1.3.0 had none of it.
 covariates. bio15 (precipitation seasonality CV) alone is a strong
 discriminator between core Cerrado and its forest-transition margins.
 
-**(d) Encoder v2**: the MoCo v2 encoder is retrained for **200 000
-InfoNCE steps** (10× the v1 budget of 20 k, closer to the canonical MoCo
-v2 training budget of He et al. ([2020](#ref-He2020moco)) / Chen et al.
-([2020](#ref-Chen2020moco))). When the v2 deposit is live on Zenodo,
-`foundation_weights_load("edaphos- cerrado-moco-v2")` supersedes v1 for
-every downstream user.
+**(d) Encoder v2**: the runner is ready for a MoCo v2 encoder retrained
+for **200 000 InfoNCE steps** (10× the v1 budget of 20 k, closer to the
+canonical MoCo v2 training budget of He et al. ([2020](#ref-He2020moco))
+/ Chen et al. ([2020](#ref-Chen2020moco))). That encoder has been
+trained, and scored in the Pillar 4 benchmark it is *worse* than v1
+(`inst/extdata/p4_encoder_variants.rds`), so the results shipped with
+this vignette keep edaphos-cerrado-moco-v1 (Zenodo, 20k steps).
 
 ### The three competing stacks
 
@@ -64,11 +65,12 @@ every downstream user.
   \[[`foundation_moco_embed()`](https://hugomachadorodrigues.github.io/edaphos/reference/foundation_moco_embed.md)\]\[foundation_moco_embed\],
   trained on the same Cerrado raster stack via MoCo v2 ([He et al.
   2020](#ref-He2020moco); [Chen et al. 2020](#ref-Chen2020moco)). The
-  runner automatically picks up v2 if present locally, else falls
-  through to the Zenodo-hosted v1.
+  runner picks up v2 if its weights are present locally, else falls
+  through to the Zenodo-hosted v1; the shipped results use v1.
 
-Every number reported below is computed from the real 80/20 split on
-real CC-BY-4.0 data. **Nothing in this vignette is synthetic.**
+Every number reported below is computed by 5-fold spatial
+cross-validation on real WoSIS profiles (licences in the table below).
+**Nothing in this vignette is synthetic.**
 
 ### Data sources + attribution
 
@@ -121,9 +123,9 @@ R <- readRDS(results_path)
 
 ## 3. The dataset: 1095 real Cerrado topsoil profiles
 
-After the v1.3.1 quality gates —
-`upper_depth == 0 AND lower_depth ≤ 10 cm` (genuine 0–10 cm topsoil),
-`positional_uncertainty ≤ 500 m`, and fully observed covariates — the
+After the v1.3.1 quality gates — the shallowest horizon with
+`upper_depth == 0` and `lower_depth` between 5 and 30 cm,
+`positional_uncertainty ≤ 2 km`, and fully observed covariates — the
 benchmark works with **1095** SOC observations from **5** independent
 Brazilian soil surveys, ranging from **1960** to **2010**:
 
@@ -226,8 +228,8 @@ benchmark is re-executed.)*
 - **edaphos vs classical baseline**: the MoCo embedding
   **underperforms** the raw-covariate ranger on this AoI by 4.1 % RMSE.
   This is the transparent failure mode: the encoder we released was
-  trained for 20 000 InfoNCE steps on a smaller core-Cerrado AoI; scaled
-  pretraining on the full biome is on the v1.4.0 roadmap.
+  trained for 20 000 InfoNCE steps on a smaller core-Cerrado AoI; longer
+  pretraining (the 200 000-step v2 encoder) has not finished.
 
 ## 6. What we learned
 
@@ -238,10 +240,11 @@ benchmark is re-executed.)*
     subsequent release of `edaphos` can be re-evaluated against the same
     5-fold CV by running the two scripts.
 
-2.  **Interval calibration is where the three stacks genuinely differ.**
-    Point RMSE is an incomplete view of a probabilistic predictor. The
-    bottom panel of the PICP plot and the interval-score column of the
-    headline table are where the advantage (or lack of it) shows.
+2.  **Coverage does not separate the three stacks; interval score
+    does.** Point RMSE is an incomplete view of a probabilistic
+    predictor, but here <PICP@95> spans only 0.940–0.945 across the
+    stacks. The interval score, which also charges for width, is where
+    they differ: lowest for B1 ranger (65.8 against 79.9).
 
 3.  **The foundation-model embedding is not a free lunch.** When the
     classical covariate stack (SoilGrids + WorldClim + SRTM) is already
@@ -249,42 +252,33 @@ benchmark is re-executed.)*
     the result one would predict from Reichstein et al.
     ([2019](#ref-Reichstein2019deep)). The Pillar 4 payoff appears when
     the raw covariate stack is *thinner* than this one (e.g. SAR-only or
-    MODIS-only regions) — testing that setting is the v1.4.0 agenda.
+    MODIS-only regions) — a setting this package has not tested.
 
-## 7. Cross-pillar integration on this same case
+## 7. Cross-pillar integration on the same profiles
 
-This case study is the shared backbone for every pillar’s real-data
-claim:
+Other pillars have since been run on WoSIS Cerrado data, each in its own
+bundle and vignette rather than in this one:
 
-- **Pillar 1 (Causal AI).** The backdoor-adjusted estimate of the
-  climate→SOC effect, using the DAG
-  \[[`causal_cerrado_dag()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_cerrado_dag.md)\]\[causal_cerrado_dag\]
-  with `mean_annual_precipitation` as exposure and `soc_topsoil_gkg` as
-  outcome, is now reproducible on *real* WoSIS Cerrado data instead of
-  the synthetic `br_cerrado` fixture. Scheduled for v1.5.0.
+- **Pillar 1 (Causal AI).** Backdoor-adjusted associations with
+  Cinelli–Hazlett robustness values on a larger, more recent retrieval
+  over the same region (`causal_cerrado_real_v2.rds`;
+  [`vignette("edaphos-paper")`](https://hugomachadorodrigues.github.io/edaphos/articles/edaphos-paper.md),
+  [`vignette("pillar1-pillar4-iv")`](https://hugomachadorodrigues.github.io/edaphos/articles/pillar1-pillar4-iv.md)).
+- **Pillars 1, 4, 5, 6, 7 and 10.** A matched six-method benchmark on 1
+  095 WoSIS Cerrado profiles under spatially blocked folds
+  (`benchmark_wosis_6pillar.rds`;
+  [`vignette("edaphos-paper")`](https://hugomachadorodrigues.github.io/edaphos/articles/edaphos-paper.md)).
+- **Pillar 3 (4D).** A ConvLSTM ensemble with EnKF assimilation on a
+  real Cerrado cube — of NDVI, not SOC (`temporal_cerrado_results.rds`;
+  see the README).
+- **Pillar 6 (Quantum ML).** The quantum kernel over the Pillar 4
+  embedding of 1 095 WoSIS Cerrado profiles
+  (`quantum_foundation_real_moco-v1.rds`;
+  [`vignette("pillar4-pillar6-quantum")`](https://hugomachadorodrigues.github.io/edaphos/articles/pillar4-pillar6-quantum.md)).
 
-- **Pillar 2 (PIML).** The 1 095-profile data is the input to
-  \[[`piml_hierarchical_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_hierarchical_fit.md)\]\[piml_hierarchical_fit\]
-  for a pooled Neural-ODE profile model across pedons, with the
-  posterior from
-  \[[`piml_profile_fit_bayesian()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit_bayesian.md)\]\[piml_profile_fit_bayesian\]
-  propagating into the downstream Pillar 4 head.
-
-- **Pillar 3 (4D).** Scheduled for v1.4.0: the same Cerrado AoI gets a
-  temporal SOC cube assembled from MODIS + ERA5 and a ConvLSTM rollout
-  with sequential Bayesian update when new WoSIS profiles come in.
-
-- **Pillar 5 (Active Learning).**
-  \[[`al_query_batchbald()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_batchbald.md)\]\[al_query_batchbald\]
-  over the held-out pool returns the next 30 sampling locations that
-  maximally reduce model uncertainty — directly usable by an EMBRAPA
-  field team planning an in-situ campaign.
-
-- **Pillar 6 (Quantum ML).** Scheduled for a future release: quantum
-  kernel over the Pillar 4 embedding of the 1 095 profiles, with
-  \[[`quantum_krr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/quantum_krr_fit.md)\]\[quantum_krr_fit\]
-  returning a probabilistic SOC prediction that plugs into the same
-  metric table.
+None of the benchmarks among them shows a frontier method beating a
+linear model or a random forest on these data, which is the reading of
+this vignette too.
 
 ## References
 

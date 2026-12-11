@@ -1,6 +1,9 @@
 # Node-level embeddings from a fitted GAT
 
-Node-level embeddings from a fitted GAT
+Returns the output of the last attention layer of a fitted GAT, before
+the readout skip and the regression head: a learned summary of each node
+and its neighbourhood that can feed another model (for example
+[`qf_krr_on_gat_embeddings()`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_on_gat_embeddings.md)).
 
 ## Usage
 

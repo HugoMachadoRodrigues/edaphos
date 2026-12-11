@@ -54,7 +54,7 @@ A
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("geodata", quietly = TRUE)
 aoi <- c(-50, -48, -16, -14)
 
 # Country scope: geodata downloads the whole of Brazil at 30
@@ -62,7 +62,7 @@ aoi <- c(-50, -48, -16, -14)
 # small AoI does not buy a small download.
 clim <- foundation_tile_source_worldclim(
   variables = c("prec", "tavg"), country = "BRA", aoi = aoi,
-  path = tools::R_user_dir("edaphos", "cache")
+  path = tempdir()
 )
 
 # Every monthly WorldClim variable is a 12-layer raster, so the two
@@ -99,5 +99,5 @@ terra::nlyr(el)
 # Stacking it beside a 2020 vegetation composite gives channels that
 # describe different decades: acceptable for self-supervised
 # pretraining, wrong for any statement about a particular year.
-} # }
+}
 ```

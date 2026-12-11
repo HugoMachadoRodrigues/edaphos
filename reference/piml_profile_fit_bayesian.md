@@ -49,13 +49,14 @@ piml_profile_fit_bayesian(
 - family:
 
   Observation family, as in
-  [`piml_profile_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit.md).
-  `"gaussian"` (default) puts predictive mass below zero and weights
-  every horizon by the same absolute error; `"lognormal"` and `"gamma"`
-  are strictly positive, mean-preserving, and weight by relative error.
-  When it is not `"gaussian"`, `sigma` is a coefficient of variation
-  rather than an SD in the property's units, and the default prior on it
-  changes accordingly.
+  [`piml_profile_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit.md):
+  `"lognormal"` (default), `"gaussian"` or `"gamma"`. `"gaussian"` puts
+  predictive mass below zero and weights every horizon by the same
+  absolute error; `"lognormal"` and `"gamma"` are strictly positive,
+  mean-preserving, and weight by relative error. When it is not
+  `"gaussian"`, `sigma` is a coefficient of variation rather than an SD
+  in the property's units, and the default prior on it changes
+  accordingly.
 
 - method:
 
@@ -66,11 +67,15 @@ piml_profile_fit_bayesian(
   Named list of hyperparameters for the priors, placed on the identified
   log coordinates (fields `log_kappa_mean`, `log_kappa_sd`,
   `log_mu_mean`, `log_mu_sd`, `log_y_asym_mean`, `log_y_asym_sd`,
-  `log_y0_mean`, `log_y0_sd`). Each is log-normal on its natural scale,
-  which is the right family for a rate, a depth scale and a
-  concentration, and which puts no mass on the impossible region. Note
-  there is no prior on `y_inf`: it is a derived coordinate the profile
-  never attains, and the data do not identify it.
+  `log_y0_mean`, `log_y0_sd`, plus `sigma_scale`, the scale of the
+  half-t(3) prior on the observation noise – an SD in the units of
+  `values` for `family = "gaussian"`, a coefficient of variation
+  otherwise). Fields left out of a custom list are filled from the
+  default (data-centred) prior; unknown field names are an error. Each
+  is log-normal on its natural scale, which is the right family for a
+  rate, a depth scale and a concentration, and which puts no mass on the
+  impossible region. Note there is no prior on `y_inf`: it is a derived
+  coordinate the profile never attains, and the data do not identify it.
 
 - start:
 
@@ -233,10 +238,11 @@ summary(fit_bayes)
 #> 6    y_asym   6.05673942  0.177663360   5.707088358  6.056401367  6.41647509
 #> 7     sigma   0.01028772  0.003757481   0.004744681  0.009671538  0.01923742
 
-# With seed = 1 this profile gives a lambda0 posterior mean of 0.0493
-# and a 95% credible interval of [0.04434, 0.05456] -- a relative
-# width of 21%, so the decay rate is identified to roughly +/- 10%
-# and the point estimate alone would overstate what 5 horizons buy.
+# With seed = 1 and the default lognormal family this profile gives a
+# lambda0 posterior mean of 0.0374 and a 95% credible interval of
+# [0.01894, 0.06675] -- wider than the mean itself, so five horizons
+# pin the decay rate down only to within a factor of about two and the
+# point estimate alone would overstate what they buy.
 round(subset(summary(fit_bayes), parameter == "lambda0",
              c("mean", "q2.5", "q97.5")), 5)
 #>     mean    q2.5   q97.5

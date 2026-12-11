@@ -42,7 +42,7 @@ llm_kg_pipeline_run() as a pre-flight gate."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ llm_kg_pipeline_run() as a pre-flight gate."><meta property="og:image" content="
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -171,14 +172,14 @@ reachable – on an unreachable server they are absent, not
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isFALSE</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">model_present</span><span class="op">)</span>              <span class="co"># FALSE -- the safe idiom,</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span>                                        <span class="co"># and the one the pipeline uses</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)</span></span></span>
 <span class="r-in"><span><span class="co"># Against a live `ollama serve` the result gains the two extra</span></span></span>
 <span class="r-in"><span><span class="co"># elements; `models_available` is what you print when the model</span></span></span>
 <span class="r-in"><span><span class="co"># check fails, so the user knows what was actually pulled.</span></span></span>
 <span class="r-in"><span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">llm_kg_ollama_check</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"gemma4:latest"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">chk</span><span class="op">$</span><span class="va">model_present</span></span></span>
 <span class="r-in"><span><span class="va">chk</span><span class="op">$</span><span class="va">models_available</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

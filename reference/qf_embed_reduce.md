@@ -29,8 +29,10 @@ qf_embed_reduce(embeddings, n_pcs = 8L)
 
 A list with components `X_q` (the PCs in `[-pi, pi]`, ready for
 [`quantum_krr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/quantum_krr_fit.md)),
-`rotation`, `variance_explained`, `pca_center`, `pca_scale`, and
-`range_min`/`range_max` used for the pi-rescale.
+`rotation`, `variance_explained`, `pca_center`, `pca_scale`,
+`kept_columns` (the non-constant columns the PCA saw), `all_columns`
+(every input column, in input order), and `range_min`/`range_max` used
+for the pi-rescale.
 
 ## Details
 

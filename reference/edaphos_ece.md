@@ -1,8 +1,15 @@
-# Expected calibration error (ECE) for a regression reliability diagram
+# Expected calibration error (ECE) for predictive quantiles
 
-Bins predictions by their predicted quantile, then within each bin
-compares the empirical miscoverage rate to the nominal level. Lower is
-better; 0 = perfect calibration.
+Quantile-calibration error of a set of predictive quantiles: for each
+nominal level \\\tau_k\\ in `quantile_levels`, the fraction of test
+points whose observed value lies at or below the predicted
+\\\tau_k\\-quantile is compared with \\\tau_k\\, and the absolute gaps
+are averaged with equal weight over the levels: \$\$\mathrm{ECE} =
+\frac{1}{K} \sum\_{k=1}^{K} \left\| \frac{1}{n} \sum_i \mathbb 1\\y_i
+\le \hat q\_{i,\tau_k}\\ - \tau_k \right\|.\$\$ No binning of
+predictions is involved; the levels can be any values in (0, 1). Lower
+is better; 0 = perfect calibration at every level. Rows with a missing
+observation or any missing quantile are dropped.
 
 ## Usage
 
@@ -28,13 +35,8 @@ edaphos_ece(observed, predicted_quantiles, quantile_levels)
 
 ## Value
 
-Numeric scalar (mean of per-level absolute calibration errors).
-
-## Details
-
-For each quantile level \\q_k = k / K\\ we compute the fraction of test
-points whose observed value is below the predicted \\q_k\\ quantile and
-compare to the nominal level.
+Numeric scalar (mean of per-level absolute calibration errors), or `NA`
+when no complete row remains.
 
 ## Examples
 

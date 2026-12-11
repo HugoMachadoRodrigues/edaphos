@@ -46,7 +46,7 @@ residual -&amp;gt; PI kernel row -&amp;gt; dual sum)."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ residual -&amp;gt; PI kernel row -&amp;gt; dual sum)."><meta property="og:image"
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -203,9 +204,9 @@ residual -&gt; PI kernel row -&gt; dual sum).</p>
 <span class="r-in"><span>        ode_only      <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>,</span></span>
 <span class="r-in"><span>                             <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ref</span>, newdepths <span class="op">=</span> <span class="va">z</span><span class="op">[</span><span class="va">te</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>        quantum       <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_q</span><span class="op">)</span>,                <span class="co"># 4.7456</span></span></span>
-<span class="r-in"><span>        pi_quantum    <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_def</span><span class="op">)</span>,              <span class="co"># 5.5793</span></span></span>
+<span class="r-in"><span>        pi_quantum    <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_def</span><span class="op">)</span>,              <span class="co"># 5.7098</span></span></span>
 <span class="r-in"><span>        rbf_krr       <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_rbf</span><span class="op">)</span>,              <span class="co"># 1.1869</span></span></span>
-<span class="r-in"><span>        pi_with_truth <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_leak</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>         <span class="co"># 3.5720</span></span></span>
+<span class="r-in"><span>        pi_with_truth <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="va">p_leak</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>         <span class="co"># 3.6269</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    train_mean      ode_only       quantum    pi_quantum       rbf_krr </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        4.7919        3.4764        4.7456        5.7098        1.1869 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> pi_with_truth </span>
@@ -240,15 +241,11 @@ residual -&gt; PI kernel row -&gt; dual sum).</p>
 <span class="r-in"><span>                                newy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">tr</span><span class="op">]</span><span class="op">)</span>, <span class="fl">25L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># TRAP, sharper. Omit `newdepths` as well and predict() takes the</span></span></span>
-<span class="r-in"><span><span class="co"># first nrow(newdata) TRAINING depths, in training-row order. No</span></span></span>
-<span class="r-in"><span><span class="co"># error, no warning, silently misaligned depths:</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">rmse</span><span class="op">(</span><span class="va">soc</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">qk</span>, <span class="va">Xa</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.3063</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>used <span class="op">=</span> <span class="va">qk</span><span class="op">$</span><span class="va">depths</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>, actual <span class="op">=</span> <span class="va">z</span><span class="op">[</span><span class="va">te</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        [,1] [,2] [,3] [,4] [,5] [,6]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> used      5   15  100    5    5   60</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> actual   15   60  100   15   60    5</span>
+<span class="r-in"><span><span class="co"># `newdepths` has no default. An earlier version took the first</span></span></span>
+<span class="r-in"><span><span class="co"># nrow(newdata) TRAINING depths, in training-row order, without a</span></span></span>
+<span class="r-in"><span><span class="co"># warning; the depth of each new row is now required input:</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">qk</span>, <span class="va">Xa</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : `newdepths` is required: the depth of each row of `newdata`.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -241,8 +242,10 @@ says why.</p>
 <h2 id="kernel-diagnostics-how-different-is-the-quantum-kernel-from-rbf">Kernel diagnostics: how different is the quantum kernel from
 RBF?<a class="anchor" aria-label="anchor" href="#kernel-diagnostics-how-different-is-the-quantum-kernel-from-rbf"></a>
 </h2>
-<p>Using 300 WoSIS profiles and the real embeddings of the v1
-encoder.</p>
+<p>Read from <code>quantum_foundation_cerrado.rds</code>, whose
+embeddings come from the white-noise stack of the negative control
+described below, so this measures how differently the kernels treat the
+same inputs, not anything about soil.</p>
 <p>This chunk runs: reading the published <code>.rds</code> needs
 neither torch nor a network, unlike the rest of this vignette, whose
 setup chunk turns evaluation off globally.</p>
@@ -285,10 +288,10 @@ needs neither torch nor a network, unlike the rest of the document.</p>
 <span>        row.names <span class="op">=</span> <span class="cn">FALSE</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt;                         method rmse_pooled mae_mean r2_pooled r2_mean</span></span>
-<span><span class="co">#&gt;  Quantum KRR on raw covariates        15.5     9.21   -0.0748  -0.350</span></span>
 <span><span class="co">#&gt;        ranger (raw covariates)        15.5     8.97   -0.0753  -0.795</span></span>
 <span><span class="co">#&gt;  Quantum KRR on foundation PCs        15.6     9.33   -0.0887  -0.295</span></span>
-<span><span class="co">#&gt;      RBF-KRR on foundation PCs        16.1     9.77   -0.1591  -0.449</span></span></code></pre></div>
+<span><span class="co">#&gt;  Quantum KRR on raw covariates        15.8     9.45   -0.1090  -0.420</span></span>
+<span><span class="co">#&gt;      RBF-KRR on foundation PCs        16.0     9.76   -0.1455  -0.468</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="an-honest-reading">An honest reading<a class="anchor" aria-label="anchor" href="#an-honest-reading"></a>
 </h3>
@@ -314,10 +317,10 @@ has no applicable minimum: it is the Nash–Sutcliffe efficiency and goes
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>.
 The function computed <code>max(0, 1 - SS_res/SS_tot)</code>, so every
-negative value – 17 of the 20 method × fold pairs – was flattened to
-exactly zero. That turns <em>“worse than the mean”</em> into
-<em>“explains no variance”</em>, which are different things, and the
-flattering version was the one published.</p>
+negative value – 16 of the 20 method × fold pairs in the current bundle
+– was flattened to exactly zero. That turns <em>“worse than the
+mean”</em> into <em>“explains no variance”</em>, which are different
+things, and the flattering version was the one published.</p>
 <p><strong>Two
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 columns, because one of them is unstable.</strong>
@@ -328,19 +331,46 @@ a small denominator and a volatile
 Fold 2 of this partition has sd(SOC) = 5.9 g/kg against 11–21 in the
 other four, and <code>ranger</code> scores −4.28 there – on its own,
 that fold drags its mean to −0.80 and makes it look the worst of the
-four. Pooled over folds, <code>ranger</code> is −0.075, in the middle of
-the pack. The pooled column is the one to read.</p>
+four. Pooled over folds, <code>ranger</code> is -0.075, the best of the
+four. The pooled column is the one to read.</p>
 <p><strong>Why is the result what it is?</strong> The explanation lies
 in the design, not in a hypothesis still to be tested: the stack is
 noise. Earlier versions of this section listed three “falsifiable
 hypotheses” – synthetic stack, under-trained encoder, too few qubits –
 as if they were reasons to expect a different answer later. They are
 not: each is a reason for the run to be <em>uninformative</em>, and none
-is evidence that a corrected run would favour the quantum kernel. Two of
-them have since been run, and both answered against it; see the
-six-method table in
-<code>inst/extdata/benchmark_wosis_6pillar.rds</code>, on measured
-SoilGrids / WorldClim / SRTM covariates.</p>
+is evidence that a corrected run would favour the quantum kernel. One of
+them, the real stack, has since been run, and it answered against it
+(next subsection); the longer-trained encoder and more qubits have
+not.</p>
+</div>
+<div class="section level3">
+<h3 id="the-same-benchmark-on-the-real-stack">The same benchmark on the real stack<a class="anchor" aria-label="anchor" href="#the-same-benchmark-on-the-real-stack"></a>
+</h3>
+<p><code>data-raw/quantum_foundation_real.R</code> repeats the four-way
+benchmark with the v1 encoder over the real SoilGrids / WorldClim / SRTM
+stack, on 1095 WoSIS profiles:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"quantum_foundation_real_moco-v1.rds"</span>,</span>
+<span>                      package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">f_real</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">f_real</span><span class="op">)</span><span class="op">$</span><span class="va">cv_summary</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">s_real</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">s_real</span><span class="op">$</span><span class="va">r2_pooled</span><span class="op">)</span>,</span>
+<span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"rmse_pooled"</span>, <span class="st">"mae_mean"</span>, <span class="st">"r2_pooled"</span>, <span class="st">"r2_mean"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>        row.names <span class="op">=</span> <span class="cn">FALSE</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt;                         method rmse_pooled mae_mean r2_pooled r2_mean</span></span>
+<span><span class="co">#&gt;  Quantum KRR on raw covariates        15.7     9.46    -0.106  -0.352</span></span>
+<span><span class="co">#&gt;  Quantum KRR on foundation PCs        15.8     9.64    -0.115  -0.355</span></span>
+<span><span class="co">#&gt;      RBF-KRR on foundation PCs        16.1     9.32    -0.163  -0.303</span></span>
+<span><span class="co">#&gt;        ranger (raw covariates)        16.2     9.87    -0.182  -1.300</span></span></code></pre></div>
+<p>Every pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+is still negative on real inputs, so real covariates do not rescue the
+fusion on this design. The six-method benchmark in
+<code>inst/extdata/benchmark_wosis_6pillar.rds</code> scores quantum KRR
+on the same kind of measured covariates under a different protocol, with
+the same answer.</p>
 </div>
 <div class="section level3">
 <h3 id="what-this-means-as-a-scientific-contribution">What this means as a scientific contribution<a class="anchor" aria-label="anchor" href="#what-this-means-as-a-scientific-contribution"></a>
@@ -360,10 +390,11 @@ fusion is a natural candidate in the generative framework of <span class="citati
 2019</a>)</span>, but it needs either a richer encoder or a more
 realistic stack.</li>
 <li>
-<strong>Leaving the decisive test ready</strong> – once the v2
-encoder and real geodata are available, re-running
-<code>data-raw/quantum_foundation_benchmark.R</code> gives a fair
-comparison.</li>
+<strong>Running the decisive test</strong> – on the real stack, with
+both the 20 k-step v1 encoder and the 200 k-step v2, the quantum kernel
+over the embeddings does not beat the same kernel over the raw
+covariates, and every method stays below the fold mean (see the roadmap
+below).</li>
 </ol>
 <hr>
 </div>
@@ -381,21 +412,28 @@ the kernel comparison and the four-way spatial cross-validation
 benchmark. On the synthetic stack it is a negative control: see the
 section above.</li>
 <li>
-<strong>To do – v2 encoder</strong>: re-run with the 200 k-step
-InfoNCE encoder. If the quantum kernel over the embeddings beats
-<em>all</em> the baselines, the hypothesis of <span class="citation">Havlíček et al. (<a href="#ref-Havlicek2019">2019</a>)</span> gains support in the DSM
-domain.</li>
+<strong>Done – v2 encoder</strong>: re-run with the 200 k-step
+InfoNCE encoder (<code>quantum_foundation_real_moco-v2.rds</code>). The
+quantum kernel over its embeddings reaches pooled R² -0.102 against
+-0.106 over the raw covariates: it does not beat all the baselines, so
+the hypothesis of <span class="citation">Havlíček et al. (<a href="#ref-Havlicek2019">2019</a>)</span> gains no support here.</li>
 <li>
-<strong>To do – real stack</strong>: re-run with the real raster
-stack. If the gain appears here but not with the synthetic stack, that
-answers whether the limitation lies in the encoder or in the stack. The
-real-stack path is not implemented yet:
-<code>EDAPHOS_IV_REAL_STACK=1</code> is read nowhere in the
-package.</li>
+<strong>Done – real stack</strong>:
+<code>data-raw/quantum_foundation_real.R</code> re-ran the benchmark on
+the real raster stack with the v1 encoder
+(<code>quantum_foundation_real_moco-v1.rds</code>, section above). Every
+pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+was negative there too, so the limitation does not lie only in the
+synthetic stack.</li>
 <li>
-<strong>After that</strong>: a paper, “Quantum kernels over
-foundation-model embeddings for Digital Soil Mapping”, only if the
-results confirm a gain.</li>
+<strong>Dropped</strong>: a separate paper, “Quantum kernels over
+foundation-model embeddings for Digital Soil Mapping”, was conditional
+on a gain. There was none: on the real stack the mean cross-validated R²
+of every method is negative, the quantum kernel’s included, over the v1
+embeddings and the 200 k-step v2 embeddings alike, so no method beats
+predicting the mean. The result is reported here and in the package
+paper, not in a paper of its own.</li>
 </ul>
 <hr>
 </div>

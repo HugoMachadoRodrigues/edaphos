@@ -83,8 +83,27 @@ edaphos_posterior(
 
 ## Value
 
-An `edaphos_posterior` object. See `?edaphos_posterior` for the list of
-invariants the class satisfies.
+An `edaphos_posterior` object: a list with elements `mean`, `sd`,
+`samples`, `epistemic_sd`, `aleatoric_sd`, `quantiles`, `method`,
+`query_type`, `units` and `metadata`. The class guarantees that
+
+- `samples` has at least two dimensions, draws first: a bare vector or a
+  1-D array becomes an `n_samples x 1` matrix;
+
+- `mean` and `sd` have the query shape, i.e. `dim(samples)[-1]` (a plain
+  vector when there is one query axis), and are computed from `samples`
+  unless they were supplied, in which case the supplied values are kept
+  verbatim;
+
+- `quantiles` is a list with one element per entry of `probs` (sorted,
+  duplicates removed), named `q05`, `q50`, ... and each of the query
+  shape, always computed from `samples` (skipping missing draws; a cell
+  with a missing draw has `NA` mean and sd unless they were supplied);
+
+- `method` and `query_type` are one of the values listed above, and
+  `metadata` is a list.
+
+Nothing checks that `epistemic_sd^2 + aleatoric_sd^2` matches `sd^2`.
 
 ## Examples
 

@@ -85,7 +85,8 @@ causal_structure_learn(
 
 - verbose:
 
-  Logical — forwarded to `bnlearn`.
+  Logical — forwarded to `bnlearn` as `debug`, which prints the
+  algorithm's search trace (very verbose).
 
 ## Value
 
@@ -155,7 +156,9 @@ Learning* **65**, 31–78.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
+if (requireNamespace("bnlearn", quietly = TRUE) &&
+    requireNamespace("igraph", quietly = TRUE)) {
   data(br_cerrado)
   kg_learned <- causal_structure_learn(
     br_cerrado,
@@ -163,8 +166,14 @@ if (FALSE) { # \dontrun{
     method    = "hc",
     whitelist = data.frame(from = c("elev", "map_mm"),
                             to   = c("twi",  "soc")),
-    bootstrap = TRUE, R_boot = 200L, seed = 1L
+    bootstrap = TRUE, R_boot = 20L, seed = 1L
   )
   print(kg_learned)
-} # }
+}
+#> <edaphos_causal_kg>
+#>   nodes : 6
+#>   edges : 11
+#>   confidence: min = 0.55, median = 1.00, max = 1.00
+#>   DAG        : cyclic (warn)
+# }
 ```

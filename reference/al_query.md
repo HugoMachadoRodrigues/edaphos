@@ -1,10 +1,12 @@
 # Query the most informative unlabeled candidates
 
 Given a fitted Active-Learning model, picks the next `n` candidates to
-sample according to a trade-off strategy. All strategies use a **greedy
-batch-mode** selection: the second and later picks within the same call
-see the previously picked points as if they were already labeled, so the
-batch remains internally diverse.
+sample according to a trade-off strategy. Selection is **greedy
+batch-mode**: for `"diverse"`, `"hybrid"` and `"cost"` the second and
+later picks within the same call see the previously picked points as if
+they were already labeled, so the batch stays internally diverse.
+`"uncertainty"` has no diversity term: it returns the `n` widest
+intervals, which may sit next to each other.
 
 ## Usage
 
@@ -63,8 +65,8 @@ al_query(
 
   Optional function `function(candidates, predicted_mean) -> logical`
   that returns `TRUE` for physically feasible candidates and `FALSE` for
-  infeasible ones. Infeasible rows are excluded from the greedy
-  selection, linking Pillar 5 to Pillar 2 — see
+  infeasible ones (`NA` counts as infeasible). Infeasible rows are
+  excluded from the greedy selection, linking Pillar 5 to Pillar 2 — see
   [`al_physics_gate_piml()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_physics_gate_piml.md)
   for a ready-made gate driven by a PIML profile fit.
 
@@ -75,8 +77,8 @@ in selection order.
 
 ## Strategies
 
-- `"uncertainty"` — highest QRF prediction-interval width (pure
-  exploitation of model uncertainty).
+- `"uncertainty"` — the `n` highest QRF prediction-interval widths (pure
+  exploitation of model uncertainty; no batch diversification).
 
 - `"diverse"` — max-min distance in the *standardised* covariate space
   from both the current labeled set and the already-picked batch members

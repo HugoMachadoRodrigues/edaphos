@@ -53,10 +53,10 @@ Because the multiplier acts on frequencies rather than grid indices, the
 *learned weights* are independent of the discretisation — the property
 that makes FNO attractive in the PDE literature. Note that the `edaphos`
 implementation nonetheless evaluates on the training depth grid:
-[`predict()`](https://rspatial.github.io/terra/reference/predict.html)
-for an `edaphos_no_fno` takes covariates only. Off-grid querying is
-available through the DeepONet fitter (§1.2, §6), whose trunk network
-accepts an arbitrary depth.
+[`predict()`](https://rdrr.io/r/stats/predict.html) for an
+`edaphos_no_fno` takes covariates only. Off-grid querying is available
+through the DeepONet fitter (§1.2, §6), whose trunk network accepts an
+arbitrary depth.
 
 ### 1.2 DeepONet
 
@@ -259,11 +259,13 @@ That is the regime a pointwise regressor is built for, and 500 trees on
 three covariates is a genuinely strong baseline. Any claim that an
 operator model dominates here should be met with suspicion.
 
-**The FNO’s R backend is the weakest of the three, by design.** It is a
-small spectral network trained by plain gradient descent so the pillar
-is inspectable and installs with no system dependencies (§7). It is a
-reference implementation, not a competitive one, and the gap you see is
-the cost of that choice — not a property of Fourier neural operators.
+**The FNO’s R backend is the weakest of the three, by design.** It does
+not train the Fourier layers at all: the lifting and spectral weights
+stay at their random initial values and only a linear readout over those
+frozen features is fitted, so it does not learn the operator. It exists
+so the pillar is inspectable and installs with no system dependencies
+(§7). The gap you see is the cost of that choice — not a property of
+Fourier neural operators.
 
 The next section scores the thing that actually distinguishes an
 operator model, and there the ordering changes.
@@ -315,7 +317,13 @@ intervals from profiles sampled on irregular horizons.
 ## 7. Backends
 
 Both fitters ship a dependency-free pure-R backend (used throughout this
-vignette, so it knits offline) and a `torch` backend with full autograd:
+vignette, so it knits offline) and a `torch` backend with full autograd.
+The two pure-R paths are random-feature models, not reduced versions of
+the trained networks: the FNO path freezes its lifting and spectral
+layers and fits only the output weights, so it does not learn the
+operator; the DeepONet path freezes the branch and trunk hidden layers
+and trains a readout over them, so it learns, but is not the full
+DeepONet. Both functions say so when called:
 
 ``` r
 
@@ -326,10 +334,9 @@ fno_t <- no_fno_fit(depths, y_tr, cube(x_tr),
 ```
 
 The R backend exists so the pillar is inspectable and installable
-anywhere; the torch backend exists so it scales. They are not expected
-to produce identical numbers — different optimisers, different
-initialisations — and the test suite asserts agreement in behaviour, not
-in digits.
+anywhere; the torch backend exists so it trains the operator and scales.
+They are not expected to produce similar numbers: they are different
+models.
 
 ## 8. Limitations
 
@@ -339,11 +346,17 @@ in digits.
 - Both models assume every profile shares one depth grid. Ragged horizon
   data must be splined onto a common support first — see
   [`vignette("pillar2-piml-profile")`](https://hugomachadorodrigues.github.io/edaphos/articles/pillar2-piml-profile.md).
-- The R backend trains a small network with plain gradient descent. It
-  is a reference implementation, not a competitive one; use
-  `backend = "torch"` for anything at scale.
+- The R backend fits a readout over frozen random features (§7). It is a
+  reference implementation, not a competitive one, and for the FNO it
+  does not learn the operator; use `backend = "torch"` for any result.
 - Off-grid accuracy is bounded by the smoothness of the true operator.
   Neither architecture invents information between sampled depths.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`al_query_neural_operator()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_neural_operator.md),
+which ranks sampling sites by where the operator and the Pillar 2 ODE
+disagree.
 
 ## References
 

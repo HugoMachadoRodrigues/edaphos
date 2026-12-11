@@ -56,7 +56,7 @@ future driver channels are known (e.g. weather forecasts).
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,6 +93,7 @@ future driver channels are known (e.g. weather forecasts).
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -190,9 +191,12 @@ implied by the driver channel. This is the Pillar 2 × Pillar 3 fusion
 
 <dt id="arg-physics-k-in-physics-k-out">physics_k_in, physics_k_out<a class="anchor" aria-label="anchor" href="#arg-physics-k-in-physics-k-out"></a></dt>
 <dd><p>Numeric rate coefficients of the
-mass-balance prior in the <em>normalised</em> units the model sees at
-training time. Setting both to zero collapses the physics loss to
-a pure temporal smoothness penalty.</p></dd>
+mass-balance prior in the property's RAW units (for
+<code><a href="temporal_synth_soc_cube.html">temporal_synth_soc_cube()</a></code>, g/kg of SOC per mm of precipitation),
+not in the standardised units the model sees: the residual is formed
+in raw units through <code>physics_scaling</code> and mapped back. The defaults
+are the generator's own <code>k_in</code> and <code>k_out</code>. Setting both to zero
+collapses the physics loss to a pure temporal smoothness penalty.</p></dd>
 
 
 <dt id="arg-physics-driver-channel">physics_driver_channel<a class="anchor" aria-label="anchor" href="#arg-physics-driver-channel"></a></dt>
@@ -319,23 +323,6 @@ model, config, and loss history.</p>
 <span class="r-in"><span>  <span class="co"># so training optimised the guard rather than the soil. That is why</span></span></span>
 <span class="r-in"><span>  <span class="co"># the scaling constants are now required rather than optional.</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_temporal_convlstm&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   input_dim = 2   hidden = [4]   kernel = 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   return_sequence = FALSE   epochs = 150   final loss = 0.00911</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    final baseline    ratio </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.0091   0.5382   0.0169 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 885</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    lambda phys_loss </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        10         0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -7.465918e-17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "try-error"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   fit  phys ratio </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.070 0.307 0.287 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> phys_first  phys_last </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0.3070     0.0151 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   no_physics with_physics </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.06453      0.06992 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -5,10 +5,10 @@ Wraps
 in a K-member ensemble, each member trained from an independent random
 initialisation. The returned object behaves like a single
 `edaphos_piml_neural_ode` for the purposes of
-[`predict()`](https://rdrr.io/r/stats/predict.html) — except that the
-method returns the full `K × length(newdepths)` matrix of member-wise
-predictions, or (optionally) a tidy `(mean, sd, lower, upper)`
-credible-interval summary.
+[`stats::predict()`](https://rdrr.io/r/stats/predict.html) — except that
+the method returns the full `K × length(newdepths)` matrix of
+member-wise predictions, or (optionally) a tidy
+`(mean, sd, lower, upper)` credible-interval summary.
 
 ## Usage
 
@@ -99,11 +99,14 @@ for the parametric-ODE analogue.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
+if (requireNamespace("torch", quietly = TRUE) &&
+    torch::torch_is_installed()) {
   depths <- c(5, 15, 30, 60, 100)
   values <- c(25, 18, 12, 8, 6.5)
-  ens <- piml_neural_ode_fit_ensemble(depths, values, K = 5L,
-                                        epochs = 300L, seed = 1L)
-  predict(ens, newdepths = c(10, 20, 40, 80), interval = 0.95)
-} # }
+  ens <- piml_neural_ode_fit_ensemble(depths, values, K = 2L,
+                                      epochs = 10L, seed = 1L)
+  print(predict(ens, newdepths = c(10, 20, 40, 80), interval = 0.95))
+}
+# }
 ```

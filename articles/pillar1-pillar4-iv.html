@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -692,7 +693,7 @@ Gaussian shortcut (mean + SE), and to
 <span>                   <span class="st">"trees"</span>,<span class="st">"cropland"</span>,<span class="st">"grass"</span>,<span class="st">"clay"</span><span class="op">)</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">500</span>, cluster <span class="op">=</span> <span class="st">"kmeans_cluster"</span>, seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post</span>, truth <span class="op">=</span> <span class="va">...</span><span class="op">)</span>   <span class="co"># same API as all pillars</span></span>
+<span><span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post</span>, truth <span class="op">=</span> <span class="va">...</span><span class="op">)</span>   <span class="co"># same API as the other pillars with an adapter</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">post</span><span class="op">)</span></span></code></pre></div>
 <p>Bootstrap replicates whose resample does not identify the effect are
 dropped with a warning, and the posterior’s metadata records how many
@@ -778,16 +779,14 @@ effect. <strong>Low RV = fragile effect</strong>.</p>
 </h3>
 <p>This table is read from <code>causal_sensitivity_cerrado.rds</code>,
 produced by <code>data-raw/causal_sensitivity_run.R</code>. <strong>It
-belongs to an earlier analysis on 1,095 profiles</strong>, with an
-engineered-proxy IV alongside the real encoder, and not to the
-3,020-profile benchmark above; its estimates differ accordingly.</p>
+is a separate analysis on 1,095 profiles</strong>, whose IV rows use the
+v1 encoder over the real SoilGrids/WorldClim/SRTM stack
+(<code>causal_iv_cerrado_real.rds</code>), not the 3,020-profile
+benchmark above; its estimates differ accordingly.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"causal_sensitivity_cerrado.rds"</span>,</span>
 <span>                         package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="va">S</span><span class="op">$</span><span class="va">sensitivity_table</span></span>
-<span><span class="co"># The bundle labels two estimators with internal version tags that were</span></span>
-<span><span class="co"># never releases; they are dropped for display.</span></span>
-<span><span class="va">sens</span><span class="op">$</span><span class="va">estimator</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">" \\(v[0-9.]+\\)$"</span>, <span class="st">""</span>, <span class="va">sens</span><span class="op">$</span><span class="va">estimator</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>exposure  <span class="op">=</span> <span class="va">sens</span><span class="op">$</span><span class="va">exposure</span>,</span>
 <span>             estimator <span class="op">=</span> <span class="va">sens</span><span class="op">$</span><span class="va">estimator</span>,</span>
@@ -822,45 +821,31 @@ analysis).</caption>
 </tr>
 <tr class="odd">
 <td align="left">MAP (mm/a)</td>
-<td align="left">Proxy IV</td>
-<td align="right">0.00809</td>
-<td align="left">8.6%</td>
-<td align="left">3.0%</td>
+<td align="left">Real MoCo v1 IV</td>
+<td align="right">0.00803</td>
+<td align="left">7.7%</td>
+<td align="left">2.0%</td>
 </tr>
 <tr class="even">
-<td align="left">MAP (mm/a)</td>
-<td align="left">Real MoCo IV</td>
-<td align="right">0.01690</td>
-<td align="left">3.9%</td>
-<td align="left">0.0%</td>
-</tr>
-<tr class="odd">
-<td align="left">Tree cover (%)</td>
+<td align="left">Tree cover (fraction)</td>
 <td align="left">Naive OLS</td>
 <td align="right">0.89800</td>
 <td align="left">1.5%</td>
 <td align="left">0.0%</td>
 </tr>
-<tr class="even">
-<td align="left">Tree cover (%)</td>
+<tr class="odd">
+<td align="left">Tree cover (fraction)</td>
 <td align="left">Backdoor OLS</td>
 <td align="right">6.54000</td>
 <td align="left">6.3%</td>
 <td align="left">0.5%</td>
 </tr>
-<tr class="odd">
-<td align="left">Tree cover (%)</td>
-<td align="left">Proxy IV</td>
-<td align="right">5.08000</td>
-<td align="left">4.9%</td>
-<td align="left">0.0%</td>
-</tr>
 <tr class="even">
-<td align="left">Tree cover (%)</td>
-<td align="left">Real MoCo IV</td>
-<td align="right">4.98000</td>
-<td align="left">0.9%</td>
-<td align="left">0.0%</td>
+<td align="left">Tree cover (fraction)</td>
+<td align="left">Real MoCo v1 IV</td>
+<td align="right">73.40000</td>
+<td align="left">14.5%</td>
+<td align="left">9.2%</td>
 </tr>
 <tr class="odd">
 <td align="left">Clay (%)</td>
@@ -878,48 +863,47 @@ analysis).</caption>
 </tr>
 <tr class="odd">
 <td align="left">Clay (%)</td>
-<td align="left">Proxy IV</td>
-<td align="right">0.24900</td>
-<td align="left">6.0%</td>
-<td align="left">0.2%</td>
-</tr>
-<tr class="even">
-<td align="left">Clay (%)</td>
-<td align="left">Real MoCo IV</td>
-<td align="right">0.85800</td>
-<td align="left">3.9%</td>
+<td align="left">Real MoCo v1 IV</td>
+<td align="right">-0.15300</td>
+<td align="left">1.0%</td>
 <td align="left">0.0%</td>
 </tr>
 </tbody>
 </table>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">IVR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"causal_iv_cerrado_real.rds"</span>,</span>
+<span>                           package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">benchmark_table</span></span>
+<span><span class="va">IVR</span> <span class="op">&lt;-</span> <span class="va">IVR</span><span class="op">[</span><span class="va">IVR</span><span class="op">$</span><span class="va">estimator</span> <span class="op">==</span> <span class="st">"2SLS (real MoCo v1)"</span>, <span class="op">]</span></span>
+<span><span class="va">rv</span>  <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span>, <span class="va">est</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">sens</span><span class="op">$</span><span class="va">rv</span><span class="op">[</span><span class="va">sens</span><span class="op">$</span><span class="va">exposure</span> <span class="op">==</span> <span class="va">e</span> <span class="op">&amp;</span> <span class="va">sens</span><span class="op">$</span><span class="va">estimator</span> <span class="op">==</span> <span class="va">est</span><span class="op">]</span></span>
+<span><span class="va">ivf</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span>, <span class="va">col</span><span class="op">)</span> <span class="va">IVR</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">IVR</span><span class="op">$</span><span class="va">exposure</span> <span class="op">==</span> <span class="va">e</span><span class="op">]</span></span>
+<span><span class="va">pc</span>  <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.0f%%"</span>, <span class="va">x</span><span class="op">)</span></span>
+<span><span class="co"># the reading below names tree cover as the exposure Sargan does not reject</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">IVR</span><span class="op">$</span><span class="va">exposure</span><span class="op">[</span><span class="va">IVR</span><span class="op">$</span><span class="va">sargan_p</span> <span class="op">&gt;</span> <span class="fl">0.05</span><span class="op">]</span>, <span class="st">"Tree cover (fraction)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="scientific-reading">Scientific reading<a class="anchor" aria-label="anchor" href="#scientific-reading"></a>
 </h3>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Clay → SOC under naive OLS is the only robust effect
-here</strong> (RV ≈ 24%) – a latent confounder would have to explain a
-quarter of the residual variance of both clay and SOC to cancel it. That
-is consistent with the literature: clay is the most direct predictor of
-SOC and little confounded.</li>
+<strong>Clay → SOC has the largest RV under naive OLS</strong>
+(24%), but it falls to 5% once the backdoor set is adjusted for: most of
+the naive association is confounding.</li>
 <li>
-<strong>MAP → SOC has RV ≈ 8-9% under OLS, backdoor and proxy
-IV</strong> – robust to moderate confounding, vulnerable to any latent
-variable explaining more than about 9% of the residual variance at both
-ends.</li>
+<strong>MAP → SOC is the most stable across estimators</strong>: RV
+9% naive, 8% under backdoor OLS.</li>
 <li>
-<strong>The real-encoder IV estimates have small RVs
-(0.9-3.9%)</strong> because their SE is several times the backdoor’s. A
-run on real covariates might raise the first-stage F and lower the SE.
-Note that <code>EDAPHOS_IV_REAL_STACK</code> is read nowhere in the
-package – this text once announced it as a switch, and it is not. The
-real-stack path is not implemented yet.</li>
+<strong>None of the IV rows is an effect.</strong> Every first stage
+is strong (F from 14.5 to 815), but the Sargan test rejects the
+instruments for MAP and Clay (p = 5.8e-08 and 8.8e-08). Where it does
+not reject, the estimate is 11 times the backdoor one; a test that does
+not reject is not evidence of validity. Tree cover is a fraction from 0
+to 1.</li>
 </ol>
-<p>On the 3,077-profile analysis in
-<code>causal_cerrado_real_v2.rds</code>, the effects that are both
-robust and significant are MAP → SOC (RV ≈ 16%) and clay → SOC (RV ≈
-18%); temperature and tree cover do not survive the adjustment.</p>
+<p>On the 1,096-profile analysis in
+<code>causal_cerrado_real_v2.rds</code> (WoSIS topsoil profiles inside
+the IBGE Cerrado polygon), the effects that are both robust and
+significant are MAP → SOC (RV ≈ 10%) and clay → SOC (RV ≈ 25%); the
+intervals for temperature and tree cover include zero.</p>
 </div>
 <div class="section level3">
 <h3 id="bias-contour-map-soc-under-backdoor">Bias contour: MAP → SOC under backdoor<a class="anchor" aria-label="anchor" href="#bias-contour-map-soc-under-backdoor"></a>
@@ -929,7 +913,7 @@ robust and significant are MAP → SOC (RV ≈ 16%) and clay → SOC (RV ≈
 on the x-axis,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>R</mi><mrow><mi>Y</mi><mo>∼</mo><mi>U</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo>,</mo><mi>Z</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">R^2_{Y\sim U | X, Z}</annotation></semantics></math>
 on the y-axis, and contours of the bias-adjusted effect:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># effect, se and df are the "Backdoor OLS" row for MAP in the table above.</span></span>
 <span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/causal_sensitivity_grid.html">causal_sensitivity_grid</a></span><span class="op">(</span></span>
 <span>  effect <span class="op">=</span> <span class="fl">0.00769</span>, se <span class="op">=</span> <span class="fl">0.00271</span>, df <span class="op">=</span> <span class="fl">1084</span>,</span>
@@ -1015,13 +999,14 @@ does not produce a valid instrument.</li>
 <strong>Sensitivity analysis (done)</strong>: Cinelli-Hazlett
 sensitivity analysis through <code>causal_sensitivity_*</code> – RV and
 RV_alpha per estimator, a bias-contour grid, and the runner
-<code>data-raw/causal_sensitivity_run.R</code>. For the v2 encoder:
-lifting the first-stage F needs the real-stack path, not implemented
-yet.</li>
+<code>data-raw/causal_sensitivity_run.R</code>. The IV rows use the real
+covariate stack (<code>data-raw/causal_iv_benchmark_real.R</code> with
+<code>EDAPHOS_IV_REAL_STACK=1</code>).</li>
 <li>
-<strong>200 k-step MoCo v2 encoder (to do)</strong>: training and
-re-benchmark. The quantum kernel (Pillar 6) over the embeddings (Pillar
-4 × Pillar 6) is already done; see
+<strong>200 k-step MoCo v2 encoder (done)</strong>: trained and
+re-benchmarked; it scores worse than the 20 k-step v1
+(<code>inst/extdata/p4_encoder_variants.rds</code>), so the IV analysis
+keeps v1. The quantum kernel (Pillar 6) over the embeddings is in
 <code><a href="../articles/pillar4-pillar6-quantum.html">vignette("pillar4-pillar6-quantum")</a></code>.</li>
 </ul>
 <hr>

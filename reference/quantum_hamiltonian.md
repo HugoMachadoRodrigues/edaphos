@@ -31,7 +31,7 @@ An object of class `edaphos_quantum_hamiltonian` carrying the Python
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 # Everything in Pillar 6 talks to a live Qiskit stack through
 # reticulate; install it once with
 #   reticulate::py_install(c("qiskit", "qiskit-aer",
@@ -65,5 +65,5 @@ quantum_vqe_exact(quantum_hamiltonian(c("IIII" = -2.5)))   # -2.5
 # ground state at -3.  De-duplicate upstream if that is not what
 # you meant; nothing downstream will warn you.
 quantum_vqe_exact(quantum_hamiltonian(c("ZI" = 1, "ZI" = 2)))  # -3
-} # }
+}
 ```

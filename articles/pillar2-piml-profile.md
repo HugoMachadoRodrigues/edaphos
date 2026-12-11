@@ -100,7 +100,7 @@ unique(sp4$id)
 #>  [9] "mendocino"      "shasta-trinity"
 ```
 
-## 3. Mono-pedon fit: a real multi-horizon profile
+## 3. Mono-pedon fit: a multi-horizon profile
 
 Earlier versions of this vignette fitted the `napa` pedon and called it
 “a canonical argillic-horizon case … converging to a plateau in the
@@ -111,11 +111,15 @@ not an argillic horizon — an argillic horizon is a clay *maximum* with
 depletion above and below it, and equation (1) is monotone by
 construction, so it cannot represent one at all (Section 4).
 
-We therefore fit a real multi-horizon profile from the WoSIS extract the
-package ships: 1,105 Cerrado profiles with four or more horizons, built
-by `data-raw/piml_wosis_multihorizon.R` from the cached ISRIC WFS
-layers. Horizon boundaries are known, so the model is matched to the
-layer average of each horizon rather than to a point at its mid-depth.
+We therefore fit a multi-horizon profile. The package ships no real soil
+data, so the profile below is **simulated**: a WoSIS-shaped profile from
+[`edaphos_example_profiles()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.md).
+The real-data fits behind the published results use WoSIS Cerrado
+profiles with four or more horizons, built by
+`data-raw/piml_wosis_multihorizon.R` from cached ISRIC WFS layers that
+stay outside the package. Horizon boundaries are known, so the model is
+matched to the layer average of each horizon rather than to a point at
+its mid-depth.
 
 ``` r
 
@@ -179,12 +183,12 @@ ggplot() +
             linewidth = 1, colour = "steelblue") +
   geom_point(data = pedon, aes(soc_g_kg, depth_mid),
              size = 3, colour = "firebrick") +
-  geom_vline(xintercept = edaphos:::.piml_asymptote(fit_pedon$params),
+  geom_vline(xintercept = predict(fit_pedon, Inf),
              linetype = 2, colour = "grey40") +
   scale_y_reverse() +
   labs(x = expression(paste("Organic carbon (g kg"^-1, ")")),
        y = "Depth (cm)",
-       title = "A real WoSIS profile and the fitted pedogenetic ODE",
+       title = "A simulated WoSIS-shaped profile and the fitted pedogenetic ODE",
        subtitle = "dashed line: y(Inf), the value the solution actually reaches") +
   theme_minimal(base_size = 12)
 ```
@@ -211,7 +215,7 @@ tab <- do.call(rbind, lapply(names(fits), function(k) {
     y0       = signif(p$y0,      3),
     # the value the profile reaches -- NOT y_inf, which is reported
     # alongside it to show how far apart the two can be
-    y_attain = signif(edaphos:::.piml_asymptote(p), 3),
+    y_attain = signif(unname(predict(fits[[k]], Inf)), 3),
     y_inf    = signif(p$y_inf,   3),
     rmse     = signif(fits[[k]]$rmse, 3)
   )
@@ -330,9 +334,6 @@ nn_fit <- piml_neural_ode_fit(
   seed    = 1L, verbose = FALSE
 )
 nn_fit
-#> <edaphos_piml_neural_ode>
-#>   dy/dz = f_theta(z, y), MLP hidden = 16 -> 16 
-#>   n obs = 8  rmse = 1.426  final loss = 0.02386
 pred_nn <- data.frame(depth = grid_z,
                       soc   = predict(nn_fit, grid_z))
 ```
@@ -351,11 +352,9 @@ ggplot() +
                                   "Neural ODE"    = "darkgreen")) +
   labs(x = expression(paste("Organic carbon (g kg"^-1, ")")),
        y = "Depth (cm)", colour = NULL,
-       title = "Parametric vs. Neural ODE on the same real profile") +
+       title = "Parametric vs. Neural ODE on the same simulated profile") +
   theme_minimal(base_size = 12)
 ```
-
-![](pillar2-piml-profile_files/figure-html/plot-neural-1.png)
 
 ## 7. Pillar 2 × Pillar 5 — the physics gate
 
@@ -376,7 +375,6 @@ property the fit itself requires to be positive.
 gate <- al_physics_gate_piml(fit_pedon, safety_factor = 1.2)
 cand_dummy <- data.frame(dummy = 1:4)
 gate(cand_dummy, predicted_mean = c(10, 25, 200, -5))
-#> [1]  TRUE  TRUE FALSE FALSE
 ```
 
 A hierarchical extension
@@ -494,11 +492,6 @@ and Izmailov 2020](#ref-Wilson2020bayesian)).
 ens <- piml_neural_ode_fit_ensemble(depths, values,
                                        K = 5L, epochs = 300L, seed = 1L)
 predict(ens, newdepths = c(10, 20, 40, 80), interval = 0.9)
-#>   depth      mean         sd     lower     upper lower_sim upper_sim
-#> 1    10 21.200158 0.07963331 21.102597 21.281575 21.102597 21.281575
-#> 2    20 16.308584 0.06012354 16.252340 16.382850 16.252340 16.382850
-#> 3    40  9.482652 0.09347463  9.368812  9.572736  9.368812  9.572736
-#> 4    80  7.153997 0.04868603  7.104254  7.206688  7.104254  7.206688
 ```
 
 ## 9. Discussion and roadmap
@@ -521,6 +514,17 @@ the roadmap:
   \[[`piml_profile_fit_bayesian()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit_bayesian.md)\]\[piml_profile_fit_bayesian\]
   already exposes for single pedons, with covariate-conditioned priors
   over $`(\lambda_0, \mu, y_\infty, y_0)`$.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette:
+[`temporal_piml_loss()`](https://hugomachadorodrigues.github.io/edaphos/reference/temporal_piml_loss.md)
+(with Pillar 3),
+[`piml_quantum_kernel()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_quantum_kernel.md)
+and
+[`piml_qkrr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_qkrr_fit.md)
+(with Pillar 6), and
+[`al_query_neural_operator()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_neural_operator.md),
+which uses the ODE as its reference.
 
 ## References
 

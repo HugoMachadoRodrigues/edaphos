@@ -22,12 +22,12 @@ topsoil profiles over the Brazilian Cerrado. The result is deflationary
 and, we argue, useful: a plain ordinary-least-squares model on a
 directed-acyclic-graph (DAG)-selected covariate set is the most accurate
 and best-calibrated method in the comparison, and none of the five more
-elaborate pillars beats it on this task. We further show, on 3077
+elaborate pillars beats it on this task. We further show, on 1096
 profiles, that backdoor adjustment yields robust *associations* with
 explicit sensitivity bounds rather than identified causal effects, and
 that instrumenting soil carbon with a trained foundation-model embedding
-produces very strong but **invalid** instruments (first-stage *F* ≈
-4630, Sargan *p* ≈ 0e+00) — an empirical confirmation that a learned
+produces very strong but **invalid** instruments (first-stage *F* ≈ 984,
+Sargan *p* ≈ 7e-12) — an empirical confirmation that a learned
 representation does not manufacture a valid instrument. We conclude that
 the contribution of a framework like `edaphos` is not a new best
 predictor but a reproducible, calibration-consistent apparatus for
@@ -71,9 +71,8 @@ bundled data:
     methods on real WoSIS Cerrado profiles (Section 3.1), whose honest
     conclusion is that a DAG-informed OLS is the strongest method here;
 3.  a causal analysis (Section 3.3) that reports backdoor-adjusted
-    associations with Cinelli–Hazlett robustness values, demonstrates
-    confounding directly, and reports a negative instrumental-variable
-    result.
+    associations with Cinelli–Hazlett robustness values and reports a
+    negative instrumental-variable result.
 
 We deliberately foreground the negative findings. A framework that makes
 it easy to run a dozen methods is only useful if it is equally easy to
@@ -87,13 +86,13 @@ The benchmark uses 1095 WoSIS ([Batjes et al.
 2024](#ref-Batjes2024wosis)) topsoil (0–30 cm) organic-carbon profiles
 over the Cerrado, retrieved from the ISRIC Web Feature Service, with
 covariates extracted at each profile from WorldClim 2.1 ([Fick and
-Hijmans 2017](#ref-Fick2017worldclim)), SoilGrids ([Hengl et al.
-2017](#ref-Hengl2017soilgrids)) and Copernicus fractional tree cover.
-The causal analysis (Section 3.3) uses a larger draw of 3077 profiles
-over the same region and covariate stack. The full retrieval and
-cleaning pipeline is `data-raw/causal_cerrado_real_rebuild.R`;
-covariates are all open-licensed and fetched from public endpoints, so
-the analysis is regenerable from profile coordinates alone.
+Hijmans 2017](#ref-Fick2017worldclim)), SoilGrids 2.0 and ESA WorldCover
+2020 tree cover. The causal analysis (Section 3.3) uses 1096 WoSIS
+topsoil profiles inside the IBGE (2019) Cerrado biome polygon, with the
+same covariate stack. The full retrieval and cleaning pipeline is
+`data-raw/causal_cerrado_real_rebuild.R`; covariates are all
+open-licensed and fetched from public endpoints, so the analysis is
+regenerable from profile coordinates alone.
 
 > **The profile map is not reproduced here.** It plotted the coordinates
 > of the WoSIS profiles used in the causal analysis. `edaphos`
@@ -174,12 +173,12 @@ lower is better), and wall-clock time.
 
 | Method | RMSE | NSE | R2 | PICP90 | MPIW90 | CRPS | Time (s) |
 |:---|---:|---:|---:|---:|---:|---:|:---|
-| P1 OLS (DAG-selected covariates) | 0.583 | 0.200 | 0.069 | 0.882 | 1.843 | 0.323 | 2.0 |
-| P5 QRF | 0.592 | 0.176 | 0.043 | 0.872 | 1.864 | 0.323 | 1.9 |
-| P7 BHS | 0.608 | 0.137 | 0.004 | 0.922 | 2.157 | 0.341 | 138.1 |
-| P4 Foundation embeddings + QRF | 0.614 | 0.125 | -0.006 | 0.889 | 2.218 | 0.339 | 117.9 |
-| P6 Quantum KRR | 0.663 | -0.024 | -0.185 | 0.663 | 1.263 | 0.391 | 767.3 |
-| P10 GAT (trained attention) | 0.680 | -0.131 | -0.346 | 0.790 | 1.846 | 0.413 | 179.2 |
+| P1 OLS (DAG-selected covariates) | 0.583 | 0.200 | 0.069 | 0.882 | 1.843 | 0.323 | 2.2 |
+| P5 QRF | 0.592 | 0.176 | 0.043 | 0.872 | 1.864 | 0.323 | 2.2 |
+| P4 Foundation embeddings + QRF | 0.593 | 0.182 | 0.062 | 0.895 | 2.109 | 0.330 | 142.2 |
+| P7 BHS | 0.608 | 0.137 | 0.004 | 0.922 | 2.157 | 0.341 | 392.8 |
+| P6 Quantum KRR | 0.659 | -0.011 | -0.169 | 0.676 | 1.285 | 0.387 | 718.1 |
+| P10 GAT (trained attention) | 0.680 | -0.131 | -0.346 | 0.790 | 1.846 | 0.413 | 184.4 |
 
 Matched cross-pillar benchmark on 1095 WoSIS Cerrado profiles (5
 spatially blocked folds, log1p scale). RMSE and CRPS lower is better;
@@ -200,28 +199,32 @@ training-fold mean.
 Ordinary least squares on the DAG-selected covariates has the lowest
 RMSE (0.583) and the highest skill over the achievable null (NSE 0.200),
 and its calibration (PICP 0.882) is among the best. The random forest is
-a close second. The three methods with the greatest representational
-capacity — foundation embeddings, graph attention, and the quantum
-kernel — rank last, and 2 of them (P6 and P10) fall **below the
-achievable null**: on these spatially blocked folds they explain less
-than predicting the training mean. The least accurate method is P10; the
-most expensive is P6, at 767 s against 2.0 s for the baseline. The
-spread among the top methods is small relative to the fold-to-fold
-standard deviation (≈ 0.06 RMSE), so we do not over-read the ordering
-beyond its headline: elaboration did not pay here.
+a close second, and the foundation embeddings sit with them (rank 3 by
+RMSE). Their input stack includes SoilGrids’ own estimate of topsoil
+carbon, but an encoder trained without that channel scores no worse
+(`inst/extdata/p4_encoder_variants.rds`), so the position does not come
+from the leak. Graph attention and the quantum kernel rank last, and 2
+of the six (P6 and P10) fall **below the achievable null**: on these
+spatially blocked folds they explain less than predicting the training
+mean. The least accurate method is P10; the most expensive is P6, at 718
+s against 2.2 s for the baseline. The spread among the top methods is
+small relative to the fold-to-fold standard deviation (≈ 0.06 RMSE), so
+we do not over-read the ordering beyond its headline: elaboration did
+not pay here.
 
-### When both are tuned, the graph network only ties the forest
+### When both are tuned, the graph network does not beat the forest
 
 The benchmark above runs every method at fixed defaults. A fairer
 question for the graph network specifically is whether, *tuned*, it
 beats a *tuned* forest. Under nested cross-validation (1095 profiles;
 outer folds never used for tuning), the tuned graph attention network
-reaches a pooled NSE of 0.184 against the tuned forest’s 0.165 — an edge
-of 0.019, with a 95% block-bootstrap confidence interval of \[-0.021,
-0.057\] that spans zero (P(GAT ahead) = 0.844). The attention mechanism
-is thus, at best, *competitive* with a random forest, not superior — a
-consistent but not significant difference. (We separately confirmed that
-the framework’s torch attention backend is not degenerate: on held-out
+reaches a pooled NSE of 0.111 against the tuned forest’s 0.161 — a
+difference of -0.050, with a 95% block-bootstrap confidence interval of
+\[-0.166, 0.026\] (P(GAT ahead) = 0.148). The outer folds are those of
+the benchmark above, with the same 68 km buffer. Tuning narrows the gap
+the defaults leave, but the attention mechanism does not overtake a
+tuned random forest on these data. (We separately confirmed that the
+framework’s torch attention backend is not degenerate: on held-out
 Cerrado nodes it scores a positive NSE competitive with both the R
 backend and OLS; it simply does not win.)
 
@@ -232,27 +235,28 @@ each with its robustness value.
 
 |  | Exposure | Naive beta | Adjusted beta | 95% CI | Significant | RV |
 |:---|:---|---:|---:|:--:|:--:|---:|
-| wc_bio_12 | Precipitation (per mm) | 0.008 | 0.010 | \[0.003, 0.019\] | yes | 0.16 |
-| wc_bio_01 | Temperature (per degC) | -0.467 | -0.824 | \[-1.367, 0.222\] | no | 0.08 |
-| wc_landcover_trees | Tree cover (per 0-1) | 2.864 | 0.347 | \[-3.314, 2.940\] | no | 0.01 |
-| soilgrids_clay | Clay (per %) | 0.446 | 0.448 | \[0.292, 0.641\] | yes | 0.18 |
+| wc_bio_12 | Precipitation (per mm) | 0.007 | 0.008 | \[0.001, 0.015\] | yes | 0.10 |
+| wc_bio_01 | Temperature (per degC) | -0.391 | -0.347 | \[-1.233, 1.090\] | no | 0.04 |
+| wc_landcover_trees | Tree cover (per 0-1) | 0.619 | 1.442 | \[-1.999, 5.625\] | no | 0.03 |
+| soilgrids_clay | Clay (per %) | 0.512 | 0.538 | \[0.375, 0.727\] | yes | 0.25 |
 
-Backdoor-adjusted associations on 3077 WoSIS Cerrado profiles, in g/kg
+Backdoor-adjusted associations on 1096 WoSIS Cerrado profiles, in g/kg
 of topsoil carbon per unit exposure. RV is the Cinelli-Hazlett
 robustness value. {.table style="width:100%;"}
 
 Two associations are robust and mechanistically sensible:
 **precipitation** and **clay content** both raise topsoil carbon, are
-statistically distinguishable from zero, and would each need an
-unobserved confounder explaining ~16–18% of residual variance in both
-exposure and outcome to overturn. The temperature association carries
-the expected (decomposition) negative sign but is not distinguishable
-from zero. The **tree-cover** row is the instructive one: its naïve
-association (2.86) all but vanishes after adjusting for climate (0.35,
-interval spanning zero, RV 0.006) — the raw signal was largely shared
-climatic ancestry. This is exactly the confounding that Zhang and Wadoux
-([2026](#ref-Zhang2026causal)) warn is misread as causal, demonstrated
-directly on real data.
+statistically distinguishable from zero, and would need an unobserved
+confounder explaining 10% (precipitation) and 25% (clay) of residual
+variance in both exposure and outcome to overturn. The temperature
+association carries the expected (decomposition) negative sign but is
+not distinguishable from zero. Tree cover is not distinguishable from
+zero either way: its naïve association (0.62) moves *away* from zero
+after adjusting for climate (1.44, interval spanning zero, RV 0.026). An
+earlier version, on a rectangular extract that reached beyond the biome,
+showed the naïve association collapsing under adjustment and read it as
+confounding; inside the biome that pattern does not appear, and no
+confounding is demonstrated.
 
 We could not reproduce the sign-*reversal* of their Figure 1 on our own
 global WoSIS draw (48755 profiles): with organic-carbon *concentration*
@@ -272,9 +276,9 @@ exposure. We trained a real MoCo-v2 foundation encoder (7 covariate
 channels, 12 000 tiles, 3 000 epochs on-device) and used the principal
 components of its per-profile landscape embedding as instruments for
 precipitation. The instruments are extremely *relevant* — a first-stage
-*F* of 4630, far above the usual threshold of 10 — yet they decisively
-**fail** the Sargan over-identification test (χ²(4) = 84.4, *p* ≈
-0e+00). A learned landscape representation encodes climate, terrain,
+*F* of 984, far above the usual threshold of 10 — yet they decisively
+**fail** the Sargan over-identification test (χ²(4) = 58.3, *p* ≈
+7e-12). A learned landscape representation encodes climate, terrain,
 soil and vegetation together, so it reaches carbon through many paths
 and violates the exclusion restriction. This is the empirical face of
 Zhang and Wadoux ([2026](#ref-Zhang2026causal))’s argument: even a
@@ -295,14 +299,13 @@ to beat. This is a common finding for tabular problems at this scale,
 and it is precisely the kind of result that a matched, uncertainty-aware
 protocol surfaces and an accuracy-only, single-method report hides. The
 calibration columns make the same point from another angle: the quantum
-kernel’s narrow intervals (MPIW 1.85) buy the worst coverage (PICP
-0.79), an overconfidence that a point-accuracy table would never reveal.
+kernel’s narrow intervals (MPIW 1.29) buy the worst coverage (PICP
+0.68), an overconfidence that a point-accuracy table would never reveal.
 
 The causal results carry the paper’s second message. Backdoor adjustment
 on an explicit DAG is a legitimate and useful tool — it recovered a
-robust precipitation and clay signal and exposed the tree-cover
-association as mostly confounding — but the honest object it returns is
-an *adjusted association with a sensitivity bound*, not an identified
+robust precipitation and clay signal — but the honest object it returns
+is an *adjusted association with a sensitivity bound*, not an identified
 causal effect. The negative IV result sharpens this: the most tempting
 modern shortcut to identification, a learned representation as
 instrument, is exactly the wrong tool, because the property that makes
@@ -343,8 +346,9 @@ are the point.
 `edaphos` and all bundled result data are at
 <https://github.com/HugoMachadoRodrigues/edaphos>. The soil profiles are
 from WoSIS (ISRIC, CC-BY-4.0); covariates are from WorldClim 2.1,
-SoilGrids and Copernicus. The retrieval and analysis pipeline is in
-`data-raw/` (`causal_cerrado_real_rebuild.R`, `foundation_encoder_iv.R`,
+SoilGrids 2.0 and ESA WorldCover 2020; the biome boundary is IBGE
+(2019). The retrieval and analysis pipeline is in `data-raw/`
+(`causal_cerrado_real_rebuild.R`, `foundation_encoder_iv.R`,
 `causal_simpson_global.R`), and every benchmark figure is reproduced by
 this vignette from `inst/extdata/`.
 
@@ -363,11 +367,6 @@ Fick, S. E., and R. J. Hijmans. 2017. “WorldClim 2: New 1-Km Spatial
 Resolution Climate Surfaces for Global Land Areas.” *International
 Journal of Climatology* 37 (12): 4302–15.
 <https://doi.org/10.1002/joc.5086>.
-
-Hengl, T., J. Mendes de Jesus, G. B. M. Heuvelink, et al. 2017.
-“SoilGrids250m: Global Gridded Soil Information Based on Machine
-Learning.” *PLOS ONE* 12 (2): e0169748.
-<https://doi.org/10.1371/journal.pone.0169748>.
 
 McBratney, A. B., M. L. Mendonça Santos, and B. Minasny. 2003. “On
 Digital Soil Mapping.” *Geoderma* 117 (1-2): 3–52.

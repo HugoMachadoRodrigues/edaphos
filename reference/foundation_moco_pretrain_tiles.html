@@ -46,7 +46,7 @@ ERA5 – that do not fit in RAM as a single (N, C, H, W) array."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ ERA5 – that do not fit in RAM as a single (N, C, H, W) array."><meta property=
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -172,7 +173,9 @@ epochs.</p></dd>
 
 <dt id="arg-resume">resume<a class="anchor" aria-label="anchor" href="#arg-resume"></a></dt>
 <dd><p>Optional path to a checkpoint directory to restart
-from.</p></dd>
+from. Training continues at the stored epoch up to <code>epochs</code>; if the
+checkpoint is already at or past <code>epochs</code>, no step is taken and the
+restored encoder is returned.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -268,24 +271,11 @@ checkpoint.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">run2</span><span class="op">$</span><span class="va">loss_history</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">run1</span><span class="op">$</span><span class="va">loss_history</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">ck</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_foundation_moco&gt;  (MoCo v2 -- Pillar 4)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   in_channels = 5  feature_dim = 16  proj_dim = 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   queue_size = 32  momentum = 0.9990  tau = 0.07  batch = 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   epochs = 6  final InfoNCE loss = 4.119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    queue    batch retained </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       32        8       24 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in dataset$sample(min(queue_size, batch_size * 4L)) : </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   batch_size &lt;= n_patches is not TRUE</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> note: 'cuda' backend requested but not available; falling back to 'cpu'.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "encoder_k.pt" "encoder_q.pt" "queue.pt"     "state.rds"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; requireNamespace("geodata", quietly = TRUE) &amp;&amp; requireNamespace("torch", quietly = TRUE) &amp;&amp; torch::torch_is_installed()</span></span></span>
 <span class="r-in"><span><span class="co"># The real target: a multi-source mosaic that does not fit in RAM.</span></span></span>
-<span class="r-in"><span><span class="co"># Every source below downloads, so this block is never run by</span></span></span>
-<span class="r-in"><span><span class="co"># examples -- but it is the working pipeline.</span></span></span>
+<span class="r-in"><span><span class="co"># Every source below downloads several large rasters, so this only</span></span></span>
+<span class="r-in"><span><span class="co"># runs in an interactive session -- but it is the working pipeline.</span></span></span>
 <span class="r-in"><span><span class="va">aoi</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">48.5</span>, <span class="op">-</span><span class="fl">47.0</span>, <span class="op">-</span><span class="fl">16.5</span>, <span class="op">-</span><span class="fl">15.0</span><span class="op">)</span>   <span class="co"># xmin, xmax, ymin, ymax</span></span></span>
 <span class="r-in"><span><span class="va">srtm</span> <span class="op">&lt;-</span> <span class="fu"><a href="foundation_tile_source_srtm.html">foundation_tile_source_srtm</a></span><span class="op">(</span><span class="va">aoi</span>, derive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slope"</span>, <span class="st">"TPI"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                                    country <span class="op">=</span> <span class="st">"BRA"</span><span class="op">)</span></span></span>
@@ -300,10 +290,9 @@ checkpoint.</p>
 <span class="r-in"><span>                                  n_patches <span class="op">=</span> <span class="fl">20000L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">moco</span> <span class="op">&lt;-</span> <span class="fu">foundation_moco_pretrain_tiles</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">ds_big</span>, queue_size <span class="op">=</span> <span class="fl">4096L</span>, batch_size <span class="op">=</span> <span class="fl">64L</span>, epochs <span class="op">=</span> <span class="fl">20000L</span>,</span></span>
-<span class="r-in"><span>  device <span class="op">=</span> <span class="st">"mps"</span>, checkpoint_dir <span class="op">=</span> <span class="st">"moco_ck"</span>, checkpoint_every <span class="op">=</span> <span class="fl">500L</span>,</span></span>
-<span class="r-in"><span>  verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span>  device <span class="op">=</span> <span class="st">"cpu"</span>, checkpoint_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"moco_ck"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  checkpoint_every <span class="op">=</span> <span class="fl">500L</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

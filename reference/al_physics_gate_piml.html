@@ -44,7 +44,7 @@ parametric profile (piml_profile_fit()) or the Neural ODE variant
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ parametric profile (piml_profile_fit()) or the Neural ODE variant
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -137,7 +138,11 @@ parametric profile (<code><a href="piml_profile_fit.html">piml_profile_fit()</a>
 <dt id="arg-lower">lower<a class="anchor" aria-label="anchor" href="#arg-lower"></a></dt>
 <dd><p>Optional hard lower bound in the target units
 (e.g. <code>0</code> for mass fractions). Applied as <code>max(lo_env, lower)</code>, so
-it can only raise the floor, never widen the envelope downwards.</p></dd>
+it can only raise the floor, never widen the envelope downwards.
+When <code>NULL</code> (the default) the floor is <code>0</code> for a
+<code>edaphos_piml_profile</code> fit (which only accepts positive
+observations), and <code>0</code> for a <code>edaphos_piml_neural_ode</code> fit only if
+all its training values are positive; otherwise there is no floor.</p></dd>
 
 
 <dt id="arg-upper">upper<a class="anchor" aria-label="anchor" href="#arg-upper"></a></dt>
@@ -149,7 +154,8 @@ clamp inwards; use <code>safety_factor</code> to widen.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A function <code>function(candidates, predicted_mean)</code> suitable for
-<code>al_query(..., physics_gate = &lt;this&gt;)</code>.</p>
+<code>al_query(..., physics_gate = &lt;this&gt;)</code>. It returns <code>FALSE</code>, never
+<code>NA</code>, for a missing prediction.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -176,7 +182,7 @@ rejecting far more of the legitimate pool than it needed to.</p>
 <span class="r-in"><span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">11.5</span>, <span class="fl">9.2</span>, <span class="fl">7.4</span>, <span class="fl">6.1</span>, <span class="fl">5.2</span><span class="op">)</span>          <span class="co"># SOC, g/kg</span></span></span>
 <span class="r-in"><span><span class="va">pf</span>     <span class="op">&lt;-</span> <span class="fu"><a href="piml_profile_fit.html">piml_profile_fit</a></span><span class="op">(</span><span class="va">depths</span>, <span class="va">values</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">y0</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">y0</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y_asym</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">edaphos</span><span class="fu">:::</span><span class="fu">.piml_asymptote</span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">params</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y_asym</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">pf</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>y0 <span class="op">=</span> <span class="va">y0</span>, y_asym <span class="op">=</span> <span class="va">y_asym</span>, y_inf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">y_inf</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>        shallowest_observed <span class="op">=</span> <span class="va">values</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, fit_rmse <span class="op">=</span> <span class="va">pf</span><span class="op">$</span><span class="va">rmse</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  y0              y_asym               y_inf shallowest_observed </span>

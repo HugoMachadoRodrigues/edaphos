@@ -142,25 +142,21 @@ if (requireNamespace("torch", quietly = TRUE) &&
     lon  = c(-49.50, -48.70, -49.10, -46.20, -49.96),
     lat  = c(-15.40, -14.60, -15.50, -15.00, -15.40))
 
-  # Put the encoder in eval mode before extracting anything.
-  # foundation_moco_pretrain() hands it back in TRAINING mode and
-  # the backbone is full of BatchNorm, which in training mode
-  # standardises with the statistics of the batch in front of it:
-  # a site's embedding then depends on which other sites share its
-  # batch, and `batch_size` stops being only a memory knob.
-  b32 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
-                                    batch_size = 32L)
-  b01 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
-                                    batch_size = 1L)
-  invisible(moco$encoder_q$eval())
+  # foundation_moco_pretrain() hands the encoder back in TRAINING
+  # mode, and the backbone is full of BatchNorm, which in training
+  # mode standardises with the statistics of the batch in front of
+  # it. foundation_embed_at_coords() therefore runs the forward pass
+  # in eval mode itself, so a site's embedding does not depend on
+  # which other sites share its batch, and then puts the encoder
+  # back in the mode (and on the device) it found it in.
   e32 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
                                     batch_size = 32L)
   e01 <- foundation_embed_at_coords(moco, sites, cerrado, tiles,
                                     batch_size = 1L)
-  # First entry is the size of the leak; the second is zero to
-  # numerical precision.
-  print(c(train_mode = max(abs(b32 - b01), na.rm = TRUE),
-          eval_mode  = max(abs(e32 - e01), na.rm = TRUE)))
+  # Zero to numerical precision; the encoder is still in training
+  # mode afterwards.
+  print(max(abs(e32 - e01), na.rm = TRUE))
+  print(moco$encoder_q$training)
 
   # One row per site, in the order supplied, `feature_dim` columns
   # named emb_001 ... emb_008.
@@ -182,10 +178,12 @@ if (requireNamespace("torch", quietly = TRUE) &&
   print(is.na(foundation_embed_at_coords(moco, transect, cerrado,
                                          tiles)[, 1]))
 
-  # NA is only ever a geometric verdict.  Missing covariate values
-  # inside the window are imputed at the channel mean, so a site
-  # sitting on a NoData hole still gets a full embedding row --
-  # only terra::extract() will tell you it is uninformed.
+  # A few missing covariate values inside the window are imputed at
+  # the channel mean, so a site sitting on a small NoData hole still
+  # gets a full embedding row -- only terra::extract(), or the
+  # `na_share` attribute, tells you it is partly uninformed. (A
+  # patch with more than `max_na_share` missing values, or one whose
+  # read fails, gets an NA row and a warning instead.)
   holed <- cerrado
   hole  <- terra::cellFromXY(holed, as.matrix(expand.grid(
     lon = -49.10 + c(-0.05, 0, 0.05),
@@ -198,6 +196,7 @@ if (requireNamespace("torch", quietly = TRUE) &&
   # yet the embedding row is finite.
   print(terra::extract(holed, sites[3, c("lon", "lat")]))
   print(all(is.finite(emb_holed[3, ])))
+  print(attr(emb_holed, "na_share")[3])   # 0.09375: 6 of its 64 cells
 
   # `projection = TRUE` returns the L2-normalised projection head
   # instead of the backbone features: `proj_dim` columns, and every
@@ -208,22 +207,5 @@ if (requireNamespace("torch", quietly = TRUE) &&
   print(c(ncol = ncol(proj),
           norm = unique(round(sqrt(rowSums(proj[ok, ]^2)), 6))))
 }
-#>   train_mode    eval_mode 
-#> 1.525879e-05 1.525879e-05 
-#> [1] 5 8
-#> [1] "emb_001" "emb_002" "emb_003" "emb_004" "emb_005" "emb_006" "emb_007"
-#> [8] "emb_008"
-#>    site usable
-#> 1 BR-01   TRUE
-#> 2 BR-02   TRUE
-#> 3 BR-03   TRUE
-#> 4 BR-04  FALSE
-#> 5 BR-05  FALSE
-#> [1]  TRUE  TRUE  TRUE  TRUE FALSE FALSE
-#>   ID elev map_mm ndvi
-#> 1  1   NA     NA   NA
-#> [1] TRUE
-#> ncol norm 
-#>    4    1 
 # }
 ```

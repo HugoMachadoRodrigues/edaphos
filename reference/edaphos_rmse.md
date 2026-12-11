@@ -1,6 +1,8 @@
 # Root-mean-square error
 
-\\\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}\\.
+\\\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}\\, in the
+units of the response. Pairs where either value is missing or non-finite
+are dropped; the two vectors must have the same length.
 
 ## Usage
 
@@ -16,11 +18,11 @@ edaphos_rmse(observed, predicted)
 
 - predicted:
 
-  Numeric vector of predicted values.
+  Numeric vector of predicted values, the same length as `observed`.
 
 ## Value
 
-Non-negative numeric scalar.
+Non-negative numeric scalar, or `NA` when no complete pair remains.
 
 ## Examples
 

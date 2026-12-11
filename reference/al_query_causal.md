@@ -51,17 +51,22 @@ al_query_causal(
 
 - n_select:
 
-  Integer; how many candidates to return. Default `5L`.
+  Integer; how many top candidates
+  [`print()`](https://rdrr.io/r/base/print.html) shows as the
+  recommended next samples. Default `5L`. The returned frame always
+  ranks the whole pool.
 
 - strategy:
 
-  One of `"leverage"` (hat-matrix diagonal, closed-form, fast,
-  deterministic) or `"bootstrap"` (re-bootstrap `Var(beta_hat)` once per
-  candidate). `"bootstrap"` costs `B * (|pool| + 1)` OLS fits and its
-  ranking is a Monte-Carlo estimate: at `B = 100` on 80 sites the
-  ordering of five candidates changes with `seed` (see the examples), so
-  raise `B` until the ordering stabilises before reading anything into
-  it.
+  One of `"leverage"` (closed-form Sherman-Morrison update of the OLS
+  variance of the exposure coefficient; fast, deterministic) or
+  `"bootstrap"` (re-bootstrap `Var(beta_hat)` once per candidate). The
+  bootstrap adds each candidate with its outcome set to the current OLS
+  prediction, because the true outcome of an unsampled site is unknown;
+  any outcome values in `pool` are ignored. `"bootstrap"` costs
+  `B * (|pool| + 1)` OLS fits and its ranking is a Monte-Carlo estimate,
+  so raise `B` until the ordering stabilises before reading anything
+  into it.
 
 - B:
 
@@ -74,8 +79,11 @@ al_query_causal(
 ## Value
 
 A data frame with one row per candidate, columns `pool_index`,
-`leverage`, `expected_var_reduction`, sorted by descending expected
-reduction. The top-`n_select` rows are the recommended next samples.
+`leverage` (hat value \\h\\ of the candidate under the current design)
+and `expected_var_reduction` (the expected relative reduction of
+`Var(beta_hat)` for the exposure, in `[0, 1)`), sorted by descending
+expected reduction. The top-`n_select` rows are the recommended next
+samples.
 
 ## Examples
 
@@ -113,16 +121,16 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
           pool_index  = q$pool_index[1],
           resolves_to = rownames(pool)[q$pool_index[1]]))
 
-  # Leverage is a property of the design matrix alone: blank out every
-  # outcome in the pool and the ranking does not move one place.
+  # The ranking is a property of the design matrix alone: blank out
+  # every outcome in the pool and it does not move one place.
   pool_na <- pool; pool_na$soc <- NA_real_
   print(identical(q$pool_index,
                   al_query_causal(dat, pool_na, dag, exposure = "map_mm",
                                   outcome = "soc")$pool_index))   # TRUE
 
-  # And it is JOINT, not marginal. Row 187 sits at the 40th percentile
-  # of the exposure yet ranks 4th, on the strength of being at the 6th
-  # percentile of elev and the maximum of ndvi.
+  # The criterion rewards exposure values the adjustment set does not
+  # already explain: four of the top five sit at the 94th-100th
+  # percentile of map_mm, and row 171 at its minimum.
   top <- utils::head(q$pool_index, 5)
   pct <- function(cc, i) round(100 * mean(pool[[cc]] <= pool[[cc]][i]))
   print(t(sapply(top, function(i)
@@ -137,15 +145,20 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
   print(length(intersect(top, al_query(m, pool, n = 5,
                                        strategy = "uncertainty"))))
 
-  # `expected_var_reduction` is h / (1 + h), a monotone relabelling of
-  # `leverage`: under strategy = "leverage" the two columns always
-  # rank identically, and neither is a variance in the units of beta.
+  # `leverage` is the hat value h, which counts information about EVERY
+  # coefficient (intercept and adjustment set included). It is not the
+  # ranking criterion: its rank correlation with the exposure-specific
+  # `expected_var_reduction` is 0.19 here, and the two top fives share
+  # a single site.
   print(stats::cor(rank(q$leverage), rank(q$expected_var_reduction)))
+  print(length(intersect(top, utils::head(q$pool_index[order(-q$leverage)], 5))))
 
   # strategy = "bootstrap" re-bootstraps Var(beta_hat) once per
-  # candidate. At B = 100 the answer is Monte-Carlo noise: three seeds
-  # give three orderings of the same five candidates, none of them the
-  # closed-form one. Raise B until the ordering stops moving.
+  # candidate, adding it at its predicted outcome (its true value is
+  # unknown before sampling). At B = 100 the answer is Monte-Carlo
+  # noise: three seeds give three orderings of the same five
+  # candidates, none of them the closed-form one. Raise B until the
+  # ordering stops moving.
   ord <- function(s) al_query_causal(dat, pool[1:5, ], dag,
                                      exposure = "map_mm",
                                      outcome  = "soc",
@@ -164,28 +177,29 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
 #>   strategy      : leverage
 #>   n_select      : 5
 #>   top-5 candidates:
-#>     pool_index  leverage expected_var_reduction
-#> 136        128 0.2223619              0.1819117
-#> 44          41 0.1854640              0.1564484
-#> 1            1 0.1467496              0.1279700
-#> 198        187 0.1457032              0.1271736
-#> 87          82 0.1362830              0.1199376
+#>     pool_index   leverage expected_var_reduction
+#> 87          82 0.13628302             0.07078762
+#> 177        167 0.10218365             0.06021162
+#> 134        126 0.09022698             0.05980585
+#> 135        127 0.08892773             0.05956687
+#> 181        171 0.11780955             0.05932283
 #> [1] "elev" "ndvi"
 #>     rowname  pool_index resolves_to 
-#>       "136"       "128"       "136" 
+#>        "87"        "82"        "87" 
 #> [1] TRUE
 #>      row map_mm elev ndvi
-#> [1,] 128      2   46   99
-#> [2,]  41     99   28  100
-#> [3,]   1      6   61   96
-#> [4,] 187     40    6  100
-#> [5,]  82     96   24   24
+#> [1,]  82     96   24   24
+#> [2,] 167     94   25   43
+#> [3,] 126    100   32   66
+#> [4,] 127     98   36   43
+#> [5,] 171      0   44   86
 #> [1] 0
+#> [1] 0.1888187
 #> [1] 1
 #>          [,1] [,2] [,3] [,4] [,5]
-#> seed1       1    4    2    5    3
+#> seed1       1    4    5    2    3
 #> seed2       3    4    2    1    5
-#> seed3       4    2    1    3    5
-#> leverage    1    2    4    3    5
+#> seed3       4    2    1    5    3
+#> leverage    1    4    2    5    3
 # }
 ```

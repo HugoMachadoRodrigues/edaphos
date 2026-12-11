@@ -44,6 +44,7 @@ causal_estimate_effect(
 
   Forwarded to
   [`causal_adjustment_set()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_adjustment_set.md).
+  Only the first adjustment set it finds is used.
 
 - estimator:
 
@@ -79,7 +80,8 @@ A `edaphos_causal_effect` object with:
 
 - effect:
 
-  Numeric direct effect.
+  Numeric estimate of the direct or total effect, as requested by
+  `effect`.
 
 - effect_ci:
 
@@ -89,12 +91,27 @@ A `edaphos_causal_effect` object with:
 
   Coefficient from the unadjusted `lm(outcome ~ exposure)` for contrast.
 
+- effect_type:
+
+  `"direct"` or `"total"`, the estimand requested.
+
+- exposure, outcome:
+
+  The column names analysed.
+
+- delta, posterior:
+
+  BART only: the finite-difference step and the posterior draws of the
+  effect.
+
 ## Details
 
 - `estimator = "lm"` — closed-form linear regression \\Y = \beta_0 +
   \beta\_{\text{exposure}}\\X + \sum\_{z\in Z}\gamma_z z +
-  \varepsilon\\. The regression coefficient on `exposure` is the direct
-  causal effect. Confidence intervals follow from OLS asymptotics.
+  \varepsilon\\. The regression coefficient on `exposure` is the causal
+  effect of the kind requested by `effect` (direct or total), valid if
+  the DAG is correct and the relation is linear. Confidence intervals
+  follow from OLS asymptotics.
 
 - `estimator = "bart"` — non-linear Bayesian Additive Regression Trees
   (Chipman, George & McCulloch 2010), via the `dbarts` Suggests

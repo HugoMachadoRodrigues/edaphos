@@ -31,8 +31,10 @@ Invisibly returns `path` (for pipelining).
 - **Portable** across igraph versions (the C-level pointer layout that
   `saveRDS(igraph_object)` would capture is not written).
 
-- **Deterministic** (no hash-randomised attributes), so two saves of the
-  same KG produce byte-identical files.
+- **Reproducible in content**: the node and edge tables of two saves of
+  the same KG are identical. The files themselves are not
+  byte-identical, because each save records its own `saved_at` time
+  stamp (and the R and `edaphos` versions in use).
 
 - **Small** — only the edge list and node names are written, not
   igraph's internal indices.

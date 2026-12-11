@@ -44,7 +44,7 @@ the same levels, and a ready-for-ggplot reliability data frame."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ the same levels, and a ready-for-ggplot reliability data frame."><meta property=
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -141,7 +142,8 @@ PICP + MPIW, and for the reliability curve. Defaults to
 
 <dt>crps_per</dt>
 <dd><p>Numeric vector of per-query-cell CRPS, in the
-flattened order of <code>post$mean</code>; <code>crps</code> is its mean.</p></dd>
+flattened order of <code>post$mean</code>; <code>crps</code> is its mean. <code>NA</code> for a cell
+that could not be scored (see below).</p></dd>
 
 <dt>picp</dt>
 <dd><p>Named vector of empirical coverage, one per <code>probs</code>.</p></dd>
@@ -170,6 +172,10 @@ is computed from the Monte-Carlo formula
 (see Gneiting &amp; Raftery 2007 for the derivation and its strictly
 proper scoring rule interpretation). The per-query CRPS is
 averaged across all query cells for a single reported scalar.</p>
+<p>A query cell whose truth, posterior mean or any posterior draw is missing
+or non-finite cannot be scored. Such cells are left out of every summary
+– CRPS, PICP, MPIW and RMSE are all computed over the same remaining
+cells – and a warning reports how many were dropped.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

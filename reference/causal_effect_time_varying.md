@@ -1,9 +1,11 @@
 # Time-varying causal effect beta(t) over a sliding window
 
 Closes the Pillar 1 x Pillar 3 loop: the v1.4.0 backdoor-adjusted
-estimator is applied within non-overlapping (or overlapping) windows of
-the temporal frame, producing a beta_hat(t) trajectory with bootstrap
-CIs. Mann-Kendall tests for a significant trend.
+estimator is applied within sliding windows of the temporal frame,
+producing a beta_hat(t) trajectory with bootstrap CIs. Windows overlap
+whenever `step < window`, which is the case with the defaults
+(`window = 24`, `step = 6`); use `step = window` for non-overlapping
+windows. Mann-Kendall tests for a significant trend.
 
 ## Usage
 
@@ -26,13 +28,17 @@ causal_effect_time_varying(
 
 - frame:
 
-  A data frame with columns `t`, `lon`, `lat`, the `exposure`, `outcome`
-  and any `adjustment` columns.
+  A data frame with columns `t`, the `exposure`, the `outcome` and any
+  `adjustment` columns. Coordinates are not used.
 
 - dag:
 
-  A `dagitty` DAG. Used only to derive the adjustment set when
-  `adjustment = NULL`.
+  A `dagitty` DAG. Used only to derive the direct-effect adjustment set
+  when `adjustment = NULL`; it is then required, and the function stops
+  if the DAG is missing or the effect is not identifiable from it (it
+  never falls back to an unadjusted fit). Pass
+  `adjustment = character(0)` to request the unadjusted estimate
+  explicitly.
 
 - exposure, outcome:
 
@@ -40,11 +46,11 @@ causal_effect_time_varying(
 
 - window:
 
-  Integer; number of distinct `t` values per window.
+  Integer; number of distinct `t` values per window. Default `24`.
 
 - step:
 
-  Integer; how many `t` values to advance the window.
+  Integer; how many `t` values to advance the window. Default `6`.
 
 - adjustment:
 
@@ -52,13 +58,15 @@ causal_effect_time_varying(
 
 - B:
 
-  Integer bootstrap replicates per window. `0` disables CI estimation
-  (just a point estimate per window).
+  Integer bootstrap replicates per window (default `200`). `0` replaces
+  the bootstrap percentile interval with the OLS normal interval
+  `beta_hat +/- 1.96 se`; the same fallback is used when 10 or fewer
+  replicates succeed.
 
 - min_n:
 
-  Minimum in-window sample size to fit a window. Windows smaller than
-  this yield `NA` estimates.
+  Minimum in-window sample size (rows) to fit a window, default `30`.
+  Windows smaller than this yield `NA` estimates.
 
 - seed:
 

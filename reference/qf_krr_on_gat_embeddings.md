@@ -11,6 +11,9 @@ projecting new embeddings through the stored rotation.
 
 ``` r
 qf_krr_on_gat_embeddings(gnn_fit, y, n_pcs = 6L, reps = 2L, lambda = 0.5)
+
+# S3 method for class 'edaphos_qf_krr_gat'
+predict(object, ...)
 ```
 
 ## Arguments
@@ -21,7 +24,12 @@ qf_krr_on_gat_embeddings(gnn_fit, y, n_pcs = 6L, reps = 2L, lambda = 0.5)
 
 - y:
 
-  Numeric response (one per training node).
+  Numeric response with one value per NODE of the graph `gnn_fit` was
+  built on (`nrow(gnn_fit$emb)`), in node order – not one per node the
+  GAT was trained on. Nodes masked out of GAT training (`NA` labels,
+  `train_mask`) still need a value here, and the quantum KRR is fitted
+  on all of them; see the example for what that does to any "held-out"
+  score.
 
 - n_pcs:
 
@@ -35,9 +43,25 @@ qf_krr_on_gat_embeddings(gnn_fit, y, n_pcs = 6L, reps = 2L, lambda = 0.5)
 
   Ridge regulariser. Default `0.5`.
 
+- object:
+
+  An `edaphos_qf_krr_gat` fit, for
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
+
+- ...:
+
+  For [`predict()`](https://rdrr.io/r/stats/predict.html): passed to the
+  [`predict()`](https://rdrr.io/r/stats/predict.html) method of
+  [`qf_krr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_fit.md),
+  typically `newdata`, a matrix of GAT embeddings with the columns of
+  `gnn_fit$emb`. With nothing supplied, predicts at the training
+  embeddings – in-sample for every node, see the example.
+
 ## Value
 
-An `edaphos_qf_krr_gat` fit.
+An `edaphos_qf_krr_gat` fit;
+[`predict()`](https://rdrr.io/r/stats/predict.html) returns a numeric
+vector, one prediction per embedding row.
 
 ## Examples
 

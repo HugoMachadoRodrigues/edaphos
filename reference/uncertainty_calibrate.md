@@ -38,7 +38,8 @@ A list with:
 - crps_per:
 
   Numeric vector of per-query-cell CRPS, in the flattened order of
-  `post$mean`; `crps` is its mean.
+  `post$mean`; `crps` is its mean. `NA` for a cell that could not be
+  scored (see below).
 
 - picp:
 
@@ -65,6 +66,11 @@ computed from the Monte-Carlo formula \\ \mathrm{CRPS}(F, y) =
 s_j\| \\ (see Gneiting & Raftery 2007 for the derivation and its
 strictly proper scoring rule interpretation). The per-query CRPS is
 averaged across all query cells for a single reported scalar.
+
+A query cell whose truth, posterior mean or any posterior draw is
+missing or non-finite cannot be scored. Such cells are left out of every
+summary – CRPS, PICP, MPIW and RMSE are all computed over the same
+remaining cells – and a warning reports how many were dropped.
 
 ## References
 

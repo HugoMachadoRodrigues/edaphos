@@ -46,7 +46,7 @@ sample-based posterior (samples) or a Gaussian summary
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ sample-based posterior (samples) or a Gaussian summary
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -193,8 +194,22 @@ have a sample to work with. Defaults to <code>500L</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <code>edaphos_posterior</code> object. See <code>?edaphos_posterior</code>
-for the list of invariants the class satisfies.</p>
+    <p>An <code>edaphos_posterior</code> object: a list with elements <code>mean</code>,
+<code>sd</code>, <code>samples</code>, <code>epistemic_sd</code>, <code>aleatoric_sd</code>, <code>quantiles</code>, <code>method</code>,
+<code>query_type</code>, <code>units</code> and <code>metadata</code>. The class guarantees that</p><ul><li><p><code>samples</code> has at least two dimensions, draws first: a bare vector or a
+1-D array becomes an <code>n_samples x 1</code> matrix;</p></li>
+<li><p><code>mean</code> and <code>sd</code> have the query shape, i.e. <code>dim(samples)[-1]</code> (a plain
+vector when there is one query axis), and are computed from <code>samples</code>
+unless they were supplied, in which case the supplied values are kept
+verbatim;</p></li>
+<li><p><code>quantiles</code> is a list with one element per entry of <code>probs</code> (sorted,
+duplicates removed), named <code>q05</code>, <code>q50</code>, ... and each of the query
+shape, always computed from <code>samples</code> (skipping missing draws; a
+cell with a missing draw has <code>NA</code> mean and sd unless they were
+supplied);</p></li>
+<li><p><code>method</code> and <code>query_type</code> are one of the values listed above, and
+<code>metadata</code> is a list.</p></li>
+</ul><p>Nothing checks that <code>epistemic_sd^2 + aleatoric_sd^2</code> matches <code>sd^2</code>.</p>
     </div>
 
     <div class="section level2">

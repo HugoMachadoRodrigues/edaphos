@@ -18,7 +18,9 @@ piml_prior_literature(
   y0_sd = 0.8,
   z_scale = 35,
   kappa_mean = 3,
-  sigma_scale = 2
+  sigma_sd = 2,
+  family = c("lognormal", "gaussian", "gamma"),
+  sigma_scale = NULL
 )
 ```
 
@@ -48,12 +50,33 @@ piml_prior_literature(
   Prior mean for the total relaxation `lambda0/mu`. `kappa = 3` means
   the profile closes 95% of its gap.
 
+- sigma_sd:
+
+  Observation noise in the property's units that the prior on `sigma` is
+  built from. The default, 2 g/kg, reflects laboratory plus short-range
+  spatial variability rather than the spread of any one profile.
+
+- family:
+
+  The observation family of the fit this prior is for, as in
+  [`piml_profile_fit_bayesian()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit_bayesian.md)
+  (default `"lognormal"`, that function's default). It fixes the units
+  of `sigma_scale`.
+
 - sigma_scale:
 
-  Scale of the half-t(3) prior on the observation noise, in the
-  property's units. The default, 2 g/kg, reflects laboratory plus
-  short-range spatial variability rather than the spread of this
-  profile.
+  Scale of the half-t(3) prior on the observation noise, in the units
+  `family` gives `sigma`: an SD in the property's units for
+  `"gaussian"`, a coefficient of variation for `"lognormal"` and
+  `"gamma"`. By default it is derived from `sigma_sd`: used as is for
+  `"gaussian"`, and for the other two families converted to the CV that
+  `sigma_sd` represents at the geometric mean of the prior surface and
+  deep concentrations, `sigma_sd / sqrt(y0_mean * y_asym_mean)` (2 /
+  sqrt(25 \* 3) = 0.231 with the defaults). The geometric mean is used
+  because lognormal and gamma noise act on the log scale, where the
+  profile's midpoint between 25 and 3 g/kg is their geometric mean.
+  Earlier versions passed 2 through unchanged, which the default
+  lognormal fit read as a CV of 200%. Supply a value to override.
 
 ## Value
 
@@ -89,11 +112,11 @@ b <- piml_profile_fit_bayesian(p$depth_mid, p$soc_g_kg,
 round(cbind(empirical_bayes = summary(a)$mean,
             literature      = summary(b)$mean), 4)
 #>      empirical_bayes literature
-#> [1,]          0.0019     0.0019
-#> [2,]          0.0266     0.0266
-#> [3,]       -635.2880  -637.2174
-#> [4,]         31.6772    31.6770
-#> [5,]          0.0711     0.0709
-#> [6,]          2.3911     2.3911
-#> [7,]          0.0055     0.0055
+#> [1,]          0.0019     0.0274
+#> [2,]          0.0266     0.0004
+#> [3,]       -635.2880     2.3874
+#> [4,]         31.6772    31.7277
+#> [5,]          0.0711    87.8859
+#> [6,]          2.3911     2.3874
+#> [7,]          0.0055     0.0072
 ```

@@ -44,6 +44,16 @@ causal_augment_dag(base_dag, kg, min_confidence = 0.7, allow_new_nodes = TRUE)
 
 An object of class `dagitty`, augmented.
 
+## Details
+
+Bidirected edges (`<->`, latent confounding) of `base_dag` are kept, as
+are its latent, exposure and outcome declarations. KG node names are
+lower snake case (see
+[`causal_kg_add_edge()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_kg_add_edge.md));
+a KG node that matches a base node after the same normalisation (e.g.
+`"clay"` and a base node `Clay`) is mapped onto the base spelling
+instead of becoming a second node.
+
 ## Examples
 
 ``` r

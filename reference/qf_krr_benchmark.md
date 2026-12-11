@@ -86,11 +86,11 @@ bm <- qf_krr_benchmark(emb, as.matrix(sub[, covs]), y,
 bm[, c("method", "rmse", "r2")]
 #>                             method     rmse          r2
 #> rf         ranger (raw covariates) 5.051015  0.50603423
-#> rbf      RBF-KRR on foundation PCs 4.981030  0.51962777
+#> rbf      RBF-KRR on foundation PCs 4.951916  0.52522695
 #> qraw Quantum KRR on raw covariates 6.798584  0.10509592
 #> qf   Quantum KRR on foundation PCs 7.387175 -0.05656509
 #   ranger (raw covariates)         5.02   0.513
-#   RBF-KRR on foundation PCs       4.98   0.520
+#   RBF-KRR on foundation PCs       4.95   0.525
 #   Quantum KRR on raw covariates   6.80   0.105
 #   Quantum KRR on foundation PCs   7.39  -0.057
 
@@ -103,20 +103,22 @@ edaphos_rmse(y[te], rep(mean(y[tr]), length(te)))   # 7.21
 # which is what a Gram matrix collapsed onto the identity looks
 # like downstream -- see qf_kernel_compare().
 
-# Three things that make this table less of a head-to-head than
-# it reads:
-#  * arms 2 and 3 fit their preprocessing (the PCA, and
-#    quantum_scale()'s column min/max) on ALL rows, test included;
-#    arms 1 and 4 only ever see the training rows.
+# Every arm fits its preprocessing (the PCA, the [-pi, pi] and
+# [0, pi] rescales) on the training rows only and projects the test
+# rows with those constants, and both kernel ridges carry the
+# training mean as an intercept. Two things still make this table
+# less of a head-to-head than it reads:
 #  * arm 3 quantum-encodes the FIRST n_pcs covariate columns, in
 #    whatever order the matrix happens to have -- not a selection.
 colnames(as.matrix(sub[, covs]))[1:5]
 #> [1] "elev"   "slope"  "twi"    "map_mm" "ndvi"  
-#  * if ncol(covariates) < n_pcs, arm 3 is dropped in silence and
-#    you get a three-row table with no warning:
+#  * if ncol(covariates) < n_pcs, arm 3 is dropped (with a warning)
+#    and the table has three rows; the same happens to arm 1 when
+#    `ranger` is not installed:
 set.seed(7)
-nrow(qf_krr_benchmark(emb, as.matrix(sub[, covs[1:3]]), y,
-                      train_ix = tr, test_ix = te,
-                      n_pcs = 5L, reps = 2L, lambda = 0.1))   # 3
+nrow(suppressWarnings(
+  qf_krr_benchmark(emb, as.matrix(sub[, covs[1:3]]), y,
+                   train_ix = tr, test_ix = te,
+                   n_pcs = 5L, reps = 2L, lambda = 0.1)))   # 3
 #> [1] 3
 ```

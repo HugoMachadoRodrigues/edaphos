@@ -42,7 +42,7 @@ range — the de-facto convention is [0, pi]."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ range — the de-facto convention is [0, pi]."><meta property="og:image" content
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -127,8 +128,7 @@ range — the de-facto convention is <code>[0, pi]</code>.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Numeric matrix with the same dimensions as <code>X</code>, rescaled
-column-wise – except for a single-row <code>X</code>, which the underlying
-<code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> hands back as a plain named vector.</p>
+column-wise (a single-row <code>X</code> included).</p>
     </div>
 
     <div class="section level2">
@@ -186,12 +186,11 @@ column-wise – except for a single-row <code>X</code>, which the underlying
 <span class="r-out co"><span class="r-pr">#&gt;</span>   own_map train_map </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2.1991    1.5025 </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">## One site scaled on its own is doubly broken: range() has no spread</span></span></span>
-<span class="r-in"><span><span class="co">## so every covariate collapses to pi/2, and apply() drops the result</span></span></span>
-<span class="r-in"><span><span class="co">## to a vector rather than the 1-row matrix.</span></span></span>
+<span class="r-in"><span><span class="co">## One site scaled on its own is still a 1-row matrix, but range() has</span></span></span>
+<span class="r-in"><span><span class="co">## no spread, so every covariate collapses to pi/2.</span></span></span>
 <span class="r-in"><span><span class="fu">quantum_scale</span><span class="op">(</span><span class="va">val</span><span class="op">[</span><span class="fl">1L</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     clay       ph </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.570796 1.570796 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          clay       ph</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.570796 1.570796</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -70,12 +70,14 @@ quantum_hamiltonian_from_pyscf(
 - num_active_electrons:
 
   Optional integer — size of the active electron space (after freezing
-  the core). When `NULL`, no active-space reduction is applied (all
-  frontier orbitals kept).
+  the core). When both this and `num_active_orbitals` are `NULL`, no
+  active-space reduction is applied (all frontier orbitals kept).
+  Supplying only one of the two is an error.
 
 - num_active_orbitals:
 
-  Optional integer — size of the active orbital space.
+  Optional integer — size of the active orbital space; see
+  `num_active_electrons`.
 
 - mapper:
 
@@ -100,7 +102,9 @@ following attributes:
 
 - `reference_energy`:
 
-  Hartree-Fock reference energy of the active-space problem.
+  Hartree-Fock total energy of the full molecule, as computed by the
+  driver; qiskit-nature carries it through the frozen-core and
+  active-space transformations unchanged.
 
 - `num_particles`:
 
@@ -151,13 +155,13 @@ to minimise the returned Hamiltonian.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  # H2 at equilibrium bond length, 2 qubits after parity tapering:
-  h2 <- quantum_hamiltonian_from_pyscf(
-    atom = "H 0 0 0; H 0 0 0.735",
-    basis = "sto3g", charge = 0, spin = 0
-  )
-  fit <- quantum_vqe_fit(h2, seed = 1L)
-  fit$energy + attr(h2, "nuclear_repulsion_energy")
-} # }
+if (FALSE) { # interactive() && quantum_nature_available()
+# H2 at equilibrium bond length, 2 qubits after parity tapering:
+h2 <- quantum_hamiltonian_from_pyscf(
+  atom = "H 0 0 0; H 0 0 0.735",
+  basis = "sto3g", charge = 0, spin = 0
+)
+fit <- quantum_vqe_fit(h2, seed = 1L)
+fit$energy + attr(h2, "nuclear_repulsion_energy")
+}
 ```

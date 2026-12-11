@@ -59,18 +59,23 @@ cov_cols <- c("map", "mat", "clay", "sand", "trees")
 
 ## Pillar 1 – Causal AI with backdoor adjustment
 
-A pedogenetic DAG gives the minimally sufficient set of adjustment
-variables;
+A pedogenetic DAG names the direct causes of SOC;
 [`benchmark_fit_p1_causal()`](https://hugomachadorodrigues.github.io/edaphos/reference/benchmark_fit_p1_causal.md)
-then runs a bootstrap OLS restricted to that set and produces a
-predictive posterior.
+then runs a bootstrap OLS restricted to the covariates that are parents
+of the outcome node (`soc_topsoil_gkg`) and produces a predictive
+posterior. With `dag = NULL`, or without the `dagitty` package, no
+selection happens and every covariate is used.
 
 ``` r
 
+dag <- if (requireNamespace("dagitty", quietly = TRUE))
+  dagitty::dagitty("dag { mat ; sand ; mat -> trees ;
+                          map -> soc_topsoil_gkg ; clay -> soc_topsoil_gkg ;
+                          trees -> soc_topsoil_gkg }")
 post_p1 <- benchmark_fit_p1_causal(tr, te, cov_cols,
-                                       dag = NULL, n_boot = 100L)
+                                       dag = dag, n_boot = 100L)
 uncertainty_calibrate(post_p1, truth = te$soc)$crps
-#> [1] 1.273975
+#> [1] 1.239079
 ```
 
 ## Pillar 2 – Physics-Informed profile ODE
@@ -146,8 +151,9 @@ picks
 
 ## Pillar 6 – Quantum KRR
 
-A 6-qubit ZZFeatureMap kernel ridge regression trained on the PCA of the
-covariates, with a bootstrap-ensemble posterior.
+A 4-qubit ZZFeatureMap kernel ridge regression (one qubit per principal
+component, `n_pcs = 4L`) trained on the PCA of the covariates, with a
+bootstrap-ensemble posterior.
 
 ``` r
 
@@ -155,7 +161,7 @@ post_p6 <- benchmark_fit_p6_quantum(tr, te, cov_cols,
                                          n_pcs = 4L, reps = 1L,
                                          n_boot = 5L, lambda = 0.5)
 uncertainty_calibrate(post_p6, truth = te$soc)$crps
-#> [1] 3.096894
+#> [1] 3.140009
 ```
 
 ## Pillar 7 – Bayesian Hierarchical Spatial
@@ -191,6 +197,7 @@ targets   <- t(apply(tr[, cov_cols], 1L, function(r)
 no_fit <- no_deeponet_fit(depth_grid, targets,
                               as.matrix(tr[, cov_cols]),
                               epochs = 50L, seed = 1L)
+#> [no_deeponet_fit] backend = 'r' freezes the branch/trunk hidden layers and trains a random-feature readout; use backend = 'torch' (the default when libtorch is present) to train the full DeepONet.
 no_pred <- predict(no_fit, as.matrix(te[, cov_cols]))
 dim(no_pred)
 #> [1] 15  8
@@ -207,6 +214,7 @@ draws 4 posterior maps.
 patches <- array(rnorm(16L * 6L * 6L), dim = c(16L, 6L, 6L))
 dm <- dm_fit(patches, T = 8L, epochs = 10L,
                hidden = 8L, lr = 0.05, seed = 1L)
+#> [dm_fit] backend = 'r' is a reference sampler whose draws are over-dispersed and spatially incoherent (not calibrated to the field's spatial statistics); use backend = 'torch' (the default when libtorch is present) for coherent samples.
 samps <- dm_sample(dm, n_samples = 4L, seed = 1L)
 dim(samps)
 #> [1] 4 6 6
@@ -260,14 +268,17 @@ q
 #>   pool_index posterior_var posterior_sd
 #> 7          7      3.810010     1.951925
 #> 3          3      3.730268     1.931390
-#> 2          2      3.224361     1.795651
+#> 1          1      3.224361     1.795651
 ```
 
 ## Head-to-head: unified uncertainty scoring
 
-All six methods producing `edaphos_posterior` objects can be scored
-side-by-side through
+Every method that produces an `edaphos_posterior` object (seven of the
+ten pillars carry an
+[`as_edaphos_posterior()`](https://hugomachadorodrigues.github.io/edaphos/reference/as_edaphos_posterior.md)
+method) can be scored side-by-side through
 [`uncertainty_calibrate()`](https://hugomachadorodrigues.github.io/edaphos/reference/uncertainty_calibrate.md).
+Here, the two point regressions fitted above:
 
 ``` r
 
@@ -277,27 +288,103 @@ crps <- c(
 )
 crps
 #>  P1_Causal P6_Quantum 
-#>   1.273975   3.096894
+#>   1.239079   3.140009
 ```
 
 For the full 1 095-profile WoSIS Cerrado benchmark comparing all six
 “static point regression” methods, load
 `inst/extdata/benchmark_wosis_6pillar.rds` and inspect `cv_aggregate`
-(vignette: `case-cerrado-end-to-end.Rmd`).
+(vignette: `edaphos-paper.Rmd`).
+
+## From a fitted model to a map
+
+Everything above predicts at points. A soil map needs a prediction, and
+its uncertainty, at every cell of a covariate raster.
+[`edaphos_map()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_map.md)
+does that for any of the supported models: it takes the fitted model and
+a `terra` raster whose layer names match the covariates, and returns a
+raster with `mean`, `sd` and quantile layers. Given an `sf` object or a
+data frame, it returns the same kind of object.
+
+`br_cerrado` is a **synthetic** 45 × 45 grid of covariates near
+Brasília, shipped with the package so this runs offline. We pretend 80
+cells were sampled, fit the Pillar 7 spatial model to them, and map the
+whole grid.
+
+``` r
+
+data(br_cerrado)
+samp <- br_cerrado[sample(nrow(br_cerrado), 80L), ]
+fit_map <- bhs_fit(samp, soc ~ elev + slope + twi + map_mm + ndvi,
+                   coords = c("x", "y"), nmcmc = 600L, seed = 1L)
+
+covs <- terra::rast(br_cerrado[, c("x", "y", "elev", "slope", "twi",
+                                   "map_mm", "ndvi")],
+                    type = "xyz", crs = "EPSG:4326")
+soc_map <- edaphos_map(fit_map, covs, n_draws = 200L)
+soc_map
+#> class       : SpatRaster
+#> size        : 45, 45, 5  (nrow, ncol, nlyr)
+#> resolution  : 0.007954545, 0.006818182  (x, y)
+#> extent      : -47.95398, -47.59602, -16.00341, -15.69659  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326)
+#> source(s)   : memory
+#> names       :     mean,       sd,        q5,       q50,      q95
+#> min values  : 5.428224, 1.676348, -0.610223,   5.34581, 9.561479
+#> max values  : 38.08641, 4.292083, 32.781907, 38.241181, 43.22998
+terra::plot(soc_map[[c("mean", "sd")]],
+            main = c("SOC, posterior mean (g/kg)", "posterior sd (g/kg)"))
+```
+
+![](getting-started_files/figure-html/map-1.png)
+
+The uncertainty comes from the model itself: for Pillar 7 it is the
+posterior predictive, kriging variance included, so `sd` drops at the
+sampled cells. Here it drops only there: the fitted spatial range is
+shorter than the spacing between samples
+([`bhs_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/bhs_fit.md)
+warns about this), so a sample says nothing about the cell beside it.
+Because the grid is synthetic, the true SOC is known, and we can check
+how often the 90% interval (`q5` to `q95`) contains it, at the cells
+that were not sampled:
+
+``` r
+
+out <- edaphos_map(fit_map, br_cerrado, n_draws = 200L)
+unsampled <- !(seq_len(nrow(br_cerrado)) %in% as.integer(rownames(samp)))
+cover90 <- mean(br_cerrado$soc[unsampled] >= out$q5[unsampled] &
+               br_cerrado$soc[unsampled] <= out$q95[unsampled])
+cover90
+#> [1] 0.7953728
+```
+
+Here 80% of the unsampled cells fall inside their 90% interval. The
+shortfall is the model’s, not the map’s: the synthetic SOC
+(`data-raw/prepare_br_cerrado.R`) has noise that grows with slope and an
+interaction between covariates, and the model above assumes neither, so
+its intervals are too narrow where the noise is largest. On real data
+the truth is not known everywhere, so run this check on held-out samples
+before publishing a map.
+
+Write the map to disk with `terra::writeRaster(soc_map, "soc.tif")`.
 
 ## Next steps
 
-- **Per-pillar deep dives** – 17 vignettes, one per pillar + key case
-  studies, cover the full feature surface.
+- **Per-pillar deep dives** – the other vignettes, at least one per
+  pillar plus case studies, cover the full feature surface
+  (`browseVignettes("edaphos")`).
 - **[`?edaphos`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos-package.md)**
   – package-level help page with the complete function index.
-- **Cross-pillar bridges** – see `causal-discovery-trio.Rmd` for how P1,
-  P5 and P7 combine to run a DAG-driven AL loop.
+- **Cross-pillar bridges** – see `pillar1-pillar4-iv.Rmd` (foundation
+  embeddings as instruments) and `pillar4-pillar6-quantum.Rmd` (a
+  quantum kernel over embeddings); `causal-discovery-trio.Rmd` compares
+  expert, LLM and data-driven DAGs; `bridges.Rmd` walks through the
+  other eleven bridge functions, one small example each.
 
 ## Citation
 
 Please cite edaphos as:
 
-> Rodrigues, H. (2026). *edaphos: Disruptive algorithms for digital soil
-> mapping.* R package version 2.0.0.
+> Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
+> Physics-Informed and Generative Methods.* R package version 2.1.0.
 > <https://github.com/HugoMachadoRodrigues/edaphos>

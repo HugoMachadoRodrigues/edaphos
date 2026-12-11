@@ -57,7 +57,11 @@ causal_llm_vote(
 A data frame with one row per consensus edge and columns `cause`,
 `effect`, `n_backends`, `mean_confidence`, `weighted_confidence`,
 `backends` (`" | "`-separated list of supporting backend ids),
-`evidence` (concatenated quotations).
+`evidence` (concatenated quotations). Cause and effect labels are
+normalised with the same rule as
+[`causal_kg_add_edge()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_kg_add_edge.md)
+before claims are aligned. A `per_backend` attribute carries every
+backend's raw claims.
 
 ## Voting rules
 
@@ -69,8 +73,9 @@ A data frame with one row per consensus edge and columns `cause`,
 
 - `"weighted"`:
 
-  Keep edges whose weighted confidence \\\sum_i w_i c_i\\ exceeds
-  `threshold`. Weights are supplied per backend via `weights`.
+  Keep edges whose weighted confidence \\\sum_i w_i c_i\\ is at least
+  `threshold`. Weights are supplied per backend via `weights`; a claim
+  with no confidence contributes zero to the sum.
 
 - `"intersection"`:
 
@@ -82,7 +87,8 @@ A data frame with one row per consensus edge and columns `cause`,
 A list of lists. Each inner list configures one backend and must contain
 at least a `backend` field (one of `"ollama"`, `"openai"`,
 `"anthropic"`) and may optionally carry `model`, `host` (for Ollama),
-`temperature`, `timeout_sec`, `api_key`, `id`. Example:
+`temperature`, `timeout_sec`, `api_key`, `id`. Ids must be unique: two
+entries with the same backend and model need distinct `id`s. Example:
 
 
     backends = list(
@@ -105,17 +111,17 @@ for the single-backend call.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  backends <- list(
-    list(backend = "ollama",    model = "gemma4:latest"),
-    list(backend = "openai",    model = "gpt-4o-mini"),
-    list(backend = "anthropic", model = "claude-sonnet-4-6")
-  )
-  cons <- causal_llm_vote(
-    abstract = "In Cerrado Oxisols, precipitation drives SOC...",
-    backends = backends,
-    voting   = "majority"
-  )
-  cons
-} # }
+if (FALSE) { # interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY")) && nzchar(Sys.getenv("ANTHROPIC_API_KEY"))
+backends <- list(
+  list(backend = "ollama",    model = "gemma4:latest"),
+  list(backend = "openai",    model = "gpt-4o-mini"),
+  list(backend = "anthropic", model = "claude-sonnet-4-6")
+)
+cons <- causal_llm_vote(
+  abstract = "In Cerrado Oxisols, precipitation drives SOC...",
+  backends = backends,
+  voting   = "majority"
+)
+cons
+}
 ```

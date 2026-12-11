@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -96,6 +97,22 @@
     </div>
 
     <div class="section level2">
+      <h2 id="mapping">Mapping<a class="anchor" aria-label="anchor" href="#mapping"></a></h2>
+
+      <div class="section-desc"><p>From a fitted model to a map with its uncertainty.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="edaphos_map.html">edaphos_map()</a></code>
+
+        </dt>
+        <dd>Map a fitted model over a covariate raster, with its uncertainty</dd>
+      </dl></div><div class="section level2">
       <h2 id="pillar-causal-ai">Pillar 1 — Causal AI<a class="anchor" aria-label="anchor" href="#pillar-causal-ai"></a></h2>
 
       <div class="section-desc"><p>Backdoor adjustment, LLM-driven Knowledge Graphs, causal discovery, effect posteriors.</p></div>
@@ -359,6 +376,13 @@
 
         <dt>
 
+          <code><a href="causal_llm_vote_weights.html">causal_llm_vote_weights()</a></code>
+
+        </dt>
+        <dd>Calibrated voting weights from the extraction benchmark</dd>
+
+        <dt>
+
           <code><a href="causal_ontology_agrovoc.html">causal_ontology_agrovoc()</a></code>
 
         </dt>
@@ -426,6 +450,13 @@
 
         </dt>
         <dd>Structure learning from horizon data -&gt; Knowledge Graph</dd>
+
+        <dt>
+
+          <code><a href="llm_annotation_agreement.html">llm_annotation_agreement()</a></code>
+
+        </dt>
+        <dd>Agreement between two annotations of the same abstracts</dd>
 
         <dt>
 
@@ -503,6 +534,13 @@
 
         </dt>
         <dd>Pre-annotate a corpus with an LLM to produce draft claims</dd>
+
+        <dt>
+
+          <code><a href="llm_evidence_span.html">llm_evidence_span()</a></code>
+
+        </dt>
+        <dd>Locate the evidence of a claim in its abstract</dd>
 
         <dt>
 
@@ -883,6 +921,13 @@
 
         <dt>
 
+          <code><a href="foundation_weights_norm_stats.html">foundation_weights_norm_stats()</a></code>
+
+        </dt>
+        <dd>Training normalisation statistics of a pretrained encoder</dd>
+
+        <dt>
+
           <code><a href="predict.edaphos_foundation_classifier.html">predict(<i>&lt;edaphos_foundation_classifier&gt;</i>)</a></code>
 
         </dt>
@@ -1192,14 +1237,14 @@
 
       <dl><dt>
 
-          <code><a href="no_deeponet_fit.html">no_deeponet_fit()</a></code>
+          <code><a href="no_deeponet_fit.html">no_deeponet_fit()</a></code> <code><a href="no_deeponet_fit.html">predict(<i>&lt;edaphos_no_deeponet&gt;</i>)</a></code>
 
         </dt>
         <dd>Fit a DeepONet for depth-profile operators</dd>
 
         <dt>
 
-          <code><a href="no_fno_fit.html">no_fno_fit()</a></code>
+          <code><a href="no_fno_fit.html">no_fno_fit()</a></code> <code><a href="no_fno_fit.html">predict(<i>&lt;edaphos_no_fno&gt;</i>)</a></code>
 
         </dt>
         <dd>Fit a 1-D Fourier Neural Operator for depth-profile operators</dd>
@@ -1317,7 +1362,7 @@
 
         <dt>
 
-          <code><a href="qf_krr_on_gat_embeddings.html">qf_krr_on_gat_embeddings()</a></code>
+          <code><a href="qf_krr_on_gat_embeddings.html">qf_krr_on_gat_embeddings()</a></code> <code><a href="qf_krr_on_gat_embeddings.html">predict(<i>&lt;edaphos_qf_krr_gat&gt;</i>)</a></code>
 
         </dt>
         <dd>Quantum KRR over GAT node embeddings (Pillar 6 x Pillar 10)</dd>
@@ -1434,7 +1479,7 @@
           <code><a href="edaphos_ece.html">edaphos_ece()</a></code>
 
         </dt>
-        <dd>Expected calibration error (ECE) for a regression reliability diagram</dd>
+        <dd>Expected calibration error (ECE) for predictive quantiles</dd>
 
         <dt>
 
@@ -1456,6 +1501,13 @@
 
         </dt>
         <dd>Mean absolute error</dd>
+
+        <dt>
+
+          <code><a href="edaphos_map.html">edaphos_map()</a></code>
+
+        </dt>
+        <dd>Map a fitted model over a covariate raster, with its uncertainty</dd>
 
         <dt>
 

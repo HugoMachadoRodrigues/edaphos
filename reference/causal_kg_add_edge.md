@@ -26,7 +26,9 @@ causal_kg_add_edge(
 - cause, effect:
 
   Character scalar — the causal exposure and the outcome node. Node
-  names are normalised to lower-snake-case.
+  names are normalised to lower-snake-case: accented letters are
+  transliterated to ASCII, spaces and hyphens become underscores, and
+  any other character outside `[a-z0-9_]` is dropped.
 
 - source:
 

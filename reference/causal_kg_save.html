@@ -44,7 +44,7 @@ igraph object, so the file is:"><meta property="og:image" content="https://hugom
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ igraph object, so the file is:"><meta property="og:image" content="https://hugom
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -137,8 +138,10 @@ is created if it does not exist.</p></dd>
 
 <ul><li><p><strong>Portable</strong> across igraph versions (the C-level pointer layout
 that <code>saveRDS(igraph_object)</code> would capture is not written).</p></li>
-<li><p><strong>Deterministic</strong> (no hash-randomised attributes), so two saves
-of the same KG produce byte-identical files.</p></li>
+<li><p><strong>Reproducible in content</strong>: the node and edge tables of two
+saves of the same KG are identical. The files themselves are not
+byte-identical, because each save records its own <code>saved_at</code>
+time stamp (and the R and <code>edaphos</code> versions in use).</p></li>
 <li><p><strong>Small</strong> — only the edge list and node names are written, not
 igraph's internal indices.</p></li>
 </ul><p>Load with <code><a href="causal_kg_load.html">causal_kg_load()</a></code>.</p>

@@ -73,15 +73,18 @@ reconstruct the total molecular energy.
 
 - `"ferric_formate"`:
 
-  Monodentate Fe(III)–OOCH complex in STO-3G, intended as the *minimum
+  Monodentate Fe–OOCH complex in STO-3G, intended as the *minimum
   viable* representation of an organo-mineral coordination event at the
   clay–humus interface. **This variant does not currently build.** The
-  shipped geometry is neutral and open-shell (49 electrons, `spin = 5`);
-  after `FreezeCoreTransformer` it carries 25 active electrons, an odd
-  number, and `ActiveSpaceTransformer` then rejects every reachable
-  configuration: an even `num_active_electrons` leaves an odd inactive
-  count (`'The number of inactive electrons must be even.'`) while an
-  odd one fails the alpha/beta split
+  shipped geometry is neutral and open-shell (49 electrons, `spin = 5`).
+  Neutral, it is not the Fe(III) centre the name describes: with a
+  formate ligand of charge -1, Fe(III) would need `charge = 2` (47
+  electrons). As shipped, after `FreezeCoreTransformer` it carries 25
+  active electrons, an odd number, and `ActiveSpaceTransformer` then
+  rejects every reachable configuration: an even `num_active_electrons`
+  leaves an odd inactive count
+  (`'The number of inactive electrons must be even.'`) while an odd one
+  fails the alpha/beta split
   (`'Incorrect Active-Space configuration.'`). Because
   `num_active_electrons` is coerced with
   [`as.integer()`](https://rdrr.io/r/base/integer.html) it cannot carry
@@ -105,10 +108,10 @@ of Fe(III) at mineral surfaces.)
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
+if (FALSE) { # interactive() && quantum_nature_available()
+ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
+attr(ham, "nuclear_repulsion_energy")
+quantum_vqe_fit(ham, seed = 1L)$energy +
   attr(ham, "nuclear_repulsion_energy")
-  quantum_vqe_fit(ham, seed = 1L)$energy +
-    attr(ham, "nuclear_repulsion_energy")
-} # }
+}
 ```

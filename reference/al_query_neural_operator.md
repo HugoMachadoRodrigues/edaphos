@@ -35,6 +35,8 @@ al_query_neural_operator(
   [`piml_profile_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit.md)
   or
   [`piml_profile_fit_bayesian()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit_bayesian.md).
+  For a Bayesian fit the ODE curve is the posterior mean of the
+  predicted profile across draws.
 
 - pool_covariates:
 
@@ -48,7 +50,8 @@ al_query_neural_operator(
 
 - n_select:
 
-  Integer; number of candidates to return.
+  Integer; how many top candidates the print method shows. It is stored
+  as an attribute and does not subset: the full ranked pool is returned.
 
 - n_pert:
 
@@ -57,8 +60,9 @@ al_query_neural_operator(
 
 - pert_sd:
 
-  Numeric; standard deviation of the Gaussian perturbation (in
-  covariate-standard-deviation units).
+  Numeric; standard deviation of the Gaussian perturbation, in the units
+  of `pool_covariates` (no rescaling is done, so it is in covariate-SD
+  units only if the covariates were standardised).
 
 - seed:
 
@@ -88,7 +92,9 @@ tr <- 1:60; po <- 61:90
 
 no <- no_deeponet_fit(zz, prof[tr, ], Xc[tr, ], branch_hidden = 12L,
                       trunk_hidden = 12L, output_dim = 6L,
-                      epochs = 300L, lr = 0.02, seed = 1L)
+                      epochs = 300L, lr = 0.02, seed = 1L,
+                      backend = "r")
+#> [no_deeponet_fit] backend = 'r' freezes the branch/trunk hidden layers and trains a random-feature readout; use backend = 'torch' (the default when libtorch is present) to train the full DeepONet.
 # Worth checking before ranking anything by its disagreement: the
 # operator is ahead of the regional mean profile, but only by 21 %.
 c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],
@@ -96,7 +102,7 @@ c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],
   mean_profile = edaphos_rmse(prof[po, ],
     matrix(colMeans(prof[tr, ]), 30L, 5L, byrow = TRUE)))
 #>     deeponet mean_profile 
-#>     5.710867     3.424886 
+#>     2.715338     3.424886 
 # 2.72 vs 3.42 g/kg
 
 # Pillar 2 supplies the reference kinetics, fitted to the mean
@@ -109,12 +115,12 @@ q
 #>   pool size : 30
 #>   n_select  : 5
 #>   top candidates (NO vs ODE disagreement, normalised):
-#>    pool_index    score no_ode_disagreement no_uncertainty_sd
-#> 5           5 6.268740            2.240044         0.3573356
-#> 9           9 5.778171            7.833821         1.3557613
-#> 30         30 5.511177            8.518347         1.5456493
-#> 4           4 5.402066            8.199613         1.5178662
-#> 6           6 5.260019            7.725521         1.4687250
+#>      pool_index    score no_ode_disagreement no_uncertainty_sd
+#> 1265         10 51.81502            5.089076        0.09821623
+#> 1953          9 29.11624            4.921663        0.16903496
+#> 1949          6 24.06964            4.135874        0.17182951
+#> 1286         19 23.15280            4.229985        0.18269863
+#> 86            3 22.75024            3.499572        0.15382574
 
 # First trap: `n_select` never subsets.  The frame is the whole
 # pool and n_select is an attribute the print method reads.
@@ -129,7 +135,7 @@ c(rows = nrow(q), n_select = attr(q, "n_select"))          # 30 and 5
 # profile score identically however different their soils are.
 round(as.numeric(predict(ode, newdepths = zz)), 2)
 #> [1] 18.00 15.90 13.38  9.92  7.23
-# 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites
+# 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites
 
 # Third: the denominator is a perturbation proxy, not a posterior,
 # and it barely reorders anything.  Read the two together.
@@ -137,7 +143,7 @@ c(sd_cv = sd(q$no_uncertainty_sd) / mean(q$no_uncertainty_sd),
   rank_agreement = cor(rank(q$score),
                        rank(q$no_ode_disagreement)))   # 0.231, 0.960
 #>          sd_cv rank_agreement 
-#>      0.4806778      0.7090100 
+#>      0.2310694      0.9595106 
 
 # It is also the only stochastic part and there is no default seed.
 # Here the top five survive a change of seed but individual scores
@@ -145,10 +151,10 @@ c(sd_cv = sd(q$no_uncertainty_sd) / mean(q$no_uncertainty_sd),
 q2 <- al_query_neural_operator(no, ode, Xc[po, ], pool_depths = zz,
                                n_pert = 20L, seed = 2L)
 identical(head(q$pool_index, 5L), head(q2$pool_index, 5L))   # TRUE
-#> [1] FALSE
+#> [1] TRUE
 max(abs(q$score[order(q$pool_index)] /
         q2$score[order(q2$pool_index)] - 1))                 # 0.506
-#> [1] 0.4218518
+#> [1] 0.506226
 
 # Trap for the other operator class: predict() for an FNO has no
 # `newdepths` argument at all, so `pool_depths` is swallowed by

@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -281,8 +282,8 @@ validity for the ZZFeatureMap.</p>
 <span></span>
 <span><span class="va">covs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slope"</span>, <span class="st">"twi"</span>, <span class="st">"map_mm"</span><span class="op">)</span>    <span class="co"># three drivers of NDVI in the DGP</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">idx</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
-<span><span class="va">Xraw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/coerce.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">[</span><span class="va">idx</span>, <span class="va">covs</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">idx</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="va">Xraw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">[</span><span class="va">idx</span>, <span class="va">covs</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">X</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quantum_scale.html">quantum_scale</a></span><span class="op">(</span><span class="va">Xraw</span><span class="op">)</span>            <span class="co"># rescale columns -&gt; [0, pi]</span></span>
 <span></span>
 <span><span class="co"># Binary NDVI target: above / below the local median</span></span>
@@ -294,7 +295,7 @@ validity for the ZZFeatureMap.</p>
 <span><span class="co">#&gt; 100 100</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quantum_kernel.html">quantum_kernel</a></span><span class="op">(</span><span class="va">X</span>, reps <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span>; <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">K</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">K</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 200 200</span></span>
 <span><span class="co">#&gt;       [,1]  [,2]  [,3]  [,4]  [,5]</span></span>
 <span><span class="co">#&gt; [1,] 1.000 0.102 0.093 0.021 0.074</span></span>
@@ -326,7 +327,7 @@ and the kernel configuration into a <code>edaphos_quantum_krr</code> S3
 object.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">train</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fl">140L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">train</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fl">140L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">test</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="va">train</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quantum_krr_fit.html">quantum_krr_fit</a></span><span class="op">(</span></span>
@@ -340,15 +341,15 @@ object.</p>
 <span><span class="co">#&gt;   n_train  = 140   training RMSE = 0.6431</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Numeric scores for soft evaluation</span></span>
-<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">X</span><span class="op">[</span><span class="va">test</span>, <span class="op">]</span>, type <span class="op">=</span> <span class="st">"numeric"</span><span class="op">)</span></span>
+<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">X</span><span class="op">[</span><span class="va">test</span>, <span class="op">]</span>, type <span class="op">=</span> <span class="st">"numeric"</span><span class="op">)</span></span>
 <span><span class="co"># Hard labels (pm 1) via sign(scores)</span></span>
-<span><span class="va">pred</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">X</span><span class="op">[</span><span class="va">test</span>, <span class="op">]</span>, type <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span></span>
+<span><span class="va">pred</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">X</span><span class="op">[</span><span class="va">test</span>, <span class="op">]</span>, type <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>predicted <span class="op">=</span> <span class="va">pred</span>, truth <span class="op">=</span> <span class="va">y</span><span class="op">[</span><span class="va">test</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          truth</span></span>
 <span><span class="co">#&gt; predicted -1  1</span></span>
 <span><span class="co">#&gt;        -1 24 12</span></span>
 <span><span class="co">#&gt;        1   5 19</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pred</span> <span class="op">==</span> <span class="va">y</span><span class="op">[</span><span class="va">test</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pred</span> <span class="op">==</span> <span class="va">y</span><span class="op">[</span><span class="va">test</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7166667</span></span></code></pre></div>
 <p>This is not a benchmark — the point is the <strong>scientific
 plumbing</strong>: every piece of the quantum-kernel pipeline is
@@ -362,8 +363,8 @@ and physical interpretation visible at every step.</p>
 <code class="sourceCode R"><span><span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">fitted</span><span class="op">)</span></span>
 <span><span class="va">K_sorted</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">K_train</span><span class="op">[</span><span class="va">ord</span>, <span class="va">ord</span><span class="op">]</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      <span class="va">K_sorted</span><span class="op">[</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/flip.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="va">K_sorted</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">K_sorted</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>      xlab <span class="op">=</span> <span class="st">"train sample (ordered by predicted SOC score)"</span>,</span>
 <span>      ylab <span class="op">=</span> <span class="st">"train sample"</span>,</span>
 <span>      main <span class="op">=</span> <span class="st">"Quantum kernel — ZZFeatureMap on br_cerrado"</span>,</span>
@@ -774,6 +775,14 @@ qubits</strong> on a laptop via the exact statevector simulator, to
 <strong>hundreds of qubits</strong> on real IBM Quantum hardware through
 the v0.9.0 runtime bridge (§9), with IBM-supported readout (M3) and
 gate-folding (ZNE) mitigation.</p>
+<p>Those are statements about what the backends can simulate, not about
+predictive skill, and the skill result is negative. On the package’s
+real regression benchmark (<code>benchmark_wosis_6pillar.rds</code>,
+1095 WoSIS Cerrado profiles, spatially blocked folds), quantum KRR
+scores a pooled NSE of -0.011 against the training-fold mean, below that
+achievable null, and its 90 % intervals cover 0.68 of held-out profiles.
+The binary NDVI example in §5 is plumbing, not evidence of an
+advantage.</p>
 <p>The remaining frontier is scientific rather than infrastructural:</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -793,6 +802,10 @@ would give the Pillar 6 kernel its first chemistry-aware embedding and
 close the loop between §1–6 (kernel regression) and §7–10 (ground-state
 chemistry).</li>
 </ol>
+<p>The bridges from this pillar to the others are demonstrated in the
+<code>bridges</code> vignette: <code><a href="../reference/qf_krr_on_gat_embeddings.html">qf_krr_on_gat_embeddings()</a></code>
+(with Pillar 10) and <code><a href="../reference/piml_quantum_kernel.html">piml_quantum_kernel()</a></code> /
+<code><a href="../reference/piml_qkrr_fit.html">piml_qkrr_fit()</a></code> (with Pillar 2).</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

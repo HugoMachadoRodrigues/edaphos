@@ -1,5 +1,12 @@
 # Package index
 
+## Mapping
+
+From a fitted model to a map with its uncertainty.
+
+- [`edaphos_map()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_map.md)
+  : Map a fitted model over a covariate raster, with its uncertainty
+
 ## Pillar 1 — Causal AI
 
 Backdoor adjustment, LLM-driven Knowledge Graphs, causal discovery,
@@ -117,6 +124,9 @@ effect posteriors.
 - [`causal_llm_vote()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_vote.md)
   : Multi-extractor consensus over LLM-extracted causal claims
 
+- [`causal_llm_vote_weights()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_llm_vote_weights.md)
+  : Calibrated voting weights from the extraction benchmark
+
 - [`causal_ontology_agrovoc()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_ontology_agrovoc.md)
   : Query the AGROVOC SPARQL endpoint
 
@@ -151,6 +161,9 @@ effect posteriors.
 - [`causal_structure_learn()`](https://hugomachadorodrigues.github.io/edaphos/reference/causal_structure_learn.md)
   : Structure learning from horizon data -\> Knowledge Graph
 
+- [`llm_annotation_agreement()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_agreement.md)
+  : Agreement between two annotations of the same abstracts
+
 - [`llm_annotation_export()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_annotation_export.md)
   : Export a reviewed JSONL into the canonical gold-standard format
 
@@ -183,6 +196,9 @@ effect posteriors.
 
 - [`llm_preannotate()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_preannotate.md)
   : Pre-annotate a corpus with an LLM to produce draft claims
+
+- [`llm_evidence_span()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_evidence_span.md)
+  : Locate the evidence of a claim in its abstract
 
 - [`summary(`*`<edaphos_causal_kg>`*`)`](https://hugomachadorodrigues.github.io/edaphos/reference/summary.edaphos_causal_kg.md)
   : One-line summary of a Knowledge Graph
@@ -327,6 +343,9 @@ SimCLR + MoCo v2 pretraining, Zenodo-hosted weights, raster extraction.
 
   Load a pretrained encoder into an `edaphos_foundation_moco` wrapper
 
+- [`foundation_weights_norm_stats()`](https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_norm_stats.md)
+  : Training normalisation statistics of a pretrained encoder
+
 - [`predict(`*`<edaphos_foundation_classifier>`*`)`](https://hugomachadorodrigues.github.io/edaphos/reference/predict.edaphos_foundation_classifier.md)
   : Predict class probabilities / labels from a fine-tuned classifier
 
@@ -453,8 +472,10 @@ all three predicting).
 DeepONet + FNO over depth function space.
 
 - [`no_deeponet_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/no_deeponet_fit.md)
+  [`predict(`*`<edaphos_no_deeponet>`*`)`](https://hugomachadorodrigues.github.io/edaphos/reference/no_deeponet_fit.md)
   : Fit a DeepONet for depth-profile operators
 - [`no_fno_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/no_fno_fit.md)
+  [`predict(`*`<edaphos_no_fno>`*`)`](https://hugomachadorodrigues.github.io/edaphos/reference/no_fno_fit.md)
   : Fit a 1-D Fourier Neural Operator for depth-profile operators
 
 ## Pillar 9 — Diffusion Models
@@ -499,6 +520,7 @@ x P3 + P6 x P10).
 - [`qf_krr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_fit.md)
   : Quantum Kernel Ridge Regression on foundation embeddings
 - [`qf_krr_on_gat_embeddings()`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_on_gat_embeddings.md)
+  [`predict(`*`<edaphos_qf_krr_gat>`*`)`](https://hugomachadorodrigues.github.io/edaphos/reference/qf_krr_on_gat_embeddings.md)
   : Quantum KRR over GAT node embeddings (Pillar 6 x Pillar 10)
 - [`al_query_batchbald()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_batchbald.md)
   : BatchBALD information-theoretic batch acquisition
@@ -549,8 +571,7 @@ Common edaphos_posterior class + single calibration diagnostic.
   : Mean bias (observed minus predicted)
 
 - [`edaphos_ece()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_ece.md)
-  : Expected calibration error (ECE) for a regression reliability
-  diagram
+  : Expected calibration error (ECE) for predictive quantiles
 
 - [`edaphos_example_profiles()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.md)
   : Simulated soil profiles for examples and tests
@@ -560,6 +581,9 @@ Common edaphos_posterior class + single calibration diagnostic.
 
 - [`edaphos_mae()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_mae.md)
   : Mean absolute error
+
+- [`edaphos_map()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_map.md)
+  : Map a fitted model over a covariate raster, with its uncertainty
 
 - [`edaphos_metrics_summary()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_metrics_summary.md)
   : Summarise a pointwise + interval prediction against observations

@@ -46,7 +46,7 @@ posterior is the seed ensemble."><meta property="og:image" content="https://hugo
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ posterior is the seed ensemble."><meta property="og:image" content="https://hugo
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -127,7 +128,8 @@ posterior is the seed ensemble.</p>
 <span>  lr <span class="op">=</span> <span class="fl">0.03</span>,</span>
 <span>  n_ensemble <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  calibrate <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  calibrate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  buffer_km <span class="op">=</span> <span class="fl">68</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -169,6 +171,15 @@ features.</p></dd>
 <dd><p>Logical (default <code>TRUE</code>).  When <code>TRUE</code>, residual
 noise from a representative full-data GAT fit is injected on
 every posterior sample (see Pillar-1 wrapper for the rationale).</p></dd>
+
+
+<dt id="arg-buffer-km">buffer_km<a class="anchor" aria-label="anchor" href="#arg-buffer-km"></a></dt>
+<dd><p>Buffer (km) of the inner spatially blocked CV that
+estimates the residual scale when <code>calibrate = TRUE</code>. Set it to the
+buffer of the OUTER folds the wrapper is called in (default <code>68</code>, the
+benchmark's buffer), so the residual scale is estimated under the same
+spatial regime it is applied in; an unbuffered outer run needs
+<code>buffer_km = 0</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

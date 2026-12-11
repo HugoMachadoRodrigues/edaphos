@@ -2,8 +2,9 @@
 
 Wraps
 [`geodata::elevation_30s()`](https://rspatial.github.io/geodata/reference/elevation.html)
-(global, 30 arc-second SRTM) and crops it to the AoI. Optionally derives
-`slope` and `aspect` via
+(30 arc-second SRTM, downloaded per country and masked to that country's
+border) and crops it to the AoI, so cells of the AoI outside `country`
+come back `NA`. Optionally derives `slope` and `aspect` via
 [`terra::terrain()`](https://rspatial.github.io/terra/reference/terrain.html).
 
 ## Usage
@@ -31,7 +32,10 @@ foundation_tile_source_srtm(
 
 - country:
 
-  Optional ISO3 code for country-scope download.
+  ISO3 code of the country tile to download (default `"BRA"`);
+  [`geodata::elevation_30s()`](https://rspatial.github.io/geodata/reference/elevation.html)
+  has no global option, so the AoI must lie inside this country to be
+  fully covered.
 
 - path:
 
@@ -46,12 +50,12 @@ with layer `elev` plus any derived layers.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("geodata", quietly = TRUE)
 aoi <- c(-50, -48, -16, -14)
 
 topo <- foundation_tile_source_srtm(
   aoi = aoi, derive = c("slope", "TPI"), country = "BRA",
-  path = tools::R_user_dir("edaphos", "cache")
+  path = tempdir()
 )
 names(topo)   # "elev" "slope" "TPI"
 
@@ -81,5 +85,5 @@ terra::global(topo, "isNA")
 terra::res(topo)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 # Slope computed from that is a kilometre-scale gradient and will not
 # match a slope map derived from a fine LiDAR DEM over the same field.
-} # }
+}
 ```

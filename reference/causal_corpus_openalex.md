@@ -46,15 +46,24 @@ causal_corpus_openalex(
 ## Value
 
 A data frame with columns `source`, `title`, `abstract`, `year`, `doi`,
-`url`.
+`url`. If a request fails, a warning is raised and the records fetched
+before the failure are returned.
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  oa <- causal_corpus_openalex("Cerrado soil organic carbon",
-                                max_results = 2500L,
-                                mailto = "you@example.org")
-  head(oa[, c("source", "title", "year")])
-} # }
+# \donttest{
+oa <- causal_corpus_openalex("Cerrado soil organic carbon",
+                              max_results = 5L, timeout_sec = 10)
+head(oa[, c("source", "title", "year")])
+#>                             source
+#> 1 https://openalex.org/W1986038864
+#> 2 https://openalex.org/W2083590264
+#>                                                                                                title
+#> 1 Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Texture and Mineralogy
+#> 2         Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Soil Structure
+#>   year
+#> 1 2007
+#> 2 2007
+# }
 ```

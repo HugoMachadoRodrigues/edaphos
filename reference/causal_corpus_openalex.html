@@ -46,7 +46,7 @@ LLM-extractor-ready."><meta property="og:image" content="https://hugomachadorodr
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,6 +83,7 @@ LLM-extractor-ready."><meta property="og:image" content="https://hugomachadorodr
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -157,17 +158,26 @@ the client and unlock the "polite" rate-limit pool.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with columns <code>source</code>, <code>title</code>, <code>abstract</code>,
-<code>year</code>, <code>doi</code>, <code>url</code>.</p>
+<code>year</code>, <code>doi</code>, <code>url</code>. If a request fails, a warning is raised and
+the records fetched before the failure are returned.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="va">oa</span> <span class="op">&lt;-</span> <span class="fu">causal_corpus_openalex</span><span class="op">(</span><span class="st">"Cerrado soil organic carbon"</span>,</span></span>
-<span class="r-in"><span>                                max_results <span class="op">=</span> <span class="fl">2500L</span>,</span></span>
-<span class="r-in"><span>                                mailto <span class="op">=</span> <span class="st">"you@example.org"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">oa</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source"</span>, <span class="st">"title"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">oa</span> <span class="op">&lt;-</span> <span class="fu">causal_corpus_openalex</span><span class="op">(</span><span class="st">"Cerrado soil organic carbon"</span>,</span></span>
+<span class="r-in"><span>                              max_results <span class="op">=</span> <span class="fl">5L</span>, timeout_sec <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">oa</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source"</span>, <span class="st">"title"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 https://openalex.org/W1986038864</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 https://openalex.org/W2083590264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                title</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Texture and Mineralogy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Soil Structure</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2007</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

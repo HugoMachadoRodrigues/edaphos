@@ -4,14 +4,14 @@ appear in the v1.3.1 case-study bundle (WoSIS 0-10 cm topsoil SOC +
 SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 causal_cerrado_dag(), which uses short schematic labels
 (elev, slope, twi, map_mm, ndvi, soc), this DAG is
-wired against bio1, bio12, soilgrids_clay,
+wired against wc_bio_01, wc_bio_12, soilgrids_clay,
 wc_landcover_trees etc. so that causal_estimate_effect() can
 consume the real profiles data frame without renaming."><meta property="og:description" content="Structural causal model over the exact covariate column names that
 appear in the v1.3.1 case-study bundle (WoSIS 0-10 cm topsoil SOC +
 SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 causal_cerrado_dag(), which uses short schematic labels
 (elev, slope, twi, map_mm, ndvi, soc), this DAG is
-wired against bio1, bio12, soilgrids_clay,
+wired against wc_bio_01, wc_bio_12, soilgrids_clay,
 wc_landcover_trees etc. so that causal_estimate_effect() can
 consume the real profiles data frame without renaming."><meta property="og:image" content="https://hugomachadorodrigues.github.io/edaphos/reference/figures/logo.png"><meta property="og:image:alt" content="edaphos — Digital Soil Mapping with Causal, Physics-Informed and Generative Methods"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@Hugo_MRodrigues"><meta name="twitter:site" content="@Hugo_MRodrigues"><!-- SUBRESOURCE INTEGRITY, and a version that cannot move under it.
      This read `mermaid@11` with no integrity attribute: a floating major
@@ -52,7 +52,7 @@ consume the real profiles data frame without renaming."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,7 @@ consume the real profiles data frame without renaming."><meta property="og:image
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -117,7 +118,7 @@ appear in the v1.3.1 case-study bundle (WoSIS 0-10 cm topsoil SOC +
 SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 <code><a href="causal_cerrado_dag.html">causal_cerrado_dag()</a></code>, which uses short schematic labels
 (<code>elev</code>, <code>slope</code>, <code>twi</code>, <code>map_mm</code>, <code>ndvi</code>, <code>soc</code>), this DAG is
-wired against <code>bio1</code>, <code>bio12</code>, <code>soilgrids_clay</code>,
+wired against <code>wc_bio_01</code>, <code>wc_bio_12</code>, <code>soilgrids_clay</code>,
 <code>wc_landcover_trees</code> etc. so that <code><a href="causal_estimate_effect.html">causal_estimate_effect()</a></code> can
 consume the real profiles data frame without renaming.</p>
     </div>
@@ -139,12 +140,13 @@ used by the WoSIS/SoilGrids/WorldClim covariate stack.</p>
 <dl><dt>Relief -&gt; climate</dt>
 <dd><p>Elevation modulates temperature
 (adiabatic lapse) and precipitation (orographic forcing) via
-<code>elev -&gt; bio1</code>, <code>elev -&gt; bio12</code>, <code>elev -&gt; slope</code>.</p></dd>
+<code>elev -&gt; wc_bio_01</code>, <code>elev -&gt; wc_bio_12</code>; it also sets the slope
+(<code>elev -&gt; slope</code>).</p></dd>
 
 <dt>Climate -&gt; vegetation / land cover</dt>
-<dd><p>Bio1 (mean annual
-temperature) and bio12 (mean annual precipitation) drive the
-fraction of land covered by trees, grassland and cropland.</p></dd>
+<dd><p><code>wc_bio_01</code> (mean annual
+temperature) and <code>wc_bio_12</code> (mean annual precipitation) drive
+the fraction of land covered by trees, grassland and cropland.</p></dd>
 
 <dt>Relief -&gt; texture</dt>
 <dd><p>Steep slopes export fine fractions

@@ -17,7 +17,8 @@ benchmark_fit_p1_causal(
   dag = NULL,
   n_boot = 300L,
   seed = 1L,
-  calibrate = TRUE
+  calibrate = TRUE,
+  outcome = NULL
 )
 ```
 
@@ -52,6 +53,14 @@ benchmark_fit_p1_causal(
   (bootstrap-spread) AND aleatoric (residual) uncertainty. Set to
   `FALSE` to reproduce the original epistemic-only behaviour.
 
+- outcome:
+
+  Name of the outcome node in `dag`. `NULL` (default) uses
+  `"soc_topsoil_gkg"` when the DAG has that node (the name used by the
+  package's Cerrado DAGs) and otherwise `"soc"`, the response column.
+  When the DAG has no node by that name, or the outcome has no parents,
+  the wrapper warns and keeps the full covariate set.
+
 ## Value
 
 An `edaphos_posterior` with `method = "bootstrap"`,
@@ -68,8 +77,9 @@ data(br_cerrado)
 # bootstrap is a plain row resample. So the split below is RANDOM, not
 # spatial, and the interval it produces does not account for spatial
 # dependence between train and test. For a spatially blocked
-# comparison see `data-raw/benchmark_wosis_6pillar.R`, which is what
-# the published six-pillar figures use.
+# comparison see `data-raw/benchmark_wosis_6pillar.R` in the package's
+# source repository (it is not installed with the package), which is
+# what the published six-pillar figures use.
 set.seed(1)
 sub <- br_cerrado[sample(nrow(br_cerrado), 300L), ]
 covs  <- c("elev", "slope", "twi", "map_mm", "ndvi")
@@ -94,7 +104,7 @@ round(c(rmse = cal$point_rmse,
 raw <- benchmark_fit_p1_causal(train, test, covs, n_boot = 300L,
                                seed = 1L, calibrate = FALSE)
 max(abs(colMeans(post$samples) - colMeans(raw$samples)))
-#> [1] 0
+#> [1] 3.552714e-15
 
 # Read that next to the coverage, which is the whole point of the term.
 # Bootstrap spread alone is the uncertainty of the FITTED MEAN, not of a
@@ -111,21 +121,30 @@ round(c(picp90_raw = cal_raw$picp[["0.90"]],
 #> picp90_raw picp90_cal mpiw90_raw mpiw90_cal       se90 
 #>      0.217      0.933      1.989     13.461      0.039 
 
-# TRAP: the DAG filter asks for the parents of a hard-coded outcome node
-# named "soc_topsoil_gkg".  A DAG that calls its outcome anything else
-# raises inside dagitty::parents(), and the fallback keeps every node
-# NAME in the graph -- so `elev` and `slope`, parents of nothing but
-# `ndvi` and `twi`, survive a selection advertised as causal.
+# The DAG filter keeps the direct parents of the outcome node. The
+# outcome is "soc_topsoil_gkg" when the DAG has that node, else "soc";
+# name another one with `outcome`.  Here `elev` and `slope` are parents
+# of `ndvi` and `twi` only, so they are not kept.
 if (requireNamespace("dagitty", quietly = TRUE)) {
-  d_wrong <- dagitty::dagitty(
+  d_soc <- dagitty::dagitty(
     "dag { elev -> ndvi ; ndvi -> soc ; map_mm -> soc ; slope -> twi }")
-  print(dagitty::parents(d_wrong, "soc"))     # map_mm, ndvi
-  print(benchmark_fit_p1_causal(train, test, covs, dag = d_wrong,
+  print(dagitty::parents(d_soc, "soc"))     # map_mm, ndvi
+  print(benchmark_fit_p1_causal(train, test, covs, dag = d_soc,
                                 n_boot = 50L,
                                 seed = 1L)$metadata$adjusted_features)
 
-  # Name the outcome the way the wrapper expects and the parent set is
-  # honoured: three covariates instead of five.
+  # A DAG whose outcome node has neither name needs `outcome`; without
+  # it the wrapper warns and keeps all five covariates.
+  d_y <- dagitty::dagitty("dag { ndvi -> y ; map_mm -> y ; twi -> y }")
+  print(suppressWarnings(benchmark_fit_p1_causal(
+    train, test, covs, dag = d_y, n_boot = 50L,
+    seed = 1L))$metadata$adjusted_features)
+  print(benchmark_fit_p1_causal(train, test, covs, dag = d_y,
+                                outcome = "y", n_boot = 50L,
+                                seed = 1L)$metadata$adjusted_features)
+
+  # The Cerrado DAGs name the outcome "soc_topsoil_gkg", which is found
+  # without help: three covariates instead of five.
   d_ok <- dagitty::dagitty(
     "dag { map_mm -> soc_topsoil_gkg ; ndvi -> soc_topsoil_gkg ;
            twi -> soc_topsoil_gkg ; elev -> map_mm ; slope -> twi }")
@@ -142,7 +161,9 @@ if (requireNamespace("dagitty", quietly = TRUE)) {
                                 seed = 1L)$metadata$adjusted_features)
 }
 #> [1] "map_mm" "ndvi"  
+#> [1] "map_mm" "ndvi"  
 #> [1] "elev"   "slope"  "twi"    "map_mm" "ndvi"  
+#> [1] "twi"    "map_mm" "ndvi"  
 #> [1] "twi"    "map_mm" "ndvi"  
 #> [1] "elev"   "slope"  "twi"    "map_mm" "ndvi"  
 # }

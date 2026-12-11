@@ -1,6 +1,10 @@
 # Mean absolute error
 
-Mean absolute error
+\\\mathrm{MAE} = \frac{1}{n} \sum_i \|y_i - \hat y_i\|\\, in the units
+of the response. Less sensitive than
+[`edaphos_rmse()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_rmse.md)
+to a few large errors. Pairs where either value is missing or non-finite
+are dropped; the two vectors must have the same length.
 
 ## Usage
 
@@ -12,11 +16,11 @@ edaphos_mae(observed, predicted)
 
 - observed, predicted:
 
-  Numeric vectors.
+  Numeric vectors of equal length.
 
 ## Value
 
-Non-negative numeric scalar.
+Non-negative numeric scalar, or `NA` when no complete pair remains.
 
 ## Examples
 

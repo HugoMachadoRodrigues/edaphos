@@ -48,7 +48,7 @@ pretraining can consume a single multi-channel tensor."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ pretraining can consume a single multi-channel tensor."><meta property="og:image
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -158,7 +159,12 @@ to <code>"bilinear"</code> (good for continuous covariates).</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A single <code><a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a></code> with one layer per input
-layer, aligned.</p>
+layer, aligned. Layer names are kept as they are when they are
+unique across sources. When two sources carry layers of the same
+name, every layer is renamed <code>&lt;source&gt;_&lt;layer&gt;</code> (using the names
+of <code>sources</code>, or <code>source1</code>, <code>source2</code>, ... when the list is
+unnamed) and a message says so, because <code>[[name]]</code> on a stack with
+duplicated names silently returns every match.</p>
     </div>
     <div class="section level2">
     <h2 id="modis-and-era-">MODIS and ERA5<a class="anchor" aria-label="anchor" href="#modis-and-era-"></a></h2>
@@ -246,14 +252,13 @@ covariate-importance table.</p></li>
 <span class="r-in"><span>                                       target_crs <span class="op">=</span> <span class="st">"EPSG:5880"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">res</a></span><span class="op">(</span><span class="va">polyconic</span><span class="op">)</span><span class="op">)</span>   <span class="co"># near 5000 m, not exactly 5000</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Two sources that each carry a layer called "soc" give a stack with</span></span></span>
-<span class="r-in"><span>  <span class="co"># two layers called "soc", and [["soc"]] then returns both of them</span></span></span>
-<span class="r-in"><span>  <span class="co"># with only a warning. Rename before aligning, not after.</span></span></span>
+<span class="r-in"><span>  <span class="co"># Two sources that each carry a layer called "soc" would give a</span></span></span>
+<span class="r-in"><span>  <span class="co"># stack with two layers called "soc", on which [["soc"]] returns</span></span></span>
+<span class="r-in"><span>  <span class="co"># both. The layers are therefore prefixed with their source names</span></span></span>
+<span class="r-in"><span>  <span class="co"># (with a message) as soon as any name repeats.</span></span></span>
 <span class="r-in"><span>  <span class="va">dup</span> <span class="op">&lt;-</span> <span class="fu">foundation_tile_align</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">soc</span>, b <span class="op">=</span> <span class="va">soc</span><span class="op">)</span>, target_res <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dup</span><span class="op">)</span><span class="op">)</span>                  <span class="co"># "soc" "soc"</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">dup</span><span class="op">[[</span><span class="st">"soc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>   <span class="co"># 2, after a warning that reads</span></span></span>
-<span class="r-in"><span>                                     <span class="co"># "[subset] using a name that is</span></span></span>
-<span class="r-in"><span>                                     <span class="co"># not unique"</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dup</span><span class="op">)</span><span class="op">)</span>                  <span class="co"># "a_soc" "b_soc"</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nlyr</a></span><span class="op">(</span><span class="va">dup</span><span class="op">[[</span><span class="st">"a_soc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="co"># 1</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># method = "bilinear" is for continuous covariates. Use "near" for</span></span></span>
 <span class="r-in"><span>  <span class="co"># anything categorical -- interpolating soil-class codes invents</span></span></span>
@@ -272,9 +277,9 @@ covariate-importance table.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> soc  0.73</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> clay 0.98</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4968.697 4990.300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "soc" "soc"</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>[subset] using a name that is not unique</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> foundation_tile_align(): duplicated layer names across sources; layers renamed to &lt;source&gt;_&lt;layer&gt;: a_soc, b_soc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_soc" "b_soc"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

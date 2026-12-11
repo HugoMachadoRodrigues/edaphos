@@ -42,7 +42,7 @@ depth profile. Two levels of approximation are offered:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ depth profile. Two levels of approximation are offered:"><meta property="og:imag
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -149,9 +150,10 @@ evaluation at the mid-depth.</p></dd>
 
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
-<dd><p>Observation family, as in <code><a href="piml_profile_fit.html">piml_profile_fit()</a></code>. <code>"gaussian"</code>
-(default) puts predictive mass below zero and weights every horizon by
-the same absolute error; <code>"lognormal"</code> and <code>"gamma"</code> are strictly
+<dd><p>Observation family, as in <code><a href="piml_profile_fit.html">piml_profile_fit()</a></code>:
+<code>"lognormal"</code> (default), <code>"gaussian"</code> or <code>"gamma"</code>. <code>"gaussian"</code>
+puts predictive mass below zero and weights every horizon by the
+same absolute error; <code>"lognormal"</code> and <code>"gamma"</code> are strictly
 positive, mean-preserving, and weight by relative error. When it is not
 <code>"gaussian"</code>, <code>sigma</code> is a coefficient of variation rather than an SD in
 the property's units, and the default prior on it changes accordingly.</p></dd>
@@ -165,7 +167,12 @@ the property's units, and the default prior on it changes accordingly.</p></dd>
 <dd><p>Named list of hyperparameters for the priors, placed on the
 identified log coordinates (fields <code>log_kappa_mean</code>, <code>log_kappa_sd</code>,
 <code>log_mu_mean</code>, <code>log_mu_sd</code>, <code>log_y_asym_mean</code>, <code>log_y_asym_sd</code>,
-<code>log_y0_mean</code>, <code>log_y0_sd</code>). Each is log-normal on its natural scale,
+<code>log_y0_mean</code>, <code>log_y0_sd</code>, plus <code>sigma_scale</code>, the scale of the
+half-t(3) prior on the observation noise – an SD in the units of
+<code>values</code> for <code>family = "gaussian"</code>, a coefficient of variation
+otherwise). Fields left out of a custom list are filled from the
+default (data-centred) prior; unknown field names are an error.
+Each is log-normal on its natural scale,
 which is the right family for a rate, a depth scale and a
 concentration, and which puts no mass on the impossible region. Note
 there is no prior on <code>y_inf</code>: it is a derived coordinate the profile
@@ -328,10 +335,11 @@ Metropolis algorithm. <em>Bernoulli</em> <strong>7</strong>, 223–242.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6    y_asym   6.05673942  0.177663360   5.707088358  6.056401367  6.41647509</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7     sigma   0.01028772  0.003757481   0.004744681  0.009671538  0.01923742</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># With seed = 1 this profile gives a lambda0 posterior mean of 0.0493</span></span></span>
-<span class="r-in"><span><span class="co"># and a 95% credible interval of [0.04434, 0.05456] -- a relative</span></span></span>
-<span class="r-in"><span><span class="co"># width of 21%, so the decay rate is identified to roughly +/- 10%</span></span></span>
-<span class="r-in"><span><span class="co"># and the point estimate alone would overstate what 5 horizons buy.</span></span></span>
+<span class="r-in"><span><span class="co"># With seed = 1 and the default lognormal family this profile gives a</span></span></span>
+<span class="r-in"><span><span class="co"># lambda0 posterior mean of 0.0374 and a 95% credible interval of</span></span></span>
+<span class="r-in"><span><span class="co"># [0.01894, 0.06675] -- wider than the mean itself, so five horizons</span></span></span>
+<span class="r-in"><span><span class="co"># pin the decay rate down only to within a factor of about two and the</span></span></span>
+<span class="r-in"><span><span class="co"># point estimate alone would overstate what they buy.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_bayes</span><span class="op">)</span>, <span class="va">parameter</span> <span class="op">==</span> <span class="st">"lambda0"</span>,</span></span>
 <span class="r-in"><span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"q2.5"</span>, <span class="st">"q97.5"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     mean    q2.5   q97.5</span>

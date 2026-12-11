@@ -50,7 +50,7 @@ vignette that derives the governing object from first principles."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,6 +87,7 @@ vignette that derives the governing object from first principles."><meta propert
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -265,22 +266,26 @@ reduction, ActiveSpace projection and a <code>ParityMapper</code> with
 Z2 tapering, producing a qubit Hamiltonian ready for VQE
 minimisation. Curated presets cover the three canonical
 organo-mineral motifs: the carboxylate (<code>"formic_acid"</code>), the
-ortho-diol (<code>"methanediol"</code>), and a monodentate Fe(III)–
-carboxylate coordination complex (<code>"ferric_formate"</code>).</p></dd>
+ortho-diol (<code>"methanediol"</code>), and a monodentate iron–
+carboxylate complex (<code>"ferric_formate"</code>; its shipped geometry does
+not yet build, see <code><a href="quantum_hamiltonian_organo_mineral_nature.html">quantum_hamiltonian_organo_mineral_nature()</a></code>).</p></dd>
 
 <dt><strong>7. Bayesian Hierarchical Spatial.</strong></dt>
 <dd><p>Hierarchical
 spatial linear model \(y = X\beta + w + \varepsilon\) with a
 Gaussian-process random effect \(w \sim GP(0, \sigma^2
     \rho(\cdot; \phi))\) — <code><a href="bhs_fit.html">bhs_fit()</a></code>. The \(\beta\) and variance
-updates are conjugate and therefore closed-form; the range
-\(\phi\) is profiled over a user-supplied grid by maximum
-likelihood, which keeps the whole sampler free of Metropolis
+updates are conjugate and therefore closed-form; the correlation
+rate \(\phi\) (practical range \(3/\phi\)) is fixed at its
+profile-likelihood maximum, found by <code><a href="https://rdrr.io/r/stats/optimize.html" class="external-link">stats::optimise()</a></code> over a
+bracket derived from the site spacing and the domain extent unless
+one is supplied, which keeps the whole sampler free of Metropolis
 steps. The Cholesky-heavy inner loop runs through an
-RcppArmadillo backend. <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> performs Bayesian kriging at
-unobserved sites, propagating every posterior draw into the
-predictive distribution rather than plugging in a point
-estimate.</p></dd>
+RcppArmadillo backend; <code>backend = "spBayes"</code> samples \(\phi\)
+instead, through <code><a href="https://finleya.github.io/spBayes/reference/spLM.html" class="external-link">spBayes::spLM()</a></code>. <code><a href="predict.edaphos_bhs.html">predict.edaphos_bhs()</a></code>
+performs Bayesian kriging at unobserved sites, propagating every
+posterior draw into the predictive distribution rather than
+plugging in a point estimate.</p></dd>
 
 <dt><strong>8. Neural Operators.</strong></dt>
 <dd><p>Learns the solution operator
@@ -411,6 +416,18 @@ vignettes, so the vignette once named <code>pilar6-quantum</code> is now
 addresses redirect to the new ones. No exported function carried either
 spelling, so no code calling the package changes.</p>
     </div>
+    <div class="section level2">
+    <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a></h2>
+
+
+<dl><dt><code>edaphos.torch</code></dt>
+<dd><p><code>TRUE</code> (default) lets <code>backend = "auto"</code> use
+torch when a working libtorch is installed. <code>FALSE</code> makes every
+<code>"auto"</code> resolve to the pure-R path and every torch entry point
+refuse, without loading libtorch.</p></dd>
+
+
+</dl></div>
     <div class="section level2">
     <h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a></h2>
 

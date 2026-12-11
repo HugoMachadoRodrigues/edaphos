@@ -24,7 +24,7 @@ doi:10.1038/ncomms5213.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 h2 <- quantum_hamiltonian_h2()
 h2                                  # 2 qubits, 5 Pauli terms
 
@@ -49,5 +49,5 @@ round(quantum_vqe_exact(h2) / quantum_vqe_exact(h2_var), 2)  # 2.31
 lv <- sort(Re(eigen(h2$op$to_matrix(), only.values = TRUE)$values))
 round(lv, 6)     # -1.857275 -1.244584 -0.882722 -0.224911
 round(lv[2] - lv[1], 4)                              # 0.6127
-} # }
+}
 ```

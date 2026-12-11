@@ -1,8 +1,14 @@
 # Coefficient of determination (Nash-Sutcliffe efficiency)
 
-\\R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}\\. Ranges
-from \\-\infty\\ to 1; negative values mean the predictor is worse than
-the unconditional mean.
+\\R^2 = 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}\\, where
+\\\bar y\\ is the mean of `observed` itself – the values being scored.
+Ranges from \\-\infty\\ to 1; negative values mean the predictor is
+worse than that constant. On a held-out set \\\bar y\\ is the mean of
+the test values, which no deployed map knows in advance, so this is
+skill against an oracle constant; use
+[`edaphos_nse()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_nse.md)
+with the training-fold mean to score against a null a map could actually
+use. Pairs where either value is missing or non-finite are dropped.
 
 ## Usage
 
@@ -14,11 +20,12 @@ edaphos_r2(observed, predicted)
 
 - observed, predicted:
 
-  Numeric vectors.
+  Numeric vectors of equal length.
 
 ## Value
 
-Numeric scalar.
+Numeric scalar, or `NA` with fewer than two complete pairs or when
+`observed` is constant.
 
 ## See also
 

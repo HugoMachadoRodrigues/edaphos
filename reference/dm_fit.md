@@ -1,6 +1,15 @@
 # Train a tiny DDPM on a collection of soil-map patches
 
-Train a tiny DDPM on a collection of soil-map patches
+Trains the denoiser \\\epsilon\_\theta(x_t, t)\\ of a Denoising
+Diffusion Probabilistic Model (Ho, Jain and Abbeel, 2020) on a bank of
+equally sized soil-map patches, by score matching under the cosine noise
+schedule of
+[`dm_cosine_schedule()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_cosine_schedule.md).
+Patches are standardised with one mean and one standard deviation over
+the whole bank, and every cell must be finite: a diffusion model has no
+notion of a missing pixel, so fill or drop incomplete patches first.
+Draw new patches from the fit with
+[`dm_sample()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_sample.md).
 
 ## Usage
 
@@ -14,7 +23,8 @@ dm_fit(
   lr = 0.01,
   seed = NULL,
   backend = c("auto", "r", "torch"),
-  device = c("cpu", "mps", "cuda")
+  device = c("cpu", "mps", "cuda"),
+  batch_size = NULL
 )
 ```
 
@@ -42,7 +52,11 @@ dm_fit(
 
 - hidden:
 
-  Integer; hidden width of the denoising MLP.
+  Integer. For `backend = "r"`, the hidden width of the two-layer
+  denoising MLP. For `backend = "torch"` it is the width of the
+  sinusoidal time embedding fed to the U-Net; the U-Net's channel widths
+  are fixed (8, 16 and 32 channels at its three levels) and do not
+  follow `hidden`.
 
 - lr:
 
@@ -59,11 +73,19 @@ dm_fit(
   back to the pure-R path. The pure-R denoiser is an **uncalibrated
   reference**: its samples are over-dispersed and spatially incoherent
   (see the Pillar 9 vignette), so publication figures must use
-  `"torch"`. The R path emits a one-time note when used.
+  `"torch"`. The R path emits a one-time note when used. With
+  `options(edaphos.torch = FALSE)`, `"auto"` always resolves to `"r"`.
 
 - device:
 
   `"cpu"` (default), `"mps"`, or `"cuda"` when `backend = "torch"`.
+
+- batch_size:
+
+  For `backend = "torch"`: patches per training step. `NULL` (default)
+  uses every patch at every step, which suits the dozens of patches of a
+  demonstration; set it (for example 64) when training on thousands.
+  Ignored by the R backend.
 
 ## Value
 

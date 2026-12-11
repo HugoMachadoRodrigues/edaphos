@@ -19,11 +19,14 @@ al_query_bhs(bhs_fit, pool_data, n_select = 5L, n_draws = 200L)
 
 - pool_data:
 
-  Data frame of candidate sites with covariates + coords.
+  Data frame of candidate sites. Only the coordinate columns of the fit
+  are read: the predictive variance depends on location and the variance
+  parameters, not on covariates.
 
 - n_select:
 
-  Integer; number of candidates to return.
+  Integer; how many top candidates the print method shows. It is stored
+  as an attribute and does not subset: the full ranked pool is returned.
 
 - n_draws:
 

@@ -43,8 +43,18 @@ causal_adjustment_set(
 
 ## Value
 
-A character vector of variable names to condition on, or `NULL` if no
-valid set exists.
+A character vector of variable names to condition on (the first valid
+set; `character(0)` when the empty set is valid), or `NULL` if no valid
+set exists.
+
+## Details
+
+When `dagitty` finds more than one valid set (common with
+`type = "minimal"` and always the case with `type = "all"` unless only
+one set exists), only the first set in `dagitty`'s order is returned and
+the others are not reported. Call
+[`dagitty::adjustmentSets()`](https://rdrr.io/pkg/dagitty/man/adjustmentSets.html)
+directly to see all of them.
 
 ## Examples
 

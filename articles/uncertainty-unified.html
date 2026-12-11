@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -183,9 +184,10 @@ objects were incommensurable.</p>
 <p><strong>v1.6.0</strong> introduces one class —
 <code>edaphos_posterior</code> — and one calibration routine —
 <code><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate()</a></code> — that work identically for every
-pillar. This vignette walks through a compact end-to-end example per
-pillar and ends with the unified calibration table that is now the
-package’s headline diagnostic.</p>
+pillar that has an <code><a href="../reference/as_edaphos_posterior.html">as_edaphos_posterior()</a></code> method (seven of
+the ten: Pillars 1 to 7; Pillars 8, 9 and 10 have none). This vignette
+walks through a compact end-to-end example for six of them and ends with
+the unified calibration table.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HugoMachadoRodrigues/edaphos" class="external-link">edaphos</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -277,31 +279,59 @@ proper posterior over the identified direct effect.</p>
 <div class="section level3">
 <h3 id="pillar-3-convlstm-ensemble-forecast-kalman-posterior">3.3 Pillar 3 — ConvLSTM ensemble forecast + Kalman posterior<a class="anchor" aria-label="anchor" href="#pillar-3-convlstm-ensemble-forecast-kalman-posterior"></a>
 </h3>
-<p>Uses the v1.5.0 Pillar 3 bundle that ships with the package.</p>
+<p>The real-AoI Pillar 3 run cannot be recalibrated here. Its forecast
+cube and verification field were observed NDVI and climate at 100 named
+coordinates, so <code>temporal_cerrado_results.rds</code> no longer
+carries them; only the EnKF skill summary survives. What does ship is
+the <code>edaphos_posterior</code> built from that run’s K = 10 ensemble
+at the target month, together with the calibration computed against the
+verification field before it was removed, in
+<code>capstone_native_calibration.rds</code>. The P3 row below is read
+from that bundle, not recomputed, and it is scored at 90 % rather than
+the 95 % of the table in Section 4, so it is shown separately.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res_path_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>,</span>
-<span>                             <span class="st">"temporal_cerrado_results.rds"</span>,</span>
-<span>                             package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span></span>
-<span><span class="va">R3</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">res_path_p3</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">res_path_p3</span><span class="op">)</span><span class="op">)</span></span>
-<span>        <span class="fu"><a href="https://rspatial.github.io/terra/reference/serialize.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">res_path_p3</span><span class="op">)</span> <span class="kw">else</span> <span class="cn">NULL</span></span>
-<span><span class="co"># The forecast cube and its verification field were observed NDVI/climate at</span></span>
-<span><span class="co"># 100 named coordinates, so they are no longer bundled; only the EnKF skill</span></span>
-<span><span class="co"># summary survives.</span></span>
-<span><span class="va">skip_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">R3</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">R3</span><span class="op">$</span><span class="va">ensemble_forecast</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">nat_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"capstone_native_calibration.rds"</span>,</span>
+<span>                        package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span></span>
+<span><span class="va">N3</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">nat_path</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">nat_path</span><span class="op">)</span> <span class="kw">else</span> <span class="cn">NULL</span></span>
+<span><span class="va">skip_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">N3</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">N3</span><span class="op">$</span><span class="va">p3</span><span class="op">$</span><span class="va">post</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p3</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="co"># The bundle already carries the K=10 ConvLSTM rollout ensemble</span></span>
-<span>  <span class="co"># at the final forecast month (Dec 2023); we wrap it directly.</span></span>
-<span>  <span class="va">fc_ens_final</span> <span class="op">&lt;-</span> <span class="va">R3</span><span class="op">$</span><span class="va">ensemble_forecast</span><span class="op">[</span>,</span>
-<span>                                         <span class="va">R3</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">T_future</span>, , <span class="op">]</span></span>
-<span>  <span class="va">post_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/edaphos_posterior.html">edaphos_posterior</a></span><span class="op">(</span></span>
-<span>    samples    <span class="op">=</span> <span class="va">fc_ens_final</span>,</span>
-<span>    method     <span class="op">=</span> <span class="st">"ensemble"</span>,</span>
-<span>    query_type <span class="op">=</span> <span class="st">"map"</span>,</span>
-<span>    units      <span class="op">=</span> <span class="st">"NDVI z-units"</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">truth_p3</span> <span class="op">&lt;-</span> <span class="va">R3</span><span class="op">$</span><span class="va">truth_future</span><span class="op">[</span><span class="va">R3</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">T_future</span>, , <span class="op">]</span></span>
-<span>  <span class="va">calib_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post_p3</span>, truth <span class="op">=</span> <span class="va">truth_p3</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+<span>  <span class="va">post_p3</span> <span class="op">&lt;-</span> <span class="va">N3</span><span class="op">$</span><span class="va">p3</span><span class="op">$</span><span class="va">post</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">post_p3</span><span class="op">)</span></span>
+<span>  <span class="va">p3_row</span> <span class="op">&lt;-</span> <span class="va">N3</span><span class="op">$</span><span class="va">native_table</span><span class="op">[</span><span class="va">N3</span><span class="op">$</span><span class="va">native_table</span><span class="op">$</span><span class="va">pillar</span> <span class="op">==</span> <span class="st">"P3 4D"</span>,</span>
+<span>                            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pillar"</span>, <span class="st">"n_truth"</span>, <span class="st">"crps"</span>, <span class="st">"picp"</span>,</span>
+<span>                              <span class="st">"mpiw"</span>, <span class="st">"rmse"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p3_row</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pillar"</span>, <span class="st">"n"</span>, <span class="st">"CRPS"</span>, <span class="st">"PICP@90"</span>, <span class="st">"MPIW@90"</span>,</span>
+<span>                     <span class="st">"pt_RMSE"</span><span class="op">)</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">p3_row</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>               caption <span class="op">=</span> <span class="st">"Pillar 3, read from capstone_native_calibration.rds."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; &lt;edaphos_posterior&gt;</span></span>
+<span><span class="co">#&gt;   method      : ensemble</span></span>
+<span><span class="co">#&gt;   query_type  : map</span></span>
+<span><span class="co">#&gt;   units       : NDVI z-units</span></span>
+<span><span class="co">#&gt;   n_samples   : 10</span></span>
+<span><span class="co">#&gt;   query shape : 100</span></span>
+<span><span class="co">#&gt;   mean range  : [-2.8414, +1.0416]  mean = +0.0143</span></span>
+<span><span class="co">#&gt;   sd   range  : [+0.2381, +1.0225]  mean = +0.4802</span></span></code></pre></div>
+<table class="table">
+<caption>Pillar 3, read from capstone_native_calibration.rds.</caption>
+<thead><tr class="header">
+<th align="left">pillar</th>
+<th align="right">n</th>
+<th align="right">CRPS</th>
+<th align="right"><a href="mailto:PICP@90" class="email">PICP@90</a></th>
+<th align="right"><a href="mailto:MPIW@90" class="email">MPIW@90</a></th>
+<th align="right">pt_RMSE</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td align="left">P3 4D</td>
+<td align="right">100</td>
+<td align="right">0.366</td>
+<td align="right">0.7</td>
+<td align="right">1.268</td>
+<td align="right">0.637</td>
+</tr></tbody>
+</table>
 </div>
 <div class="section level3">
 <h3 id="pillar-4-fine-tune-ensemble-mc-dropout-head">3.4 Pillar 4 — fine-tune ensemble + MC-dropout head<a class="anchor" aria-label="anchor" href="#pillar-4-fine-tune-ensemble-mc-dropout-head"></a>
@@ -385,20 +415,10 @@ proper posterior over the identified direct effect.</p>
 natural ground truth (or pseudo-ground-truth where no true ground truth
 exists — typical for Pillar 1 where there is no observable “true” causal
 effect).</p>
-<table style="width:100%;" class="table">
-<caption>Unified calibration across the six pillars (v1.6.0).</caption>
-<colgroup>
-<col width="8%">
-<col width="26%">
-<col width="14%">
-<col width="4%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="12%">
-</colgroup>
+<table class="table">
+<caption>Unified calibration of the pillars fitted in this vignette
+(Pillar 3 is reported in Section 3.3).</caption>
 <thead><tr class="header">
-<th align="left"></th>
 <th align="left">pillar</th>
 <th align="left">method</th>
 <th align="right">n</th>
@@ -409,7 +429,6 @@ effect).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">0.95</td>
 <td align="left">P1 causal</td>
 <td align="left">bootstrap</td>
 <td align="right">1</td>
@@ -419,44 +438,22 @@ effect).</p>
 <td align="right">0.000242</td>
 </tr>
 <tr class="even">
-<td align="left">0.951</td>
-<td align="left">P2 PIML neural-ODE</td>
-<td align="left">ensemble</td>
-<td align="right">5</td>
-<td align="right">0.42500</td>
-<td align="right">0.200</td>
-<td align="right">0.196</td>
-<td align="right">0.611000</td>
-</tr>
-<tr class="odd">
-<td align="left">0.952</td>
-<td align="left">P4 foundation fit</td>
-<td align="left">ensemble</td>
-<td align="right">10</td>
-<td align="right">2.98000</td>
-<td align="right">1.000</td>
-<td align="right">13.800</td>
-<td align="right">0.000000</td>
-</tr>
-<tr class="even">
-<td align="left">0.953</td>
 <td align="left">P5 AL / QRF</td>
 <td align="left">ensemble</td>
-<td align="right">38</td>
-<td align="right">0.28800</td>
-<td align="right">0.947</td>
-<td align="right">2.510</td>
-<td align="right">0.469000</td>
+<td align="right">32</td>
+<td align="right">0.30000</td>
+<td align="right">0.969</td>
+<td align="right">2.140</td>
+<td align="right">0.588000</td>
 </tr>
 <tr class="odd">
-<td align="left">0.954</td>
 <td align="left">P6 quantum KRR</td>
 <td align="left">analytic</td>
 <td align="right">12</td>
-<td align="right">0.33400</td>
+<td align="right">0.30000</td>
 <td align="right">1.000</td>
-<td align="right">3.630</td>
-<td align="right">0.539000</td>
+<td align="right">3.210</td>
+<td align="right">0.517000</td>
 </tr>
 </tbody>
 </table>
@@ -469,7 +466,8 @@ effect).</p>
 <span>  <span class="va">panels</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">panels</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;&lt;-</span> <span class="va">df</span></span>
 <span><span class="op">}</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p2</span><span class="op">)</span> <span class="fu">add_panel</span><span class="op">(</span><span class="st">"P2 PIML"</span>,           <span class="va">calib_p2</span><span class="op">)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p3</span><span class="op">)</span> <span class="fu">add_panel</span><span class="op">(</span><span class="st">"P3 4D NDVI"</span>,        <span class="va">calib_p3</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p3</span><span class="op">)</span> <span class="fu">add_panel</span><span class="op">(</span><span class="st">"P3 4D NDVI"</span>,</span>
+<span>                        <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reliability_df <span class="op">=</span> <span class="va">N3</span><span class="op">$</span><span class="va">reliability_list</span><span class="op">[[</span><span class="st">"P3 4D"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p4</span><span class="op">)</span> <span class="fu">add_panel</span><span class="op">(</span><span class="st">"P4 foundation"</span>,     <span class="va">calib_p4</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="va">skip_p5</span><span class="op">)</span> <span class="fu">add_panel</span><span class="op">(</span><span class="st">"P5 AL / QRF"</span>,       <span class="va">calib_p5</span><span class="op">)</span></span>
 <span><span class="fu">add_panel</span><span class="op">(</span><span class="st">"P6 quantum KRR"</span>,  <span class="va">calib_p6</span><span class="op">)</span></span>
@@ -491,11 +489,33 @@ effect).</p>
 <div class="section level2">
 <h2 id="discussion">5. Discussion<a class="anchor" aria-label="anchor" href="#discussion"></a>
 </h2>
-<p>The same three-line recipe now works for every pillar:</p>
+<p>The same three-line recipe works for every pillar that has an
+adapter, but the argument that carries the new inputs is not the same
+for all of them:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">post</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_edaphos_posterior.html">as_edaphos_posterior</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">xnew</span><span class="op">)</span>   <span class="co"># or a *_posterior() helper</span></span>
+<code class="sourceCode R"><span><span class="va">post</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_edaphos_posterior.html">as_edaphos_posterior</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">xnew</span><span class="op">)</span>   <span class="co"># P5, P6; or a *_posterior() helper</span></span>
 <span><span class="va">calib</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uncertainty_calibrate.html">uncertainty_calibrate</a></span><span class="op">(</span><span class="va">post</span>, truth <span class="op">=</span> <span class="va">ynew</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">post</span><span class="op">)</span>; <span class="fu"><a href="../reference/uncertainty_plot_reliability.html">uncertainty_plot_reliability</a></span><span class="op">(</span><span class="va">calib</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>
+<strong>P2</strong> (Bayesian PIML, Neural-ODE ensemble) takes
+depths: <code>as_edaphos_posterior(fit, newdepths = z)</code>.</li>
+<li>
+<strong>P4</strong> (fine-tune ensemble) takes patches:
+<code>as_edaphos_posterior(fit, newx = patches)</code>.</li>
+<li>
+<strong>P3</strong> takes <code>past_sequence</code> and
+<code>future_drivers</code> for a ConvLSTM ensemble, or a
+<code>time_step</code> for a Kalman analysis.</li>
+<li>
+<strong>P1</strong> and <strong>P7</strong> take no new inputs. For
+P7, <code>as_edaphos_posterior(fit)</code> is the posterior of the
+fitted values at the <em>training</em> sites, so calibrating it against
+the training responses is an in-sample check; for new sites use
+<code>predict(fit, newdata, draws = TRUE)</code> and wrap its
+<code>"draws"</code> attribute with
+<code><a href="../reference/edaphos_posterior.html">edaphos_posterior()</a></code>.</li>
+</ul>
 <p>Two caveats to flag:</p>
 <ul>
 <li>

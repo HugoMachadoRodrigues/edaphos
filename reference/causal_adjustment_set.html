@@ -40,7 +40,7 @@ plain character vector — or NULL if the effect is not identifiable."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,6 +77,7 @@ plain character vector — or NULL if the effect is not identifiable."><meta pro
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -143,8 +144,17 @@ plain character vector — or <code>NULL</code> if the effect is not identifiabl
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A character vector of variable names to condition on, or
+    <p>A character vector of variable names to condition on (the
+first valid set; <code>character(0)</code> when the empty set is valid), or
 <code>NULL</code> if no valid set exists.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>When <code>dagitty</code> finds more than one valid set (common with
+<code>type = "minimal"</code> and always the case with <code>type = "all"</code> unless
+only one set exists), only the first set in <code>dagitty</code>'s order is
+returned and the others are not reported. Call
+<code><a href="https://rdrr.io/pkg/dagitty/man/adjustmentSets.html" class="external-link">dagitty::adjustmentSets()</a></code> directly to see all of them.</p>
     </div>
 
     <div class="section level2">

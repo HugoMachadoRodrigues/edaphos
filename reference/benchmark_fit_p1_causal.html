@@ -48,7 +48,7 @@ use on any regional subset that follows the same schema."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ use on any regional subset that follows the same schema."><meta property="og:ima
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -125,7 +126,8 @@ use on any regional subset that follows the same schema.</p>
 <span>  dag <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">300L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  calibrate <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  calibrate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -163,6 +165,14 @@ predictive posterior carries BOTH epistemic (bootstrap-spread)
 AND aleatoric (residual) uncertainty.  Set to <code>FALSE</code> to
 reproduce the original epistemic-only behaviour.</p></dd>
 
+
+<dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
+<dd><p>Name of the outcome node in <code>dag</code>. <code>NULL</code> (default)
+uses <code>"soc_topsoil_gkg"</code> when the DAG has that node (the name used by
+the package's Cerrado DAGs) and otherwise <code>"soc"</code>, the response column.
+When the DAG has no node by that name, or the outcome has no parents,
+the wrapper warns and keeps the full covariate set.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -180,8 +190,9 @@ reproduce the original epistemic-only behaviour.</p></dd>
 <span class="r-in"><span><span class="co"># bootstrap is a plain row resample. So the split below is RANDOM, not</span></span></span>
 <span class="r-in"><span><span class="co"># spatial, and the interval it produces does not account for spatial</span></span></span>
 <span class="r-in"><span><span class="co"># dependence between train and test. For a spatially blocked</span></span></span>
-<span class="r-in"><span><span class="co"># comparison see `data-raw/benchmark_wosis_6pillar.R`, which is what</span></span></span>
-<span class="r-in"><span><span class="co"># the published six-pillar figures use.</span></span></span>
+<span class="r-in"><span><span class="co"># comparison see `data-raw/benchmark_wosis_6pillar.R` in the package's</span></span></span>
+<span class="r-in"><span><span class="co"># source repository (it is not installed with the package), which is</span></span></span>
+<span class="r-in"><span><span class="co"># what the published six-pillar figures use.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">br_cerrado</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span>, <span class="fl">300L</span><span class="op">)</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">covs</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"elev"</span>, <span class="st">"slope"</span>, <span class="st">"twi"</span>, <span class="st">"map_mm"</span>, <span class="st">"ndvi"</span><span class="op">)</span></span></span>
@@ -206,7 +217,7 @@ reproduce the original epistemic-only behaviour.</p></dd>
 <span class="r-in"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">benchmark_fit_p1_causal</span><span class="op">(</span><span class="va">train</span>, <span class="va">test</span>, <span class="va">covs</span>, n_boot <span class="op">=</span> <span class="fl">300L</span>,</span></span>
 <span class="r-in"><span>                               seed <span class="op">=</span> <span class="fl">1L</span>, calibrate <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">post</span><span class="op">$</span><span class="va">samples</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">raw</span><span class="op">$</span><span class="va">samples</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3.552714e-15</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Read that next to the coverage, which is the whole point of the term.</span></span></span>
 <span class="r-in"><span><span class="co"># Bootstrap spread alone is the uncertainty of the FITTED MEAN, not of a</span></span></span>
@@ -223,21 +234,30 @@ reproduce the original epistemic-only behaviour.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> picp90_raw picp90_cal mpiw90_raw mpiw90_cal       se90 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      0.217      0.933      1.989     13.461      0.039 </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># TRAP: the DAG filter asks for the parents of a hard-coded outcome node</span></span></span>
-<span class="r-in"><span><span class="co"># named "soc_topsoil_gkg".  A DAG that calls its outcome anything else</span></span></span>
-<span class="r-in"><span><span class="co"># raises inside dagitty::parents(), and the fallback keeps every node</span></span></span>
-<span class="r-in"><span><span class="co"># NAME in the graph -- so `elev` and `slope`, parents of nothing but</span></span></span>
-<span class="r-in"><span><span class="co"># `ndvi` and `twi`, survive a selection advertised as causal.</span></span></span>
+<span class="r-in"><span><span class="co"># The DAG filter keeps the direct parents of the outcome node. The</span></span></span>
+<span class="r-in"><span><span class="co"># outcome is "soc_topsoil_gkg" when the DAG has that node, else "soc";</span></span></span>
+<span class="r-in"><span><span class="co"># name another one with `outcome`.  Here `elev` and `slope` are parents</span></span></span>
+<span class="r-in"><span><span class="co"># of `ndvi` and `twi` only, so they are not kept.</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"dagitty"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">d_wrong</span> <span class="op">&lt;-</span> <span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html" class="external-link">dagitty</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">d_soc</span> <span class="op">&lt;-</span> <span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html" class="external-link">dagitty</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="st">"dag { elev -&gt; ndvi ; ndvi -&gt; soc ; map_mm -&gt; soc ; slope -&gt; twi }"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/AncestralRelations.html" class="external-link">parents</a></span><span class="op">(</span><span class="va">d_wrong</span>, <span class="st">"soc"</span><span class="op">)</span><span class="op">)</span>     <span class="co"># map_mm, ndvi</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">benchmark_fit_p1_causal</span><span class="op">(</span><span class="va">train</span>, <span class="va">test</span>, <span class="va">covs</span>, dag <span class="op">=</span> <span class="va">d_wrong</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/AncestralRelations.html" class="external-link">parents</a></span><span class="op">(</span><span class="va">d_soc</span>, <span class="st">"soc"</span><span class="op">)</span><span class="op">)</span>     <span class="co"># map_mm, ndvi</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">benchmark_fit_p1_causal</span><span class="op">(</span><span class="va">train</span>, <span class="va">test</span>, <span class="va">covs</span>, dag <span class="op">=</span> <span class="va">d_soc</span>,</span></span>
 <span class="r-in"><span>                                n_boot <span class="op">=</span> <span class="fl">50L</span>,</span></span>
 <span class="r-in"><span>                                seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">adjusted_features</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Name the outcome the way the wrapper expects and the parent set is</span></span></span>
-<span class="r-in"><span>  <span class="co"># honoured: three covariates instead of five.</span></span></span>
+<span class="r-in"><span>  <span class="co"># A DAG whose outcome node has neither name needs `outcome`; without</span></span></span>
+<span class="r-in"><span>  <span class="co"># it the wrapper warns and keeps all five covariates.</span></span></span>
+<span class="r-in"><span>  <span class="va">d_y</span> <span class="op">&lt;-</span> <span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html" class="external-link">dagitty</a></span><span class="op">(</span><span class="st">"dag { ndvi -&gt; y ; map_mm -&gt; y ; twi -&gt; y }"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">benchmark_fit_p1_causal</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">train</span>, <span class="va">test</span>, <span class="va">covs</span>, dag <span class="op">=</span> <span class="va">d_y</span>, n_boot <span class="op">=</span> <span class="fl">50L</span>,</span></span>
+<span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">adjusted_features</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">benchmark_fit_p1_causal</span><span class="op">(</span><span class="va">train</span>, <span class="va">test</span>, <span class="va">covs</span>, dag <span class="op">=</span> <span class="va">d_y</span>,</span></span>
+<span class="r-in"><span>                                outcome <span class="op">=</span> <span class="st">"y"</span>, n_boot <span class="op">=</span> <span class="fl">50L</span>,</span></span>
+<span class="r-in"><span>                                seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">adjusted_features</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># The Cerrado DAGs name the outcome "soc_topsoil_gkg", which is found</span></span></span>
+<span class="r-in"><span>  <span class="co"># without help: three covariates instead of five.</span></span></span>
 <span class="r-in"><span>  <span class="va">d_ok</span> <span class="op">&lt;-</span> <span class="fu">dagitty</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html" class="external-link">dagitty</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="st">"dag { map_mm -&gt; soc_topsoil_gkg ; ndvi -&gt; soc_topsoil_gkg ;</span></span></span>
 <span class="r-in"><span><span class="st">           twi -&gt; soc_topsoil_gkg ; elev -&gt; map_mm ; slope -&gt; twi }"</span><span class="op">)</span></span></span>
@@ -254,7 +274,9 @@ reproduce the original epistemic-only behaviour.</p></dd>
 <span class="r-in"><span>                                seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">adjusted_features</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "map_mm" "ndvi"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "map_mm" "ndvi"  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "elev"   "slope"  "twi"    "map_mm" "ndvi"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "twi"    "map_mm" "ndvi"  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "twi"    "map_mm" "ndvi"  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "elev"   "slope"  "twi"    "map_mm" "ndvi"  </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

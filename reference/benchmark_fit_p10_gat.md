@@ -21,7 +21,8 @@ benchmark_fit_p10_gat(
   lr = 0.03,
   n_ensemble = 10L,
   seed = 1L,
-  calibrate = TRUE
+  calibrate = TRUE,
+  buffer_km = 68
 )
 ```
 
@@ -61,6 +62,15 @@ benchmark_fit_p10_gat(
   Logical (default `TRUE`). When `TRUE`, residual noise from a
   representative full-data GAT fit is injected on every posterior sample
   (see Pillar-1 wrapper for the rationale).
+
+- buffer_km:
+
+  Buffer (km) of the inner spatially blocked CV that estimates the
+  residual scale when `calibrate = TRUE`. Set it to the buffer of the
+  OUTER folds the wrapper is called in (default `68`, the benchmark's
+  buffer), so the residual scale is estimated under the same spatial
+  regime it is applied in; an unbuffered outer run needs
+  `buffer_km = 0`.
 
 ## Value
 

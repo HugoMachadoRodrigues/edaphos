@@ -50,7 +50,7 @@ without any additional plumbing."><meta property="og:image" content="https://hug
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,6 +87,7 @@ without any additional plumbing."><meta property="og:image" content="https://hug
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -170,18 +171,19 @@ restored because it is only needed during training).</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The registry route needs a network download from Zenodo, so it is</span></span></span>
-<span class="r-in"><span><span class="co"># not run here. It fills the three shapes from the registry row, so</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The registry route needs a network download from Zenodo, so it only</span></span></span>
+<span class="r-in"><span><span class="co"># runs in an interactive session. It fills the three shapes from the registry row, so</span></span></span>
 <span class="r-in"><span><span class="co"># they are the one thing you do not have to pass.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="va">moco</span> <span class="op">&lt;-</span> <span class="fu">foundation_weights_load</span><span class="op">(</span><span class="st">"edaphos-cerrado-moco-v1"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># v1 expects 31 channels in the registry's band order; `patches`</span></span></span>
-<span class="r-in"><span>  <span class="co"># must be a numeric (N, 31, 16, 16) array, standardised over your</span></span></span>
-<span class="r-in"><span>  <span class="co"># own AoI (v1's training mean / sd are unrecoverable — see</span></span></span>
-<span class="r-in"><span>  <span class="co"># foundation_weights_list()$norm_stats_status).</span></span></span>
-<span class="r-in"><span>  <span class="va">emb</span> <span class="op">&lt;-</span> <span class="fu"><a href="foundation_moco_embed.html">foundation_moco_embed</a></span><span class="op">(</span><span class="va">moco</span>, <span class="va">patches</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; requireNamespace("torch", quietly = TRUE) &amp;&amp; torch::torch_is_installed()</span></span></span>
+<span class="r-in"><span><span class="va">moco</span> <span class="op">&lt;-</span> <span class="fu">foundation_weights_load</span><span class="op">(</span><span class="st">"edaphos-cerrado-moco-v1"</span>,</span></span>
+<span class="r-in"><span>                                cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"edaphos-cache"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># v1 expects 31 channels in the registry's band order; `patches`</span></span></span>
+<span class="r-in"><span><span class="co"># must be a numeric (N, 31, 16, 16) array, standardised with the</span></span></span>
+<span class="r-in"><span><span class="co"># encoder's training mean / sd (foundation_weights_norm_stats()).</span></span></span>
+<span class="r-in"><span><span class="co"># Noise stands in for patches here.</span></span></span>
+<span class="r-in"><span><span class="va">patches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">4</span> <span class="op">*</span> <span class="fl">31</span> <span class="op">*</span> <span class="fl">16</span> <span class="op">*</span> <span class="fl">16</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">31</span>, <span class="fl">16</span>, <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">emb</span> <span class="op">&lt;-</span> <span class="fu"><a href="foundation_moco_embed.html">foundation_moco_embed</a></span><span class="op">(</span><span class="va">moco</span>, <span class="va">patches</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># The local-path route is offline, and is also how you reload your</span></span></span>
 <span class="r-in"><span><span class="co"># own encoders. It is shown here end to end on a throwaway model.</span></span></span>
@@ -220,10 +222,6 @@ restored because it is only needed during training).</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu">foundation_weights_load</span><span class="op">(</span><span class="va">pt</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">conditionMessage</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">pt</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_channels feature_dim    proj_dim </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           5          16           8 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Loading from a local path requires `n_channels`, `feature_dim` and `proj_dim` to be supplied explicitly."</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

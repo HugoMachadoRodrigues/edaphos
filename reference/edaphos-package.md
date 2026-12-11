@@ -190,8 +190,9 @@ From Greek \\\epsilon\delta\alpha\phi o\varsigma\\ — "soil, ground."
   with Z2 tapering, producing a qubit Hamiltonian ready for VQE
   minimisation. Curated presets cover the three canonical organo-mineral
   motifs: the carboxylate (`"formic_acid"`), the ortho-diol
-  (`"methanediol"`), and a monodentate Fe(III)– carboxylate coordination
-  complex (`"ferric_formate"`).
+  (`"methanediol"`), and a monodentate iron– carboxylate complex
+  (`"ferric_formate"`; its shipped geometry does not yet build, see
+  [`quantum_hamiltonian_organo_mineral_nature()`](https://hugomachadorodrigues.github.io/edaphos/reference/quantum_hamiltonian_organo_mineral_nature.md)).
 
 - **7. Bayesian Hierarchical Spatial.**:
 
@@ -200,13 +201,18 @@ From Greek \\\epsilon\delta\alpha\phi o\varsigma\\ — "soil, ground."
   \rho(\cdot; \phi))\\ —
   [`bhs_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/bhs_fit.md).
   The \\\beta\\ and variance updates are conjugate and therefore
-  closed-form; the range \\\phi\\ is profiled over a user-supplied grid
-  by maximum likelihood, which keeps the whole sampler free of
-  Metropolis steps. The Cholesky-heavy inner loop runs through an
-  RcppArmadillo backend.
-  [`predict()`](https://rdrr.io/r/stats/predict.html) performs Bayesian
-  kriging at unobserved sites, propagating every posterior draw into the
-  predictive distribution rather than plugging in a point estimate.
+  closed-form; the correlation rate \\\phi\\ (practical range
+  \\3/\phi\\) is fixed at its profile-likelihood maximum, found by
+  [`stats::optimise()`](https://rdrr.io/r/stats/optimize.html) over a
+  bracket derived from the site spacing and the domain extent unless one
+  is supplied, which keeps the whole sampler free of Metropolis steps.
+  The Cholesky-heavy inner loop runs through an RcppArmadillo backend;
+  `backend = "spBayes"` samples \\\phi\\ instead, through
+  [`spBayes::spLM()`](https://finleya.github.io/spBayes/reference/spLM.html).
+  [`predict.edaphos_bhs()`](https://hugomachadorodrigues.github.io/edaphos/reference/predict.edaphos_bhs.md)
+  performs Bayesian kriging at unobserved sites, propagating every
+  posterior draw into the predictive distribution rather than plugging
+  in a point estimate.
 
 - **8. Neural Operators.**:
 
@@ -358,6 +364,15 @@ vignette once named `pilar6-quantum` is now
 On the pkgdown site the old article addresses redirect to the new ones.
 No exported function carried either spelling, so no code calling the
 package changes.
+
+## Options
+
+- `edaphos.torch`:
+
+  `TRUE` (default) lets `backend = "auto"` use torch when a working
+  libtorch is installed. `FALSE` makes every `"auto"` resolve to the
+  pure-R path and every torch entry point refuse, without loading
+  libtorch.
 
 ## Vignettes
 

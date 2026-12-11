@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -186,7 +187,7 @@ account of pedogenesis implies.</p>
 the <em>learned weights</em> are independent of the discretisation — the
 property that makes FNO attractive in the PDE literature. Note that the
 <code>edaphos</code> implementation nonetheless evaluates on the
-training depth grid: <code><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict()</a></code> for an
+training depth grid: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for an
 <code>edaphos_no_fno</code> takes covariates only. Off-grid querying is
 available through the DeepONet fitter (§1.2, §6), whose trunk network
 accepts an arbitrary depth.</p>
@@ -251,13 +252,13 @@ model’s, not the data’s.</p>
 <span>  <span class="va">yinf</span> <span class="op">+</span> <span class="op">(</span><span class="va">y0</span> <span class="op">-</span> <span class="va">yinf</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">lam0</span> <span class="op">/</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">mu</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">targets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/transpose.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">cov_mat</span>, <span class="fl">1L</span>, <span class="va">profile_of</span>, z <span class="op">=</span> <span class="va">depths</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">targets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">cov_mat</span>, <span class="fl">1L</span>, <span class="va">profile_of</span>, z <span class="op">=</span> <span class="va">depths</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">targets</span> <span class="op">&lt;-</span> <span class="va">targets</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
-<span>                            <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span><span class="op">)</span></span>
+<span>                            <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">targets</span><span class="op">)</span>          <span class="co"># sites x depths</span></span>
 <span><span class="co">#&gt; [1] 160  24</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">targets</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">targets</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 23.56 19.00 15.61 14.22 12.76 12.25</span></span></code></pre></div>
 <p>Train/test split by <em>site</em>, never by depth — splitting within
 a profile would leak the answer.</p>
@@ -288,7 +289,7 @@ one row per site, and the depth grid separately.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [no_deeponet_fit] backend = 'r' freezes the branch/trunk hidden layers and trains a random-feature readout; use backend = 'torch' (the default when libtorch is present) to train the full DeepONet.</span></span>
 <span></span>
-<span><span class="va">pred_don</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">don</span>, <span class="va">x_te</span><span class="op">)</span></span>
+<span><span class="va">pred_don</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">don</span>, <span class="va">x_te</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">pred_don</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 40 24</span></span></code></pre></div>
 </div>
@@ -300,8 +301,8 @@ one row per site, and the depth grid separately.</p>
 broadcast along the depth axis:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="va">a</span><span class="op">[</span>, , <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">0</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="va">a</span><span class="op">[</span>, , <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span></span>
 <span>  <span class="va">a</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -319,7 +320,7 @@ broadcast along the depth axis:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [no_fno_fit] backend = 'r' is a frozen-spectral random-feature reference and does NOT learn the operator; use backend = 'torch' (the default when libtorch is present) for the trained Fourier Neural Operator.</span></span>
 <span></span>
-<span><span class="va">pred_fno</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fno</span>, <span class="fu">cube</span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pred_fno</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fno</span>, <span class="fu">cube</span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">pred_fno</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 40 24</span></span></code></pre></div>
 </div>
@@ -332,7 +333,7 @@ forest the depth as an extra feature, and let it compete.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flatten</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    z    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">depths</span>, each <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    z    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">depths</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    clay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="st">"clay"</span><span class="op">]</span>,   times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    map  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="st">"map"</span><span class="op">]</span>,    times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    rel  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="st">"relief"</span><span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -345,17 +346,17 @@ forest the depth as an extra feature, and let it compete.</p>
 <span></span>
 <span><span class="va">rf</span> <span class="op">&lt;-</span> <span class="fu">ranger</span><span class="fu">::</span><span class="fu"><a href="http://imbs-hl.github.io/ranger/reference/ranger.html" class="external-link">ranger</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">z</span> <span class="op">+</span> <span class="va">clay</span> <span class="op">+</span> <span class="va">map</span> <span class="op">+</span> <span class="va">rel</span>, data <span class="op">=</span> <span class="va">d_tr</span>,</span>
 <span>                     num.trees <span class="op">=</span> <span class="fl">300L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
-<span><span class="va">pred_rf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rf</span>, <span class="va">d_te</span><span class="op">)</span><span class="op">$</span><span class="va">predictions</span>,</span>
-<span>                  nrow <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">y_te</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">pred_rf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rf</span>, <span class="va">d_te</span><span class="op">)</span><span class="op">$</span><span class="va">predictions</span>,</span>
+<span>                  nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">y_te</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">depths</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">score</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">lbl</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">lbl</span>,</span>
-<span>    rmse  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="va">y_te</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    rmse  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="va">y_te</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    r2    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.4f"</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="va">y_te</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span></span>
-<span>                                 <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y_te</span> <span class="op">-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y_tr</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                                 <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y_te</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y_tr</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu">score</span><span class="op">(</span><span class="va">pred_don</span>, <span class="st">"DeepONet"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">score</span><span class="op">(</span><span class="va">pred_fno</span>, <span class="st">"FNO"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">score</span><span class="op">(</span><span class="va">pred_rf</span>,  <span class="st">"ranger (pointwise)"</span><span class="op">)</span></span>
@@ -373,11 +374,12 @@ built for, and 500 trees on three covariates is a genuinely strong
 baseline. Any claim that an operator model dominates here should be met
 with suspicion.</p>
 <p><strong>The FNO’s R backend is the weakest of the three, by
-design.</strong> It is a small spectral network trained by plain
-gradient descent so the pillar is inspectable and installs with no
-system dependencies (§7). It is a reference implementation, not a
-competitive one, and the gap you see is the cost of that choice — not a
-property of Fourier neural operators.</p>
+design.</strong> It does not train the Fourier layers at all: the
+lifting and spectral weights stay at their random initial values and
+only a linear readout over those frozen features is fitted, so it does
+not learn the operator. It exists so the pillar is inspectable and
+installs with no system dependencies (§7). The gap you see is the cost
+of that choice — not a property of Fourier neural operators.</p>
 <p>The next section scores the thing that actually distinguishes an
 operator model, and there the ordering changes.</p>
 </div>
@@ -391,21 +393,21 @@ only ever saw at 24 discrete values.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7.5</span>, <span class="fl">33</span>, <span class="fl">61</span>, <span class="fl">97</span>, <span class="fl">133</span><span class="op">)</span>          <span class="co"># deliberately between nodes</span></span>
 <span></span>
-<span><span class="va">truth_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/transpose.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">x_te</span>, <span class="fl">1L</span>, <span class="va">profile_of</span>, z <span class="op">=</span> <span class="va">z_new</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">truth_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">x_te</span>, <span class="fl">1L</span>, <span class="va">profile_of</span>, z <span class="op">=</span> <span class="va">z_new</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">don_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">don</span>, <span class="va">x_te</span>, newdepths <span class="op">=</span> <span class="va">z_new</span><span class="op">)</span></span>
+<span><span class="va">don_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">don</span>, <span class="va">x_te</span>, newdepths <span class="op">=</span> <span class="va">z_new</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">d_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  z    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">z_new</span>, each <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  z    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">z_new</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  clay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">[</span>, <span class="st">"clay"</span><span class="op">]</span>,   times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">z_new</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  map  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">[</span>, <span class="st">"map"</span><span class="op">]</span>,    times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">z_new</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  rel  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">[</span>, <span class="st">"relief"</span><span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">z_new</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">rf_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rf</span>, <span class="va">d_new</span><span class="op">)</span><span class="op">$</span><span class="va">predictions</span>,</span>
-<span>                 nrow <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">z_new</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rf_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rf</span>, <span class="va">d_new</span><span class="op">)</span><span class="op">$</span><span class="va">predictions</span>,</span>
+<span>                 nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x_te</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">z_new</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>deeponet_offgrid_rmse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">don_new</span> <span class="op">-</span> <span class="va">truth_new</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ranger_offgrid_rmse   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">rf_new</span>  <span class="op">-</span> <span class="va">truth_new</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>deeponet_offgrid_rmse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">don_new</span> <span class="op">-</span> <span class="va">truth_new</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  ranger_offgrid_rmse   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">rf_new</span>  <span class="op">-</span> <span class="va">truth_new</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; deeponet_offgrid_rmse   ranger_offgrid_rmse </span></span>
 <span><span class="co">#&gt;             0.4718407             0.6636600</span></span></code></pre></div>
 <p>The ordering reverses. On the training grid the forest was ahead;
@@ -428,17 +430,21 @@ depth intervals from profiles sampled on irregular horizons.</p>
 </h2>
 <p>Both fitters ship a dependency-free pure-R backend (used throughout
 this vignette, so it knits offline) and a <code>torch</code> backend
-with full autograd:</p>
+with full autograd. The two pure-R paths are random-feature models, not
+reduced versions of the trained networks: the FNO path freezes its
+lifting and spectral layers and fits only the output weights, so it does
+not learn the operator; the DeepONet path freezes the branch and trunk
+hidden layers and trains a readout over them, so it learns, but is not
+the full DeepONet. Both functions say so when called:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fno_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/no_fno_fit.html">no_fno_fit</a></span><span class="op">(</span><span class="va">depths</span>, <span class="va">y_tr</span>, <span class="fu">cube</span><span class="op">(</span><span class="va">x_tr</span><span class="op">)</span>,</span>
 <span>                    backend <span class="op">=</span> <span class="st">"torch"</span>, device <span class="op">=</span> <span class="st">"cpu"</span>,  <span class="co"># or "mps" / "cuda"</span></span>
 <span>                    n_modes <span class="op">=</span> <span class="fl">8L</span>, width <span class="op">=</span> <span class="fl">32L</span>, n_blocks <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>                    epochs <span class="op">=</span> <span class="fl">500L</span>, lr <span class="op">=</span> <span class="fl">1e-3</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
 <p>The R backend exists so the pillar is inspectable and installable
-anywhere; the torch backend exists so it scales. They are not expected
-to produce identical numbers — different optimisers, different
-initialisations — and the test suite asserts agreement in behaviour, not
-in digits.</p>
+anywhere; the torch backend exists so it trains the operator and scales.
+They are not expected to produce similar numbers: they are different
+models.</p>
 </div>
 <div class="section level2">
 <h2 id="limitations">8. Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
@@ -450,12 +456,17 @@ FNO will deliberately smooth over.</li>
 <li>Both models assume every profile shares one depth grid. Ragged
 horizon data must be splined onto a common support first — see
 <code><a href="../articles/pillar2-piml-profile.html">vignette("pillar2-piml-profile")</a></code>.</li>
-<li>The R backend trains a small network with plain gradient descent. It
-is a reference implementation, not a competitive one; use
-<code>backend = "torch"</code> for anything at scale.</li>
+<li>The R backend fits a readout over frozen random features (§7). It is
+a reference implementation, not a competitive one, and for the FNO it
+does not learn the operator; use <code>backend = "torch"</code> for any
+result.</li>
 <li>Off-grid accuracy is bounded by the smoothness of the true operator.
 Neither architecture invents information between sampled depths.</li>
 </ul>
+<p>The bridges from this pillar to the others are demonstrated in the
+<code>bridges</code> vignette: <code><a href="../reference/al_query_neural_operator.html">al_query_neural_operator()</a></code>,
+which ranks sampling sites by where the operator and the Pillar 2 ODE
+disagree.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

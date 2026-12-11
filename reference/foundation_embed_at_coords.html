@@ -52,7 +52,7 @@ projection-head output dimension."><meta property="og:image" content="https://hu
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,7 @@ projection-head output dimension."><meta property="og:image" content="https://hu
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -247,25 +248,21 @@ would cross the raster edge, are returned as a row of <code>NA</code>.</p>
 <span class="r-in"><span>    lon  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">49.50</span>, <span class="op">-</span><span class="fl">48.70</span>, <span class="op">-</span><span class="fl">49.10</span>, <span class="op">-</span><span class="fl">46.20</span>, <span class="op">-</span><span class="fl">49.96</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    lat  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">15.40</span>, <span class="op">-</span><span class="fl">14.60</span>, <span class="op">-</span><span class="fl">15.50</span>, <span class="op">-</span><span class="fl">15.00</span>, <span class="op">-</span><span class="fl">15.40</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Put the encoder in eval mode before extracting anything.</span></span></span>
-<span class="r-in"><span>  <span class="co"># foundation_moco_pretrain() hands it back in TRAINING mode and</span></span></span>
-<span class="r-in"><span>  <span class="co"># the backbone is full of BatchNorm, which in training mode</span></span></span>
-<span class="r-in"><span>  <span class="co"># standardises with the statistics of the batch in front of it:</span></span></span>
-<span class="r-in"><span>  <span class="co"># a site's embedding then depends on which other sites share its</span></span></span>
-<span class="r-in"><span>  <span class="co"># batch, and `batch_size` stops being only a memory knob.</span></span></span>
-<span class="r-in"><span>  <span class="va">b32</span> <span class="op">&lt;-</span> <span class="fu">foundation_embed_at_coords</span><span class="op">(</span><span class="va">moco</span>, <span class="va">sites</span>, <span class="va">cerrado</span>, <span class="va">tiles</span>,</span></span>
-<span class="r-in"><span>                                    batch_size <span class="op">=</span> <span class="fl">32L</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">b01</span> <span class="op">&lt;-</span> <span class="fu">foundation_embed_at_coords</span><span class="op">(</span><span class="va">moco</span>, <span class="va">sites</span>, <span class="va">cerrado</span>, <span class="va">tiles</span>,</span></span>
-<span class="r-in"><span>                                    batch_size <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">moco</span><span class="op">$</span><span class="va">encoder_q</span><span class="op">$</span><span class="fu">eval</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># foundation_moco_pretrain() hands the encoder back in TRAINING</span></span></span>
+<span class="r-in"><span>  <span class="co"># mode, and the backbone is full of BatchNorm, which in training</span></span></span>
+<span class="r-in"><span>  <span class="co"># mode standardises with the statistics of the batch in front of</span></span></span>
+<span class="r-in"><span>  <span class="co"># it. foundation_embed_at_coords() therefore runs the forward pass</span></span></span>
+<span class="r-in"><span>  <span class="co"># in eval mode itself, so a site's embedding does not depend on</span></span></span>
+<span class="r-in"><span>  <span class="co"># which other sites share its batch, and then puts the encoder</span></span></span>
+<span class="r-in"><span>  <span class="co"># back in the mode (and on the device) it found it in.</span></span></span>
 <span class="r-in"><span>  <span class="va">e32</span> <span class="op">&lt;-</span> <span class="fu">foundation_embed_at_coords</span><span class="op">(</span><span class="va">moco</span>, <span class="va">sites</span>, <span class="va">cerrado</span>, <span class="va">tiles</span>,</span></span>
 <span class="r-in"><span>                                    batch_size <span class="op">=</span> <span class="fl">32L</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">e01</span> <span class="op">&lt;-</span> <span class="fu">foundation_embed_at_coords</span><span class="op">(</span><span class="va">moco</span>, <span class="va">sites</span>, <span class="va">cerrado</span>, <span class="va">tiles</span>,</span></span>
 <span class="r-in"><span>                                    batch_size <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># First entry is the size of the leak; the second is zero to</span></span></span>
-<span class="r-in"><span>  <span class="co"># numerical precision.</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>train_mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b32</span> <span class="op">-</span> <span class="va">b01</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>          eval_mode  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">e32</span> <span class="op">-</span> <span class="va">e01</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># Zero to numerical precision; the encoder is still in training</span></span></span>
+<span class="r-in"><span>  <span class="co"># mode afterwards.</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">e32</span> <span class="op">-</span> <span class="va">e01</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">moco</span><span class="op">$</span><span class="va">encoder_q</span><span class="op">$</span><span class="va">training</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># One row per site, in the order supplied, `feature_dim` columns</span></span></span>
 <span class="r-in"><span>  <span class="co"># named emb_001 ... emb_008.</span></span></span>
@@ -287,10 +284,12 @@ would cross the raster edge, are returned as a row of <code>NA</code>.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu">foundation_embed_at_coords</span><span class="op">(</span><span class="va">moco</span>, <span class="va">transect</span>, <span class="va">cerrado</span>,</span></span>
 <span class="r-in"><span>                                         <span class="va">tiles</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># NA is only ever a geometric verdict.  Missing covariate values</span></span></span>
-<span class="r-in"><span>  <span class="co"># inside the window are imputed at the channel mean, so a site</span></span></span>
-<span class="r-in"><span>  <span class="co"># sitting on a NoData hole still gets a full embedding row --</span></span></span>
-<span class="r-in"><span>  <span class="co"># only terra::extract() will tell you it is uninformed.</span></span></span>
+<span class="r-in"><span>  <span class="co"># A few missing covariate values inside the window are imputed at</span></span></span>
+<span class="r-in"><span>  <span class="co"># the channel mean, so a site sitting on a small NoData hole still</span></span></span>
+<span class="r-in"><span>  <span class="co"># gets a full embedding row -- only terra::extract(), or the</span></span></span>
+<span class="r-in"><span>  <span class="co"># `na_share` attribute, tells you it is partly uninformed. (A</span></span></span>
+<span class="r-in"><span>  <span class="co"># patch with more than `max_na_share` missing values, or one whose</span></span></span>
+<span class="r-in"><span>  <span class="co"># read fails, gets an NA row and a warning instead.)</span></span></span>
 <span class="r-in"><span>  <span class="va">holed</span> <span class="op">&lt;-</span> <span class="va">cerrado</span></span></span>
 <span class="r-in"><span>  <span class="va">hole</span>  <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/xyCellFrom.html" class="external-link">cellFromXY</a></span><span class="op">(</span><span class="va">holed</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    lon <span class="op">=</span> <span class="op">-</span><span class="fl">49.10</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.05</span>, <span class="fl">0</span>, <span class="fl">0.05</span><span class="op">)</span>,</span></span>
@@ -303,6 +302,7 @@ would cross the raster edge, are returned as a row of <code>NA</code>.</p>
 <span class="r-in"><span>  <span class="co"># yet the embedding row is finite.</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">holed</span>, <span class="va">sites</span><span class="op">[</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">emb_holed</span><span class="op">[</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">emb_holed</span>, <span class="st">"na_share"</span><span class="op">)</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>   <span class="co"># 0.09375: 6 of its 64 cells</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># `projection = TRUE` returns the L2-normalised projection head</span></span></span>
 <span class="r-in"><span>  <span class="co"># instead of the backbone features: `proj_dim` columns, and every</span></span></span>
@@ -313,23 +313,6 @@ would cross the raster edge, are returned as a row of <code>NA</code>.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>          norm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">proj</span><span class="op">[</span><span class="va">ok</span>, <span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   train_mode    eval_mode </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.525879e-05 1.525879e-05 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "emb_001" "emb_002" "emb_003" "emb_004" "emb_005" "emb_006" "emb_007"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [8] "emb_008"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    site usable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 BR-01   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 BR-02   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 BR-03   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 BR-04  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 BR-05  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  TRUE  TRUE  TRUE  TRUE FALSE FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ID elev map_mm ndvi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1   NA     NA   NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ncol norm </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    4    1 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

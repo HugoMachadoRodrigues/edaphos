@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -167,9 +168,9 @@
 <td>
 <code>RACA</code> between high-bit bytes; absent after decompression</td>
 </tr><tr><td><code>NCSS</code></td>
-<td>DEFLATE stream of <code>paper/plos-manuscript.docx</code>
+<td>DEFLATE stream of the former <code>paper/plos-manuscript.docx</code>
 </td>
-<td>absent from the unzipped XML</td>
+<td>absent from the unzipped XML; its replacement, <code>paper/eds-manuscript.docx</code>, has no match even in its raw bytes</td>
 </tr></tbody></table><p><code>Kellogg</code>, <code>SSURGO</code> and <code>STATSGO</code> return zero occurrences on every surface, compressed or not.</p>
 <hr></div>
 </div>
@@ -189,7 +190,15 @@
 </ul><p>The reasoning recorded in that script draws the line this way: <em>a per-fold RMSE is a statement about a method; a 1,095-element vector of measured SOC is the dataset.</em></p>
 <p><strong>One inconsistency in the audit trail, reported rather than tidied away.</strong> The committed manifest lists 11 bundles, while the script that wrote it declares 13 — it also strips <code>case_cerrado_results</code> (<code>$profiles</code>, 1,095 × 70, and <code>$emb_cols</code>) and <code>causal_cerrado_real_v2</code> (<code>$profiles</code>, 3,077 × 11, described in the script as the widest real WoSIS pull in the package). The committed CSV predates those two sections and was not regenerated; the script is not re-runnable once it has run, because its inputs no longer exist.</p>
 <p>The discrepancy is in the paperwork, not in the artefacts. Both bundles were checked directly and both have had their payload removed: <code>$profiles</code> and <code>$emb_cols</code> are absent from each, and both carry the strip note. The manifest under-reports what was removed; it does not over-report it.</p>
+<div class="section level3">
+<h3 id="id_31-published-abstracts-the-second-llm-gold-standard">3.1 Published abstracts: the second LLM gold standard<a class="anchor" aria-label="anchor" href="#id_31-published-abstracts-the-second-llm-gold-standard"></a></h3>
+<p><code>inst/extdata/cerrado_gold_v2_corpus.jsonl</code> ships the text of 260 published abstracts, the corpus of the LLM-extraction benchmark (<code>data-raw/llm_gold_corpus.R</code>). They are the one place where the package ships third-party text, and they were selected so that it may:</p>
+<ul><li>retrieved from OpenAlex, and kept only when the work’s open-access licence allows redistribution with attribution: CC BY 4.0 (258) or public domain (2), as OpenAlex records it for the work’s best open-access location;</li>
+<li>each record carries its DOI, its OpenAlex id and that licence, which is the attribution;</li>
+<li>the text is the authors’, unchanged apart from whitespace and a leading “Abstract” label.</li>
+</ul><p><code>cerrado_gold_v2_draft.jsonl</code> and the reviewed gold standard add the package’s own annotations (causal claims in a controlled vocabulary) to those records. The annotations are not third-party data.</p>
 <hr></div>
+</div>
 <div class="section level2">
 <h2 id="id_4-geographic-extent">4. Geographic extent<a class="anchor" aria-label="anchor" href="#id_4-geographic-extent"></a></h2>
 <p>Every coordinate pair reachable inside every shipped artefact was extracted and tested against a deliberately generous Brazil bounding box and against the United States:</p>

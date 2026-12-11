@@ -42,7 +42,7 @@ processor."><meta property="og:image" content="https://hugomachadorodrigues.gith
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ processor."><meta property="og:image" content="https://hugomachadorodrigues.gith
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -133,40 +134,40 @@ qubits on the returned backend.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="co"># Step 3 of the discovery path, for when you have no reason to</span></span></span>
-<span class="r-in"><span>  <span class="co"># prefer a particular processor.</span></span></span>
-<span class="r-in"><span>  <span class="va">name</span> <span class="op">&lt;-</span> <span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="quantum_ibmq_backends.html">quantum_ibmq_backends</a></span><span class="op">(</span><span class="op">)</span>        <span class="co"># TRUE: it is one of them</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; quantum_ibmq_available()</span></span></span>
+<span class="r-in"><span><span class="co"># Step 3 of the discovery path, for when you have no reason to</span></span></span>
+<span class="r-in"><span><span class="co"># prefer a particular processor.</span></span></span>
+<span class="r-in"><span><span class="va">name</span> <span class="op">&lt;-</span> <span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="quantum_ibmq_backends.html">quantum_ibmq_backends</a></span><span class="op">(</span><span class="op">)</span>        <span class="co"># TRUE: it is one of them</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># `min_num_qubits` filters the DEVICE, and says nothing about the</span></span></span>
-<span class="r-in"><span>  <span class="co"># size of your problem. The 2-qubit preset from</span></span></span>
-<span class="r-in"><span>  <span class="co"># quantum_hamiltonian_organo_mineral_nature() is routed onto the</span></span></span>
-<span class="r-in"><span>  <span class="co"># full coupling map before submission, so the circuit that</span></span></span>
-<span class="r-in"><span>  <span class="co"># actually leaves R is as wide as the processor -- 127 qubits on</span></span></span>
-<span class="r-in"><span>  <span class="co"># an Eagle device. Width here is a capacity filter, not a limit.</span></span></span>
-<span class="r-in"><span>  <span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">127L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># `min_num_qubits` filters the DEVICE, and says nothing about the</span></span></span>
+<span class="r-in"><span><span class="co"># size of your problem. The 2-qubit preset from</span></span></span>
+<span class="r-in"><span><span class="co"># quantum_hamiltonian_organo_mineral_nature() is routed onto the</span></span></span>
+<span class="r-in"><span><span class="co"># full coupling map before submission, so the circuit that</span></span></span>
+<span class="r-in"><span><span class="co"># actually leaves R is as wide as the processor -- 127 qubits on</span></span></span>
+<span class="r-in"><span><span class="co"># an Eagle device. Width here is a capacity filter, not a limit.</span></span></span>
+<span class="r-in"><span><span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">127L</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># TRAP: NA_character_ is the only failure signal and it covers</span></span></span>
-<span class="r-in"><span>  <span class="co"># three unrelated causes -- no token (returns before any network</span></span></span>
-<span class="r-in"><span>  <span class="co"># call), no backend matching the filter, and any API error (the</span></span></span>
-<span class="r-in"><span>  <span class="co"># service call is wrapped in tryCatch). Split them by hand:</span></span></span>
-<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">1000L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="quantum_ibmq_available.html">quantum_ibmq_available</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"no IBMQ_TOKEN in this session"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"token present; no backend that wide, or API error"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="co"># TRAP: NA_character_ is the only failure signal and it covers</span></span></span>
+<span class="r-in"><span><span class="co"># three unrelated causes -- no token (returns before any network</span></span></span>
+<span class="r-in"><span><span class="co"># call), no backend matching the filter, and any API error (the</span></span></span>
+<span class="r-in"><span><span class="co"># service call is wrapped in tryCatch). Split them by hand:</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">1000L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="quantum_ibmq_available.html">quantum_ibmq_available</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"no IBMQ_TOKEN in this session"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"token present; no backend that wide, or API error"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># "Least busy" is a queue-depth decision, not a fidelity one, and</span></span></span>
-<span class="r-in"><span>  <span class="co"># it can return a different processor minutes apart. Resolve it</span></span></span>
-<span class="r-in"><span>  <span class="co"># once and pin the name when two runs have to be comparable:</span></span></span>
-<span class="r-in"><span>  <span class="va">pinned</span> <span class="op">&lt;-</span> <span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">127L</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="quantum_ibmq_submit.html">quantum_ibmq_submit</a></span><span class="op">(</span><span class="fu"><a href="quantum_hamiltonian_h2.html">quantum_hamiltonian_h2</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                       parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                       backend_name <span class="op">=</span> <span class="va">pinned</span>, mitigation <span class="op">=</span> <span class="st">"m3"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># "Least busy" is a queue-depth decision, not a fidelity one, and</span></span></span>
+<span class="r-in"><span><span class="co"># it can return a different processor minutes apart. Resolve it</span></span></span>
+<span class="r-in"><span><span class="co"># once and pin the name when two runs have to be comparable:</span></span></span>
+<span class="r-in"><span><span class="va">pinned</span> <span class="op">&lt;-</span> <span class="fu">quantum_ibmq_least_busy</span><span class="op">(</span>min_num_qubits <span class="op">=</span> <span class="fl">127L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="quantum_ibmq_submit.html">quantum_ibmq_submit</a></span><span class="op">(</span><span class="fu"><a href="quantum_hamiltonian_h2.html">quantum_hamiltonian_h2</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                     parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                     backend_name <span class="op">=</span> <span class="va">pinned</span>, mitigation <span class="op">=</span> <span class="st">"m3"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

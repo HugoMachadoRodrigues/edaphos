@@ -42,7 +42,7 @@ gold-standard.  Bundle contents:"><meta property="og:image" content="https://hug
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ gold-standard.  Bundle contents:"><meta property="og:image" content="https://hug
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -132,8 +133,10 @@ gold-standard.  Bundle contents:</p>
 
 
 <dt id="arg-output-dir">output_dir<a class="anchor" aria-label="anchor" href="#arg-output-dir"></a></dt>
-<dd><p>Directory to create.  Will be made if it doesn't
-exist.  Existing contents are overwritten.</p></dd>
+<dd><p>Directory to write the bundle into.  Created if it
+does not exist.  The four bundle files listed above are overwritten
+if present; any other file already in the directory is left alone
+(earlier versions deleted the whole directory first).</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
@@ -212,8 +215,8 @@ into the package's CITATION.cff / .zenodo.json.</p>
 <span class="r-in"><span><span class="fu">llm_annotation_to_zenodo</span><span class="op">(</span><span class="va">gs</span>, <span class="va">bundle</span>,</span></span>
 <span class="r-in"><span>                         title <span class="op">=</span> <span class="st">"Cerrado gold-standard KG (v1)"</span>,</span></span>
 <span class="r-in"><span>                         version <span class="op">=</span> <span class="st">"1.0.0"</span>, zip <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpFhW5Qo/cerrado_kg_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpFhW5Qo/cerrado_kg_deposit ===</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpB0axpQ/cerrado_kg_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpB0axpQ/cerrado_kg_deposit ===</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">bundle</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "README.md"           "gold_standard.jsonl" "kg.ttl"             </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [4] "metadata.json"      </span>
@@ -229,7 +232,7 @@ into the package's CITATION.cff / .zenodo.json.</p>
 <span class="r-in"><span><span class="co"># The licence is lower-cased into metadata.json on purpose: that is</span></span></span>
 <span class="r-in"><span><span class="co"># the identifier the Zenodo REST API expects, not the SPDX spelling</span></span></span>
 <span class="r-in"><span><span class="co"># you passed in.</span></span></span>
-<span class="r-in"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bundle</span>, <span class="st">"metadata.json"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bundle</span>, <span class="st">"metadata.json"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>license <span class="op">=</span> <span class="va">md</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">license</span>, version <span class="op">=</span> <span class="va">md</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">version</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     license     version </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> "cc-by-4.0"     "1.0.0" </span>
@@ -242,8 +245,8 @@ into the package's CITATION.cff / .zenodo.json.</p>
 <span class="r-in"><span>                     package <span class="op">=</span> <span class="st">"edaphos"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hollow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"hollow_deposit"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">llm_annotation_to_zenodo</span><span class="op">(</span><span class="va">draft</span>, <span class="va">hollow</span>, version <span class="op">=</span> <span class="st">"1.0.0"</span>, zip <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpFhW5Qo/hollow_deposit/gold_standard.jsonl (30 abstracts, 0 claims) ===</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpFhW5Qo/hollow_deposit ===</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpB0axpQ/hollow_deposit/gold_standard.jsonl (30 abstracts, 0 claims) ===</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpB0axpQ/hollow_deposit ===</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"a rdf:Statement"</span>,</span></span>
 <span class="r-in"><span>          <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">hollow</span>, <span class="st">"kg.ttl"</span><span class="op">)</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
@@ -259,9 +262,9 @@ into the package's CITATION.cff / .zenodo.json.</p>
 <span class="r-in"><span><span class="va">authored</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"authored_deposit"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">llm_annotation_to_zenodo</span><span class="op">(</span><span class="va">gs</span>, <span class="va">authored</span>, authors <span class="op">=</span> <span class="va">who</span>,</span></span>
 <span class="r-in"><span>                         version <span class="op">=</span> <span class="st">"1.0.0"</span>, zip <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpFhW5Qo/authored_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpFhW5Qo/authored_deposit ===</span>
-<span class="r-in"><span><span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">authored</span>, <span class="st">"metadata.json"</span><span class="op">)</span>,</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Exported gold standard: /tmp/RtmpB0axpQ/authored_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> === Zenodo bundle ready: /tmp/RtmpB0axpQ/authored_deposit ===</span>
+<span class="r-in"><span><span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">authored</span>, <span class="st">"metadata.json"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   simplifyVector <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">creators</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]$name</span>

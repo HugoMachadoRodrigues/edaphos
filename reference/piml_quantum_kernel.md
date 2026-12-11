@@ -40,12 +40,15 @@ piml_quantum_kernel(
 
 - ode_fit:
 
-  A fitted object from
+  The reference ODE: a fit from
   [`piml_profile_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit.md)
-  or
+  (or any object whose `predict(newdepths =)` returns one value per
+  depth), a fit from
   [`piml_profile_fit_bayesian()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_fit_bayesian.md)
-  providing a [`predict()`](https://rdrr.io/r/stats/predict.html)
-  method.
+  (its MAP profile, `ode_fit$map`, is used, not a Monte-Carlo posterior
+  mean), or a plain list carrying `lambda0`, `mu`, `y_inf` and `y0` at
+  the top level or under `$params`, evaluated with
+  [`piml_profile_predict()`](https://hugomachadorodrigues.github.io/edaphos/reference/piml_profile_predict.md).
 
 - alpha:
 
@@ -104,7 +107,7 @@ ref <- piml_profile_fit(c(5, 15, 30, 60, 100), c(25, 18, 12, 8, 6.5))
 K <- piml_quantum_kernel(X, d$soc, depths = rep(2.5, 60L), ode_fit = ref)
 
 # TRAP. With one sampling depth the ODE prediction is one number, so
-# e_i = y_i - 27.361 and the physics half is EXACTLY a Gaussian
+# e_i = y_i - 27.514 and the physics half is EXACTLY a Gaussian
 # kernel on the response. 30% of this Gram matrix is the label.
 unique(round(d$soc - attr(K, "residuals"), 6))
 #> [1] 27.51427
@@ -150,7 +153,7 @@ round(c(quantum = stats::cor(Kq[od], -D[od]),
 
 # The default `sigma` is the median absolute deviation of the
 # residuals about their median, unscaled --- 3.115 here, against
-# 8.221 for the median absolute residual and 4.618 for stats::mad().
+# 8.374 for the median absolute residual and 4.618 for stats::mad().
 # Pass `sigma` explicitly if you meant one of the other two.
 r <- attr(K, "residuals")
 round(c(default    = attr(K, "sigma"),

@@ -42,7 +42,7 @@ the depth-profile residuals of a fitted Pillar 2 ODE:"><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ the depth-profile residuals of a fitted Pillar 2 ODE:"><meta property="og:image"
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -142,8 +143,12 @@ which observations were taken.</p></dd>
 
 
 <dt id="arg-ode-fit">ode_fit<a class="anchor" aria-label="anchor" href="#arg-ode-fit"></a></dt>
-<dd><p>A fitted object from <code><a href="piml_profile_fit.html">piml_profile_fit()</a></code> or
-<code><a href="piml_profile_fit_bayesian.html">piml_profile_fit_bayesian()</a></code> providing a <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method.</p></dd>
+<dd><p>The reference ODE: a fit from <code><a href="piml_profile_fit.html">piml_profile_fit()</a></code>
+(or any object whose <code>predict(newdepths =)</code> returns one value per
+depth), a fit from <code><a href="piml_profile_fit_bayesian.html">piml_profile_fit_bayesian()</a></code> (its MAP profile,
+<code>ode_fit$map</code>, is used, not a Monte-Carlo posterior mean), or a plain
+list carrying <code>lambda0</code>, <code>mu</code>, <code>y_inf</code> and <code>y0</code> at the top level or
+under <code>$params</code>, evaluated with <code><a href="piml_profile_predict.html">piml_profile_predict()</a></code>.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -202,7 +207,7 @@ functions with equal-area quadratic smoothing splines.
 <span class="r-in"><span><span class="va">K</span> <span class="op">&lt;-</span> <span class="fu">piml_quantum_kernel</span><span class="op">(</span><span class="va">X</span>, <span class="va">d</span><span class="op">$</span><span class="va">soc</span>, depths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">60L</span><span class="op">)</span>, ode_fit <span class="op">=</span> <span class="va">ref</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># TRAP. With one sampling depth the ODE prediction is one number, so</span></span></span>
-<span class="r-in"><span><span class="co"># e_i = y_i - 27.361 and the physics half is EXACTLY a Gaussian</span></span></span>
+<span class="r-in"><span><span class="co"># e_i = y_i - 27.514 and the physics half is EXACTLY a Gaussian</span></span></span>
 <span class="r-in"><span><span class="co"># kernel on the response. 30% of this Gram matrix is the label.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">soc</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">K</span>, <span class="st">"residuals"</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 27.51427</span>
@@ -248,7 +253,7 @@ functions with equal-area quadratic smoothing splines.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The default `sigma` is the median absolute deviation of the</span></span></span>
 <span class="r-in"><span><span class="co"># residuals about their median, unscaled --- 3.115 here, against</span></span></span>
-<span class="r-in"><span><span class="co"># 8.221 for the median absolute residual and 4.618 for stats::mad().</span></span></span>
+<span class="r-in"><span><span class="co"># 8.374 for the median absolute residual and 4.618 for stats::mad().</span></span></span>
 <span class="r-in"><span><span class="co"># Pass `sigma` explicitly if you meant one of the other two.</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">K</span>, <span class="st">"residuals"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>default    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">K</span>, <span class="st">"sigma"</span><span class="op">)</span>,</span></span>

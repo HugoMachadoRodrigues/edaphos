@@ -44,7 +44,7 @@ available:"><meta property="og:image" content="https://hugomachadorodrigues.gith
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ available:"><meta property="og:image" content="https://hugomachadorodrigues.gith
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -149,7 +150,8 @@ adjustment set.</p></dd>
 
 
 <dt id="arg-effect-type">effect, type<a class="anchor" aria-label="anchor" href="#arg-effect-type"></a></dt>
-<dd><p>Forwarded to <code><a href="causal_adjustment_set.html">causal_adjustment_set()</a></code>.</p></dd>
+<dd><p>Forwarded to <code><a href="causal_adjustment_set.html">causal_adjustment_set()</a></code>. Only the
+first adjustment set it finds is used.</p></dd>
 
 
 <dt id="arg-estimator">estimator<a class="anchor" aria-label="anchor" href="#arg-estimator"></a></dt>
@@ -181,7 +183,8 @@ to <code><a href="https://rdrr.io/pkg/dbarts/man/bart.html" class="external-link
 <dd><p>The adjustment set used.</p></dd>
 
 <dt>effect</dt>
-<dd><p>Numeric direct effect.</p></dd>
+<dd><p>Numeric estimate of the direct or total effect, as
+requested by <code>effect</code>.</p></dd>
 
 <dt>effect_ci</dt>
 <dd><p>95 % CI (asymptotic for <code>"lm"</code>, posterior
@@ -191,6 +194,16 @@ quantile for <code>"bart"</code>).</p></dd>
 <dd><p>Coefficient from the unadjusted
 <code>lm(outcome ~ exposure)</code> for contrast.</p></dd>
 
+<dt>effect_type</dt>
+<dd><p><code>"direct"</code> or <code>"total"</code>, the estimand requested.</p></dd>
+
+<dt>exposure, outcome</dt>
+<dd><p>The column names analysed.</p></dd>
+
+<dt>delta, posterior</dt>
+<dd><p>BART only: the finite-difference step and
+the posterior draws of the effect.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -199,8 +212,10 @@ quantile for <code>"bart"</code>).</p></dd>
 <ul><li><p><code>estimator = "lm"</code> — closed-form linear regression
 \(Y = \beta_0 + \beta_{\text{exposure}}\,X +
             \sum_{z\in Z}\gamma_z z + \varepsilon\).
-The regression coefficient on <code>exposure</code> is the direct causal
-effect. Confidence intervals follow from OLS asymptotics.</p></li>
+The regression coefficient on <code>exposure</code> is the causal effect of
+the kind requested by <code>effect</code> (direct or total), valid if the DAG
+is correct and the relation is linear. Confidence intervals follow
+from OLS asymptotics.</p></li>
 <li><p><code>estimator = "bart"</code> — non-linear Bayesian Additive Regression
 Trees (Chipman, George &amp; McCulloch 2010), via the <code>dbarts</code>
 Suggests dependency. The effect of <code>exposure</code> is computed as

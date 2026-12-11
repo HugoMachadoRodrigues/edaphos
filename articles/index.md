@@ -37,6 +37,8 @@
   variables](https://hugomachadorodrigues.github.io/edaphos/articles/pillar1-pillar4-iv.md):
 - [Quantum kernel over foundation-model
   embeddings](https://hugomachadorodrigues.github.io/edaphos/articles/pillar4-pillar6-quantum.md):
+- [Bridges between
+  pillars](https://hugomachadorodrigues.github.io/edaphos/articles/bridges.md):
 
 ### Pillars 7-10
 

@@ -61,8 +61,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   print(round(c(bootstrap = mean(boot$ci_hi - boot$ci_lo),
                 normal    = mean(norm$ci_hi - norm$ci_lo)), 5))
 
-  # No autoplot() method is registered for this class, despite the
-  # wording of the error raised when ggplot2 is missing.
+  # No autoplot() method is registered for this class; use
+  # causal_4d_plot().
   inherits(try(ggplot2::autoplot(boot), silent = TRUE), "try-error")
 }
 #> [1] TRUE

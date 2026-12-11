@@ -44,7 +44,7 @@ window driven by the local pedogenic context."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ window driven by the local pedogenic context."><meta property="og:image" content
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -192,19 +193,25 @@ candidate. Defaults span surface to a deep horizon.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Each candidate is judged against ITS OWN predicted profile:</span></span></span>
 <span class="r-in"><span>  <span class="co"># [min, max] over `envelope_depths`, widened by</span></span></span>
-<span class="r-in"><span>  <span class="co"># (safety_factor - 1) * (max - min) on each side.</span></span></span>
+<span class="r-in"><span>  <span class="co"># (safety_factor - 1) * (max - min) on each side, and then widened</span></span></span>
+<span class="r-in"><span>  <span class="co"># again to at least the range of SOC in the training pedons</span></span></span>
+<span class="r-in"><span>  <span class="co"># (fit$value_range). `lo` / `hi` below are the model envelope</span></span></span>
+<span class="r-in"><span>  <span class="co"># before that last step.</span></span></span>
 <span class="r-in"><span>  <span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="piml_hierarchical_predict.html">piml_hierarchical_predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">cand</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>pred <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pm</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   lo   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">env</span>, <span class="fl">1L</span>, <span class="va">min</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   hi   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">env</span>, <span class="fl">1L</span>, <span class="va">max</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   keep <span class="op">=</span> <span class="fu">gate</span><span class="op">(</span><span class="va">cand</span>, <span class="va">pm</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># Six of the eight are rejected even though every predicted value</span></span></span>
-<span class="r-in"><span>  <span class="co"># lies inside the SOC actually measured in br_cerrado.  The</span></span></span>
-<span class="r-in"><span>  <span class="co"># envelope inherits everything wrong with a five-pedon fit, so</span></span></span>
-<span class="r-in"><span>  <span class="co"># read the rejection rate -- and sweep safety_factor -- before</span></span></span>
-<span class="r-in"><span>  <span class="co"># wiring a gate into al_loop().</span></span></span>
+<span class="r-in"><span>  <span class="co"># Two of the eight are rejected (candidates 1 and 2): their</span></span></span>
+<span class="r-in"><span>  <span class="co"># predicted means lie above both their own envelope and the</span></span></span>
+<span class="r-in"><span>  <span class="co"># highest SOC in the five training pedons, although they are inside</span></span></span>
+<span class="r-in"><span>  <span class="co"># the SOC range of br_cerrado as a whole. The envelope inherits</span></span></span>
+<span class="r-in"><span>  <span class="co"># everything wrong with a five-pedon fit, so read the rejection</span></span></span>
+<span class="r-in"><span>  <span class="co"># rate -- and sweep safety_factor -- before wiring a gate into</span></span></span>
+<span class="r-in"><span>  <span class="co"># al_loop().</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">pm</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">value_range</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">$</span><span class="va">soc</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.2</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></span>
@@ -213,17 +220,18 @@ candidate. Defaults span surface to a deep horizon.</p></dd>
 <span class="r-in"><span>          envelope_depths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="va">cand</span>, <span class="va">pm</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="co"># A gate can also shrink the batch: al_query() clamps `n` to the</span></span></span>
-<span class="r-in"><span>  <span class="co"># number of survivors, so n = 3 returns 2 rows here -- and none</span></span></span>
-<span class="r-in"><span>  <span class="co"># of the three ungated picks is among them.</span></span></span>
+<span class="r-in"><span>  <span class="co"># The gate changes the batch: the ungated query picks candidate 2,</span></span></span>
+<span class="r-in"><span>  <span class="co"># which the gate rejects, so the gated batch takes candidate 8 in</span></span></span>
+<span class="r-in"><span>  <span class="co"># its place. (al_query() also clamps `n` to the number of</span></span></span>
+<span class="r-in"><span>  <span class="co"># survivors, so a stricter gate can return fewer rows than asked.)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="al_query.html">al_query</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cand</span>, n <span class="op">=</span> <span class="fl">3L</span>, physics_gate <span class="op">=</span> <span class="va">gate</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="al_query.html">al_query</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cand</span>, n <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="co"># `candidate_covariate_cols` is a positional rename, not a lookup.</span></span></span>
 <span class="r-in"><span>  <span class="co"># Given in training order it reproduces the gate above; permuted,</span></span></span>
-<span class="r-in"><span>  <span class="co"># it feeds rainfall into the twi input and silently flips two of</span></span></span>
-<span class="r-in"><span>  <span class="co"># the eight decisions -- no error, no warning.</span></span></span>
+<span class="r-in"><span>  <span class="co"># it feeds rainfall into the twi input and silently flips one of</span></span></span>
+<span class="r-in"><span>  <span class="co"># the eight decisions here -- no error, no warning.</span></span></span>
 <span class="r-in"><span>  <span class="va">cand2</span> <span class="op">&lt;-</span> <span class="va">cand</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cand2</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"twi"</span>, <span class="st">"ndvi"</span>, <span class="st">"map_mm"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cand2</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wetness"</span>, <span class="st">"greenness"</span>, <span class="st">"rain"</span><span class="op">)</span></span></span>
@@ -238,26 +246,10 @@ candidate. Defaults span surface to a deep horizon.</p></dd>
 <span class="r-in"><span>  <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Cost: one ODE integration per candidate per call, times</span></span></span>
-<span class="r-in"><span>  <span class="co"># length(envelope_depths).  Eight rows are instant, 400 rows with</span></span></span>
-<span class="r-in"><span>  <span class="co"># the default five depths take a few seconds -- gate a subset,</span></span></span>
-<span class="r-in"><span>  <span class="co"># not a whole raster.</span></span></span>
+<span class="r-in"><span>  <span class="co"># length(envelope_depths).  Eight rows are instant; 400 rows with</span></span></span>
+<span class="r-in"><span>  <span class="co"># the default five depths took about 7 s of CPU time when this</span></span></span>
+<span class="r-in"><span>  <span class="co"># example was written -- gate a subset, not a whole raster.</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    pred    lo    hi  keep</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 23.65  7.81 18.75 FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 30.43  8.42 23.04 FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 21.65  9.29 21.61  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 20.26  7.31 15.53  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 12.71  3.54  7.55  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 15.96  6.60 10.67  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 16.90  6.90 13.97  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 26.21 12.39 26.77  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 12.7 30.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  5.0 38.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 6 8 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

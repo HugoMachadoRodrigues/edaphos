@@ -23,7 +23,7 @@ A numeric scalar — the ground-state energy.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 h2 <- quantum_hamiltonian_h2()
 
 # This is the yardstick.  `$exact` inside an edaphos_quantum_vqe
@@ -94,5 +94,5 @@ if (quantum_ibmq_available()) {
 a <- quantum_vqe_fit(h2, seed = 1L)$energy
 b <- quantum_vqe_fit(h2, seed = 1L)$energy
 identical(a, b)             # TRUE
-} # }
+}
 ```

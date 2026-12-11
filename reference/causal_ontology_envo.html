@@ -44,7 +44,7 @@ https://obofoundry.org/ontology/envo.html."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ https://obofoundry.org/ontology/envo.html."><meta property="og:image" content="h
     <li><h6 class="dropdown-header" data-toc-skip>Cross-pillar bridges</h6></li>
     <li><a class="dropdown-item" href="../articles/pillar1-pillar4-iv.html">Pillar 1 × Pillar 4 — Foundation IVs</a></li>
     <li><a class="dropdown-item" href="../articles/pillar4-pillar6-quantum.html">Pillar 4 × Pillar 6 — Quantum-foundation kernel</a></li>
+    <li><a class="dropdown-item" href="../articles/bridges.html">Bridges between pillars</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Unified infrastructure</h6></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-unified.html">Unified uncertainty API</a></li>
@@ -130,29 +131,46 @@ tidy vocabulary frame. Download ENVO from
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span>  <span class="co"># ENVO is not bundled with edaphos. Download the OBO release from</span></span></span>
-<span class="r-in"><span>  <span class="co"># https://obofoundry.org/ontology/envo.html and install the</span></span></span>
-<span class="r-in"><span>  <span class="co"># optional `ontologyIndex` package first: without it the function</span></span></span>
-<span class="r-in"><span>  <span class="co"># stops rather than falling back to a partial parse.</span></span></span>
-<span class="r-in"><span>  <span class="va">envo</span> <span class="op">&lt;-</span> <span class="fu">causal_ontology_envo</span><span class="op">(</span><span class="st">"~/ontologies/envo.obo"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">envo</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># ENVO is not bundled with edaphos. Download the OBO release from</span></span></span>
+<span class="r-in"><span><span class="co"># https://obofoundry.org/ontology/envo.html; parsing it needs the</span></span></span>
+<span class="r-in"><span><span class="co"># optional `ontologyIndex` package: without it the function stops</span></span></span>
+<span class="r-in"><span><span class="co"># rather than falling back to a partial parse. This three-term file</span></span></span>
+<span class="r-in"><span><span class="co"># stands in for the release.</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ontologyIndex"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"igraph"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">obo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".obo"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"format-version: 1.2"</span>, <span class="st">""</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"[Term]"</span>, <span class="st">"id: ENVO:00001998"</span>, <span class="st">"name: soil"</span>, <span class="st">""</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"[Term]"</span>, <span class="st">"id: ENVO:00002259"</span>, <span class="st">"name: agricultural soil"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"is_a: ENVO:00001998 ! soil"</span>, <span class="st">""</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"[Term]"</span>, <span class="st">"id: ENVO:00002007"</span>, <span class="st">"name: sediment"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>, <span class="va">obo</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">envo</span> <span class="op">&lt;-</span> <span class="fu">causal_ontology_envo</span><span class="op">(</span><span class="va">obo</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">envo</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="co"># Unlike causal_ontology_cerrado(), every row carries a persistent</span></span></span>
 <span class="r-in"><span>  <span class="co"># ENVO id, so an alignment made against it stays traceable to a</span></span></span>
 <span class="r-in"><span>  <span class="co"># versioned ontology release.</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">envo</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"savanna|ferralsol"</span>, <span class="va">term</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co">#</span></span></span>
 <span class="r-in"><span>  <span class="co"># Most ENVO classes have nothing to do with pedometry, and the</span></span></span>
 <span class="r-in"><span>  <span class="co"># fuzzy tier will cheerfully map a soil node onto one of them.</span></span></span>
 <span class="r-in"><span>  <span class="co"># Filter the vocabulary down first, and leave fuzzy switched off.</span></span></span>
 <span class="r-in"><span>  <span class="va">soil_vocab</span> <span class="op">&lt;-</span> <span class="va">envo</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"soil|sediment"</span>, <span class="va">envo</span><span class="op">$</span><span class="va">term</span><span class="op">)</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_kg_new.html">causal_kg_new</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_kg_add_edge.html">causal_kg_add_edge</a></span><span class="op">(</span><span class="va">kg</span>, <span class="st">"clay"</span>, <span class="st">"water_retention"</span>,</span></span>
-<span class="r-in"><span>                           source <span class="op">=</span> <span class="st">"Paper A"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="causal_kg_alignment.html">causal_kg_alignment</a></span><span class="op">(</span><span class="va">kg</span>, vocab <span class="op">=</span> <span class="va">soil_vocab</span>,</span></span>
-<span class="r-in"><span>                      method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"substring"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span>  <span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="causal_kg_add_edge.html">causal_kg_add_edge</a></span><span class="op">(</span><span class="va">kg</span>, <span class="st">"sediment"</span>, <span class="st">"soil"</span>, source <span class="op">=</span> <span class="st">"Paper A"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="causal_kg_alignment.html">causal_kg_alignment</a></span><span class="op">(</span><span class="va">kg</span>, vocab <span class="op">=</span> <span class="va">soil_vocab</span>,</span></span>
+<span class="r-in"><span>                            method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exact"</span>, <span class="st">"substring"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          id              term             label</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ENVO:00001998 ENVO:00001998              soil              soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ENVO:00002259 ENVO:00002259 agricultural_soil agricultural soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ENVO:00002007 ENVO:00002007          sediment          sediment</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   original canonical method distance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 sediment  sediment  exact        0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     soil      soil  exact        0</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

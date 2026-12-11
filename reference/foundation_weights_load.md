@@ -62,18 +62,19 @@ needed during training).
 ## Examples
 
 ``` r
-# The registry route needs a network download from Zenodo, so it is
-# not run here. It fills the three shapes from the registry row, so
+# The registry route needs a network download from Zenodo, so it only
+# runs in an interactive session. It fills the three shapes from the registry row, so
 # they are the one thing you do not have to pass.
-if (FALSE) { # \dontrun{
-  moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
-  # v1 expects 31 channels in the registry's band order; `patches`
-  # must be a numeric (N, 31, 16, 16) array, standardised over your
-  # own AoI (v1's training mean / sd are unrecoverable — see
-  # foundation_weights_list()$norm_stats_status).
-  emb <- foundation_moco_embed(moco, patches)
-} # }
-
+if (FALSE) { # interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
+moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+# v1 expects 31 channels in the registry's band order; `patches`
+# must be a numeric (N, 31, 16, 16) array, standardised with the
+# encoder's training mean / sd (foundation_weights_norm_stats()).
+# Noise stands in for patches here.
+patches <- array(rnorm(4 * 31 * 16 * 16), dim = c(4, 31, 16, 16))
+emb <- foundation_moco_embed(moco, patches)
+}
 # \donttest{
 # The local-path route is offline, and is also how you reload your
 # own encoders. It is shown here end to end on a throwaway model.
@@ -112,9 +113,5 @@ print(all.equal(foundation_moco_embed(moco, patches),
 print(tryCatch(foundation_weights_load(pt), error = conditionMessage))
 unlink(pt)
 }
-#>  n_channels feature_dim    proj_dim 
-#>           5          16           8 
-#> [1] TRUE
-#> [1] "Loading from a local path requires `n_channels`, `feature_dim` and `proj_dim` to be supplied explicitly."
 # }
 ```

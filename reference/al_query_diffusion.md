@@ -36,12 +36,15 @@ al_query_diffusion(
 
 - candidate_cells:
 
-  Optional integer matrix with columns `row`, `col` restricting the
-  candidate pool to accessible sites. Defaults to the full H x W grid.
+  Optional data frame or integer matrix with columns `row`, `col`
+  restricting the candidate pool to accessible sites. Defaults to the
+  full H x W grid.
 
 - n_select:
 
-  Integer; how many cells to return.
+  Integer; how many top cells the print method shows. It is stored as an
+  attribute and does not subset: every candidate cell is returned,
+  ranked.
 
 - combine:
 

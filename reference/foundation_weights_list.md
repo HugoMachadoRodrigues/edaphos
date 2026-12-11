@@ -44,7 +44,7 @@ reg <- foundation_weights_list()
 print(reg[, c("name", "n_channels", "feature_dim", "proj_dim",
               "norm_stats_status")])
 #>                      name n_channels feature_dim proj_dim norm_stats_status
-#> 1 edaphos-cerrado-moco-v1         31          64       32     unrecoverable
+#> 1 edaphos-cerrado-moco-v1         31          64       32         published
 
 # Planned encoders are listed only on request; they cannot be fetched.
 all_reg <- foundation_weights_list(include_planned = TRUE)
@@ -53,8 +53,7 @@ print(all_reg[, c("name", "status")])
 #> 1 edaphos-cerrado-moco-v1 published
 #> 2 edaphos-cerrado-moco-v2   planned
 
-# `norm_stats_status` is not cosmetic. v1's per-channel training
-# mean / sd were never written down and are unrecoverable, so an
-# exact reproduction of its training-time inputs is not possible:
-# standardise over your own area of interest, and say that you did.
+# `norm_stats_status` is not cosmetic: an encoder is only used
+# correctly on inputs standardised with its own training statistics,
+# which foundation_weights_norm_stats() returns.
 ```

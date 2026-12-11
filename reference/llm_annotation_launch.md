@@ -11,7 +11,7 @@ off.
 ``` r
 llm_annotation_launch(
   draft_path,
-  output_path = NULL,
+  output_path,
   keyboard_shortcuts = TRUE,
   port = NULL
 )
@@ -26,8 +26,8 @@ llm_annotation_launch(
 
 - output_path:
 
-  Where to write the reviewed JSONL. Defaults to `draft_path` (in-place
-  review).
+  Where to write the reviewed JSONL. Required: there is no default
+  location. Pass the same path as `draft_path` to review in place.
 
 - keyboard_shortcuts:
 
@@ -48,10 +48,16 @@ the reviewed JSONL.
 all and next \| `r` – reject all \| `n` – next abstract (save) \| `p` –
 previous \| `+` – add claim \| `1..9` – toggle accept on claim *n*.
 
+Each claim records the reviewer's certainty in the decision (`"low"`,
+`"medium"` or `"high"`) and, on save, the character span of its evidence
+in the abstract
+([`llm_evidence_span()`](https://hugomachadorodrigues.github.io/edaphos/reference/llm_evidence_span.md));
+an evidence that is not a verbatim passage is flagged.
+
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive()
 # Phase 2.  This blocks until the browser tab is closed, so it only
 # makes sense from an interactive session, and it needs shiny, DT,
 # bslib and shinyjs installed.
@@ -62,10 +68,9 @@ corpus <- list(
 draft <- file.path(tempdir(), "cerrado_draft.jsonl")
 llm_preannotate(corpus, backend = "simulator", output_path = draft)
 
-# In-place review: `output_path` defaults to `draft_path`, and the
-# app rewrites the file after every abstract, so an interrupted
-# session loses at most the abstract you were on.
-llm_annotation_launch(draft)
+# In-place review: the app rewrites the file after every abstract, so
+# an interrupted session loses at most the abstract you were on.
+llm_annotation_launch(draft, output_path = draft)
 
 # Better for anything you will publish: keep the machine draft
 # pristine and write the human verdicts elsewhere.  In-place review
@@ -84,5 +89,5 @@ llm_annotation_launch(draft, output_path = reviewed, port = 8080)
 # treating the result as a finished gold standard.
 llm_annotation_export(reviewed, file.path(tempdir(), "cerrado_gold.jsonl"))
 llm_annotation_validate(file.path(tempdir(), "cerrado_gold.jsonl"))
-} # }
+}
 ```
