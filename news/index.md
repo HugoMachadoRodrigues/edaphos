@@ -1,10 +1,45 @@
 # Changelog
 
-## edaphos 2.1.0
+## edaphos 2.1.1
 
 This is the version the manuscript submitted to Environmental Data
-Science describes. Every result bundle the manuscript reads was re-run
-for it; the Corrections section lists what changed and why.
+Science describes. It changes no package code and no result: it brings
+the manuscript and Supplementary File 2 in line with the 2.1.0 results
+after a further pre-submission review.
+
+### Reproduction
+
+- `data-raw/check_record_totals.R` (new) checks that the local record
+  cache holds the samples the manuscript reports, 1,095 benchmark, 1,096
+  causal and 281 depth profiles with 239 in the monotone domain, against
+  the shipped aggregates as well, and stops with an error if any total
+  differs.
+- The RUN-ORDER of Supplementary File 2 gains a section, “Rebuilding the
+  record-level samples”, giving the order in which the samples are
+  rebuilt from the WoSIS extract of April 2026 starting from an empty
+  cache. It no longer presents `restore_records.R` as the source of the
+  published samples: that script restores the August 2026 snapshot,
+  taken before the biome clip, and serves 2.0.0. `restore_records.R`,
+  `records.R` and `paper/README.md` say the same.
+
+### Manuscript
+
+- The introduction and discussion no longer say that adjustment
+  demonstrated confounding; precipitation and clay are described as
+  associations.
+- The data section states the covariates, resolutions and complete-case
+  filters of the benchmark and of the causal analysis separately.
+- Table 13 shows the foundation-embedding pipeline with the encoder
+  pre-trained without the SoilGrids carbon channel beside the published
+  one; least squares leads in RMSE, and the encoder without the channel
+  has the highest NSE of the configurations shown.
+- Captions of Tables 1, 7, 13 and 14 and the depth results state what
+  each number is computed on.
+
+## edaphos 2.1.0
+
+Every result bundle the manuscript reads was re-run for it; the
+Corrections section lists what changed and why.
 
 ### New features
 
@@ -52,8 +87,9 @@ for it; the Corrections section lists what changed and why.
   quantile regression forest), [`lm()`](https://rdrr.io/r/stats/lm.html)
   (prediction interval), `ranger()` with `quantreg = TRUE`, and, mean
   only, [`glm()`](https://rdrr.io/r/stats/glm.html) and any model whose
-  [`predict()`](https://rdrr.io/r/stats/predict.html) returns one number
-  per location. The getting-started vignette now ends with a map.
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  returns one number per location. The getting-started vignette now ends
+  with a map.
 
 - [`foundation_weights_norm_stats()`](https://hugomachadorodrigues.github.io/edaphos/reference/foundation_weights_norm_stats.md)
   returns the per-channel training mean and sd an encoder was
@@ -162,10 +198,10 @@ for it; the Corrections section lists what changed and why.
     returned a posterior mean on the centred scale:
     [`quantum_krr_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/quantum_krr_fit.md)
     subtracts `mean(y)` and
-    [`predict()`](https://rdrr.io/r/stats/predict.html) adds it back,
-    but the posterior did not, so its intervals sat near zero. It now
-    adds the intercept and agrees with
-    [`predict()`](https://rdrr.io/r/stats/predict.html).
+    [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+    adds it back, but the posterior did not, so its intervals sat near
+    zero. It now adds the intercept and agrees with
+    [`predict()`](https://rspatial.github.io/terra/reference/predict.html).
   - [`benchmark_fit_p6_quantum()`](https://hugomachadorodrigues.github.io/edaphos/reference/benchmark_fit_p6_quantum.md)
     fitted its PCA and its `[-pi, pi]` rescaling on training and test
     rows together. Both are now fitted on the training rows and applied
@@ -430,12 +466,14 @@ test that fails on the old output.
 
 - `bhs_fit(backend = "spBayes")` is a full peer of `"gibbs"` and
   `"rcpp"`. It used to return draws and nothing else:
-  [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  and
   [`al_query_bhs()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_query_bhs.md)
   refused it and
   [`as_edaphos_posterior()`](https://hugomachadorodrigues.github.io/edaphos/reference/as_edaphos_posterior.md)
   crashed. It now carries the same fields, and
-  [`predict()`](https://rdrr.io/r/stats/predict.html) delegates to
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  delegates to
   [`spBayes::spPredict()`](https://finleya.github.io/spBayes/reference/spPredict.html),
   so the uncertainty in the sampled `phi` reaches the predictive
   interval. New field `phi_method` says whether `phi_hat` is a profile
@@ -510,9 +548,10 @@ manuscript.
   the 95% interval for the attainable deep value is \[0.95, 4.48\] g/kg,
   against \[−20.5, 3.2\] for the quantity previously reported as the
   asymptote: 6.7 times narrower and no longer reaching into impossible
-  values. [`summary()`](https://rdrr.io/r/base/summary.html) gains
-  `kappa` and `y_asym` rows, and the Bayesian priors are placed on the
-  identified coordinates rather than on `y_inf`.
+  values.
+  [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
+  gains `kappa` and `y_asym` rows, and the Bayesian priors are placed on
+  the identified coordinates rather than on `y_inf`.
 - **[`al_physics_gate_piml()`](https://hugomachadorodrigues.github.io/edaphos/reference/al_physics_gate_piml.md)
   no longer certifies negative carbon as plausible.** Its envelope was
   built from `y_inf`; it is now the range the solution actually spans,
@@ -742,10 +781,10 @@ contribute almost nothing.
   profile extrapolate its deepest horizon badly. (These figures were
   first measured on a subset selected by the leaking stratifier
   described below and have been remeasured without it.)
-- [`predict()`](https://rdrr.io/r/stats/predict.html) draws observation
-  noise from the family the model was fitted with. Adding Gaussian noise
-  to a positive fit would reintroduce the defect the argument exists to
-  remove.
+- [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  draws observation noise from the family the model was fitted with.
+  Adding Gaussian noise to a positive fit would reintroduce the defect
+  the argument exists to remove.
 
 **This changed a published conclusion.** Under the Gaussian, the derived
 advection-reaction model appeared to beat the attenuating-rate ODE

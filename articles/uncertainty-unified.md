@@ -257,11 +257,13 @@ routine against the pillar’s natural ground truth (or
 pseudo-ground-truth where no true ground truth exists — typical for
 Pillar 1 where there is no observable “true” causal effect).
 
-| pillar         | method    |   n |    CRPS | <PICP@95> | <MPIW@95> |  pt_RMSE |
-|:---------------|:----------|----:|--------:|----------:|----------:|---------:|
-| P1 causal      | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
-| P5 AL / QRF    | ensemble  |  32 | 0.30000 |     0.969 |     2.140 | 0.588000 |
-| P6 quantum KRR | analytic  |  12 | 0.30000 |     1.000 |     3.210 | 0.517000 |
+| pillar             | method    |   n |    CRPS | <PICP@95> | <MPIW@95> |  pt_RMSE |
+|:-------------------|:----------|----:|--------:|----------:|----------:|---------:|
+| P1 causal          | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
+| P2 PIML neural-ODE | ensemble  |   5 | 0.42500 |     0.200 |     0.196 | 0.611000 |
+| P4 foundation fit  | ensemble  |  10 | 2.98000 |     1.000 |    13.800 | 0.000000 |
+| P5 AL / QRF        | ensemble  |  38 | 0.28800 |     0.947 |     2.510 | 0.469000 |
+| P6 quantum KRR     | analytic  |  12 | 0.32500 |     1.000 |     3.630 | 0.502000 |
 
 Unified calibration of the pillars fitted in this vignette (Pillar 3 is
 reported in Section 3.3). {.table}

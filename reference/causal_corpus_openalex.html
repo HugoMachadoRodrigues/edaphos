@@ -46,7 +46,7 @@ LLM-extractor-ready."><meta property="og:image" content="https://hugomachadorodr
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -167,10 +167,16 @@ the records fetched before the failure are returned.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">oa</span> <span class="op">&lt;-</span> <span class="fu">causal_corpus_openalex</span><span class="op">(</span><span class="st">"Cerrado soil organic carbon"</span>,</span></span>
 <span class="r-in"><span>                              max_results <span class="op">=</span> <span class="fl">5L</span>, timeout_sec <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>OpenAlex could not be reached (HTTP 429 Too Many Requests.); returning the 0 record(s) fetched so far. This is a network failure, not an empty search result.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">oa</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source"</span>, <span class="st">"title"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] source title  year  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 https://openalex.org/W1986038864</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 https://openalex.org/W2083590264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                title</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Texture and Mineralogy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Soil Structure</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   year</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2007</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

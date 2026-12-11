@@ -50,7 +50,7 @@ summary."><meta property="og:image" content="https://hugomachadorodrigues.github
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -215,6 +215,11 @@ a probabilistic perspective of generalization. <em>NeurIPS 33</em>,
 <span class="r-in"><span>                                      epochs <span class="op">=</span> <span class="fl">10L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ens</span>, newdepths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, interval <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   depth     mean         sd    lower    upper lower_sim upper_sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    10 22.99714 0.08382826 22.94083 23.05345  22.94083  23.05345</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    20 21.73829 0.23021507 21.58364 21.89293  21.58364  21.89293</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    40 19.27312 0.72744868 18.78445 19.76178  18.78445  19.76178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    80 14.67896 2.42797483 13.04796 16.30995  13.04796  16.30995</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

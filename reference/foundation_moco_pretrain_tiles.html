@@ -46,7 +46,7 @@ ERA5 – that do not fit in RAM as a single (N, C, H, W) array."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -271,6 +271,19 @@ checkpoint.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">run2</span><span class="op">$</span><span class="va">loss_history</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">run1</span><span class="op">$</span><span class="va">loss_history</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">ck</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_foundation_moco&gt;  (MoCo v2 -- Pillar 4)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   in_channels = 5  feature_dim = 16  proj_dim = 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   queue_size = 32  momentum = 0.9990  tau = 0.07  batch = 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   epochs = 6  final InfoNCE loss = 4.119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    queue    batch retained </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       32        8       24 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in dataset$sample(min(queue_size, batch_size * 4L)) : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   batch_size &lt;= n_patches is not TRUE</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> note: 'cuda' backend requested but not available; falling back to 'cpu'.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "encoder_k.pt" "encoder_q.pt" "queue.pt"     "state.rds"   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive() &amp;&amp; requireNamespace("geodata", quietly = TRUE) &amp;&amp; requireNamespace("torch", quietly = TRUE) &amp;&amp; torch::torch_is_installed()</span></span></span>
 <span class="r-in"><span><span class="co"># The real target: a multi-source mosaic that does not fit in RAM.</span></span></span>

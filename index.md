@@ -2456,11 +2456,17 @@ each archived on Zenodo with its own DOI under the concept DOI
 [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708),
 which always resolves to the latest version. None was submitted to CRAN.
 
-**The current release is 2.1.0** (2026-12-11), the version the
-manuscript submitted to Environmental Data Science describes; its result
-bundles were re-run after the Cerrado profiles were clipped to the IBGE
-biome boundary, and `NEWS.md` lists every correction. Its version DOI is
-[10.5281/zenodo.25079499](https://doi.org/10.5281/zenodo.25079499).
+**The current release is 2.1.1** (2026-12-11), the version the
+manuscript submitted to Environmental Data Science describes. It changes
+no code and no result of 2.1.0; it brings the manuscript and its
+reproduction guide in line with those results, and `NEWS.md` lists the
+changes. It is archived on Zenodo under the concept DOI
+[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+
+**2.1.0** (2026-12-11,
+[10.5281/zenodo.25079499](https://doi.org/10.5281/zenodo.25079499)). Its
+result bundles were re-run after the Cerrado profiles were clipped to
+the IBGE biome boundary.
 
 **2.0.0** (2026-11-06,
 [10.5281/zenodo.24017391](https://doi.org/10.5281/zenodo.24017391)). It
@@ -2502,12 +2508,12 @@ mistaken for a release:
 
 ## Citation
 
-The current release is 2.1.0. To cite it:
+The current release is 2.1.1. To cite it:
 
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
-> Physics-Informed and Generative Methods* (version 2.1.0) \[Software\].
+> Physics-Informed and Generative Methods* (version 2.1.1) \[Software\].
 > <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.25079499>
+> <https://doi.org/10.5281/zenodo.19683708>
 
 ``` bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2515,16 +2521,16 @@ The current release is 2.1.0. To cite it:
   title     = {edaphos: Digital Soil Mapping with Causal, Physics-Informed
                and Generative Methods},
   year      = {2026},
-  version   = {2.1.0},
-  doi       = {10.5281/zenodo.25079499},
+  version   = {2.1.1},
+  doi       = {10.5281/zenodo.19683708},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the version DOI of 2.1.0. The concept DOI,
+The DOI above is the concept DOI,
 [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708),
-covers every version and always resolves to the latest; cite it when the
-version does not matter.
+which covers every version and always resolves to the latest; cite it
+when the version does not matter.
 
 An auto-generated citation is also available in R:
 
