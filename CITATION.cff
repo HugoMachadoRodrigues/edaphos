@@ -39,6 +39,9 @@ identifiers:
   - description: "Concept DOI (all versions; resolves to the latest)"
     type: doi
     value: "10.5281/zenodo.19683708"
+  - description: "Version DOI of this release, 2.1.0 (Zenodo record 25079499)"
+    type: doi
+    value: "10.5281/zenodo.25079499"
   # Version DOIs of earlier releases are not identifiers of this one. They
   # were listed here unattributed or mislabelled; measured on Zenodo
   # 2026-11-04, 10.5281/zenodo.19709560 is v1.5.0 and 10.5281/zenodo.19710162

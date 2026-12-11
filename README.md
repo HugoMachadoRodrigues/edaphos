@@ -2317,7 +2317,7 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.1.0** (2026-12-11), the version the manuscript submitted to Environmental Data Science describes; its result bundles were re-run after the Cerrado profiles were clipped to the IBGE biome boundary, and NEWS.md lists every correction. Zenodo assigns it a version DOI under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+**The current release is 2.1.0** (2026-12-11), the version the manuscript submitted to Environmental Data Science describes; its result bundles were re-run after the Cerrado profiles were clipped to the IBGE biome boundary, and NEWS.md lists every correction. Its version DOI is [10.5281/zenodo.25079499](https://doi.org/10.5281/zenodo.25079499).
 
 **2.0.0** (2026-11-06, [10.5281/zenodo.24017391](https://doi.org/10.5281/zenodo.24017391)). It is not 0.9.0, the number
 the code carried during development until November 2026: 0.9.0 already
@@ -2361,7 +2361,7 @@ The current release is 2.1.0. To cite it:
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
 > Physics-Informed and Generative Methods* (version 2.1.0)
 > [Software]. <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.19683708>
+> <https://doi.org/10.5281/zenodo.25079499>
 
 ```bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2370,13 +2370,15 @@ The current release is 2.1.0. To cite it:
                and Generative Methods},
   year      = {2026},
   version   = {2.1.0},
-  doi       = {10.5281/zenodo.19683708},
+  doi       = {10.5281/zenodo.25079499},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the concept DOI: it covers every version and always
-resolves to the latest.
+The DOI above is the version DOI of 2.1.0. The concept DOI,
+[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), covers
+every version and always resolves to the latest; cite it when the version
+does not matter.
 
 An auto-generated citation is also available in R:
 
