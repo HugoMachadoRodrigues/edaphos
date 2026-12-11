@@ -1,7 +1,7 @@
 {
   "schema": "edaphos-status-facts/1",
   "environment": {
-    "measured_at_utc": "2026-12-09T16:22:44Z",
+    "measured_at_utc": "2026-12-11T13:52:38Z",
     "r_version": "4.6.2",
     "r_nickname": "Diversified Portfolio",
     "platform": "aarch64-apple-darwin23",
@@ -9,17 +9,17 @@
     "os_release": "27.2.0"
   },
   "git": {
-    "head_sha": "28d93b60a8cd90336d5e5ff9c8d28becaf888a52",
-    "head_sha_short": "28d93b6",
-    "branch": "Hugo/paper-full-scope",
+    "head_sha": "dc81d05a8b5cb32514f88b50caca4319cd914beb",
+    "head_sha_short": "dc81d05",
+    "branch": "main",
     "remote_url": "https://github.com/HugoMachadoRodrigues/edaphos.git",
-    "commit_count": 314,
+    "commit_count": 324,
     "first_commit": "2026-04-20T23:44:43-04:00",
     "first_subject": "Initial release of edaphos 0.1.0",
-    "last_commit": "2026-12-09T10:55:14-05:00",
-    "last_subject": "docs: the v2 gold standard is archived on Zenodo (10.5281/zenodo.25017084)",
-    "span_days": 232.507303240741,
-    "active_days": 36,
+    "last_commit": "2026-12-11T05:56:59-05:00",
+    "last_subject": "Merge pull request #25 from HugoMachadoRodrigues/Hugo/paper-full-scope",
+    "span_days": 234.300185185185,
+    "active_days": 38,
     "commits_per_day": {
       "2026-04-20": 1,
       "2026-04-21": 10,
@@ -56,19 +56,21 @@
       "2026-11-11": 19,
       "2026-12-01": 3,
       "2026-12-08": 15,
-      "2026-12-09": 11
+      "2026-12-09": 16,
+      "2026-12-10": 1,
+      "2026-12-11": 4
     },
-    "days_since_last": 0.0191048768742217,
-    "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "v1.4.0", "v1.5.0", "v1.6.0", "v2.0.0"],
-    "tag_count": 18,
+    "days_since_last": 0.121986074271025,
+    "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "v1.4.0", "v1.5.0", "v1.6.0", "v2.0.0", "v2.1.0"],
+    "tag_count": 19,
     "worktree_clean": false,
-    "ahead_behind_origin_main": "0\t59",
-    "remote_tag_count": 18,
-    "commits_since_last_tag": 69,
-    "last_tag": "v2.0.0"
+    "ahead_behind_origin_main": "0\t0",
+    "remote_tag_count": 19,
+    "commits_since_last_tag": 3,
+    "last_tag": "v2.1.0"
   },
   "description": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "depends": "R",
     "imports": ["clhs", "httr2", "jsonlite", "ranger", "Rcpp", "stats", "tools", "utils"],
     "suggests": ["aqp", "bnlearn", "bslib", "dagitty", "dbarts", "deSolve", "devtools", "DiagrammeR", "digest", "dplyr", "DT", "geobr", "geodata", "ggdag", "ggnewscale", "ggplot2", "ggridges", "gstat", "igraph", "knitr", "MASS", "Matrix", "mgcv", "ontologyIndex", "patchwork", "reticulate", "rmarkdown", "scales", "sf", "shiny", "shinyjs", "sp", "spBayes", "stringdist", "terra", "testthat", "tidyr", "torch", "withr", "yaml"],
@@ -82,33 +84,33 @@
   },
   "news": {
     "section_count": 2,
-    "newest_version": "(development",
+    "newest_version": "2.1.0",
     "oldest_version": "2.0.0",
-    "versions": ["(development", "2.0.0"],
-    "headings": ["(development version)", "2.0.0"]
+    "versions": ["2.1.0", "2.0.0"],
+    "headings": ["2.1.0", "2.0.0"]
   },
   "versioning": {
-    "news_versions_without_tag": "(development",
-    "n_news_without_tag": 1,
+    "news_versions_without_tag": [],
+    "n_news_without_tag": 0,
     "news_versions_stale_tag": "2.0.0",
     "n_news_stale_tag": 1,
     "tags_without_news": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.3.1", "1.4.0", "1.5.0", "1.6.0"],
-    "description_version": "2.0.0",
-    "newest_news_version": "(development",
-    "description_matches_news": false,
+    "description_version": "2.1.0",
+    "newest_news_version": "2.1.0",
+    "description_matches_news": true,
     "description_has_tag": true,
     "claims": {
-      "DESCRIPTION": "2.0.0",
-      "NEWS.md": "(development",
+      "DESCRIPTION": "2.1.0",
+      "NEWS.md": "2.1.0",
       "README.md": [],
-      "CITATION.cff": "2.0.0",
+      "CITATION.cff": "2.1.0",
       "zenodo.json_has_version": true
     },
     "readme_install_refs": []
   },
   "code": {
     "r_file_count": 77,
-    "r_loc": 33523,
+    "r_loc": 33526,
     "src_file_count": 3,
     "src_loc": 434,
     "largest_r_files": [
@@ -118,7 +120,7 @@
       },
       {
         "file": "foundation_moco.R",
-        "lines": 1135
+        "lines": 1143
       },
       {
         "file": "pillar10_graph_nn.R",
@@ -223,7 +225,7 @@
         "says_ten": 1
       }
     ],
-    "readme_bytes": 126641,
+    "readme_bytes": 128391,
     "readme_mentions_getting_started": 2
   },
   "rd_portability": {
@@ -636,8 +638,8 @@
   },
   "tests_static": {
     "test_file_count": 127,
-    "test_that_blocks": 878,
-    "expect_calls": 2494,
+    "test_that_blocks": 879,
+    "expect_calls": 2496,
     "skip_if_not_installed": 132,
     "skip_on_cran": 61,
     "set_seed_calls": 225,
@@ -688,19 +690,19 @@
       }
     ],
     "tests_reading_extdata": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-llm-vote.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation-quality.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-paper-record-aggregates.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-piml-unvisited-site.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
-    "result_bundles": ["al_policy_benchmark.rds", "benchmark_wosis_6pillar.rds", "buffer_effect.rds", "capstone_campaign_results.rds", "capstone_native_calibration.rds", "case_cerrado_results.rds", "causal_cerrado_real_v2.rds", "causal_discovery_results.rds", "causal_iv_cerrado_real.rds", "causal_iv_cerrado.rds", "causal_sensitivity_cerrado.rds", "fixture_soildata_like.rds", "fixture_wosis_like.rds", "interval_width_vs_extrapolation.rds", "llm_benchmark_results.rds", "llm_benchmark_v2_explore.rds", "llm_benchmark_v2.rds", "llm_gold_v21_sensitivity.rds", "llm_vote_benchmark.rds", "p4_encoder_variants.rds", "p4_leakage_check.rds", "paper_record_aggregates.rds", "pillar10_gat_tuning.rds", "pillar8_real_pedons.rds", "pillar9_real_patches.rds", "piml_coverage.rds", "piml_depth_benchmark.rds", "piml_prior_sensitivity.rds", "piml_stock_at_scale.rds", "piml_stock_validation.rds", "piml_unvisited_site.rds", "quantum_foundation_cerrado.rds", "quantum_foundation_real_moco-v1.rds", "quantum_foundation_real_moco-v2.rds", "temporal_cerrado_results.rds"],
+    "result_bundles": ["al_policy_benchmark.rds", "benchmark_wosis_6pillar.rds", "buffer_effect.rds", "capstone_campaign_results.rds", "capstone_native_calibration.rds", "case_cerrado_results.rds", "causal_cerrado_real_v2.rds", "causal_discovery_results.rds", "causal_iv_cerrado_real.rds", "causal_iv_cerrado.rds", "causal_sensitivity_cerrado.rds", "fixture_soildata_like.rds", "fixture_wosis_like.rds", "interval_width_vs_extrapolation.rds", "llm_benchmark_results.rds", "llm_benchmark_v2_explore.rds", "llm_benchmark_v2.rds", "llm_gold_v21_sensitivity.rds", "llm_vote_benchmark.rds", "p4_encoder_variants.rds", "p4_leakage_check.rds", "paper_record_aggregates.rds", "pillar10_gat_tuning.rds", "pillar8_real_pedons.rds", "pillar9_real_patches.rds", "piml_coverage.rds", "piml_depth_benchmark.rds", "piml_prior_sensitivity.rds", "piml_specification_checks.rds", "piml_stock_at_scale.rds", "piml_stock_validation.rds", "piml_unvisited_site.rds", "quantum_foundation_cerrado.rds", "quantum_foundation_real_moco-v1.rds", "quantum_foundation_real_moco-v2.rds", "temporal_cerrado_results.rds"],
     "exports_never_in_tests": []
   },
   "tests_run": {
-    "passed": 4603,
-    "failed": 5,
+    "passed": 4619,
+    "failed": 0,
     "errored": 0,
     "skipped": 20,
-    "warnings": 4,
+    "warnings": 5,
     "files": 127,
-    "results": 878,
-    "real_seconds": 533,
-    "failing_files": ["test-readme-numbers.R", "test-submission-claims.R"]
+    "results": 879,
+    "real_seconds": 818.6,
+    "failing_files": []
   },
   "dependencies": {
     "suggests_installed": ["aqp", "bnlearn", "bslib", "dagitty", "dbarts", "deSolve", "devtools", "DiagrammeR", "digest", "dplyr", "DT", "geobr", "geodata", "ggdag", "ggnewscale", "ggplot2", "ggridges", "gstat", "igraph", "knitr", "MASS", "Matrix", "mgcv", "ontologyIndex", "patchwork", "reticulate", "rmarkdown", "scales", "sf", "shiny", "shinyjs", "sp", "spBayes", "stringdist", "terra", "testthat", "tidyr", "torch", "withr", "yaml"],
@@ -1094,51 +1096,51 @@
   },
   "size": {
     "measured_over": "git-tracked files only (build artefacts excluded)",
-    "tracked_file_count": 677,
+    "tracked_file_count": 696,
     "by_dir": [
       {
         "dir": "paper",
-        "bytes": 20296884,
+        "bytes": 19187616,
         "ships_in_tarball": false
       },
       {
         "dir": "inst",
-        "bytes": 3839638,
+        "bytes": 4601195,
         "ships_in_tarball": true
       },
       {
         "dir": "R",
-        "bytes": 1519356,
+        "bytes": 1527686,
         "ships_in_tarball": true
       },
       {
         "dir": "man",
-        "bytes": 1479356,
+        "bytes": 1487968,
         "ships_in_tarball": true
       },
       {
         "dir": "tools",
-        "bytes": 924874,
+        "bytes": 925381,
         "ships_in_tarball": false
       },
       {
         "dir": "tests",
-        "bytes": 740112,
+        "bytes": 745440,
         "ships_in_tarball": true
       },
       {
         "dir": "data-raw",
-        "bytes": 639001,
+        "bytes": 718022,
         "ships_in_tarball": false
       },
       {
         "dir": "vignettes",
-        "bytes": 486711,
+        "bytes": 487172,
         "ships_in_tarball": true
       },
       {
         "dir": "<root>",
-        "bytes": 420743,
+        "bytes": 426571,
         "ships_in_tarball": true
       },
       {
@@ -1162,15 +1164,20 @@
         "ships_in_tarball": false
       }
     ],
-    "shipped_bytes": 8329922,
-    "shipped_file_count": 497,
+    "shipped_bytes": 9119544,
+    "shipped_file_count": 505,
     "tarball_bytes": null,
     "tarball_file": null,
     "tarball_composition": null,
     "excluded_by_rbuildignore": 17,
-    "repo_bytes": 30468906,
+    "repo_bytes": 30229282,
     "cran_soft_cap_bytes": 5242880,
     "largest_shipped_files": [
+      {
+        "file": "inst/extdata/cerrado_gold_standard_v2.1.jsonl",
+        "bytes": 738407,
+        "ships": true
+      },
       {
         "file": "inst/extdata/cerrado_gold_v2_reviewed.jsonl",
         "bytes": 731910,
@@ -1192,6 +1199,11 @@
         "ships": true
       },
       {
+        "file": "inst/extdata/capstone_campaign_results.rds",
+        "bytes": 304392,
+        "ships": true
+      },
+      {
         "file": "inst/extdata/capstone_native_calibration.rds",
         "bytes": 297432,
         "ships": true
@@ -1202,18 +1214,13 @@
         "ships": true
       },
       {
-        "file": "inst/extdata/capstone_campaign_results.rds",
-        "bytes": 292012,
-        "ships": true
-      },
-      {
         "file": "inst/extdata/cerrado_gold_v2_review_audit.csv",
         "bytes": 291349,
         "ships": true
       },
       {
         "file": "README.md",
-        "bytes": 126641,
+        "bytes": 128391,
         "ships": true
       },
       {
@@ -1225,14 +1232,9 @@
         "file": "inst/extdata/causal_sensitivity_cerrado.rds",
         "bytes": 103160,
         "ships": true
-      },
-      {
-        "file": "inst/extdata/case_cerrado_results.rds",
-        "bytes": 98344,
-        "ships": true
       }
     ],
-    "untracked_files": ["R/llm_annotation_quality.R", "data-raw/llm_gold_annotation_guide.R", "data-raw/llm_gold_annotation_guide.md", "data-raw/llm_gold_v21_build.R", "data-raw/llm_gold_v21_sensitivity.R", "data-raw/llm_gold_v21_zenodo.R", "data-raw/llm_gold_v2_checks.R", "data-raw/llm_gold_v2_issues.csv", "data-raw/llm_gold_v2_split.R", "inst/extdata/cerrado_gold_standard_v2.1.jsonl", "inst/extdata/cerrado_gold_v2_split.csv", "inst/extdata/llm_gold_v21_sensitivity.rds", "man/llm_annotation_agreement.Rd", "man/llm_evidence_span.Rd", "tests/testthat/test-llm-annotation-quality.R", "tools/pretrain/edaphos-cerrado-moco-nosoc", "tools/pretrain/edaphos-cerrado-moco-v2"]
+    "untracked_files": "\"revis\\303\\265es/\""
   },
   "ci": {
     "workflows": ["pkgdown.yaml", "quality-gates.yaml", "R-CMD-check.yaml", "release-tag.yaml", "test-coverage.yaml"],
@@ -1376,6 +1378,6 @@
     "r2_clamp_sites": "data-raw/quantum_foundation_benchmark.R:28",
     "synthetic_covariate_sites": ["data-raw/causal_iv_benchmark_real.R:135", "data-raw/quantum_foundation_benchmark.R:78"],
     "bundles_read_by_tests": ["test-al-policy-claims.R", "test-bundle-provenance.R", "test-causal-llm-vote.R", "test-causal-real-bundle.R", "test-extrapolation-claims.R", "test-headline-claims.R", "test-llm-annotation-quality.R", "test-llm-annotation.R", "test-no-masked-loss.R", "test-no-third-party-data.R", "test-paper-record-aggregates.R", "test-piml-closed-form.R", "test-piml-convergence-verdict.R", "test-piml-coverage-claims.R", "test-piml-params-table-real.R", "test-piml-unvisited-site.R", "test-ptf-stock-claims.R", "test-readme-numbers.R", "test-stock-validation.R", "test-zenodo-release.R"],
-    "n_result_bundles": 35
+    "n_result_bundles": 36
   }
 }

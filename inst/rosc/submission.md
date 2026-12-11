@@ -6,7 +6,9 @@ Notes for the author, not part of the issue. The issue body starts at
 <https://github.com/ropensci/software-review/issues/new/choose>.
 
 - **Version**: 2.1.0
-- **Status (2026-12-09).** The issue body is final and follows the
+- **Status (2026-12-11).** Opened on 2026-12-11 as
+  <https://github.com/ropensci/software-review/issues/844>, after PR 25 was merged
+  (PR 24, the CRAN branch, waits for CRAN's decision). The issue body is final and follows the
   current template (`B-submit-a-presubmission-inquiry.md`). Decision: it
   is opened after PR 24 and PR 25 are merged into `main`, so that the
   repository the editors read matches the text (182 exports, the v2.1
@@ -269,7 +271,7 @@ Config/roxygen2/version: 8.1.1
 - [x] Generative AI tools were used to produce some of the material in this submission.
 
 Claude Code (Anthropic) was used throughout the development of the
-package: on 2026-12-09, 216 of the repository's 316 commits
+package: on 2026-12-11, 223 of the 324 commits on `main`
 carry a `Co-Authored-By: Claude` trailer, so the history shows which
 changes it took part in. It wrote and revised code, tests,
 documentation, vignettes and the analysis scripts in `data-raw/`, and
@@ -298,7 +300,7 @@ repository:
 - The benchmark analyses state their decision rules before the run (see
   the headers of the `data-raw/` scripts). Where a run contradicted an
   earlier claim, the claim was withdrawn and `NEWS.md` says so.
-- The test suite runs 4,603 expectations, with 0 failures.
+- The test suite runs 4,619 expectations, with 0 failures.
 
 ---
 
@@ -309,7 +311,7 @@ from `tools/status/facts.json`.
 
 <!-- BEGIN GENERATED QA -- edit tools/status/render-submission-qa.R, not this -->
 
-- **Unit tests**: 4 603 passing expectations across 878 `test_that` blocks in 127 test files, from a real run. Coverage spans every pillar's edge cases (NA inputs, degenerate matrices, reproducibility, device dispatch).
+- **Unit tests**: 4 619 passing expectations across 879 `test_that` blocks in 127 test files, from a real run. Coverage spans every pillar's edge cases (NA inputs, degenerate matrices, reproducibility, device dispatch).
 - **Examples**: every exported function has at least one `@examples`
   block (none is `\dontrun{}`; those that need Python, a live Ollama
   instance, an API key or a large download run in interactive sessions).
