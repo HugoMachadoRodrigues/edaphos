@@ -11,9 +11,9 @@ executable version ships with the package as the vignette
 | `eds-manuscript.docx` | the rendered Word manuscript |
 | `cover-letter.md`, `cover-letter.docx` | cover letter to the editor |
 | `references.bib`, `cambridge-a.csl` | bibliography and the journal's author-date style (Cambridge A) |
-| `figures/` | Fig1-Fig14, 300 dpi, `.png` for the Word build and `.tiff` for submission |
+| `figures/` | Fig1-Fig15, drawn at print size (174 mm wide), 600 dpi, `.png` for the Word build and `.tiff` for submission |
 | `S2_File_pipeline.zip` | Supplementary File 2: every `data-raw/` script plus a RUN-ORDER |
-| `assets/` | figure script, Word reference style, docx clean-up |
+| `assets/` | figure scripts (`figures.R`, `style.R`, one file per figure in `figs/`), Word reference style, docx clean-up |
 | `slides.Rmd`, `slides.pdf` | talk slides |
 
 ## Where the numbers come from
@@ -41,7 +41,7 @@ for `data-raw/` scripts that read records; the manuscript text needs neither.
 #    ("Rebuilding the record-level samples"), then confirm them:
 Rscript data-raw/check_record_totals.R   # expects 1,095 / 1,096 / 281 / 239
 
-# 2. figures (Figure 1, the Figure 3 pedon and Figure 5 plot records from that cache)
+# 2. figures (Figures 1, 2, 4, 5, 6, 13 and 15 read records from that cache)
 Rscript paper/assets/figures.R          # EDAPHOS_FIGS_FORCE=1 to redraw all
 
 # 3. Supplementary File 2
