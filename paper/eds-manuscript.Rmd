@@ -1,12 +1,17 @@
 ---
 title: "edaphos: a reproducible R framework for frontier digital soil mapping methods with unified uncertainty calibration"
+author: "Hugo Machado Rodrigues^\\*^"
+date: |
+  Range Cattle Research and Education Center, Institute of Food and
+  Agricultural Sciences, University of Florida, Ona, Florida, USA  
+  ^\*^Corresponding author: rodrigues.h@ufl.edu
 output:
   word_document:
-    reference_docx: assets/plos-reference.docx
+    reference_docx: assets/eds-reference.docx
     number_sections: false
     pandoc_args: ["--lua-filter=assets/strip-bookmarks.lua"]
 bibliography: references.bib
-csl: plos.csl
+csl: cambridge-a.csl
 link-citations: false
 ---
 
@@ -21,7 +26,7 @@ B6  <- ex("benchmark_wosis_6pillar.rds")
 EXTRA <- ex("interval_width_vs_extrapolation.rds")
 # The abstract reads these too. It used to hard-code them, and after the
 # Pillar-7 bracket change it carried 0.74 / 0.72 while the bundle said
-# 0.80 / 0.78 -- in a paper whose own S1 File claims no number in the text
+# 0.80 / 0.78 -- in a paper whose own Supplementary File 1 claims no number in the text
 # is transcribed by hand.
 .exs <- function(m, col) EXTRA$summary[[col]][EXTRA$summary$method == m]
 CAP <- ex("capstone_campaign_results.rds")
@@ -52,23 +57,25 @@ LLX <- ex("llm_benchmark_v2_explore.rds")  # data-raw/llm_benchmark_v2_explore.R
 .llx <- function(m, th, col) LLX$table[[col]][LLX$table$model == m & LLX$table$threshold == th]
 .pct <- function(x) paste0(round(100 * x), "%")
 .num_word <- function(n) c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[n]
-# S2 File's script counts, read from its own RUN-ORDER rather than typed.
+# Supplementary File 2's script counts, read from its own RUN-ORDER rather than typed.
 .ro <- readLines(unz("S2_File_pipeline.zip", "S2_File_pipeline/RUN-ORDER.md"))
 .ro <- grep("^\\| [0-9]+ \\|", .ro, value = TRUE)
 S2N <- function(tag) if (missing(tag)) length(.ro) else sum(grepl(tag, .ro, fixed = TRUE))
 ```
 
-Hugo Machado Rodrigues^1^\*
-
-^1^ Range Cattle Research and Education Center, Institute of Food and Agricultural Sciences, University of Florida, Ona, Florida, United States of America
-
-\* Corresponding author
-
-E-mail: rodrigues.machado.hugo@gmail.com (HR)
-
 # Abstract
 
-Digital soil mapping draws on causal inference, physics-informed and generative deep learning, graph neural networks and quantum kernels, yet these methods are rarely compared under one protocol, their uncertainty is rarely calibrated, and their software is rarely reproducible. We present edaphos, an R framework that implements ten such method families behind a single predictive-posterior class, scores them with the same proper and diagnostic measures, and recomputes every number in this paper from result data shipped with the package. On topsoil organic-carbon profiles from the World Soil Information Service over the Brazilian Cerrado, a matched benchmark on spatially blocked folds with a 68 km buffer is deflationary: ordinary least squares on covariates selected by a pedogenetic directed acyclic graph is the most accurate of six methods and among the best calibrated, and no more elaborate method beats it. Tuned by nested cross-validation, a graph attention network still does not beat a tuned random forest. Of three methods tested, only the geostatistical model widens its interval where it extrapolates. A mechanistic depth equation predicts a held-out deepest horizon with a median absolute error of 0.76 g/kg over 1,105 profiles, yet ten profiles with buried organic horizons carry 99% of its squared error, and nothing measurable above them anticipates the failure. Backdoor adjustment yields associations with explicit sensitivity bounds rather than identified effects, collapses an apparent tree-cover association, and cannot repair the 38 years by which the exposure postdates the outcome. Embeddings from a contrastive encoder make strong but invalid instruments. The best local language model recovers `r .pct(.llm("qwen3.6:latest", "recall"))` of the causal claims an expert reads in `r LLM$n_abstracts` abstracts, but most of its proposals are wrong. The contribution is not a new best predictor but a reproducible, calibration-consistent apparatus for asking which method helps, and for reporting when none does.
+Digital soil mapping now borrows causal inference, physics-informed and generative deep learning and quantum kernels, yet these methods are rarely compared under one protocol, their uncertainty is rarely calibrated, and their software is rarely reproducible. edaphos is an R framework that implements ten such method families behind one predictive-posterior class, scores them with the same measures, and recomputes every number here from data shipped with the package. On World Soil Information Service topsoil carbon profiles from the Brazilian Cerrado, a matched benchmark on spatially blocked folds with a 68 km buffer is deflationary: ordinary least squares on covariates selected by a pedogenetic directed acyclic graph is the most accurate of six methods and among the best calibrated. A graph attention network tuned by nested cross-validation does not beat a tuned random forest, and of three methods tested only the geostatistical model widens its interval where it extrapolates. A mechanistic depth equation predicts a held-out deepest horizon with a median absolute error of 0.76 g/kg over 1,105 profiles; ten profiles with buried organic horizons carry 99% of its squared error. Backdoor adjustment yields associations with sensitivity bounds, not identified effects, and cannot repair the 38 years by which the exposure postdates the outcome. Contrastive-encoder embeddings make strong but invalid instruments. The best local language model recovers `r .pct(.llm("qwen3.6:latest", "recall"))` of the causal claims an expert reads in `r LLM$n_abstracts` abstracts, but most of its proposals are wrong. The contribution is a reproducible apparatus for asking which method helps, and reporting when none does.
+
+# Impact Statement
+
+Soil maps inform carbon accounting, land-use planning and conservation, and they are increasingly built with methods borrowed from machine learning, causal inference and physics. Whether those methods improve on simple models is rarely tested under the same conditions, and whether their stated uncertainty can be trusted is rarely checked. This work provides an open R package that runs ten families of method through one protocol, scores their predictions and their uncertainty with the same measures, and regenerates every reported number from data distributed with the software. Applied to soil carbon in the Brazilian Cerrado, it finds that no more elaborate method outperformed a simple linear model guided by soil-formation knowledge, and it reports where each method fails.
+
+**Keywords:** causal inference; digital soil mapping; reproducibility; soil organic carbon; uncertainty calibration
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
 
 # Introduction
 
@@ -76,7 +83,7 @@ Digital soil mapping predicts soil properties at unvisited locations from spatia
 
 Three problems recur. First, new methods are seldom compared under a common protocol. Differences in cross-validation scheme, in target transform, in ensemble budget and in the null against which skill is measured make published gains hard to attribute to the method rather than to the harness that surrounds it. A spatially blocked fold and a randomly assigned fold do not measure the same quantity; an R-squared computed against the global mean of the very rows being scored is an oracle, not a baseline. Second, point accuracy is reported far more often than calibrated uncertainty, even though a soil map is used to make decisions under that uncertainty, and even though a method can be simultaneously more accurate and badly overconfident. Third, the software that implements these methods is frequently not reproducible: results are reported from bundles whose inputs are not distributed, or from code paths whose defaults differ from the ones described.
 
-A fourth problem is conceptual rather than infrastructural, and concerns causality. It is common in digital soil mapping to read a covariate's importance in a predictive model as evidence that the covariate causes the soil property [@Wadoux2020]. Zhang and Wadoux [@Zhang2026causal] argue that causal inference from observational soil data is possible only under conditions — an explicit causal model, causal sufficiency, and faithfulness — that such data rarely satisfy, and that the generative, process-informed view of causation is the one most compatible with those conditions. They caution in particular that causal sufficiency, the absence of unobserved confounding, is seldom achievable in practice.
+A fourth problem is conceptual rather than infrastructural, and concerns causality. It is common in digital soil mapping to read a covariate's importance in a predictive model as evidence that the covariate causes the soil property [@Wadoux2020]. @Zhang2026causal argue that causal inference from observational soil data is possible only under conditions — an explicit causal model, causal sufficiency, and faithfulness — that such data rarely satisfy, and that the generative, process-informed view of causation is the one most compatible with those conditions. They caution in particular that causal sufficiency, the absence of unobserved confounding, is seldom achievable in practice.
 
 A note on one word, because this paper uses it in two unrelated senses and they sit close together. *Generative* in the causal sense above means that the mechanism producing the soil property is written down explicitly, so the model asserts how the world works; that is what Pillar 2's differential equation attempts. *Generative* in the machine-learning sense means a model of the joint distribution from which whole realisations can be drawn; that is what Pillar 9's denoising diffusion model does. The second does not imply the first. A diffusion model can reproduce the spatial statistics of a soil map perfectly while encoding no process at all, and nothing in this paper should be read as claiming that Pillar 9 supports causal inference. Where the distinction matters below we say *generative-mechanistic* or *generative-probabilistic*.
 
@@ -116,15 +123,15 @@ Pillars whose methods are neural in nature accept a `backend` argument that reso
 
 All analyses use real soil profiles, not simulated ones. Topsoil organic-carbon observations were retrieved from the World Soil Information Service [@Batjes2024wosis] through the public Web Feature Service of the International Soil Reference and Information Centre, restricted to the Brazilian Cerrado and to horizons whose upper boundary lies within the topsoil, and reduced to one shallowest horizon per profile. Covariates were extracted at each profile location from WorldClim version 2.1 [@Fick2017worldclim] for mean annual temperature, mean annual precipitation and elevation; from SoilGrids [@Hengl2017soilgrids] for clay, sand and bulk density in the surface layer; and from a Copernicus fractional tree-cover product. Slope was derived from the elevation surface.
 
-The study area and the data are shown in Fig 1.
+The study area and the data are shown in Figure 1.
 
 ```{r fig1, out.width="100%"}
 knitr::include_graphics("figures/Fig1.png")
 ```
 
-**Fig 1. Study area, response and covariates.** (A) The Cerrado biome (shaded) within Brazil, with the WoSIS topsoil profiles used in the causal analysis coloured by organic carbon on a square-root scale. (B) The response is strongly right-skewed, which is why the benchmark models a log transform. (C) Marginal distributions of the four covariates that appear in the causal analysis, extracted at the profile locations.
+**Figure 1. Study area, response and covariates.** (A) The Cerrado biome (shaded) within Brazil, with the WoSIS topsoil profiles used in the causal analysis coloured by organic carbon on a square-root scale. (B) The response is strongly right-skewed, which is why the benchmark models a log transform. (C) Marginal distributions of the four covariates that appear in the causal analysis, extracted at the profile locations.
 
-Two draws are used. The benchmark uses `r B6$n_profiles` profiles, the sample on which the cross-pillar comparison and all method-tuning work were carried out. The causal analysis uses a larger and more recent retrieval of `r CAU$n_profiles` profiles over the same region and the same covariate stack, assembled after the pipeline was rewritten to fetch every covariate from its public source. Every covariate is open-licensed and retrieved from a public endpoint, so the entire dataset is regenerable from profile coordinates alone by the scripts in the repository's `data-raw/` directory. Those scripts are part of the repository and of S2 File, not of the installed package: `.Rbuildignore` excludes `data-raw` from the tarball, so a user who installs edaphos from CRAN gets the bundles and not the code that built them. The bundles hold results, not records: the soil profiles are third-party measurements distributed under per-record licences, and the package does not redistribute them.
+Two draws are used. The benchmark uses `r B6$n_profiles` profiles, the sample on which the cross-pillar comparison and all method-tuning work were carried out. The causal analysis uses a larger and more recent retrieval of `r CAU$n_profiles` profiles over the same region and the same covariate stack, assembled after the pipeline was rewritten to fetch every covariate from its public source. Every covariate is open-licensed and retrieved from a public endpoint, so the entire dataset is regenerable from profile coordinates alone by the scripts in the repository's `data-raw/` directory. Those scripts are part of the repository and of Supplementary File 2, not of the installed package: `.Rbuildignore` excludes `data-raw` from the tarball, so a user who installs edaphos from CRAN gets the bundles and not the code that built them. The bundles hold results, not records: the soil profiles are third-party measurements distributed under per-record licences, and the package does not redistribute them.
 
 ## The ten method families
 
@@ -150,7 +157,7 @@ Table 1 lists the ten pillars, the method each implements, and the object each r
 The first pillar converts a pedologist's hand-drawn structural model into a machine-checked identification step. Given a graph and an exposure–outcome pair, it derives the minimal backdoor adjustment set, fits the adjusted model, and returns the adjusted estimate alongside the unadjusted one and a robustness value.
 
 ```r
-source("data-raw/records.R")            # the local record cache (S2 File)
+source("data-raw/records.R")            # the local record cache (Supplementary File 2)
 d   <- read_records("causal_cerrado_real_v2")$profiles  # 3077 WoSIS topsoil profiles
 dag <- causal_cerrado_real_dag()        # 11-node pedogenetic graph
 
@@ -170,13 +177,13 @@ causal_estimate_effect(d, dag, "wc_landcover_trees", "soc_topsoil_gkg", effect =
 #>   naive effect   : 2.864   (un-adjusted lm; adjusted - naive = -2.517)
 ```
 
-Fig 2 renders the graph, the adjustment set the criterion returns, and the graph's own falsification test.
+Figure 2 renders the graph, the adjustment set the criterion returns, and the graph's own falsification test.
 
 ```{r fig2, out.width="100%"}
 knitr::include_graphics("figures/Fig2.png")
 ```
 
-**Fig 2. A pedogenetic graph and its test.** (A) The shipped Cerrado graph, with the exposure, the outcome, and the adjustment set the backdoor criterion returns for the total effect of tree cover highlighted. (B) Every conditional independence the graph implies, tested against the profiles: most are rejected, so the graph as drawn is not compatible with the data it is applied to.
+**Figure 2. A pedogenetic graph and its test.** (A) The shipped Cerrado graph, with the exposure, the outcome, and the adjustment set the backdoor criterion returns for the total effect of tree cover highlighted. (B) Every conditional independence the graph implies, tested against the profiles: most are rejected, so the graph as drawn is not compatible with the data it is applied to.
 
 The adjustment set is derived, not chosen by the analyst, and the eightfold collapse from the unadjusted to the adjusted estimate is the pillar's central demonstration. Reported alongside it, the robustness value states that a confounder explaining 18.2% of residual variance in both exposure and outcome would be needed to nullify the clay association, and under 1% to nullify the tree-cover one.
 
@@ -184,7 +191,7 @@ The printed label names the estimand that was requested, which matters more than
 
 ### Physics-informed machine learning
 
-The second pillar represents a depth profile not as a regression on depth but as the solution of a pedogenetic differential equation. This is the pillar closest to the generative, process-informed view of causation that Zhang and Wadoux [@Zhang2026causal] advocate: the mechanism is written down, and the data inform its parameters. It is also where writing a mechanism down turns out to make three separate claims checkable, and where two of them fail.
+The second pillar represents a depth profile not as a regression on depth but as the solution of a pedogenetic differential equation. This is the pillar closest to the generative, process-informed view of causation that @Zhang2026causal advocate: the mechanism is written down, and the data inform its parameters. It is also where writing a mechanism down turns out to make three separate claims checkable, and where two of them fail.
 
 **The data.** The pillar is fitted to 1,105 real multi-horizon soil profiles from the World Soil Information Service over the Brazilian Cerrado — 5,853 horizons, reaching a median of 150 cm and a maximum of 740 cm. This matters enough to state plainly: earlier versions of this software illustrated the pillar on a seven-point profile with no provenance, while these profiles sat unused in the same repository because the preparation scripts kept only the shallowest horizon of each. Every result below is on the real profiles.
 
@@ -242,7 +249,7 @@ knitr::kable(data.frame(
 knitr::include_graphics("figures/Fig3.png")
 ```
 
-**Fig 3. A depth profile as the solution of a pedogenetic equation.** (A) The fitted mean (line) against the nine measured horizons (points), with the attained deep value $y(\infty)$ and the unattained coordinate $y_\infty$ marked. Two ribbons are drawn because they claim different things: the inner is the 95% *pointwise* band, which covers each depth taken separately, and the outer is the 95% *simultaneous* (sup-t) band [@MontielOlea2019], which covers the whole curve. Over the `r length(CAP$piml_profile_depths)` depths plotted the distinction is not decorative — resampling the posterior draws through this fit, the pointwise ribbon contains a complete curve only 80% of the time. A single ribbon labelled "the 95% band" for a profile is the pointwise one, and it overstates its coverage. (B) Posterior mean and 95% interval for each parameter; the attainable deep value is identified and strictly positive, while $y_\infty$ is not identified and its interval crosses into impossible territory.
+**Figure 3. A depth profile as the solution of a pedogenetic equation.** (A) The fitted mean (line) against the nine measured horizons (points), with the attained deep value $y(\infty)$ and the unattained coordinate $y_\infty$ marked. Two ribbons are drawn because they claim different things: the inner is the 95% *pointwise* band, which covers each depth taken separately, and the outer is the 95% *simultaneous* (sup-t) band [@MontielOlea2019], which covers the whole curve. Over the `r length(CAP$piml_profile_depths)` depths plotted the distinction is not decorative — resampling the posterior draws through this fit, the pointwise ribbon contains a complete curve only 80% of the time. A single ribbon labelled "the 95% band" for a profile is the pointwise one, and it overstates its coverage. (B) Posterior mean and 95% interval for each parameter; the attainable deep value is identified and strictly positive, while $y_\infty$ is not identified and its interval crosses into impossible territory.
 
 ```{r piml-derived, include=FALSE}
 gp <- function(nm, col) tb[[col]][tb$param == nm]
@@ -309,7 +316,7 @@ knitr::kable(data.frame(
 .moved <- paste(unname(.sym[pt$parameter[pt$shift_sd > 0.5]]), collapse = " and ")
 ```
 
-`r if (.n_moved == 0) "No parameter moves" else if (.n_moved == 1) paste0("One parameter, ", .moved, ", moves") else paste0(.n_moved, " parameters (", .moved, ") move")` by more than half a posterior standard deviation when the circular prior is replaced by one that never saw these data, and the largest shift is `r fmt(max(pt$shift_sd),2)` standard deviations. The circularity is therefore mild rather than absent, and it is concentrated where the data are weakest — $\mu$ is the depth-attenuation rate, the parameter whose variogram in Fig 4 also fails to identify a range. We do not claim the default prior is harmless; we report how much it moves each number and let a reader who prefers the non-circular one read that column instead.
+`r if (.n_moved == 0) "No parameter moves" else if (.n_moved == 1) paste0("One parameter, ", .moved, ", moves") else paste0(.n_moved, " parameters (", .moved, ") move")` by more than half a posterior standard deviation when the circular prior is replaced by one that never saw these data, and the largest shift is `r fmt(max(pt$shift_sd),2)` standard deviations. The circularity is therefore mild rather than absent, and it is concentrated where the data are weakest — $\mu$ is the depth-attenuation rate, the parameter whose variogram in Figure 4 also fails to identify a range. We do not claim the default prior is harmless; we report how much it moves each number and let a reader who prefers the non-circular one read that column instead.
 
 One methodological note belongs here rather than in a supplement. An earlier run of this comparison, at the package's default 20,000 iterations, put the shift for $y_\infty$ at 0.87 standard deviations and would have supported a stronger claim about circularity. The widest arm had not converged (split-$\hat{R}$ 1.035, bulk ESS 177), and at a budget where it does the shift falls to `r fmt(pt$shift_sd[pt$parameter=="y_inf"],2)`. The convergence guard in the script caught it; without one, an under-mixed chain would have been reported as a finding.
 
@@ -434,9 +441,9 @@ vr <- function(p) vt$range_km[vt$parameter == p]
 vfmt <- function(x) format(round(x), big.mark = ",")
 ```
 
-**Can the fitted profile be mapped?** A pedometrician handed a per-pedon depth model reaches for the obvious two-stage workflow: fit the equation at every profile, then krige its parameters onto a grid. That workflow needs the fitted parameters to be spatially structured, and nobody had checked whether they are. Fitting all 1,105 profiles and computing the empirical variogram of each parameter over `r vfmt(VG$n_pairs)` point pairs gives an answer that is neither the hoped-for yes nor a flat no (Fig 4).
+**Can the fitted profile be mapped?** A pedometrician handed a per-pedon depth model reaches for the obvious two-stage workflow: fit the equation at every profile, then krige its parameters onto a grid. That workflow needs the fitted parameters to be spatially structured, and nobody had checked whether they are. Fitting all 1,105 profiles and computing the empirical variogram of each parameter over `r vfmt(VG$n_pairs)` point pairs gives an answer that is neither the hoped-for yes nor a flat no (Figure 4).
 
-Only one of the four parameters has an identified variogram. The attainable deep value reaches a sill at a range of `r vfmt(vr('log y(Inf)'))` km with a nugget-to-sill ratio of `r fmt(vt$nugget_ratio[vt$parameter == 'log y(Inf)'], 2)` — moderate spatial dependence in the sense of Cambardella et al. [@Cambardella1994], and close to the 0.75 boundary they set for weak. The other three, the surface value, the depth attenuation and the total relaxation, fit ranges of `r vfmt(vr('log y0'))`, `r vfmt(vr('log mu'))` and `r vfmt(vr('log kappa'))` km, all *below the closest pair of profiles in the archive*: the nearest lag these profiles support is `r vfmt(VG$first_lag_km)` km, so a range shorter than that is interpolated through empty space rather than measured. Their spatial structure, whatever it is, operates at a scale this survey cannot see.
+Only one of the four parameters has an identified variogram. The attainable deep value reaches a sill at a range of `r vfmt(vr('log y(Inf)'))` km with a nugget-to-sill ratio of `r fmt(vt$nugget_ratio[vt$parameter == 'log y(Inf)'], 2)` — moderate spatial dependence in the sense of @Cambardella1994, and close to the 0.75 boundary they set for weak. The other three, the surface value, the depth attenuation and the total relaxation, fit ranges of `r vfmt(vr('log y0'))`, `r vfmt(vr('log mu'))` and `r vfmt(vr('log kappa'))` km, all *below the closest pair of profiles in the archive*: the nearest lag these profiles support is `r vfmt(VG$first_lag_km)` km, so a range shorter than that is interpolated through empty space rather than measured. Their spatial structure, whatever it is, operates at a scale this survey cannot see.
 
 These figures replace an earlier version of this table computed from Gaussian-likelihood fits, which reported two identified parameters at 68 and 55 km. Changing the observation model changes the fitted parameters, and therefore their variograms; the depth attenuation's apparent 55 km range does not survive the correction.
 
@@ -448,7 +455,7 @@ We therefore report the two-stage workflow as inadequate on these data, and for 
 knitr::include_graphics("figures/Fig4.png")
 ```
 
-**Fig 4. The depth function varies faster than the survey can see.** Empirical variograms of the four fitted parameters across `r vfmt(VG$n_fitted)` profiles with converged fits, `r vfmt(VG$n_pairs)` point pairs within the `r vfmt(VG$cutoff_km)` km cutoff, with fitted exponential models. One parameter — the attainable deep value — reaches a sill within the observed separations, at `r vfmt(vr('log y(Inf)'))` km; the other three fit ranges shorter than the `r vfmt(VG$first_lag_km)` km nearest lag the archive supports, and are therefore not identified. Point size is the number of pairs in each lag.
+**Figure 4. The depth function varies faster than the survey can see.** Empirical variograms of the four fitted parameters across `r vfmt(VG$n_fitted)` profiles with converged fits, `r vfmt(VG$n_pairs)` point pairs within the `r vfmt(VG$cutoff_km)` km cutoff, with fitted exponential models. One parameter — the attainable deep value — reaches a sill within the observed separations, at `r vfmt(vr('log y(Inf)'))` km; the other three fit ranges shorter than the `r vfmt(VG$first_lag_km)` km nearest lag the archive supports, and are therefore not identified. Point size is the number of pairs in each lag.
 
 **What a hierarchical model could borrow.** At a site nobody has dug, a one-stage hierarchical model has two sources to draw on: the covariates, and the neighbouring profiles through its spatial random effect. We measured each directly, at the task the model exists for — predicting every horizon of a held-out profile with no measurement at its site — on the benchmark's `r length(UV$fold_sizes)` spatially blocked folds with their `r UV$buffer_km` km buffer (Table 11). Every method predicts the equation's four identified coordinates and evaluates the closed-form solution as a horizon average, as the per-profile fit does; the decision rule, declared before the first run, was that if no method beat the population curve, a hierarchical model would have nothing to borrow.
 
@@ -492,7 +499,7 @@ What it does track is us. Sixty-three percent of the variance in the implied $\b
 
 The third pillar treats a gridded environmental property as a space–time field. A stacked convolutional recurrent network propagates a spatial hidden state through a cube of monthly drivers to produce a multi-step gridded forecast, and a stochastic ensemble Kalman filter with Gaspari–Cohn localisation assimilates point observations into that field.
 
-We state at the outset what the target of the real-data demonstration is, because the machinery is general and the demonstration is not. The cube in Fig 5 is MODIS MOD13Q1 vegetation index driven by NASA POWER precipitation and temperature; **no soil quantity appears in it**. The reason is not that the pillar was built for vegetation but that the archive cannot support the soil version: across the 1,095 Cerrado profiles, exactly six locations were sampled in more than one year, all of them a single 1981-versus-1986 pair. Six two-point series are not a space–time field. Pillar 3 is therefore a demonstrator of the forecasting and assimilation machinery on a real, densely observed cube, not a validated soil-carbon forecast, and nothing in Results rests on it.
+We state at the outset what the target of the real-data demonstration is, because the machinery is general and the demonstration is not. The cube in Figure 5 is MODIS MOD13Q1 vegetation index driven by NASA POWER precipitation and temperature; **no soil quantity appears in it**. The reason is not that the pillar was built for vegetation but that the archive cannot support the soil version: across the 1,095 Cerrado profiles, exactly six locations were sampled in more than one year, all of them a single 1981-versus-1986 pair. Six two-point series are not a space–time field. Pillar 3 is therefore a demonstrator of the forecasting and assimilation machinery on a real, densely observed cube, not a validated soil-carbon forecast, and nothing in Results rests on it.
 
 ```r
 cube <- temporal_synth_soc_cube(H = 8, W = 8, T_total = 12, seed = 1)
@@ -505,13 +512,13 @@ post <- temporal_kalman_update(ens, obs_value = c(24, 18), obs_row = c(3, 6),
                                localization_radius = 3, seed = 1)
 ```
 
-The filter is exact at observed cells and the localisation radius controls how far an observation is allowed to influence the field, which on small ensembles is what prevents spurious long-range corrections. Fig 5 shows both halves of the pillar on a real Cerrado vegetation-index cube.
+The filter is exact at observed cells and the localisation radius controls how far an observation is allowed to influence the field, which on small ensembles is what prevents spurious long-range corrections. Figure 5 shows both halves of the pillar on a real Cerrado vegetation-index cube.
 
 ```{r fig5, out.width="100%"}
 knitr::include_graphics("figures/Fig5.png")
 ```
 
-**Fig 5. Forecasting a field and assimilating observations into it.** The target throughout is MODIS vegetation index, not soil carbon. (A) Observed and forecast vegetation index at three lead times over a 10 x 10 Cerrado grid. (B) The ten-member forecast ensemble at the cell the filter corrects most, against the observed trajectory. (C) Ensemble Kalman assimilation of eight point observations: the prior field, the analysis, and the increment between them. Those eight points are **synthetic** — the withheld truth field plus Gaussian noise of 0.15 z-units — because no repeated in-situ series exists here to assimilate; panel C therefore demonstrates that the filter is exact at observed cells and correctly localised, and cannot speak to its skill against real measurements. The update is localised, so distant cells are left alone.
+**Figure 5. Forecasting a field and assimilating observations into it.** The target throughout is MODIS vegetation index, not soil carbon. (A) Observed and forecast vegetation index at three lead times over a 10 x 10 Cerrado grid. (B) The ten-member forecast ensemble at the cell the filter corrects most, against the observed trajectory. (C) Ensemble Kalman assimilation of eight point observations: the prior field, the analysis, and the increment between them. Those eight points are **synthetic** — the withheld truth field plus Gaussian noise of 0.15 z-units — because no repeated in-situ series exists here to assimilate; panel C therefore demonstrates that the filter is exact at observed cells and correctly localised, and cannot speak to its skill against real measurements. The update is localised, so distant cells are left alone.
 
 ### Foundation models
 
@@ -528,13 +535,13 @@ range(enc$loss_history)
 #> [1] 3.656 6.271        # InfoNCE falls from 6.27 towards 3.66
 ```
 
-Fig 6 shows what the objective does and what the resulting embedding organises by.
+Figure 6 shows what the objective does and what the resulting embedding organises by.
 
 ```{r fig6, out.width="100%"}
 knitr::include_graphics("figures/Fig6.png")
 ```
 
-**Fig 6. Self-supervised pre-training on unlabelled raster patches.** (A) The InfoNCE objective over patches drawn from the bundled covariate grid, against the uninformative reference log(1 + K) for a queue of K negatives. (B) The first two principal components of the encoder output, coloured by the mean topographic wetness of each patch — a covariate the encoder is never given as a target, yet which the representation separates.
+**Figure 6. Self-supervised pre-training on unlabelled raster patches.** (A) The InfoNCE objective over patches drawn from the bundled covariate grid, against the uninformative reference log(1 + K) for a queue of K negatives. (B) The first two principal components of the encoder output, coloured by the mean topographic wetness of each patch — a covariate the encoder is never given as a target, yet which the representation separates.
 
 The contrastive loss falls well below the uninformative reference of log(1 + K) = 5.55 for a queue of 256 negatives, confirming that the objective is learning rather than collapsing. We are explicit that a demonstration of this size — a few hundred optimiser steps over a few hundred small patches — establishes that the machinery works, not that a useful foundation model has been trained; the encoder used for the instrumental-variable analysis in Results is a substantially larger one, and it is still small by the standards of the term.
 
@@ -556,13 +563,13 @@ fit  <- al_fit(br_cerrado[seed_idx, ], target = "soc",
 nxt  <- al_query(fit, candidates = br_cerrado[-seed_idx, ], n_select = 6)
 ```
 
-Fig 7 shows the decision the pillar exists to make.
+Figure 7 shows the decision the pillar exists to make.
 
 ```{r fig7, out.width="100%"}
 knitr::include_graphics("figures/Fig7.png")
 ```
 
-**Fig 7. Choosing where to sample next.** (A) The predictive-interval width over the demonstration grid, the profiles already labelled, and the batch of eight the policy selects. (B) The batch is drawn from the uncertain tail of the candidate pool. (C) Where that batch falls in covariate space: it spreads along wetness but concentrates at high precipitation, because the policy chases variance and variance here is not uniformly distributed.
+**Figure 7. Choosing where to sample next.** (A) The predictive-interval width over the demonstration grid, the profiles already labelled, and the batch of eight the policy selects. (B) The batch is drawn from the uncertain tail of the candidate pool. (C) Where that batch falls in covariate space: it spreads along wetness but concentrates at high precipitation, because the policy chases variance and variance here is not uniformly distributed.
 
 The selected batch has a mean 80% prediction-interval width of 21.3 g/kg against 14.2 g/kg for the candidate pool as a whole, confirming that the query is drawn from the uncertain part of the covariate space rather than from the bulk.
 
@@ -602,13 +609,13 @@ K <- quantum_kernel(X, n_qubits = 3L, reps = 2L)
 dim(K); round(K[1:3, 1:3], 4)
 ```
 
-The simulator is exact: against the analytic single-qubit kernel cos²(x − y) the maximum deviation is 4 × 10⁻¹⁶, and against an independently written Kronecker-product simulator 3 × 10⁻¹⁶. Fig 8 contrasts the resulting similarity structure with a Gaussian kernel on the same profiles.
+The simulator is exact: against the analytic single-qubit kernel cos²(x − y) the maximum deviation is 4 × 10⁻¹⁶, and against an independently written Kronecker-product simulator 3 × 10⁻¹⁶. Figure 8 contrasts the resulting similarity structure with a Gaussian kernel on the same profiles.
 
 ```{r fig8, out.width="100%"}
 knitr::include_graphics("figures/Fig8.png")
 ```
 
-**Fig 8. What the quantum feature map does to similarity.** (A) Gram matrices over the same 60 profiles, ordered by organic carbon. (B) Kernel value against distance in covariate space: the Gaussian kernel decays monotonically, while the ZZ feature map does not — the non-monotone structure is the property the method is proposed for, and on this task also the reason it generalises worst of the six methods compared below.
+**Figure 8. What the quantum feature map does to similarity.** (A) Gram matrices over the same 60 profiles, ordered by organic carbon. (B) Kernel value against distance in covariate space: the Gaussian kernel decays monotonically, while the ZZ feature map does not — the non-monotone structure is the property the method is proposed for, and on this task also the reason it generalises worst of the six methods compared below.
 
 Two things should be said plainly. No quantum hardware is involved — this is a simulation of a quantum kernel, not a quantum computation — and the simulator's cost is exponential in qubit count, which bounds practical use to small feature sets.
 
@@ -625,13 +632,13 @@ print(fit)
 pred <- predict(fit, newdata = d[1:5, ])
 ```
 
-Fig 9 shows the surface and, more importantly, its uncertainty, which on this sample reveals that the fitted spatial term carries almost no spatial structure.
+Figure 9 shows the surface and, more importantly, its uncertainty, which on this sample reveals that the fitted spatial term carries almost no spatial structure.
 
 ```{r fig9, out.width="100%"}
 knitr::include_graphics("figures/Fig9.png")
 ```
 
-**Fig 9. Bayesian kriging with the parameter uncertainty carried through.** (A) Posterior mean surface conditioned on 150 observations. (B) Posterior standard deviation. (C) The same quantity against distance to the nearest observation. On this sample the uncertainty does not widen gradually away from the data: it contracts at the observed sites and is flat everywhere else, because the fitted correlation rate puts the practical range below the closest spacing between profiles. The model assigns most of the residual variance to the latent field, but a field that decorrelates within one sampling interval behaves as a nugget, and the figure shows that rather than a smoother surface a fixed bracket would have produced.
+**Figure 9. Bayesian kriging with the parameter uncertainty carried through.** (A) Posterior mean surface conditioned on 150 observations. (B) Posterior standard deviation. (C) The same quantity against distance to the nearest observation. On this sample the uncertainty does not widen gradually away from the data: it contracts at the observed sites and is flat everywhere else, because the fitted correlation rate puts the practical range below the closest spacing between profiles. The model assigns most of the residual variance to the latent field, but a field that decorrelates within one sampling interval behaves as a nugget, and the figure shows that rather than a smoother surface a fixed bracket would have produced.
 
 The predictive variance at a new site is the full kriging expression, σ² + τ² − σ⁴r₀ᵀΣ⁻¹r₀, rather than the nugget alone; an earlier version of this package omitted the kriging term, which inflated predictive intervals and is the kind of error that a calibration diagnostic catches immediately.
 
@@ -645,15 +652,15 @@ don <- no_deeponet_fit(depths, targets, covariates, backend = "r",
 pred <- predict(don, newcov, newdepths = c(10, 35, 70))   # off-grid depths
 ```
 
-Fig 10 shows the property that distinguishes an operator from a per-depth regression.
+Figure 10 shows the property that distinguishes an operator from a per-depth regression.
 
 ```{r fig10, out.width="100%"}
 knitr::include_graphics("figures/Fig10.png")
 ```
 
-**Fig 10. One operator, evaluated at any depth.** (A) Held-out sites: the trained operator's profile (solid) against the generating profile (dashed), with the six training depths marked. The curve is evaluated every 2 cm, including depths never seen in training. (B) Error by depth, distinguishing the six trained depths from the rest — the operator interpolates the depth axis rather than treating each depth as a separate task.
+**Figure 10. One operator, evaluated at any depth.** (A) Held-out sites: the trained operator's profile (solid) against the generating profile (dashed), with the six training depths marked. The curve is evaluated every 2 cm, including depths never seen in training. (B) Error by depth, distinguishing the six trained depths from the rest — the operator interpolates the depth axis rather than treating each depth as a separate task.
 
-Two honest qualifications belong with this pillar. The pure-R DeepONet freezes its first hidden layers and trains a random-feature readout, which does learn the operator on our synthetic profiles; the pure-R Fourier operator, by contrast, freezes its spectral multipliers and does not learn the operator at all, which is why the default now resolves to the trained implementation when it is available and the reference path announces itself. And Fig 10 is drawn on profiles generated by the pedogenetic equation of Pillar 2. That was a choice, not a limit of the archive, and Results refits the operator on the `r P8$n_profiles` WoSIS pedons that carry at least three of seven standard depth nodes.
+Two honest qualifications belong with this pillar. The pure-R DeepONet freezes its first hidden layers and trains a random-feature readout, which does learn the operator on our synthetic profiles; the pure-R Fourier operator, by contrast, freezes its spectral multipliers and does not learn the operator at all, which is why the default now resolves to the trained implementation when it is available and the reference path announces itself. And Figure 10 is drawn on profiles generated by the pedogenetic equation of Pillar 2. That was a choice, not a limit of the archive, and Results refits the operator on the `r P8$n_profiles` WoSIS pedons that carry at least three of seven standard depth nodes.
 
 ### Diffusion models
 
@@ -665,13 +672,13 @@ fit <- dm_fit(patches, backend = "r", T = 100L, epochs = 250L, seed = 1L)
 gen <- dm_sample(fit, n_samples = 40L, seed = 99L)
 ```
 
-Fig 11 shows why this pillar needs a quantitative check rather than a visual one.
+Figure 11 shows why this pillar needs a quantitative check rather than a visual one.
 
 ```{r fig11, out.width="100%"}
 knitr::include_graphics("figures/Fig11.png")
 ```
 
-**Fig 11. Generated map patches and the check that separates them.** (A) Real patches and draws from the pure-R reference sampler and the trained sampler; colour is clipped so the reference sampler's saturated cells are themselves diagnostic. (B) Within-patch standard deviation against lag-one spatial autocorrelation, one point per patch, with 80% ellipses. The trained sampler's cloud overlaps the real patches; the reference sampler sits far from both axes' targets.
+**Figure 11. Generated map patches and the check that separates them.** (A) Real patches and draws from the pure-R reference sampler and the trained sampler; colour is clipped so the reference sampler's saturated cells are themselves diagnostic. (B) Within-patch standard deviation against lag-one spatial autocorrelation, one point per patch, with 80% ellipses. The trained sampler's cloud overlaps the real patches; the reference sampler sits far from both axes' targets.
 
 The evaluation we recommend, and implement, is a two-number check: the standard deviation and the lag-one spatial autocorrelation of generated patches against real ones. It is what reveals that the pure-R reference sampler produces fields that are over-dispersed and spatially incoherent while the trained implementation produces coherent ones — a failure that visual inspection of a generated map would not catch. This pillar is demonstrated on a terrain index rather than on carbon, because carbon in the bundled demonstration grid is near-white at patch scale and therefore offers a generative model nothing spatial to learn. The sense here is generative-probabilistic throughout: the model draws joint realisations of a field, and it encodes no soil-forming process.
 
@@ -687,13 +694,13 @@ fit <- gnn_fit(g, targets = d$soc, backend = "r", hidden = 16L, n_heads = 4L,
 emb <- gnn_embed(fit)
 ```
 
-Fig 12 shows the graph that this pillar builds before any learning happens.
+Figure 12 shows the graph that this pillar builds before any learning happens.
 
 ```{r fig12, out.width="100%"}
 knitr::include_graphics("figures/Fig12.png")
 ```
 
-**Fig 12. The co-location graph.** (A) A sample of profiles as nodes over the Cerrado, joined to their six nearest neighbours in geographic space, with edge opacity proportional to the inverse-distance weight and nodes coloured by organic carbon. (B) Degree and edge-length distributions: symmetrising the nearest-neighbour relation lifts degree above k, and while most edges are short, a tail of long edges spans sparsely surveyed ground.
+**Figure 12. The co-location graph.** (A) A sample of profiles as nodes over the Cerrado, joined to their six nearest neighbours in geographic space, with edge opacity proportional to the inverse-distance weight and nodes coloured by organic carbon. (B) Degree and edge-length distributions: symmetrising the nearest-neighbour relation lifts degree above k, and while most edges are short, a tail of long edges spans sparsely surveyed ground.
 
 The implementation carries two mechanisms without which it underperforms a linear model: a skip connection that hands the raw node covariates to the readout alongside the aggregated embedding, and early stopping selected on an internal validation split rather than on training loss. Both were added after measurement showed the aggregated-only, training-loss-selected variant scoring below the mean predictor.
 
@@ -711,7 +718,7 @@ Ensemble size is reported rather than forced equal. Methods differ in how many p
 
 The causal analysis proceeds from an explicit directed acyclic graph encoding published Cerrado pedogenesis: elevation influences climate and slope; climate influences land cover; climate, land cover, texture and bulk density influence topsoil carbon. For each exposure, the minimal sufficient adjustment set is computed from that graph by the backdoor criterion. The adjusted association is estimated by ordinary least squares including the exposure and its adjustment set, with confidence intervals from a spatial block bootstrap of 500 resamples over 20 k-means clusters, which respects the spatial dependence that an ordinary bootstrap would ignore.
 
-Because backdoor adjustment identifies an effect only under causal sufficiency — the assumption Zhang and Wadoux [@Zhang2026causal] identify as seldom achievable — every estimate is reported alongside a Cinelli–Hazlett robustness value [@CinelliHazlett2020]. The robustness value is the proportion of residual variance that an unobserved confounder would have to explain in *both* the exposure and the outcome in order to drive the estimate to zero. It converts an unverifiable assumption into a quantity a reader can weigh against their own knowledge of what might have been omitted.
+Because backdoor adjustment identifies an effect only under causal sufficiency — the assumption @Zhang2026causal identify as seldom achievable — every estimate is reported alongside a Cinelli–Hazlett robustness value [@CinelliHazlett2020]. The robustness value is the proportion of residual variance that an unobserved confounder would have to explain in *both* the exposure and the outcome in order to drive the estimate to zero. It converts an unverifiable assumption into a quantity a reader can weigh against their own knowledge of what might have been omitted.
 
 We additionally attempt instrumental-variable estimation, which identifies an effect under a different assumption: that the instrument influences the outcome only through the exposure. We use the leading principal components of a trained contrastive foundation encoder's landscape embedding as instruments for mean annual precipitation, estimate by two-stage least squares, and test the exclusion restriction with the Sargan over-identification test.
 
@@ -727,15 +734,11 @@ The causal pillar can propose graph edges from the literature: `causal_llm_extra
 
 ## Reproducibility
 
-The article, the package and its data form one artefact. The manuscript is compiled from an R Markdown source whose code chunks read the result bundles distributed inside the package, so no number in the text is transcribed by hand and none can drift from the data that produced it. Those bundles carry aggregate results only. The soil-profile records behind them are third-party measurements under per-record licences, which the package does not redistribute; the scripts that need them read them from a local cache that the retrieval scripts fill from WoSIS and SoilData, so a fresh retrieval re-runs the analysis on those archives as they stand at the time, which will differ from the snapshot reported here as they are updated. Three figures plot records directly — the profile map in Fig 1, the pedon in Fig 3, and the vegetation-index cube in Fig 5 — and are drawn from that cache. The package's test suite includes assertions that bind published figures to the shipped bundles, so a change to either without the other fails the suite, and a test that fails if any shipped bundle carries a record-level measurement.
+The article, the package and its data form one artefact. The manuscript is compiled from an R Markdown source whose code chunks read the result bundles distributed inside the package, so no number in the text is transcribed by hand and none can drift from the data that produced it. Those bundles carry aggregate results only. The soil-profile records behind them are third-party measurements under per-record licences, which the package does not redistribute; the scripts that need them read them from a local cache that the retrieval scripts fill from WoSIS and SoilData, so a fresh retrieval re-runs the analysis on those archives as they stand at the time, which will differ from the snapshot reported here as they are updated. Three figures plot records directly — the profile map in Figure 1, the pedon in Figure 3, and the vegetation-index cube in Figure 5 — and are drawn from that cache. The package's test suite includes assertions that bind published figures to the shipped bundles, so a change to either without the other fails the suite, and a test that fails if any shipped bundle carries a record-level measurement.
 
 ## Software availability
 
 This article describes edaphos `r as.character(utils::packageVersion("edaphos"))`, released under the MIT licence. The result bundles were built during its development; each records the script and package version that produced it. The source is at https://github.com/HugoMachadoRodrigues/edaphos, and this release is archived on Zenodo with version DOI 10.5281/zenodo.24017391 (concept DOI 10.5281/zenodo.19683708, which resolves to the latest release). The package runs on `r sub("^R \\(>= ([^)]+)\\)$", "R \\1", grep("^R ", trimws(strsplit(utils::packageDescription("edaphos")$Depends, ",")[[1]]), value = TRUE))` or later; `torch`, the optional dependency of the neural pillars, is resolved at run time as described under Backend resolution.
-
-## Data availability
-
-All data analysed are from public sources. Soil-profile organic carbon is from the World Soil Information Service (WoSIS), `wosis_latest` layer, retrieved from the ISRIC web feature service at maps.isric.org; WoSIS records a licence for each profile, mostly CC BY 4.0 or CC BY-NC 4.0. The bulk-density calibration horizons are dataset ctb0017 of the SoilData repository (CC BY 4.0). Covariates are WorldClim 2.1, SoilGrids, Copernicus fractional tree cover and MODIS NDVI; the space–time cube of Pillar 3 is MODIS MOD13Q1 vegetation index with NASA POWER precipitation and temperature. The scripts that retrieve every one of these from its source are in S2 File. Because the soil-profile records are third-party data under per-record licences, they are not redistributed with the package or this article; the aggregate results that every number in the text is computed from are distributed in the package's `inst/extdata` directory. The reviewed gold standard of the extraction benchmark, whose abstracts are all CC BY or public domain, is archived on Zenodo under CC BY 4.0 (DOI 10.5281/zenodo.25017084; version 2.1, DOI 10.5281/zenodo.25018184).
 
 # Results
 
@@ -789,13 +792,13 @@ knitr::kable(data.frame(
 
 The buffer costs `r .num_word(sum(bc$d_rmse > 0))` of the `r .num_word(nrow(bc))` methods a little and the graph attention network the most (`r fmt(max(bc$d_rmse),3)` against at most `r fmt(sort(bc$d_rmse, decreasing = TRUE)[2],3)` for any other); the quantum kernel scores marginally better with it (`r fmt(min(bc$d_rmse),3)`). The cost to the graph network is the direction the mechanism predicts: a network whose representation is a graph over spatial neighbours is the method that gains most from training points immediately across a block boundary. But the effect is an order of magnitude smaller than we previously reported, and **the ranking is identical with and without it**. The buffer is the right protocol on principle — a model must not be scored on rows it could interpolate from near-duplicates — and we keep it for that reason, not because it rescues a conclusion. On these data it does not change one.
 
-Fig 13 shows the same result geometrically, and makes the calibration and cost arguments that the accuracy column alone cannot.
+Figure 13 shows the same result geometrically, and makes the calibration and cost arguments that the accuracy column alone cannot.
 
 ```{r fig13, out.width="100%"}
 knitr::include_graphics("figures/Fig13.png")
 ```
 
-**Fig 13. Six methods on the same buffered folds.** (A) Predictive accuracy; bars are red where the method explains less than the achievable null of the training-fold mean. (B) Skill against that null, with the oracle null shown for contrast. (C) Calibration against sharpness: the shaded band is within four points of nominal 90% coverage, and the quantum kernel is both the sharpest and the least covered, an overconfidence invisible in panel A. (D) Wall-clock cost on a log scale. The `r .num_word(sum(ba$nse_mean <= 0))` methods that fall below the achievable null rank `r paste(sort(rank(-ba$elapsed_sum)[ba$nse_mean <= 0]), collapse = ' and ')` of `r .num_word(nrow(ba))` by cost, and the most accurate method is among the cheapest at `r fmt(ba$elapsed_sum[1],1)` s. The least accurate is not itself the single most expensive: that is the quantum kernel, at `r fmt(ba$elapsed_sum[grepl('^P6', ba$method)] / ba$elapsed_sum[grepl('^P10', ba$method)], 1)` times the graph network's cost.
+**Figure 13. Six methods on the same buffered folds.** (A) Predictive accuracy; bars are red where the method explains less than the achievable null of the training-fold mean. (B) Skill against that null, with the oracle null shown for contrast. (C) Calibration against sharpness: the shaded band is within four points of nominal 90% coverage, and the quantum kernel is both the sharpest and the least covered, an overconfidence invisible in panel A. (D) Wall-clock cost on a log scale. The `r .num_word(sum(ba$nse_mean <= 0))` methods that fall below the achievable null rank `r paste(sort(rank(-ba$elapsed_sum)[ba$nse_mean <= 0]), collapse = ' and ')` of `r .num_word(nrow(ba))` by cost, and the most accurate method is among the cheapest at `r fmt(ba$elapsed_sum[1],1)` s. The least accurate is not itself the single most expensive: that is the quantum kernel, at `r fmt(ba$elapsed_sum[grepl('^P6', ba$method)] / ba$elapsed_sum[grepl('^P10', ba$method)], 1)` times the graph network's cost.
 
 The spread among the leading methods is small relative to the fold-to-fold variability (a standard deviation of about `r fmt(mean(B6$cv_aggregate$rmse_sd),2)` in RMSE), so we do not read the ordering finely. The headline is robust to that caution: added representational capacity did not pay on this task, and two of the added methods were actively harmful.
 
@@ -838,7 +841,7 @@ The benchmark above compares methods that predict a scalar at a point. Several p
 
 ### A depth operator on measured pedons
 
-Fig 10 shows the operator learning profiles generated by the pedogenetic equation. On the `r P8$n_profiles` WoSIS pedons that carry at least three of seven standard depth nodes, it loses.
+Figure 10 shows the operator learning profiles generated by the pedogenetic equation. On the `r P8$n_profiles` WoSIS pedons that carry at least three of seven standard depth nodes, it loses.
 
 The obstacle was never the trunk, which takes arbitrary query depths and always did. It was the training layout: the fitter wanted a rectangular target matrix over one shared depth vector, and real pedons carry four to thirty-one horizons at irregular boundaries. The repair is a masked loss — `NA` marks a node an observation does not constrain, the residual is zeroed there and every denominator counts observed cells — not a new architecture. Standard nodes rather than the union of observed mid-depths, because a horizon *spans* a depth: the value at 30 cm for a pedon whose horizon runs 25–45 cm is a measured laboratory value, and on this archive that fills `r fmt(100*P8$frac_observed,0)`% of the matrix against 2.5% for the union.
 
@@ -854,7 +857,7 @@ knitr::kable(data.frame(
 
 The operator is beaten by the mean value at each depth node, on every node separately, and by a margin (`r fmt(p8$skill[p8$method == "DeepONet (real pedons)"],2)` skill). It does beat carrying a pedon's shallowest measurement downward, which is what a practitioner with one sample would do, but that is a low bar.
 
-Undertraining is the obvious objection and it is not the explanation. Sweeping the budget on one fold, the training loss falls monotonically from 0.568 at 200 epochs to 0.457 at 4,000 while the held-out error *rises* from 13.28 to 13.92 — the operator is overfitting six covariates and seven nodes, not failing to learn them. What Fig 10 shows on synthetic profiles is that the architecture can represent a depth function it was given cleanly; what this table shows is that on real soil, with the covariates this archive supports, it has nothing to add over a depth-wise mean. We report the pillar as implemented and evaluated rather than as demonstrated.
+Undertraining is the obvious objection and it is not the explanation. Sweeping the budget on one fold, the training loss falls monotonically from 0.568 at 200 epochs to 0.457 at 4,000 while the held-out error *rises* from 13.28 to 13.92 — the operator is overfitting six covariates and seven nodes, not failing to learn them. What Figure 10 shows on synthetic profiles is that the architecture can represent a depth function it was given cleanly; what this table shows is that on real soil, with the covariates this archive supports, it has nothing to add over a depth-wise mean. We report the pillar as implemented and evaluated rather than as demonstrated.
 
 ### Quantum kernels over embeddings of the real covariate stack
 
@@ -952,23 +955,23 @@ Two associations survive as robust. Precipitation and clay content both raise to
 
 The temperature association carries the expected negative sign, consistent with accelerated decomposition, but its interval includes zero on this sample and its robustness value is correspondingly low.
 
-The tree-cover row is the most instructive, and it is the reason we report unadjusted and adjusted estimates side by side. Unadjusted, greater tree cover appears strongly associated with more topsoil carbon (`r fmt(e$beta_naive[e$exposure=='wc_landcover_trees'],2)` g/kg per unit fraction). After adjusting for the climate variables that the graph identifies as common causes of both tree cover and carbon, the association collapses to `r fmt(e$beta_adj[e$exposure=='wc_landcover_trees'],2)`, its interval spans zero, and its robustness value falls to `r fmt(e$RV[e$exposure=='wc_landcover_trees'],3)` — meaning a confounder explaining well under one percent of residual variance would suffice to erase it. The apparent effect of trees was, on this sample, very largely shared climatic ancestry. This is precisely the inferential error that Zhang and Wadoux [@Zhang2026causal] warn is routinely committed when covariate importance is read as causal influence, demonstrated here on real profiles with the adjustment that reveals it.
+The tree-cover row is the most instructive, and it is the reason we report unadjusted and adjusted estimates side by side. Unadjusted, greater tree cover appears strongly associated with more topsoil carbon (`r fmt(e$beta_naive[e$exposure=='wc_landcover_trees'],2)` g/kg per unit fraction). After adjusting for the climate variables that the graph identifies as common causes of both tree cover and carbon, the association collapses to `r fmt(e$beta_adj[e$exposure=='wc_landcover_trees'],2)`, its interval spans zero, and its robustness value falls to `r fmt(e$RV[e$exposure=='wc_landcover_trees'],3)` — meaning a confounder explaining well under one percent of residual variance would suffice to erase it. The apparent effect of trees was, on this sample, very largely shared climatic ancestry. This is precisely the inferential error that @Zhang2026causal warn is routinely committed when covariate importance is read as causal influence, demonstrated here on real profiles with the adjustment that reveals it.
 
 **The exposure is measured after the outcome.** One feature of these data forecloses a causal reading independently of any confounder, and it belongs here rather than in a limitations list. The tree-cover exposure is ESA WorldCover, a 2020 product; the SoilGrids texture and bulk-density covariates are likewise 2020. The outcome is a WoSIS topsoil measurement whose median sampling year is 1982, with every one of the 1,095 profiles but five sampled before 1990 and the quartiles falling in 1981 and 1983. The land surface described by the exposure is the one that existed 38 years *after* the carbon was measured. No adjustment set repairs that ordering: whatever the estimate is, it is not the effect of tree cover on soil carbon, because the Cerrado's conversion to cropland and pasture happened largely in between.
 
 We keep the analysis, reported as what it is, for two reasons. The demonstration it is used for — that an apparent association collapses under adjustment for common causes — is a demonstration about estimators and does not require the exposure to be causally prior. And the temporal inversion is itself a second, independent reason to disbelieve the naive reading, arriving at the same conclusion the adjustment does by a route that needs no assumption about unobserved confounding at all. Where we write "effect" below, read "backdoor-adjusted association between a 2020 land-cover product and a 1982 soil measurement". The framework cannot fix a data set in which the cause postdates the effect; what it can do is make that visible instead of reporting a coefficient.
 
-Fig 14 shows the four exposures before and after adjustment, together with the confounding each estimate could withstand.
+Figure 14 shows the four exposures before and after adjustment, together with the confounding each estimate could withstand.
 
 ```{r fig14, out.width="100%"}
 knitr::include_graphics("figures/Fig14.png")
 ```
 
-**Fig 14. Backdoor adjustment and its sensitivity.** (A) Open circles are unadjusted associations, filled circles adjusted, bars the 95% spatial block-bootstrap interval; the arrow shows the movement under adjustment, and effects are scaled by each covariate's standard deviation so that exposures on different units are comparable. Tree cover moves furthest and its interval then covers zero. (B) The Cinelli–Hazlett robustness value for each estimate: the residual variance an unobserved confounder would have to explain in both exposure and outcome to reduce it to zero.
+**Figure 14. Backdoor adjustment and its sensitivity.** (A) Open circles are unadjusted associations, filled circles adjusted, bars the 95% spatial block-bootstrap interval; the arrow shows the movement under adjustment, and effects are scaled by each covariate's standard deviation so that exposures on different units are comparable. Tree cover moves furthest and its interval then covers zero. (B) The Cinelli–Hazlett robustness value for each estimate: the residual variance an unobserved confounder would have to explain in both exposure and outcome to reduce it to zero.
 
 ## The graph itself is testable, and it fails its own test
 
-Every estimate in Table 20 is conditional on the directed acyclic graph being a correct description of the system. That premise is not merely an assumption to be declared: a graph implies a specific set of conditional independencies among the observed variables, and those implications can be tested against the data. Zhang and Wadoux [@Zhang2026causal] list this compatibility — faithfulness — as the third of their three conditions for causal inference, alongside an explicit model and causal sufficiency. We are not aware of a digital soil mapping study that reports the test.
+Every estimate in Table 20 is conditional on the directed acyclic graph being a correct description of the system. That premise is not merely an assumption to be declared: a graph implies a specific set of conditional independencies among the observed variables, and those implications can be tested against the data. @Zhang2026causal list this compatibility — faithfulness — as the third of their three conditions for causal inference, alongside an explicit model and causal sufficiency. We are not aware of a digital soil mapping study that reports the test.
 
 ```{r dag-tests, include = FALSE}
 # causal_dag_test(causal_cerrado_real_dag(), <the 3,077 profiles>,
@@ -992,7 +995,7 @@ We report this rather than quietly adopting a graph that passes. The constructiv
 
 Backdoor adjustment buys identification only at the price of causal sufficiency. Instrumental-variable estimation offers a different bargain: identification without that assumption, provided the instrument reaches the outcome only through the exposure. Modern representation learning makes an appealing candidate — an encoder trained on landscape imagery, never shown the soil measurement, that summarises terrain and climate context in a handful of components.
 
-We trained such an encoder for real: a MoCo-v2 contrastive model over `r CAU$encoder$channels` covariate channels and `r format(CAU$encoder$tiles, big.mark=',')` raster tiles for `r format(CAU$encoder$epochs, big.mark=',')` epochs on the graphics processor, reaching an InfoNCE loss of `r fmt(CAU$encoder$min_loss, 2)`. We then embedded each profile's landscape and used the leading principal components of that embedding as instruments for precipitation. The encoder's weights were not archived. `data-raw/foundation_encoder_iv.R` (S2 File) retrains it, but training on the graphics processor is not bitwise deterministic, so a rerun is not expected to reproduce the statistics below to the digit.
+We trained such an encoder for real: a MoCo-v2 contrastive model over `r CAU$encoder$channels` covariate channels and `r format(CAU$encoder$tiles, big.mark=',')` raster tiles for `r format(CAU$encoder$epochs, big.mark=',')` epochs on the graphics processor, reaching an InfoNCE loss of `r fmt(CAU$encoder$min_loss, 2)`. We then embedded each profile's landscape and used the leading principal components of that embedding as instruments for precipitation. The encoder's weights were not archived. `data-raw/foundation_encoder_iv.R` (Supplementary File 2) retrains it, but training on the graphics processor is not bitwise deterministic, so a rerun is not expected to reproduce the statistics below to the digit.
 
 The instruments are extraordinarily relevant. The first-stage F statistic is `r round(CAU$iv$first_stage_F)`, against a conventional weak-instrument threshold of 10 — the embedding predicts precipitation almost perfectly, which is unsurprising given that climate is among the things it encodes. And that is exactly the problem. The Sargan over-identification test rejects decisively (chi-squared `r fmt(CAU$iv$sargan_stat,1)` on `r CAU$iv$sargan_df` degrees of freedom, p `r ifelse(CAU$iv$sargan_p < 1e-12, "< 10^-12^", paste("=", formatC(CAU$iv$sargan_p, format='e', digits=1)))`): the instruments do not satisfy the exclusion restriction.
 
@@ -1011,7 +1014,7 @@ short <- function(x) { y <- tolower(sub(" \\(.*", "", x))
   ifelse(y == "map", "mean annual precipitation", y) }
 ```
 
-The conclusion does not rest on that one encoder. Repeating the analysis with the published encoder `edaphos-cerrado-moco-v1` (S2 File; weights and training statistics on Zenodo), on `r format(IVR$n_profiles_extracted, big.mark = ",")` profiles and three exposures, gives first-stage F statistics from `r round(min(ivr$stage1_F), 1)` to `r round(max(ivr$stage1_F))`, and the over-identification test rejects for `r paste(short(iv_rej), collapse = " and ")` (p = `r paste(formatC(ivr$sargan_p[ivr$sargan_p < 0.05], format = "e", digits = 1), collapse = " and ")`). It does not reject for `r short(iv_keep)`, but that estimate is `r round(iv_ratio)` times the backdoor one, and a test that fails to reject does not establish validity.
+The conclusion does not rest on that one encoder. Repeating the analysis with the published encoder `edaphos-cerrado-moco-v1` (Supplementary File 2; weights and training statistics on Zenodo), on `r format(IVR$n_profiles_extracted, big.mark = ",")` profiles and three exposures, gives first-stage F statistics from `r round(min(ivr$stage1_F), 1)` to `r round(max(ivr$stage1_F))`, and the over-identification test rejects for `r paste(short(iv_rej), collapse = " and ")` (p = `r paste(formatC(ivr$sargan_p[ivr$sargan_p < 0.05], format = "e", digits = 1), collapse = " and ")`). It does not reject for `r short(iv_keep)`, but that estimate is `r round(iv_ratio)` times the backdoor one, and a test that fails to reject does not establish validity.
 
 # Discussion
 
@@ -1037,7 +1040,7 @@ The extraction benchmark sets a practical limit on automating the graph. The bes
 
 ## Limitations
 
-Three limitations follow from the design. The evaluation covers a single biome and a single soil property; the ranking may differ where profile density, covariate resolution or the strength of spatial structure differ, and the framework is built so that re-testing on another dataset is a change of input rather than of code. The causal analysis rests on an expert graph whose structure, though drawn from published pedogenesis, is itself an assumption; a different graph implies different adjustment sets and therefore different estimates, which is why we report the graph explicitly rather than only its consequences. Finally, the benchmark scores prediction, whereas Zhang and Wadoux [@Zhang2026causal] argue that the most defensible route to causal claims in this field is process-informed generative modelling. The framework's physics-informed pillar, which represents depth-wise carbon dynamics as an explicit differential equation rather than a regression, is a step in that direction and is the natural subject of a successor study.
+Three limitations follow from the design. The evaluation covers a single biome and a single soil property; the ranking may differ where profile density, covariate resolution or the strength of spatial structure differ, and the framework is built so that re-testing on another dataset is a change of input rather than of code. The causal analysis rests on an expert graph whose structure, though drawn from published pedogenesis, is itself an assumption; a different graph implies different adjustment sets and therefore different estimates, which is why we report the graph explicitly rather than only its consequences. Finally, the benchmark scores prediction, whereas @Zhang2026causal argue that the most defensible route to causal claims in this field is process-informed generative modelling. The framework's physics-informed pillar, which represents depth-wise carbon dynamics as an explicit differential equation rather than a regression, is a step in that direction and is the natural subject of a successor study.
 
 # Conclusion
 
@@ -1045,24 +1048,37 @@ We have described a framework that reduces seven of ten families of digital soil
 
 The contribution we claim is therefore not a new best predictor. It is an apparatus, and a discipline, for finding out which method helps on a given problem, for reporting the uncertainty of that answer honestly, and for stating plainly when the answer is that none of the new methods helps at all.
 
+# Abbreviations
+
+CRPS, continuous ranked probability score; ESS, effective sample size; MAE, mean absolute error; MCMC, Markov chain Monte Carlo; MLE, maximum-likelihood estimate; MPIW, mean prediction-interval width; NDVI, normalised difference vegetation index; NSE, Nash–Sutcliffe efficiency; ODE, ordinary differential equation; PICP, prediction-interval coverage probability; RMSE, root-mean-square error; RV, robustness value; WoSIS, World Soil Information Service.
+
 # Acknowledgments
 
 The author thanks the International Soil Reference and Information Centre for maintaining the World Soil Information Service as an open resource, and the maintainers of WorldClim, SoilGrids and the Copernicus land-cover products, without which the analyses reported here could not have been made reproducible from public sources.
 
-# Funding
+# Author Contributions
 
-The author received no specific funding for this work.
+Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing – original draft, Writing – review and editing: H.M.R.
 
-# Competing interests
+# Competing Interests
 
-The author has declared that no competing interests exist.
+The author is the developer of edaphos, the open-source R package (MIT licence) described in this article; the package is distributed free of charge, and the author receives no income or other financial benefit from it. The author declares no other competing interests.
+
+# Funding Statement
+
+This work received no specific grant from any funding agency, commercial or not-for-profit sectors.
+
+# Data Availability Statement
+
+All data analysed are from public sources. Soil-profile organic carbon is from the World Soil Information Service (WoSIS), `wosis_latest` layer, retrieved from the ISRIC web feature service at maps.isric.org; WoSIS records a licence for each profile, mostly CC BY 4.0 or CC BY-NC 4.0. The bulk-density calibration horizons are dataset ctb0017 of the SoilData repository (CC BY 4.0). Covariates are WorldClim 2.1, SoilGrids, Copernicus fractional tree cover and MODIS NDVI; the space–time cube of Pillar 3 is MODIS MOD13Q1 vegetation index with NASA POWER precipitation and temperature. The scripts that retrieve every one of these from its source are in Supplementary File 2. Because the soil-profile records are third-party data under per-record licences, they are not redistributed with the package or this article; the aggregate results that every number in the text is computed from are distributed in the package's `inst/extdata` directory. The reviewed gold standard of the extraction benchmark, whose abstracts are all CC BY or public domain, is archived on Zenodo under CC BY 4.0 (DOI 10.5281/zenodo.25017084; version 2.1, DOI 10.5281/zenodo.25018184). The code is the R package edaphos, openly available at https://github.com/HugoMachadoRodrigues/edaphos under the MIT licence; the version described here is archived on Zenodo (DOI 10.5281/zenodo.24017391), and the scripts that retrieve the data and build every result bundle are in Supplementary File 2.
 
 # References
 
-<div id="refs"></div>
+::: {#refs}
+:::
 
-# Supporting information
+# Supplementary Material
 
-**S1 File. Reproducible article vignette.** The analysis as an executable package vignette (`edaphos-paper`), which recomputes the benchmark, calibration and causal results from the bundled result data at build time. It is a condensed version of this article: it does not reproduce every figure, and it omits the profile map because the package does not ship the profile coordinates.
+**Supplementary File 1. Reproducible article vignette.** The analysis as an executable package vignette (`edaphos-paper`), which recomputes the benchmark, calibration and causal results from the bundled result data at build time. It is a condensed version of this article: it does not reproduce every figure, and it omits the profile map because the package does not ship the profile coordinates.
 
-**S2 File. Data retrieval and analysis pipeline.** `S2_File_pipeline.zip` — the `r S2N()` scripts that regenerate the soil-profile and covariate datasets from their public sources, train the foundation encoder, and produce the result bundles, with a RUN-ORDER listing what each script consumes, produces and requires. `r S2N('network')` need network access to re-download from WoSIS, SoilData or Copernicus; `r S2N('torch')` use torch and fall back to a pure-R reference path that announces itself; `r S2N('record cache')` read soil-profile records, which the package does not ship, from a local cache that the retrieval scripts fill. These scripts are in the repository and in this archive, not in the installed package: `.Rbuildignore` excludes `data-raw` from the tarball.
+**Supplementary File 2. Data retrieval and analysis pipeline.** `S2_File_pipeline.zip` — the `r S2N()` scripts that regenerate the soil-profile and covariate datasets from their public sources, train the foundation encoder, and produce the result bundles, with a RUN-ORDER listing what each script consumes, produces and requires. `r S2N('network')` need network access to re-download from WoSIS, SoilData or Copernicus; `r S2N('torch')` use torch and fall back to a pure-R reference path that announces itself; `r S2N('record cache')` read soil-profile records, which the package does not ship, from a local cache that the retrieval scripts fill. These scripts are in the repository and in this archive, not in the installed package: `.Rbuildignore` excludes `data-raw` from the tarball.

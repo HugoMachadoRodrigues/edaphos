@@ -4,7 +4,7 @@
 # These numbers were computed at render time from records the 2026-08-28
 # strip removed. data-raw/paper_record_aggregates.R recomputes them from the
 # pre-strip records and ships the aggregates. Each test below is a sentence
-# in paper/plos-manuscript.Rmd that would become false, with nothing else to
+# in paper/eds-manuscript.Rmd that would become false, with nothing else to
 # catch it, if the bundle changed under it.
 # ---------------------------------------------------------------------------
 

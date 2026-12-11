@@ -17,8 +17,8 @@ Notes for the author, not part of the issue. The issue body starts at
   about scope, and can be opened at any time. The full review has one
   timing rule: rOpenSci does not review a package while it or an
   associated manuscript is under review at another venue. The full
-  submission therefore goes either before the PLOS manuscript is
-  submitted or after its decision.
+  submission therefore waits for the decision on the manuscript
+  submitted to Environmental Data Science.
 - **Which branch the editors see.** The Repository field points at the
   default branch, `main`. Its README is the one the editors read, so the
   inquiry is best opened after PR 24 (CRAN 2.0.0) and PR 25 (this work)

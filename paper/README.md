@@ -1,16 +1,18 @@
 # Manuscript
 
-Submission-formatted version of the edaphos paper (PLOS template). A condensed,
+Submission-formatted version of the edaphos paper, prepared as a Methods paper
+for *Environmental Data Science* (Cambridge University Press). A condensed,
 executable version ships with the package as the vignette
-`vignettes/edaphos-paper.Rmd` (S1 File).
+`vignettes/edaphos-paper.Rmd` (Supplementary File 1).
 
 | File | What it is |
 | --- | --- |
-| `plos-manuscript.Rmd` | R Markdown source; every number in the text is computed at render time |
-| `plos-manuscript.docx` | the rendered Word manuscript (PLOS accepts `.docx`) |
-| `references.bib`, `plos.csl` | bibliography and PLOS citation style |
+| `eds-manuscript.Rmd` | R Markdown source; every number in the text is computed at render time |
+| `eds-manuscript.docx` | the rendered Word manuscript |
+| `cover-letter.md`, `cover-letter.docx` | cover letter to the editor |
+| `references.bib`, `cambridge-a.csl` | bibliography and the journal's author-date style (Cambridge A) |
 | `figures/` | Fig1-Fig14, 300 dpi, `.png` for the Word build and `.tiff` for submission |
-| `S2_File_pipeline.zip` | S2 File: every `data-raw/` script plus a RUN-ORDER |
+| `S2_File_pipeline.zip` | Supplementary File 2: every `data-raw/` script plus a RUN-ORDER |
 | `assets/` | figure script, Word reference style, docx clean-up |
 | `slides.Rmd`, `slides.pdf` | talk slides |
 
@@ -37,15 +39,15 @@ for `data-raw/` scripts that read records; the manuscript text needs neither.
 # 1. local record cache: data-raw/build/records/ (gitignored, never shipped)
 Rscript data-raw/restore_records.R
 
-# 2. figures (Fig 1, the Fig 3 pedon and Fig 5 plot records from that cache)
+# 2. figures (Figure 1, the Figure 3 pedon and Figure 5 plot records from that cache)
 Rscript paper/assets/figures.R          # EDAPHOS_FIGS_FORCE=1 to redraw all
 
-# 3. S2 File
+# 3. Supplementary File 2
 Rscript tools/build_s2_pipeline.R
 
 # 4. the manuscript
-cd paper && Rscript -e 'rmarkdown::render("plos-manuscript.Rmd")'
-Rscript paper/assets/clean_docx.R paper/plos-manuscript.docx   # strip bookmarks
+cd paper && Rscript -e 'rmarkdown::render("eds-manuscript.Rmd")'
+Rscript paper/assets/clean_docx.R paper/eds-manuscript.docx   # strip bookmarks
 ```
 
 `restore_records.R` reads the records back out of the repository's git history

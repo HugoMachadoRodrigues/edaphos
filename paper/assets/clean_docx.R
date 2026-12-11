@@ -6,7 +6,7 @@
 # manuscript and serve no purpose there. A Lua filter removes most of them; the
 # citeproc ones are added after the filter runs, so we clear the rest here.
 args <- commandArgs(TRUE)
-f <- if (length(args)) args[1] else "plos-manuscript.docx"
+f <- if (length(args)) args[1] else "eds-manuscript.docx"
 stopifnot(file.exists(f))
 d <- file.path(tempdir(), "docxclean"); unlink(d, recursive = TRUE); dir.create(d)
 utils::unzip(f, exdir = d)

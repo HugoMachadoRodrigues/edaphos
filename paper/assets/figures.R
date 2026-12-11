@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Figures for the edaphos PLOS manuscript.
+# Figures for the edaphos manuscript (Environmental Data Science).
 #
 # One shared visual system, one file per figure, written at 300 dpi as TIFF
-# (PLOS's required format) and PNG (for the Word build). Every figure is drawn
+# (Cambridge's preferred format) and PNG (for the Word build). Every figure is drawn
 # from data distributed with the package, from public boundaries, or -- for the
 # three figures that plot records the package no longer ships (Fig 1, the
 # Fig 3 pedon, Fig 5) -- from the local record cache that

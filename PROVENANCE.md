@@ -104,7 +104,7 @@ each one first and searching the actual content resolves all three:
 |---|---|---|
 | `KSSL` | PNG image data of a DAG plot | the byte run `ksSL` inside an IDAT stream |
 | `RaCA` | xz stream of `benchmark_wosis_p4_p5_p7.rds` | `RACA` between high-bit bytes; absent after decompression |
-| `NCSS` | DEFLATE stream of `paper/plos-manuscript.docx` | absent from the unzipped XML |
+| `NCSS` | DEFLATE stream of the former `paper/plos-manuscript.docx` | absent from the unzipped XML; its replacement, `paper/eds-manuscript.docx`, has no match even in its raw bytes |
 
 `Kellogg`, `SSURGO` and `STATSGO` return zero occurrences on every surface,
 compressed or not.
