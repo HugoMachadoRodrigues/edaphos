@@ -60,8 +60,7 @@
 #'
 #' @return A `terra::SpatRaster` with one layer per requested variable,
 #'   cropped to the AoI.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' # A 2 x 2 degree window over the Brazilian Cerrado. The AoI is
 #' # c(xmin, xmax, ymin, ymax) in WGS84 degrees -- not the
 #' # c(north, west, south, east) that Copernicus and NASA services use.
@@ -70,7 +69,7 @@
 #' soil <- foundation_tile_source_soilgrids(
 #'   variables = c("soc", "clay", "phh2o"),
 #'   depth = "0-5cm", stat = "mean", aoi = aoi,
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #' names(soil)   # one layer per variable, prefixed "soilgrids_"
 #'
@@ -83,7 +82,7 @@
 #'
 #' # Anything outside the six standard intervals is rejected before a
 #' # single byte is downloaded, and the message names all six:
-#' foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi)
+#' try(foundation_tile_source_soilgrids("soc", depth = "0-10cm", aoi = aoi))
 #' ## Error: Unknown depth string '0-10cm'. Use one of: 0-5cm, 5-15cm,
 #' ##   15-30cm, 30-60cm, 60-100cm, 100-200cm (or an integer in
 #' ##   c(5, 15, 30, 60, 100, 200)).
@@ -104,8 +103,8 @@
 #'
 #' # `path` is geodata's download cache, not scratch space. The default
 #' # tempdir() dies with the session, so every new R process re-fetches
-#' # the whole global mosaic before cropping to `aoi`.
-#' }
+#' # the whole global mosaic before cropping to `aoi`; pass a directory
+#' # of your own to keep it.
 #' @export
 foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
                                                depth = "0-5cm",
@@ -162,8 +161,7 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' @param path Cache directory.
 #'
 #' @return A `terra::SpatRaster`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' aoi <- c(-50, -48, -16, -14)
 #'
 #' # Country scope: geodata downloads the whole of Brazil at 30
@@ -171,7 +169,7 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' # small AoI does not buy a small download.
 #' clim <- foundation_tile_source_worldclim(
 #'   variables = c("prec", "tavg"), country = "BRA", aoi = aoi,
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #'
 #' # Every monthly WorldClim variable is a 12-layer raster, so the two
@@ -208,7 +206,6 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
 #' # Stacking it beside a 2020 vegetation composite gives channels that
 #' # describe different decades: acceptable for self-supervised
 #' # pretraining, wrong for any statement about a particular year.
-#' }
 #' @export
 foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
                                                country = NULL, res = 2.5,
@@ -234,25 +231,27 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 
 #' Fetch an SRTM elevation raster over an AoI
 #'
-#' Wraps `geodata::elevation_30s()` (global, 30 arc-second SRTM) and
-#' crops it to the AoI. Optionally derives `slope` and `aspect` via
+#' Wraps `geodata::elevation_30s()` (30 arc-second SRTM, downloaded
+#' per country and masked to that country's border) and crops it to
+#' the AoI, so cells of the AoI outside `country` come back `NA`. Optionally derives `slope` and `aspect` via
 #' `terra::terrain()`.
 #'
 #' @param aoi See [foundation_tile_source_soilgrids()].
 #' @param derive Character vector of additional topographic layers to
 #'   compute. Any subset of `c("slope","aspect","TPI","TRI","roughness")`.
-#' @param country Optional ISO3 code for country-scope download.
+#' @param country ISO3 code of the country tile to download (default
+#'   `"BRA"`); `geodata::elevation_30s()` has no global option, so the
+#'   AoI must lie inside this country to be fully covered.
 #' @param path Cache directory.
 #'
 #' @return A `terra::SpatRaster` with layer `elev` plus any derived
 #'   layers.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE)
 #' aoi <- c(-50, -48, -16, -14)
 #'
 #' topo <- foundation_tile_source_srtm(
 #'   aoi = aoi, derive = c("slope", "TPI"), country = "BRA",
-#'   path = tools::R_user_dir("edaphos", "cache")
+#'   path = tempdir()
 #' )
 #' names(topo)   # "elev" "slope" "TPI"
 #'
@@ -282,7 +281,6 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 #' terra::res(topo)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 #' # Slope computed from that is a kilometre-scale gradient and will not
 #' # match a slope map derived from a fine LiDAR DEM over the same field.
-#' }
 #' @export
 foundation_tile_source_srtm <- function(aoi, derive = c("slope"),
                                           country = "BRA",
@@ -360,7 +358,12 @@ foundation_tile_source_srtm <- function(aoi, derive = c("slope"),
 #'   covariate-importance table.
 #'
 #' @return A single `terra::SpatRaster` with one layer per input
-#'   layer, aligned.
+#'   layer, aligned. Layer names are kept as they are when they are
+#'   unique across sources. When two sources carry layers of the same
+#'   name, every layer is renamed `<source>_<layer>` (using the names
+#'   of `sources`, or `source1`, `source2`, ... when the list is
+#'   unnamed) and a message says so, because `[[name]]` on a stack with
+#'   duplicated names silently returns every match.
 #' @examples
 #' \donttest{
 #' if (requireNamespace("terra", quietly = TRUE)) {
@@ -423,14 +426,13 @@ foundation_tile_source_srtm <- function(aoi, derive = c("slope"),
 #'                                        target_crs = "EPSG:5880")
 #'   print(terra::res(polyconic))   # near 5000 m, not exactly 5000
 #'
-#'   # Two sources that each carry a layer called "soc" give a stack with
-#'   # two layers called "soc", and [["soc"]] then returns both of them
-#'   # with only a warning. Rename before aligning, not after.
+#'   # Two sources that each carry a layer called "soc" would give a
+#'   # stack with two layers called "soc", on which [["soc"]] returns
+#'   # both. The layers are therefore prefixed with their source names
+#'   # (with a message) as soon as any name repeats.
 #'   dup <- foundation_tile_align(list(a = soc, b = soc), target_res = 0.05)
-#'   print(names(dup))                  # "soc" "soc"
-#'   print(terra::nlyr(dup[["soc"]]))   # 2, after a warning that reads
-#'                                      # "[subset] using a name that is
-#'                                      # not unique"
+#'   print(names(dup))                  # "a_soc" "b_soc"
+#'   print(terra::nlyr(dup[["a_soc"]])) # 1
 #'
 #'   # method = "bilinear" is for continuous covariates. Use "near" for
 #'   # anything categorical -- interpolating soil-class codes invents
@@ -465,7 +467,22 @@ foundation_tile_align <- function(sources, target_res = 0.005,
   })
   # SpatRaster concatenation needs the S4 method; Reduce guarantees
   # the right `c` dispatch rather than falling through to base::c.
-  Reduce(function(a, b) c(a, b), aligned)
+  out <- Reduce(function(a, b) c(a, b), aligned)
+  lyr <- names(out)
+  if (anyDuplicated(lyr)) {
+    src <- names(sources)
+    if (is.null(src) || any(!nzchar(src)) || anyDuplicated(src)) {
+      src <- paste0("source", seq_along(aligned))
+    }
+    new <- unlist(Map(function(p, a) paste0(p, "_", names(a)),
+                      src, aligned), use.names = FALSE)
+    new <- make.unique(new, sep = "_")
+    message("foundation_tile_align(): duplicated layer names across ",
+            "sources; layers renamed to <source>_<layer>: ",
+            paste(new, collapse = ", "))
+    names(out) <- new
+  }
+  out
 }
 
 # ---- Lazy tile dataset ------------------------------------------------------
@@ -497,7 +514,9 @@ foundation_tile_align <- function(sources, target_res = 0.005,
 #'
 #' @return A list of class `edaphos_tile_dataset` with slots
 #'   `stack`, `patch_size`, `n_patches`, `n_channels`, `means`,
-#'   `sds`, `valid_cells`; and a `sample(batch_size)` function that
+#'   `sds`, `patch_cells` (the raster cell indices of the
+#'   `n_patches` sampled patch centres); and a `sample(batch_size)`
+#'   function that
 #'   returns a `(batch_size, C, H, W)` R array.
 #' @examples
 #' \donttest{

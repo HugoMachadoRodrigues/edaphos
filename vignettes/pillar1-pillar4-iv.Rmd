@@ -391,7 +391,7 @@ post <- causal_iv_posterior(
                    "trees","cropland","grass","clay"),
   B = 500, cluster = "kmeans_cluster", seed = 1
 )
-uncertainty_calibrate(post, truth = ...)   # same API as all pillars
+uncertainty_calibrate(post, truth = ...)   # same API as the other pillars with an adapter
 autoplot(post)
 ```
 
@@ -487,6 +487,8 @@ IVR <- IVR[IVR$estimator == "2SLS (real MoCo v1)", ]
 rv  <- function(e, est) 100 * sens$rv[sens$exposure == e & sens$estimator == est]
 ivf <- function(e, col) IVR[[col]][IVR$exposure == e]
 pc  <- function(x) sprintf("%.0f%%", x)
+# the reading below names tree cover as the exposure Sargan does not reject
+stopifnot(identical(IVR$exposure[IVR$sargan_p > 0.05], "Tree cover (fraction)"))
 ```
 
 ## Scientific reading
@@ -496,22 +498,22 @@ pc  <- function(x) sprintf("%.0f%%", x)
    `r pc(rv("Clay (%)", "Backdoor OLS"))` once the backdoor set is
    adjusted for: most of the naive association is confounding.
 2. **MAP → SOC is the most stable across estimators**: RV
-   `r pc(rv("MAP (mm/a)", "Backdoor OLS"))` under backdoor OLS and
-   `r pc(rv("MAP (mm/a)", "Real MoCo v1 IV"))` under the real-encoder IV,
-   whose instruments are strong for this exposure (first-stage
-   F = `r round(ivf("MAP (mm/a)", "stage1_F"))`) and pass Sargan
-   (p = `r signif(ivf("MAP (mm/a)", "sargan_p"), 2)`).
-3. **The tree-cover and clay IV rows are not effects.** Their instruments
-   are weak (F = `r round(ivf("Tree cover (%)", "stage1_F"), 1)` and
-   `r round(ivf("Clay (%)", "stage1_F"), 1)`) and Sargan rejects
-   (p = `r signif(ivf("Tree cover (%)", "sargan_p"), 2)` and
-   `r signif(ivf("Clay (%)", "sargan_p"), 2)`), so their robustness values
-   describe estimates that should not be interpreted.
+   `r pc(rv("MAP (mm/a)", "Naive OLS"))` naive,
+   `r pc(rv("MAP (mm/a)", "Backdoor OLS"))` under backdoor OLS.
+3. **None of the IV rows is an effect.** Every first stage is strong
+   (F from `r round(min(IVR$stage1_F), 1)` to `r round(max(IVR$stage1_F))`),
+   but the Sargan test rejects the instruments for
+   `r paste(sub(" \\(.*", "", IVR$exposure[IVR$sargan_p < 0.05]), collapse = " and ")`
+   (p = `r paste(signif(IVR$sargan_p[IVR$sargan_p < 0.05], 2), collapse = " and ")`).
+   Where it does not reject, the estimate is
+   `r round(ivf("Tree cover (fraction)", "beta") / sens$effect[sens$exposure == "Tree cover (fraction)" & sens$estimator == "Backdoor OLS"])`
+   times the backdoor one; a test that does not reject is not evidence
+   of validity. Tree cover is a fraction from 0 to 1.
 
-On the 3,077-profile analysis in `causal_cerrado_real_v2.rds`, the
-effects that are both robust and significant are MAP → SOC (RV ≈ 16%)
-and clay → SOC (RV ≈ 18%); temperature and tree cover do not survive
-the adjustment.
+On the 1,096-profile analysis in `causal_cerrado_real_v2.rds` (WoSIS
+topsoil profiles inside the IBGE Cerrado polygon), the effects that are
+both robust and significant are MAP → SOC (RV ≈ 10%) and clay → SOC
+(RV ≈ 25%); the intervals for temperature and tree cover include zero.
 
 ## Bias contour: MAP → SOC under backdoor
 
@@ -587,9 +589,10 @@ carry (v1.9.0 to v2.0.0) were internal labels that were never released.
   bias-contour grid, and the runner `data-raw/causal_sensitivity_run.R`.
   The IV rows use the real covariate stack
   (`data-raw/causal_iv_benchmark_real.R` with `EDAPHOS_IV_REAL_STACK=1`).
-- **200 k-step MoCo v2 encoder (to do)**: training and re-benchmark. The
-  quantum kernel (Pillar 6) over the embeddings (Pillar 4 × Pillar 6) is
-  already done; see `vignette("pillar4-pillar6-quantum")`.
+- **200 k-step MoCo v2 encoder (done)**: trained and re-benchmarked; it
+  scores worse than the 20 k-step v1 (`inst/extdata/p4_encoder_variants.rds`),
+  so the IV analysis keeps v1. The quantum kernel (Pillar 6) over the
+  embeddings is in `vignette("pillar4-pillar6-quantum")`.
 
 ---
 

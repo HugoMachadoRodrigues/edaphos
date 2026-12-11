@@ -37,42 +37,43 @@ A data frame with columns \code{term} (input), \code{uri}
 }
 \description{
 For each input \code{term}, queries the AGROVOC SPARQL endpoint for
-concepts whose \code{skos:prefLabel} or \code{skos:altLabel} contains the
-term, ranks the matches by Levenshtein distance to the canonical
-label, and returns the best hit. Results are cached on disk via
+concepts whose English \code{skos:prefLabel} contains the term
+(\code{skos:altLabel} is not searched), ranks the matches by Levenshtein
+distance to the term, and returns the best hit. Terms are lower-cased
+and trimmed before duplicates are removed, so each distinct term is
+queried and returned once. Results are cached on disk via
 \code{cache_path} so that repeated runs over the same vocabulary do
-not re-query FAO.
+not re-query FAO: a hit, or a successful query that found nothing,
+is cached; a request that failed (network error, timeout) is not,
+so the next run retries it.
 }
 \examples{
-\dontrun{
-  # Live SPARQL over HTTP: one round trip per uncached term, several
-  # seconds each. Point `cache_path` at a location that survives the
-  # session -- tempdir() is a fresh directory every time R starts, so
-  # a cache written there never gets read back.
-  cache <- "tools/.agrovoc_cache.rds"
-  ag <- causal_ontology_agrovoc_align(
-    c("soil organic carbon", "bulk density", "gibbsite"),
-    cache_path = cache, verbose = TRUE
-  )
-  ag
+\donttest{
+# Live SPARQL over HTTP: one round trip per uncached term, several
+# seconds each. In real use, point `cache_path` at a location that
+# survives the session -- tempdir() is a fresh directory every time R
+# starts, so a cache written there never gets read back.
+cache <- file.path(tempdir(), "agrovoc_cache.rds")
+ag <- causal_ontology_agrovoc_align(
+  c("soil organic carbon", "gibbsite"),
+  cache_path = cache, timeout_sec = 10, verbose = TRUE
+)
+ag
 
-  # `distance` is the Levenshtein distance between the AGROVOC pref
-  # label and the query, not a confidence. Zero means the label
-  # repeats the query verbatim; a large value means AGROVOC returned
-  # a much longer label that merely contains the query as a
-  # substring. Filter on it before trusting the mapping.
-  subset(ag, !is.na(uri) & distance <= 3)
+# `distance` is the Levenshtein distance between the AGROVOC pref
+# label and the query, not a confidence. Zero means the label
+# repeats the query verbatim; a large value means AGROVOC returned
+# a much longer label that merely contains the query as a
+# substring. Filter on it before trusting the mapping.
+subset(ag, !is.na(uri) & distance <= 3)
 
-  # Failures are cached as well as hits, so an endpoint outage is
-  # persisted as a permanent NA row and later runs will not retry it.
-  # Delete the cache file after an outage.
-  unlink(cache)
+# A failed request (endpoint outage, timeout) returns an NA row but
+# is not written to the cache, so the next run retries that term.
+unlink(cache)
 
-  # unique() is applied before the terms are lower-cased and trimmed,
-  # so two spellings of one concept both survive it and the result
-  # gains a duplicate row (only one query is sent -- the in-flight
-  # cache absorbs the second). De-duplicate yourself if the row count
-  # matters downstream.
-  nrow(causal_ontology_agrovoc_align(c("gibbsite", "Gibbsite")))
+# Terms are lower-cased and trimmed before de-duplication, so two
+# spellings of one concept give one query and one row.
+nrow(causal_ontology_agrovoc_align(c("gibbsite", "Gibbsite"),
+                                   timeout_sec = 10))
 }
 }

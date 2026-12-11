@@ -5,22 +5,24 @@
 #
 # Architecture
 # ------------
+#   (channel widths as built by .torch_ddpm_fit(), base_ch = 8; the
+#   `hidden` argument of dm_fit() sets time_dim, not these widths)
 #   Encoder:
-#     Conv2d(1 -> 16, 3x3) -> GELU -> Conv2d(16 -> 16, 3x3) -> GELU
-#     MaxPool(2)  (skip1)
-#     Conv2d(16 -> 32, 3x3) -> GELU -> Conv2d(32 -> 32, 3x3) -> GELU
-#     MaxPool(2)  (skip2)
+#     Conv2d(1 -> 8, 3x3) -> GELU -> Conv2d(8 -> 8, 3x3) -> GELU
+#     AvgPool(2)  (skip1)
+#     Conv2d(8 -> 16, 3x3) -> GELU -> Conv2d(16 -> 16, 3x3) -> GELU
+#     AvgPool(2)  (skip2)
 #   Bottleneck:
-#     Conv2d(32 -> 64, 3x3) -> GELU + time-embedding bias
+#     Conv2d(16 -> 32, 3x3) -> GELU + time-embedding bias
 #   Decoder:
-#     UpsampleNN(2) -> Conv2d(64 -> 32) -> cat(skip2) -> Conv2d(64 -> 32)
-#     UpsampleNN(2) -> Conv2d(32 -> 16) -> cat(skip1) -> Conv2d(32 -> 16)
-#     Conv2d(16 -> 1, 1x1)
+#     UpsampleNN -> Conv2d(32 -> 16) -> cat(skip2) -> Conv2d(32 -> 16)
+#     UpsampleNN -> Conv2d(16 -> 8) -> cat(skip1) -> Conv2d(16 -> 8)
+#     Conv2d(8 -> 1, 1x1)
 #   Time embedding:
-#     sinusoidal(time_dim) -> MLP(time_dim, 32)  broadcast add to
-#     bottleneck feature map.
+#     sinusoidal(time_dim) -> MLP(time_dim, 4 * time_dim, 32)  broadcast
+#     add to the bottleneck feature map.
 #   Conditioning:
-#     Linear(cond_dim -> 16) -> broadcast add to the first encoder
+#     Linear(cond_dim -> 8) -> broadcast add to the first encoder
 #     block (classifier-free style; dropout to 0 with prob 0.1 during
 #     training to enable unconditional sampling at inference).
 
@@ -29,13 +31,21 @@
 # ---------------------------------------------------------------------------
 
 .torch_sinusoidal_embed <- function(t_scalar, dim) {
+  # t_scalar: a 0-d tensor (one time for the whole batch) or a 1-d tensor
+  # of per-sample times. Returns (dim) or (batch, dim) respectively.
   half <- dim %/% 2L
   freqs <- torch::torch_exp(
-    -log(10000) * torch::torch_arange(0, half - 1L) / half
+    -log(10000) * torch::torch_arange(0, half - 1L,
+                                      device = t_scalar$device) / half
   )
-  args <- t_scalar * freqs
+  if (t_scalar$dim() == 0L) {
+    args <- t_scalar * freqs
+    return(torch::torch_cat(list(torch::torch_sin(args),
+                                 torch::torch_cos(args)), dim = 1L))
+  }
+  args <- t_scalar$unsqueeze(2L) * freqs$unsqueeze(1L)
   torch::torch_cat(list(torch::torch_sin(args), torch::torch_cos(args)),
-                     dim = 1L)
+                   dim = 2L)
 }
 
 # ---------------------------------------------------------------------------
@@ -77,14 +87,19 @@
       self$H <- H;  self$W <- W
       self$base_ch <- base_ch
     },
-    forward = function(x, t_scalar, cond = NULL) {
-      # x: (batch, 1, H, W); t_scalar: scalar (timestep normalised)
-      # cond: (batch, cond_dim) or NULL
+    forward = function(x, t_scalar, cond = NULL, cond_keep = NULL) {
+      # x: (batch, 1, H, W); t_scalar: normalised timestep, a 0-d tensor
+      # shared by the batch or a 1-d tensor with one value per sample.
+      # cond: (batch, cond_dim) or NULL. cond_keep: optional (batch) 0/1
+      # tensor; 0 drops that sample's conditioning (classifier-free
+      # training), exactly as passing cond = NULL for it would.
       temb <- .torch_sinusoidal_embed(t_scalar, self$time_dim)
-      temb <- self$time_mlp(temb$unsqueeze(1L))  # (1, 4*base_ch)
+      if (temb$dim() == 1L) temb <- temb$unsqueeze(1L)
+      temb <- self$time_mlp(temb)                # (1 or batch, 4*base_ch)
       # Inject conditioning by adding cond_proj to the first encoder
       if (!is.null(cond) && self$cond_dim > 0L) {
         c_emb <- self$cond_proj(cond)            # (batch, base_ch)
+        if (!is.null(cond_keep)) c_emb <- c_emb * cond_keep$unsqueeze(2L)
       }
 
       h1 <- torch::nnf_gelu(self$enc1a(x))
@@ -121,7 +136,8 @@
 # ---------------------------------------------------------------------------
 
 .torch_ddpm_fit <- function(stack, conditioning, T, epochs, hidden,
-                                lr, seed, device_pref, cond_drop = 0.1) {
+                                lr, seed, device_pref, cond_drop = 0.1,
+                                batch_size = NULL) {
   if (!is.null(seed)) {
     set.seed(seed); torch::torch_manual_seed(seed)
   }
@@ -164,38 +180,37 @@
   opt <- torch::optim_adam(net$parameters, lr = lr)
   history <- numeric(epochs)
 
+  nb <- if (is.null(batch_size)) n_patches else
+    min(as.integer(batch_size), n_patches)
   for (ep in seq_len(epochs)) {
     opt$zero_grad()
+    # The minibatch: every patch when batch_size is NULL (the original
+    # full-batch behaviour, drawing nothing extra from the RNG).
+    b_r   <- if (nb == n_patches) seq_len(n_patches) else
+      sample.int(n_patches, nb)
+    b_idx <- torch::torch_tensor(b_r, dtype = torch::torch_long(),
+                                 device = dev)
     # Sample t uniformly
-    t_ix <- sample.int(T, n_patches, replace = TRUE)
+    t_ix <- sample.int(T, nb, replace = TRUE)
     # Sample noise
-    eps  <- torch::torch_randn(c(n_patches, 1L, H, W), device = dev)
-    # Build x_t for each sample using its own t
-    # Vectorise via gather
+    eps  <- torch::torch_randn(c(nb, 1L, H, W), device = dev)
     t_idx_t <- torch::torch_tensor(t_ix, dtype = torch::torch_long(),
                                        device = dev)
-    sqrt_ab_i  <- sqrt_ab[t_idx_t]$reshape(c(n_patches, 1L, 1L, 1L))
-    sqrt_1ab_i <- sqrt_1ab[t_idx_t]$reshape(c(n_patches, 1L, 1L, 1L))
-    x_t_batch <- sqrt_ab_i * x_t_full + sqrt_1ab_i * eps
+    sqrt_ab_i  <- sqrt_ab[t_idx_t]$reshape(c(nb, 1L, 1L, 1L))
+    sqrt_1ab_i <- sqrt_1ab[t_idx_t]$reshape(c(nb, 1L, 1L, 1L))
+    x_t_batch <- sqrt_ab_i * x_t_full[b_idx, , , , drop = FALSE] +
+      sqrt_1ab_i * eps
 
-    # Time scalar normalised in [0, 1] -- here we use per-sample
-    # embeddings by looping (small batch sizes only).  For patch
-    # counts < 64, the loop overhead is negligible compared to the
-    # conv cost.
-    pred_eps <- torch::torch_empty_like(eps)
+    # Per-sample normalised times, one forward pass for the whole batch.
+    t_norm <- t_idx_t$to(dtype = torch::torch_float()) / T
     cond_drop_mask <- if (cond_dim > 0L)
-      stats::rbinom(n_patches, 1L, prob = 1 - cond_drop)
-    else rep(1L, n_patches)
-    for (i in seq_len(n_patches)) {
-      t_norm <- torch::torch_tensor(t_ix[i] / T,
-                                        dtype = torch::torch_float(),
-                                        device = dev)
-      cond_i <- if (!is.null(cond_t) && cond_drop_mask[i] == 1L)
-        cond_t[i, , drop = FALSE] else NULL
-      pred_eps[i, , , ] <- net(x_t_batch[i, , , , drop = FALSE],
-                                  t_scalar = t_norm,
-                                  cond = cond_i)$squeeze(1L)
-    }
+      stats::rbinom(nb, 1L, prob = 1 - cond_drop)
+    else rep(1L, nb)
+    keep_t <- torch::torch_tensor(cond_drop_mask, dtype = torch::torch_float(),
+                                  device = dev)
+    pred_eps <- net(x_t_batch, t_scalar = t_norm,
+                    cond = if (!is.null(cond_t)) cond_t[b_idx, , drop = FALSE],
+                    cond_keep = keep_t)
     loss <- torch::nnf_mse_loss(pred_eps, eps)
     loss$backward()
     opt$step()
@@ -209,7 +224,7 @@
     H = H, W = W, n_patches = n_patches, cond_dim = cond_dim,
     mu = mu, sd = sd_, device = device_str,
     history = history[history > 0 | is.na(history)],
-    T = T, hidden = hidden, lr = lr
+    T = T, hidden = hidden, lr = lr, batch_size = nb
   ), class = "edaphos_dm_fit")
 }
 
@@ -251,13 +266,8 @@
     sigma_t <- if (t > 1L) sqrt(beta_t * (1 - abtm) / (1 - abt)) else 0
     t_norm <- torch::torch_tensor(t / T, dtype = torch::torch_float(),
                                       device = dev)
-    eps_hat <- torch::torch_empty_like(x)
-    for (i in seq_len(n_samples)) {
-      ci <- if (!is.null(cond_t)) cond_t[i, , drop = FALSE] else NULL
-      eps_hat[i, , , ] <- fit$net(x[i, , , , drop = FALSE],
-                                      t_scalar = t_norm,
-                                      cond = ci)$squeeze(1L)
-    }
+    eps_hat <- torch::with_no_grad(fit$net(x, t_scalar = t_norm,
+                                           cond = cond_t))
     x0 <- (x - sqrt(1 - abt) * eps_hat) / sqrt(abt)
     x0 <- x0$clamp(min = -clip, max = clip)
 

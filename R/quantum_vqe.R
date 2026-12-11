@@ -101,8 +101,7 @@
 #' @return An object of class `edaphos_quantum_hamiltonian` carrying
 #'   the Python `SparsePauliOp` handle (`$op`), the tidy
 #'   `$pauli_terms`, and `$n_qubits`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 #' # Everything in Pillar 6 talks to a live Qiskit stack through
 #' # reticulate; install it once with
 #' #   reticulate::py_install(c("qiskit", "qiskit-aer",
@@ -136,7 +135,6 @@
 #' # ground state at -3.  De-duplicate upstream if that is not what
 #' # you meant; nothing downstream will warn you.
 #' quantum_vqe_exact(quantum_hamiltonian(c("ZI" = 1, "ZI" = 2)))  # -3
-#' }
 #' @export
 quantum_hamiltonian <- function(pauli_terms, n_qubits = NULL) {
   .qk_require()
@@ -178,8 +176,7 @@ quantum_hamiltonian <- function(pauli_terms, n_qubits = NULL) {
 #' @references Peruzzo, A. et al. (2014). A variational eigenvalue
 #'   solver on a photonic quantum processor. *Nature Communications*
 #'   **5**, 4213. doi:10.1038/ncomms5213.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 #' h2 <- quantum_hamiltonian_h2()
 #' h2                                  # 2 qubits, 5 Pauli terms
 #'
@@ -204,7 +201,6 @@ quantum_hamiltonian <- function(pauli_terms, n_qubits = NULL) {
 #' lv <- sort(Re(eigen(h2$op$to_matrix(), only.values = TRUE)$values))
 #' round(lv, 6)     # -1.857275 -1.244584 -0.882722 -0.224911
 #' round(lv[2] - lv[1], 4)                              # 0.6127
-#' }
 #' @export
 quantum_hamiltonian_h2 <- function() {
   quantum_hamiltonian(c(
@@ -225,8 +221,7 @@ quantum_hamiltonian_h2 <- function() {
 #' @param J Nearest-neighbour coupling.
 #' @param h Transverse field strength.
 #' @return An `edaphos_quantum_hamiltonian`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 #' # The chain is OPEN: n - 1 couplings plus n field terms = 2n - 1.
 #' h <- quantum_hamiltonian_ising_1d(4)
 #' h$pauli_terms     # IIZZ IZZI ZZII IIIX IIXI IXII XIII
@@ -260,7 +255,6 @@ quantum_hamiltonian_h2 <- function() {
 #' # 3-site chain (5 terms).  Only n < 2 is rejected.
 #' length(quantum_hamiltonian_ising_1d(3.7)$pauli_terms)     # 5
 #' try(quantum_hamiltonian_ising_1d(1))
-#' }
 #' @export
 quantum_hamiltonian_ising_1d <- function(n_qubits, J = 1, h = 1) {
   stopifnot(n_qubits >= 2L)
@@ -310,8 +304,7 @@ quantum_hamiltonian_ising_1d <- function(n_qubits, J = 1, h = 1) {
 #' @param j_fe,j_l Numeric same-sector Z-Z exchange couplings.
 #' @param t Numeric cross-sector X-X hopping amplitude.
 #' @return An `edaphos_quantum_hamiltonian` with 4 qubits.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 #' om <- quantum_hamiltonian_organo_mineral()
 #' om                                  # 4 qubits, 8 Pauli terms
 #'
@@ -353,7 +346,6 @@ quantum_hamiltonian_ising_1d <- function(n_qubits, J = 1, h = 1) {
 #' # iterations: reps = 3 with max_iter = 2000 (about 6 s a run)
 #' # brought five restarts down to a 0.0000-0.0450 Ha spread.
 #' round(quantum_vqe_fit(om, ansatz_reps = 3L, max_iter = 2000L)$gap, 4)
-#' }
 #' @export
 quantum_hamiltonian_organo_mineral <- function(eps_fe = 0.5, eps_l = 0.3,
                                                 j_fe   = 0.4, j_l   = 0.2,
@@ -400,8 +392,7 @@ print.edaphos_quantum_hamiltonian <- function(x, ...) {
 #'
 #' @param hamiltonian An `edaphos_quantum_hamiltonian`.
 #' @return A numeric scalar — the ground-state energy.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
 #' h2 <- quantum_hamiltonian_h2()
 #'
 #' # This is the yardstick.  `$exact` inside an edaphos_quantum_vqe
@@ -472,7 +463,6 @@ print.edaphos_quantum_hamiltonian <- function(x, ...) {
 #' a <- quantum_vqe_fit(h2, seed = 1L)$energy
 #' b <- quantum_vqe_fit(h2, seed = 1L)$energy
 #' identical(a, b)             # TRUE
-#' }
 #' @export
 quantum_vqe_exact <- function(hamiltonian) {
   .qk_require()
@@ -662,27 +652,25 @@ quantum_vqe_exact <- function(hamiltonian) {
 #' perturbation algorithm for stochastic optimisation. *IEEE
 #' Transactions on Aerospace and Electronic Systems* **34**, 817–823.
 #'
-#' @examples
-#' \dontrun{
-#'   ham <- quantum_hamiltonian_h2()
+#' @examplesIf interactive() && requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available("qiskit_algorithms")
+#' ham <- quantum_hamiltonian_h2()
 #'
-#'   # 1) Exact noiseless reference (fast).
-#'   fit <- quantum_vqe_fit(ham, backend = "aer_statevector", seed = 1L)
+#' # 1) Exact noiseless reference (fast).
+#' fit <- quantum_vqe_fit(ham, backend = "aer_statevector", seed = 1L)
 #'
-#'   # 2) Shot-based simulation with SPSA (honest to finite sampling).
-#'   fit_s <- quantum_vqe_fit(ham, backend = "aer_shots",
-#'                             shots = 4096L, optimizer = "SPSA",
-#'                             max_iter = 100L, seed = 1L)
+#' # 2) Shot-based simulation with SPSA (honest to finite sampling).
+#' fit_s <- quantum_vqe_fit(ham, backend = "aer_shots",
+#'                           shots = 4096L, optimizer = "SPSA",
+#'                           max_iter = 100L, seed = 1L)
 #'
-#'   # 3) Real IBM Quantum hardware with M3 readout mitigation.
-#'   if (quantum_ibmq_available()) {
-#'     fit_q <- quantum_vqe_fit(ham, backend = "ibmq",
-#'                               shots = 4096L,
-#'                               mitigation = "m3",
-#'                               ibmq_backend = "ibm_brisbane",
-#'                               optimizer = "SPSA",
-#'                               max_iter = 50L)
-#'   }
+#' # 3) Real IBM Quantum hardware with M3 readout mitigation.
+#' if (quantum_ibmq_available()) {
+#'   fit_q <- quantum_vqe_fit(ham, backend = "ibmq",
+#'                             shots = 4096L,
+#'                             mitigation = "m3",
+#'                             ibmq_backend = "ibm_brisbane",
+#'                             optimizer = "SPSA",
+#'                             max_iter = 50L)
 #' }
 #' @export
 quantum_vqe_fit <- function(hamiltonian,

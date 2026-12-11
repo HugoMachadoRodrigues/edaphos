@@ -46,7 +46,9 @@ with a message. Added in v1.2.0.}
 epochs.}
 
 \item{resume}{Optional path to a checkpoint directory to restart
-from.}
+from. Training continues at the stored epoch up to \code{epochs}; if the
+checkpoint is already at or past \code{epochs}, no step is taken and the
+restored encoder is returned.}
 }
 \value{
 An \code{edaphos_foundation_moco} (identical structure to
@@ -144,11 +146,11 @@ print(length(run2$loss_history))
 print(identical(run2$loss_history[1:4], run1$loss_history))
 unlink(ck, recursive = TRUE)
 }
-
-\dontrun{
+}
+\dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
 # The real target: a multi-source mosaic that does not fit in RAM.
-# Every source below downloads, so this block is never run by
-# examples -- but it is the working pipeline.
+# Every source below downloads several large rasters, so this only
+# runs in an interactive session -- but it is the working pipeline.
 aoi  <- c(-48.5, -47.0, -16.5, -15.0)   # xmin, xmax, ymin, ymax
 srtm <- foundation_tile_source_srtm(aoi, derive = c("slope", "TPI"),
                                     country = "BRA")
@@ -163,8 +165,7 @@ ds_big <- foundation_tile_dataset(mosaic, patch_size = 32L,
                                   n_patches = 20000L, seed = 1L)
 moco <- foundation_moco_pretrain_tiles(
   ds_big, queue_size = 4096L, batch_size = 64L, epochs = 20000L,
-  device = "mps", checkpoint_dir = "moco_ck", checkpoint_every = 500L,
-  verbose = TRUE)
-}
-}
+  device = "cpu", checkpoint_dir = file.path(tempdir(), "moco_ck"),
+  checkpoint_every = 500L, verbose = TRUE)
+\dontshow{\}) # examplesIf}
 }

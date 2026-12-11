@@ -11,8 +11,9 @@ llm_benchmark_match(predicted, gold, fuzzy = TRUE, fuzzy_threshold = 2L)
 \code{effect} (and optional \code{confidence}). Every edge found by the
 backend for a given abstract.}
 
-\item{gold}{Data frame with columns \code{abstract_id}, \code{cause}, \code{effect}
-(and optional \code{polarity}). One row per annotated claim.}
+\item{gold}{Data frame with columns \code{abstract_id}, \code{cause}, \code{effect}.
+One row per annotated claim. Other columns (\code{polarity}, for
+instance) are accepted but ignored.}
 
 \item{fuzzy}{Logical; if \code{TRUE} (default), also count a predicted
 edge as TP when the Levenshtein distances of its two endpoints
@@ -39,7 +40,10 @@ Matching is done on the (cause, effect) pair after
 canonicalisation.  A predicted claim is a \strong{true positive} if the
 canonicalised pair appears in the gold set for the same abstract; a
 \strong{false positive} if the pair is not in gold; gold entries not in
-predictions are \strong{false negatives}.
+predictions are \strong{false negatives}.  Polarity is not scored: a
+claim with the right endpoints and the wrong sign counts as a true
+positive, so the metrics measure edge detection, not the direction
+of the effect.
 }
 \examples{
 # The package ships a 30-abstract Cerrado gold standard.  Flatten

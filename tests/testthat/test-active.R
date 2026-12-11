@@ -160,3 +160,40 @@ test_that("print and summary do not error", {
   expect_output(print(m), "edaphos_al_model")
   expect_output(summary(m), "iter")
 })
+
+test_that("al_query treats NA physics-gate verdicts as infeasible", {
+  d <- make_fake_soil(n = 60, seed = 4)
+  m <- al_fit(d[1:15, ], "lead", c("dist", "elev"), num.trees = 100L)
+  pool <- d[16:60, ]
+  gate <- function(cand, pred) {
+    g <- rep(NA, nrow(cand)); g[1:5] <- TRUE; g
+  }
+  for (s in c("uncertainty", "hybrid")) {
+    idx <- al_query(m, pool, n = 3, strategy = s, physics_gate = gate)
+    expect_length(idx, 3L)
+    expect_true(all(idx %in% 1:5))
+  }
+  expect_error(
+    al_query(m, pool, n = 3, physics_gate = function(c, p)
+      rep(NA, nrow(c))),
+    "rejected every candidate"
+  )
+})
+
+test_that("al_loop history records indices into the original candidates", {
+  d <- make_fake_soil(n = 70, seed = 5)
+  cand <- d[11:70, ]
+  cand$id <- seq_len(nrow(cand))
+  seen <- list()
+  oracle <- function(samples) {
+    seen[[length(seen) + 1L]] <<- samples$id
+    samples$lead
+  }
+  m <- al_loop(d[1:10, ], cand, "lead", c("dist", "elev"),
+               budget = 12, batch = 4, strategy = "diverse",
+               oracle = oracle, num.trees = 100L, verbose = FALSE)
+  q <- lapply(m$history[-1L], `[[`, "queried")
+  expect_length(q, 3L)
+  for (i in seq_along(q)) expect_identical(as.integer(q[[i]]), seen[[i]])
+  expect_false(anyDuplicated(unlist(q)) > 0L)
+})

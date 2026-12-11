@@ -36,7 +36,7 @@ profiles <- causal_rds$profiles |>
 
 exposures <- list(
   list(col = "map",   label = "MAP (mm/a)"),
-  list(col = "trees", label = "Tree cover (%)"),
+  list(col = "trees", label = "Tree cover (fraction)"),
   list(col = "clay",  label = "Clay (%)")
 )
 

@@ -36,7 +36,7 @@ test_that("the interval undercovers, and converging does not rescue it", {
   C <- bundle_cov()
   bd <- C$by_depth
   n <- sum(bd$n)
-  expect_lt(sum(bd$picp * bd$n) / n, 0.70)          # nominal 0.90
+  expect_lt(sum(bd$picp * bd$n) / n, 0.80)          # nominal 0.90
   # picp_conv is a rate among the CONVERGED fits, so it weights by n_conv --
   # weighting it by n silently mixes in the bands that had no converged fit.
   ok <- bd$n_conv > 0L

@@ -31,7 +31,8 @@ reproducibility.}
 \item{api_key}{Optional API key overriding the environment variable.}
 }
 \value{
-A data frame with columns \code{cause}, \code{effect}, \code{evidence},
+A data frame with columns \code{cause}, \code{effect}, \code{polarity}
+(\code{"+"}, \code{"-"}, or \code{NA} when the model gave none), \code{evidence} and
 \code{confidence}. Empty (zero rows) when the model returns no claims
 or the response cannot be parsed.
 }
@@ -59,10 +60,10 @@ The return value is backend-independent, so downstream
 same regardless of which model produced the claims.
 }
 \examples{
-\dontrun{
-  abstract <- "In Cerrado soils, higher mean annual precipitation is
-    associated with significantly increased topsoil organic carbon."
-  causal_llm_extract(abstract, backend = "ollama",
-                     model = "gemma4:latest")
-}
+\dontshow{if (interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)) withAutoprint(\{ # examplesIf}
+abstract <- "In Cerrado soils, higher mean annual precipitation is
+  associated with significantly increased topsoil organic carbon."
+causal_llm_extract(abstract, backend = "ollama",
+                   model = "gemma4:latest")
+\dontshow{\}) # examplesIf}
 }

@@ -10,8 +10,10 @@ causal_dag_test(dag, data, alpha = 0.05, coords = NULL, k = 100L)
 \item{dag}{A \code{dagitty} graph, e.g. from \code{\link[=causal_cerrado_real_dag]{causal_cerrado_real_dag()}}.}
 
 \item{data}{A data frame whose columns are named after the graph's nodes.
-Nodes without a column are dropped from the tested sub-graph and reported
-in \code{nodes_without_data}.}
+Nodes without a column, and nodes the graph declares latent, are
+marginalised out rather than deleted: an unobserved common cause still
+makes its children dependent, and bidirected (\verb{<->}) edges are kept as
+such. The nodes without a column are reported in \code{nodes_without_data}.}
 
 \item{alpha}{Significance level for calling an implied independence
 rejected. Applied twice: per test (unadjusted counts) and as the
@@ -44,8 +46,9 @@ print method reports it against that expectation and rests its verdict on
 the Holm count.
 }
 \description{
-Restricts a graph to the nodes for which \code{data} has columns, enumerates the
-conditional independencies the restricted graph implies, and tests each one.
+Treats the nodes for which \code{data} has no column as unobserved (latent),
+enumerates the conditional independencies the graph implies among the
+observed nodes, and tests each one.
 Reports how many the data reject, which ones, and — optionally — the same
 test after large-scale spatial structure has been removed.
 }

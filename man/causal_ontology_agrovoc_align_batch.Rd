@@ -76,26 +76,29 @@ changes.
 
 The cache is a named list keyed by normalised term, persisted as a
 single \code{.rds} file. On entry every cached term is short-circuited
-without a network call. Failed terms are \strong{not} cached, so a
-resumed run retries them; successful terms become permanent.
+without a network call. Terms that did not resolve -- whether the
+request failed or AGROVOC had no match -- are \strong{not} cached, so a
+resumed run retries them; resolved terms become permanent. Terms are
+lower-cased and trimmed before duplicates are removed.
 Pointing a fresh \code{cache_path} at an existing \code{.rds} keeps the
 cache; passing \code{NULL} disables persistence (in-memory only).
 }
 
 \examples{
-\dontrun{
-  # 100-term vocabulary extracted from a KG built over 10k abstracts.
-  vocab <- unique(c(causal_kg_edges(kg)$cause,
-                     causal_kg_edges(kg)$effect))
-  ag <- causal_ontology_agrovoc_align_batch(
-    vocab,
-    cache_path = "tools/.agrovoc_cache.rds",
-    max_active = 8L,
-    max_retries = 2L,
-    verbose = TRUE
-  )
-  # Resolution rate:
-  mean(!is.na(ag$uri))
+\donttest{
+# Live queries, several at a time. In real use `vocab` is the set of
+# causes and effects of a knowledge graph.
+vocab <- c("soil organic carbon", "gibbsite")
+ag <- causal_ontology_agrovoc_align_batch(
+  vocab,
+  cache_path = file.path(tempdir(), "agrovoc_batch_cache.rds"),
+  max_active = 2L,
+  max_retries = 0L,
+  timeout_sec = 10,
+  verbose = TRUE
+)
+# Resolution rate:
+mean(!is.na(ag$uri))
 }
 }
 \seealso{

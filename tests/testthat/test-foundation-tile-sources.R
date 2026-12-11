@@ -9,8 +9,8 @@
 # foundation_tile_source_soilgrids(), _worldclim(), _srtm(), _modis() or
 # _era5().
 #
-# Their only worked examples are wrapped in \dontrun{}, and a \dontrun example
-# is documentation, not a check: R CMD check never runs it, so nothing verified
+# Their only worked examples run in interactive sessions alone (they download),
+# so to R CMD check they are documentation: it never runs them, and nothing verified
 # that the behaviour it describes still holds. Those examples make specific,
 # falsifiable claims -- that "0-5cm" and the integer 5 are the same request,
 # that an unknown depth is rejected "before a single byte is downloaded", that

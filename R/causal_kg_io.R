@@ -5,8 +5,9 @@
 # paper-scale research artefact:
 #
 #   * causal_kg_save() / causal_kg_load()
-#       Round-trip a KG through an on-disk RDS file. Idempotent,
-#       reproducible, and independent of the igraph binary format
+#       Round-trip a KG through an on-disk RDS file. Idempotent in
+#       content (each save stamps its own time), and independent of the
+#       igraph binary format
 #       (the KG is serialised via its tidy edge list, not via
 #       `igraph:::.Call` pointers, so the RDS is portable across
 #       igraph versions).
@@ -42,8 +43,10 @@
 #'
 #' - **Portable** across igraph versions (the C-level pointer layout
 #'   that `saveRDS(igraph_object)` would capture is not written).
-#' - **Deterministic** (no hash-randomised attributes), so two saves
-#'   of the same KG produce byte-identical files.
+#' - **Reproducible in content**: the node and edge tables of two
+#'   saves of the same KG are identical. The files themselves are not
+#'   byte-identical, because each save records its own `saved_at`
+#'   time stamp (and the R and `edaphos` versions in use).
 #' - **Small** — only the edge list and node names are written, not
 #'   igraph's internal indices.
 #'

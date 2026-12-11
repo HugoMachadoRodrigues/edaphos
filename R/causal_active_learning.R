@@ -7,10 +7,7 @@
 # matters for decision-making (e.g. "does MAP really drive SOC?").
 #
 # `al_query_causal()` answers: "where is the next sample that most
-# reduces the Var(beta_hat) estimated over a bootstrap?".  The
-# heuristic used here -- the *leverage-aware* CRPS gain on the
-# bootstrap posterior after hypothetically adding one more sample
-# -- is derived in the accompanying vignette.
+# reduces Var(beta_hat) for the exposure coefficient?".
 #
 # Formal setup
 # ------------
@@ -19,15 +16,21 @@
 #
 #   beta_hat = argmin_beta  sum_i ( Y_i - beta X_i - theta' Z_i )^2
 #
-# The sampling-variance of beta_hat under a block bootstrap is
-# Var(beta_hat) = (X' P_Z X)^{-1} sigma^2  where P_Z projects out the
-# adjustment set Z.  Adding a candidate (x*, z*) changes X' P_Z X by a
-# rank-1 update; the *leverage* h(x*, z*) is the classical hat-matrix
-# diagonal, and Var_new / Var_old shrinks most at candidates with
-# highest h.
+# With design matrix X = [1, x, Z] and A = (X'X)^{-1}, the OLS variance
+# of the exposure coefficient is Var(beta_hat) = sigma^2 A_xx.  Adding a
+# candidate row d = (1, x*, z*) is a rank-1 update (Sherman-Morrison):
 #
-# For each candidate in `pool`, `al_query_causal()` computes h and
-# returns the top-`n_select` points that most shrink Var(beta_hat).
+#   A_new = A - (A d)(A d)' / (1 + h),    h = d' A d  (the leverage),
+#
+# so the exposure variance falls by the factor
+#
+#   (A_new)_xx / A_xx = 1 - (A d)_x^2 / ((1 + h) A_xx).
+#
+# The leverage h alone measures how much the candidate informs the WHOLE
+# coefficient vector (intercept and adjustment covariates included); a
+# point can have high leverage purely through its Z values and still
+# barely move Var(beta_hat).  Candidates are therefore ranked by the
+# exposure-specific reduction above; h is reported alongside.
 
 #' Causal Active Learning: query the next sample(s) that most reduce
 #' the uncertainty of a targeted causal effect
@@ -46,21 +49,26 @@
 #' @param adjustment Optional character vector of adjustment-set
 #'   columns.  Inferred from `dag` via [`causal_adjustment_set()`]
 #'   when `NULL`.
-#' @param n_select Integer; how many candidates to return.  Default
-#'   `5L`.
-#' @param strategy One of `"leverage"` (hat-matrix diagonal,
-#'   closed-form, fast, deterministic) or `"bootstrap"` (re-bootstrap
-#'   `Var(beta_hat)` once per candidate). `"bootstrap"` costs
-#'   `B * (|pool| + 1)` OLS fits and its ranking is a Monte-Carlo
-#'   estimate: at `B = 100` on 80 sites the ordering of five candidates
-#'   changes with `seed` (see the examples), so raise `B` until the
-#'   ordering stabilises before reading anything into it.
+#' @param n_select Integer; how many top candidates `print()` shows as
+#'   the recommended next samples.  Default `5L`.  The returned frame
+#'   always ranks the whole pool.
+#' @param strategy One of `"leverage"` (closed-form Sherman-Morrison
+#'   update of the OLS variance of the exposure coefficient; fast,
+#'   deterministic) or `"bootstrap"` (re-bootstrap `Var(beta_hat)` once
+#'   per candidate). The bootstrap adds each candidate with its outcome
+#'   set to the current OLS prediction, because the true outcome of an
+#'   unsampled site is unknown; any outcome values in `pool` are
+#'   ignored. `"bootstrap"` costs `B * (|pool| + 1)` OLS fits and its
+#'   ranking is a Monte-Carlo estimate, so raise `B` until the ordering
+#'   stabilises before reading anything into it.
 #' @param B Bootstrap replications when `strategy = "bootstrap"`.
 #' @param seed RNG seed for bootstrap reproducibility.
 #' @return A data frame with one row per candidate, columns
-#'   `pool_index`, `leverage`, `expected_var_reduction`, sorted by
-#'   descending expected reduction.  The top-`n_select` rows are the
-#'   recommended next samples.
+#'   `pool_index`, `leverage` (hat value \eqn{h} of the candidate under
+#'   the current design) and `expected_var_reduction` (the expected
+#'   relative reduction of `Var(beta_hat)` for the exposure, in
+#'   `[0, 1)`), sorted by descending expected reduction.  The
+#'   top-`n_select` rows are the recommended next samples.
 #'
 #' @examples
 #' \donttest{
@@ -96,16 +104,16 @@
 #'           pool_index  = q$pool_index[1],
 #'           resolves_to = rownames(pool)[q$pool_index[1]]))
 #'
-#'   # Leverage is a property of the design matrix alone: blank out every
-#'   # outcome in the pool and the ranking does not move one place.
+#'   # The ranking is a property of the design matrix alone: blank out
+#'   # every outcome in the pool and it does not move one place.
 #'   pool_na <- pool; pool_na$soc <- NA_real_
 #'   print(identical(q$pool_index,
 #'                   al_query_causal(dat, pool_na, dag, exposure = "map_mm",
 #'                                   outcome = "soc")$pool_index))   # TRUE
 #'
-#'   # And it is JOINT, not marginal. Row 187 sits at the 40th percentile
-#'   # of the exposure yet ranks 4th, on the strength of being at the 6th
-#'   # percentile of elev and the maximum of ndvi.
+#'   # The criterion rewards exposure values the adjustment set does not
+#'   # already explain: four of the top five sit at the 94th-100th
+#'   # percentile of map_mm, and row 171 at its minimum.
 #'   top <- utils::head(q$pool_index, 5)
 #'   pct <- function(cc, i) round(100 * mean(pool[[cc]] <= pool[[cc]][i]))
 #'   print(t(sapply(top, function(i)
@@ -120,15 +128,20 @@
 #'   print(length(intersect(top, al_query(m, pool, n = 5,
 #'                                        strategy = "uncertainty"))))
 #'
-#'   # `expected_var_reduction` is h / (1 + h), a monotone relabelling of
-#'   # `leverage`: under strategy = "leverage" the two columns always
-#'   # rank identically, and neither is a variance in the units of beta.
+#'   # `leverage` is the hat value h, which counts information about EVERY
+#'   # coefficient (intercept and adjustment set included). It is not the
+#'   # ranking criterion: its rank correlation with the exposure-specific
+#'   # `expected_var_reduction` is 0.19 here, and the two top fives share
+#'   # a single site.
 #'   print(stats::cor(rank(q$leverage), rank(q$expected_var_reduction)))
+#'   print(length(intersect(top, utils::head(q$pool_index[order(-q$leverage)], 5))))
 #'
 #'   # strategy = "bootstrap" re-bootstraps Var(beta_hat) once per
-#'   # candidate. At B = 100 the answer is Monte-Carlo noise: three seeds
-#'   # give three orderings of the same five candidates, none of them the
-#'   # closed-form one. Raise B until the ordering stops moving.
+#'   # candidate, adding it at its predicted outcome (its true value is
+#'   # unknown before sampling). At B = 100 the answer is Monte-Carlo
+#'   # noise: three seeds give three orderings of the same five
+#'   # candidates, none of them the closed-form one. Raise B until the
+#'   # ordering stops moving.
 #'   ord <- function(s) al_query_causal(dat, pool[1:5, ], dag,
 #'                                      exposure = "map_mm",
 #'                                      outcome  = "soc",
@@ -166,18 +179,17 @@ al_query_causal <- function(data, pool, dag,
   X_pool  <- as.matrix(pool[, feat_cols, drop = FALSE])
   X_pool  <- cbind(intercept = 1, X_pool)
 
-  # Hat-matrix diagonal of the combined design after pretending to add
-  # one candidate at a time.
   XtX    <- crossprod(X_train)
   XtX_inv <- .safe_inverse(XtX, "training design X'X")
   # Leverage of each pool candidate under the CURRENT design
-  # (h_i = x_i' (X'X)^{-1} x_i).  Higher h = more sensitive response
-  # to adding that point.
-  lev <- rowSums((X_pool %*% XtX_inv) * X_pool)
-
-  # Var(beta_hat) shrinkage factor after adding candidate i is
-  # approximately (1 - h_i / (1 + h_i)) for the linear hat-leverage.
-  expected_red <- lev / (1 + lev)
+  # (h_i = d_i' (X'X)^{-1} d_i), and the exposure component of
+  # (X'X)^{-1} d_i.
+  AD  <- X_pool %*% XtX_inv            # row i = (A d_i)'  (A symmetric)
+  lev <- rowSums(AD * X_pool)
+  j   <- match(exposure, colnames(X_train))
+  # Exact relative reduction of Var(beta_hat_exposure) after adding
+  # candidate i (Sherman-Morrison); see the file header.
+  expected_red <- AD[, j]^2 / ((1 + lev) * XtX_inv[j, j])
 
   if (strategy == "bootstrap") {
     # O(B*|pool|) bootstrap: refit for each candidate, measure shrinkage
@@ -192,6 +204,14 @@ al_query_causal <- function(data, pool, dag,
     clus      <- "kmeans_cluster"
     boot_data <- data
     boot_pool <- pool
+    # The candidate's outcome is not known before it is sampled, so add
+    # it at its expected value under the current adjusted OLS fit.
+    # Reading pool[[outcome]] used information an active learner cannot
+    # have (and failed outright when the pool's outcome was NA).
+    fit0 <- stats::lm(stats::reformulate(feat_cols, response = outcome),
+                      data = data)
+    boot_pool[[outcome]] <- as.numeric(
+      stats::predict(fit0, newdata = pool[, feat_cols, drop = FALSE]))
     if (!clus %in% names(boot_data)) {
       boot_data[[clus]] <- seq_len(nrow(boot_data))
       boot_pool[[clus]] <- nrow(boot_data) + seq_len(nrow(boot_pool))

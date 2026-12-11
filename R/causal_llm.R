@@ -6,20 +6,24 @@
 #   * Anthropic — hosted; requires ANTHROPIC_API_KEY.
 #
 # Every backend returns the same tidy data.frame:
-#   cause | effect | evidence | confidence
+#   cause | effect | polarity | evidence | confidence
 # so downstream code in R/causal_kg.R and R/causal_augment.R is
 # backend-agnostic.
 
 .causal_llm_prompt <- function() {
+  voc <- .llm_vocabulary_table()
+  voc_lines <- paste0("  ", voc$term, ": ", voc$definition, collapse = "\n")
   paste0(
 "You are a causal-inference expert annotating pedology and soil-science ",
 "literature.\n",
 "\n",
 "Your task: extract the explicit causal claims made by the passage ",
 "below. Return a JSON object with a single key \"claims\" whose value ",
-"is an array. Each array element must be an object with four fields:\n",
+"is an array. Each array element must be an object with five fields:\n",
 "  - cause      : the causal variable (lower snake_case)\n",
 "  - effect     : the effect variable (lower snake_case)\n",
+"  - polarity   : \"+\" if increasing the cause (or adopting the named ",
+"practice) increases the effect, \"-\" if it decreases it\n",
 "  - evidence   : a short (max 180 characters) quotation from the ",
 "passage that supports the claim\n",
 "  - confidence : a number in [0, 1] reflecting how definitive the ",
@@ -28,10 +32,8 @@
 "\n",
 "Only extract claims that are EXPLICITLY SUPPORTED by the passage. ",
 "Do not invent relationships. Return an empty array if none are ",
-"present. Use canonical pedometric vocabulary when possible:\n",
-"  precipitation, mean_annual_precipitation, temperature, elevation,\n",
-"  slope, aspect, twi, clay, sand, silt, soc, ph, cec, bulk_density,\n",
-"  parent_material, land_use, vegetation, ndvi, erosion, weathering.\n",
+"present. Use these canonical variable names whenever one fits:\n",
+voc_lines, "\n",
 "\n",
 "Output JSON object only, no prose, no markdown fences."
   )
@@ -126,7 +128,8 @@
   if (first < 1L || last < first) {
     return(data.frame(
       cause = character(0), effect = character(0),
-      evidence = character(0), confidence = numeric(0),
+      polarity = character(0), evidence = character(0),
+      confidence = numeric(0),
       stringsAsFactors = FALSE
     ))
   }
@@ -140,7 +143,8 @@
       length(claims) == 0L) {
     return(data.frame(
       cause = character(0), effect = character(0),
-      evidence = character(0), confidence = numeric(0),
+      polarity = character(0), evidence = character(0),
+      confidence = numeric(0),
       stringsAsFactors = FALSE
     ))
   }
@@ -152,6 +156,7 @@
       data.frame(
         cause      = r$cause      %||% NA_character_,
         effect     = r$effect     %||% NA_character_,
+        polarity   = r$polarity   %||% NA_character_,
         evidence   = r$evidence   %||% NA_character_,
         confidence = r$confidence %||% NA_real_,
         stringsAsFactors = FALSE
@@ -159,18 +164,37 @@
     }))
   }
   # Normalise column presence & types.
-  for (col in c("cause", "effect", "evidence", "confidence")) {
+  for (col in c("cause", "effect", "polarity", "evidence", "confidence")) {
     if (is.null(df[[col]])) df[[col]] <- if (col == "confidence") NA_real_
                                          else NA_character_
   }
   df$confidence <- suppressWarnings(as.numeric(df$confidence))
+  df$polarity <- trimws(as.character(df$polarity))
+  df$polarity[!df$polarity %in% c("+", "-")] <- NA_character_
   df$cause    <- tolower(trimws(df$cause))
   df$effect   <- tolower(trimws(df$effect))
   # Drop empty / self-loops.
   ok <- !is.na(df$cause) & !is.na(df$effect) &
         nzchar(df$cause) & nzchar(df$effect) &
         df$cause != df$effect
-  df[ok, c("cause", "effect", "evidence", "confidence"), drop = FALSE]
+  df[ok, c("cause", "effect", "polarity", "evidence", "confidence"),
+     drop = FALSE]
+}
+
+# TRUE when a raw model reply contains a JSON object with a `claims`
+# key, i.e. when an empty parse result is a genuine "no claims" answer
+# rather than a malformed reply.
+.causal_llm_reply_parses <- function(raw_text) {
+  if (is.null(raw_text) || length(raw_text) != 1L || is.na(raw_text))
+    return(FALSE)
+  s <- trimws(raw_text)
+  first <- regexpr("\\{", s)[[1L]]
+  last  <- max(gregexpr("\\}", s)[[1L]])
+  if (first < 1L || last < first) return(FALSE)
+  obj <- tryCatch(jsonlite::fromJSON(substr(s, first, last),
+                                     simplifyDataFrame = TRUE),
+                  error = function(e) NULL)
+  is.list(obj) && "claims" %in% names(obj)
 }
 
 .causal_llm_default_model <- function(backend) {
@@ -213,17 +237,16 @@
 #' @param timeout_sec Request timeout in seconds.
 #' @param api_key Optional API key overriding the environment variable.
 #'
-#' @return A data frame with columns `cause`, `effect`, `evidence`,
+#' @return A data frame with columns `cause`, `effect`, `polarity`
+#'   (`"+"`, `"-"`, or `NA` when the model gave none), `evidence` and
 #'   `confidence`. Empty (zero rows) when the model returns no claims
 #'   or the response cannot be parsed.
 #' @export
-#' @examples
-#' \dontrun{
-#'   abstract <- "In Cerrado soils, higher mean annual precipitation is
-#'     associated with significantly increased topsoil organic carbon."
-#'   causal_llm_extract(abstract, backend = "ollama",
-#'                      model = "gemma4:latest")
-#' }
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
+#' abstract <- "In Cerrado soils, higher mean annual precipitation is
+#'   associated with significantly increased topsoil organic carbon."
+#' causal_llm_extract(abstract, backend = "ollama",
+#'                    model = "gemma4:latest")
 causal_llm_extract <- function(text,
                                 backend = c("ollama", "openai", "anthropic"),
                                 model   = NULL,
@@ -286,59 +309,49 @@ causal_llm_extract <- function(text,
 #' @return The updated `edaphos_causal_kg`. An attribute
 #'   `"claims"` carries the tidy data frame that was actually
 #'   inserted.
-#' @examples
-#' \dontrun{
-#'   # Ollama needs no credentials, only a reachable server. The hosted
-#'   # backends take their key from the environment instead:
-#'   # backend = "openai" reads OPENAI_API_KEY, backend = "anthropic"
-#'   # reads ANTHROPIC_API_KEY, and both ignore `host`.
-#'   abstract <- paste(
-#'     "Across 212 Cerrado profiles, mean annual precipitation was the",
-#'     "dominant control on topsoil organic carbon, whereas slope",
-#'     "position governed erosion losses under conventional tillage."
-#'   )
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
+#' # Ollama needs no credentials, only a reachable server. The hosted
+#' # backends take their key from the environment instead:
+#' # backend = "openai" reads OPENAI_API_KEY, backend = "anthropic"
+#' # reads ANTHROPIC_API_KEY, and both ignore `host`.
+#' abstract <- paste(
+#'   "Across 212 Cerrado profiles, mean annual precipitation was the",
+#'   "dominant control on topsoil organic carbon, whereas slope",
+#'   "position governed erosion losses under conventional tillage."
+#' )
 #'
-#'   kg <- causal_kg_new()
-#'   kg <- causal_llm_ingest_abstract(
-#'     kg, abstract,
-#'     source  = "Silva et al. 2019",
-#'     backend = "ollama", model = "gemma4:latest",
-#'     host    = "http://localhost:11434"
-#'   )
+#' kg <- causal_kg_new()
+#' kg <- causal_llm_ingest_abstract(
+#'   kg, abstract,
+#'   source  = "Silva et al. 2019",
+#'   backend = "ollama", model = "gemma4:latest",
+#'   host    = "http://localhost:11434"
+#' )
 #'
-#'   # The "claims" attribute is what was INSERTED, not what the model
-#'   # returned -- anything below `min_confidence` is already gone. To
-#'   # audit what was discarded, call causal_llm_extract() yourself.
-#'   attr(kg, "claims")
+#' # The "claims" attribute is what was INSERTED, not what the model
+#' # returned -- anything below `min_confidence` is already gone. To
+#' # audit what was discarded, call causal_llm_extract() yourself.
+#' attr(kg, "claims")
 #'
-#'   # It also carries the model's own labels, which the graph does not:
-#'   # node names are snake_cased on insertion, so a claim about
-#'   # "mean annual precipitation" becomes the node
-#'   # "mean_annual_precipitation".
-#'   causal_kg_edges(kg)$cause
+#' # It also carries the model's own labels, which the graph does not:
+#' # node names are snake_cased on insertion, so a claim about
+#' # "mean annual precipitation" becomes the node
+#' # "mean_annual_precipitation".
+#' causal_kg_edges(kg)$cause
 #'
-#'   # Trap: min_confidence = 0 does not mean "keep everything". The
-#'   # filter is `!is.na(confidence) & confidence >= min_confidence`, so
-#'   # a claim whose confidence field the model omitted is dropped at
-#'   # every threshold, silently.
-#'   kg_all <- causal_llm_ingest_abstract(causal_kg_new(), abstract,
-#'                                        source = "Silva et al. 2019",
-#'                                        min_confidence = 0)
+#' # Trap: min_confidence = 0 does not mean "keep everything". The
+#' # filter is `!is.na(confidence) & confidence >= min_confidence`, so
+#' # a claim whose confidence field the model omitted is dropped at
+#' # every threshold, silently.
+#' kg_all <- causal_llm_ingest_abstract(causal_kg_new(), abstract,
+#'                                      source = "Silva et al. 2019",
+#'                                      min_confidence = 0)
 #'
-#'   # Trap: a cause and effect that differ only in spacing or hyphens
-#'   # ("soil organic carbon" vs "soil-organic-carbon") pass the JSON
-#'   # parser, then collapse onto one node, and causal_kg_add_edge()
-#'   # raises "Self-loops are not allowed". That error aborts the whole
-#'   # call, so every other claim in the abstract is lost too. Wrap the
-#'   # ingest whenever the passages are not hand-checked.
-#'   kg <- tryCatch(
-#'     causal_llm_ingest_abstract(kg, abstract, source = "Silva 2019"),
-#'     error = function(e) {
-#'       message("skipped abstract: ", conditionMessage(e))
-#'       kg
-#'     }
-#'   )
-#' }
+#' # A cause and effect that differ only in spacing or hyphens
+#' # ("soil organic carbon" vs "soil-organic-carbon") would collapse onto
+#' # one node and form a self-loop. Such claims are dropped before
+#' # insertion (and are absent from the "claims" attribute), so the other
+#' # claims of the abstract are still added.
 #' @export
 causal_llm_ingest_abstract <- function(kg, abstract, source,
                                         min_confidence = 0.5, ...) {
@@ -347,7 +360,7 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
             is.character(source),   length(source)   == 1L)
   claims <- causal_llm_extract(abstract, ...)
   keep   <- !is.na(claims$confidence) & claims$confidence >= min_confidence
-  claims <- claims[keep, , drop = FALSE]
+  claims <- .llm_drop_normalised_self_loops(claims[keep, , drop = FALSE])
   for (i in seq_len(nrow(claims))) {
     kg <- causal_kg_add_edge(
       kg,
@@ -360,6 +373,15 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
   }
   attr(kg, "claims") <- claims
   kg
+}
+
+# Drop claims whose cause and effect become the same node once
+# `.normalise_node()` is applied: causal_kg_add_edge() refuses those as
+# self-loops, and that error would abort the whole ingest.
+.llm_drop_normalised_self_loops <- function(claims) {
+  if (is.null(claims) || nrow(claims) == 0L) return(claims)
+  loop <- .normalise_node(claims$cause) == .normalise_node(claims$effect)
+  claims[!loop %in% TRUE, , drop = FALSE]
 }
 
 .cache_fallback_key <- function(source, abstract) {
@@ -403,65 +425,64 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
 #' @param cache_dir Optional directory for per-row cached JSON
 #'   responses. Enables resumable runs.
 #' @param max_retries Integer — how many times to retry a failed LLM
-#'   call before giving up on that row.
+#'   call before giving up on that row, so a row costs at most
+#'   `max_retries + 1` calls.
 #' @param progress Optional `function(i, n, source)` callback. When
 #'   `NULL`, a `txtProgressBar` is shown.
 #' @param ... Forwarded to [causal_llm_extract()] (`backend`,
 #'   `model`, `host`, `temperature`, `timeout_sec`, `api_key`).
 #' @return Updated `edaphos_causal_kg`. A `"failed"` attribute
 #'   lists the rows (if any) that exhausted all retries.
-#' @examples
-#' \dontrun{
-#'   corpus <- data.frame(
-#'     source = c("Jenny 1941", "Minasny et al. 2017", "Poggio 2021"),
-#'     abstract = c(
-#'       "Climate governs the accumulation of soil organic matter.",
-#'       "Wetter sites accumulate more carbon at equal parent material.",
-#'       "A purely descriptive survey of Cerrado profile morphology."
-#'     ),
-#'     stringsAsFactors = FALSE
-#'   )
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
+#' corpus <- data.frame(
+#'   source = c("Jenny 1941", "Minasny et al. 2017", "Poggio 2021"),
+#'   abstract = c(
+#'     "Climate governs the accumulation of soil organic matter.",
+#'     "Wetter sites accumulate more carbon at equal parent material.",
+#'     "A purely descriptive survey of Cerrado profile morphology."
+#'   ),
+#'   stringsAsFactors = FALSE
+#' )
 #'
-#'   # `cache_dir` is what makes a 10 000-abstract run survivable, so it
-#'   # must OUTLIVE the R session. file.path(tempdir(), "cache") looks
-#'   # right and is useless here: it is wiped on exit, and the next run
-#'   # silently re-spends the whole corpus.
-#'   cache <- "cerrado_llm_cache"
-#'   kg <- causal_llm_ingest_corpus(
-#'     causal_kg_new(), corpus,
-#'     cache_dir = cache,
-#'     backend   = "ollama",   # "openai" / "anthropic" read their key
-#'     host      = "http://localhost:11434"   # from the environment
-#'   )
+#' # `cache_dir` is what makes a 10 000-abstract run survivable, so in
+#' # real use it must OUTLIVE the R session. tempdir() is used here only
+#' # so that the example leaves nothing behind: it is wiped on exit, and
+#' # the next run would silently re-spend the whole corpus.
+#' cache <- file.path(tempdir(), "cerrado_llm_cache")
+#' kg <- causal_llm_ingest_corpus(
+#'   causal_kg_new(), corpus,
+#'   cache_dir = cache,
+#'   backend   = "ollama",   # "openai" / "anthropic" read their key
+#'   host      = "http://localhost:11434"   # from the environment
+#' )
 #'
-#'   # Each row is keyed by md5("source|abstract"). Re-running after a
-#'   # crash replays the stored claims rather than calling the LLM, so
-#'   # cached rows cost nothing and an interrupted run is resumable;
-#'   # editing one abstract re-queries that row alone.
-#'   kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus,
-#'                                  cache_dir = cache)
+#' # Each row is keyed by md5("source|abstract"). Re-running after a
+#' # crash replays the stored claims rather than calling the LLM, so
+#' # cached rows cost nothing and an interrupted run is resumable;
+#' # editing one abstract re-queries that row alone.
+#' kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus,
+#'                                cache_dir = cache)
 #'
-#'   # Claims are cached UNFILTERED, so `min_confidence` is applied when
-#'   # they are replayed. Re-thresholding a finished corpus therefore
-#'   # costs nothing; only edges change, never the cache.
-#'   kg_loose <- causal_llm_ingest_corpus(causal_kg_new(), corpus,
-#'                                        cache_dir = cache,
-#'                                        min_confidence = 0.3)
+#' # Claims are cached UNFILTERED, so `min_confidence` is applied when
+#' # they are replayed. Re-thresholding a finished corpus therefore
+#' # costs nothing; only edges change, never the cache.
+#' kg_loose <- causal_llm_ingest_corpus(causal_kg_new(), corpus,
+#'                                      cache_dir = cache,
+#'                                      min_confidence = 0.3)
 #'
-#'   # Read "failed" carefully. A row is listed there when it yielded NO
-#'   # claims after `max_retries`, so a descriptive abstract that
-#'   # correctly produces nothing is reported exactly like a row whose
-#'   # LLM call kept erroring. It is not a list of network failures.
-#'   attr(kg, "failed")
+#' # Read "failed" carefully. A row is listed there when it yielded NO
+#' # claims after `max_retries`, so a descriptive abstract that
+#' # correctly produces nothing is reported exactly like a row whose
+#' # LLM call kept erroring. It is not a list of network failures.
+#' attr(kg, "failed")
 #'
-#'   # Supplying `progress` replaces the default txtProgressBar, which
-#'   # is only shown for corpora of five rows or more.
-#'   kg <- causal_llm_ingest_corpus(
-#'     causal_kg_new(), corpus, cache_dir = cache,
-#'     progress = function(i, n, source)
-#'       message(sprintf("[%d/%d] %s", i, n, source))
-#'   )
-#' }
+#' # Supplying `progress` replaces the default txtProgressBar, which
+#' # is only shown for corpora of five rows or more.
+#' kg <- causal_llm_ingest_corpus(
+#'   causal_kg_new(), corpus, cache_dir = cache,
+#'   progress = function(i, n, source)
+#'     message(sprintf("[%d/%d] %s", i, n, source))
+#' )
 #' @export
 causal_llm_ingest_corpus <- function(kg, abstracts,
                                      abstract_col = "abstract",
@@ -497,7 +518,10 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
         jsonlite::fromJSON(cache_file, simplifyDataFrame = TRUE),
         error = function(e) NULL
       )
-      if (is.null(claims) || nrow(claims) == 0L) claims <- NULL
+      # An empty claim set is cached as `[]`, which jsonlite reads back
+      # as an empty list rather than a data frame. Treat it, and any
+      # other non-tabular content, as a miss so the row is re-queried.
+      if (!is.data.frame(claims) || nrow(claims) == 0L) claims <- NULL
     }
     # Cache miss -- call LLM with retries -----------------------------
     if (is.null(claims)) {
@@ -512,11 +536,12 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
           }
         )
         if (!inherits(claims, "error") && nrow(claims) > 0L) break
-        if (attempts >= max_retries) {
+        if (attempts > max_retries) {
           failed <- c(failed, src)
           claims <- data.frame(
             cause = character(0), effect = character(0),
-            evidence = character(0), confidence = numeric(0),
+            polarity = character(0), evidence = character(0),
+            confidence = numeric(0),
             stringsAsFactors = FALSE
           )
           break
@@ -534,7 +559,7 @@ causal_llm_ingest_corpus <- function(kg, abstracts,
     if (nrow(claims) > 0L) {
       keep <- !is.na(claims$confidence) &
               claims$confidence >= min_confidence
-      claims <- claims[keep, , drop = FALSE]
+      claims <- .llm_drop_normalised_self_loops(claims[keep, , drop = FALSE])
       for (j in seq_len(nrow(claims))) {
         kg <- suppressWarnings(causal_kg_add_edge(
           kg,

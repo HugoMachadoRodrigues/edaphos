@@ -7,7 +7,7 @@
 #   * llm_claims        -- a real Gemma-4 knowledge-graph extraction over the
 #                          10 real Cerrado abstracts in cerrado_abstracts.jsonl
 #                          (requires a local Ollama with the `gemma4` model)
-#   * causal_effects    -- the real 3077-profile backdoor table from
+#   * causal_effects    -- the real backdoor table from
 #                          causal_cerrado_real_v2.rds (adjusted associations +
 #                          Cinelli-Hazlett robustness values)
 #   * causal_posteriors -- real block-bootstrap (B=500) samples per exposure
@@ -36,6 +36,17 @@ for (a in abs) {
   if (!is.null(r) && nrow(r)) { r$source <- a$source; raw[[length(raw) + 1]] <- r }
 }
 claims <- do.call(rbind, raw)
+# The extraction reads the abstracts, not the soil profiles, so it does not
+# change when the profile sample does. If the model is not installed, keep the
+# claims the bundle already holds instead of failing, and say so below.
+llm_reused <- is.null(claims) || !nrow(claims)
+if (llm_reused) {
+  if (is.null(R$llm_claims) || !nrow(R$llm_claims))
+    stop("no local gemma4 model and no stored claims to reuse")
+  message("gemma4 unavailable: reusing the ", nrow(R$llm_claims),
+          " claims already in the bundle")
+  claims <- R$llm_claims
+}
 claims <- claims[order(-claims$confidence), ]
 claims <- claims[!duplicated(paste(tolower(claims$cause), tolower(claims$effect))), ]
 
@@ -54,13 +65,26 @@ d$wc_landcover_trees <- d$trees; d$soilgrids_clay <- d$clay
 set.seed(1); cl <- stats::kmeans(scale(d[, c("lon", "lat")]), 20L, iter.max = 50L)$cluster
 adj <- c(wc_bio_12 = "slope + wc_bio_01", wc_bio_01 = "slope + wc_bio_12",
          wc_landcover_trees = "wc_bio_01 + wc_bio_12", soilgrids_clay = "slope")
+units <- c(wc_bio_12 = "g/kg per mm", wc_bio_01 = "g/kg per °C",
+           wc_landcover_trees = "g/kg per unit tree-cover fraction",
+           soilgrids_clay = "g/kg per % clay")
 causal_posteriors <- setNames(lapply(names(adj), function(ex) {
   f <- stats::as.formula(sprintf("soc_topsoil_gkg ~ %s + %s", ex, adj[[ex]]))
   s <- vapply(1:500, function(b) {
     idx <- unlist(lapply(sample(unique(cl), replace = TRUE), function(k) which(cl == k)))
     unname(tryCatch(coef(lm(f, d[idx, ]))[ex], error = function(e) NA_real_))
   }, numeric(1))
-  list(samples = s[is.finite(s)])
+  # An edaphos_posterior, like every other posterior in the bundle: the
+  # capstone vignette reads $metadata$B and the calibration code reads
+  # $samples as a one-column matrix.
+  s <- s[is.finite(s)]
+  edaphos_posterior(
+    samples = matrix(s, ncol = 1L), method = "bootstrap", query_type = "effect",
+    units = units[[ex]],
+    metadata = list(exposure = ex, outcome = "soc_topsoil_gkg",
+                    adjustment = trimws(strsplit(adj[[ex]], "+", fixed = TRUE)[[1]]),
+                    estimator = "lm", cluster = "kmeans_20_lonlat", B = 500L,
+                    n_finite = length(s), seed = 1L))
 }), unname(lbl[names(adj)]))
 
 ## ---- map LLM concepts onto DAG nodes ---------------------------------------
@@ -99,8 +123,9 @@ R$dag_info <- list(
   edges_df = data.frame(from = with(dagitty::edges(dag), v), to = with(dagitty::edges(dag), w)),
   n_llm_claims_total = nrow(claims), n_llm_claims_on_dag = nrow(on_dag))
 R$causal_provenance <- list(n_profiles = v2$n_profiles, source = "causal_cerrado_real_v2.rds",
-  llm = sprintf("Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG",
-                length(abs), nrow(claims), nrow(on_dag)))
+  llm = sprintf("Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG%s",
+                length(abs), nrow(claims), nrow(on_dag),
+                if (llm_reused) " (claims carried over from the previous extraction; the profile sample changed, the abstracts did not)" else ""))
 saveRDS(R, CAP, compress = "xz")
 message(sprintf("patched capstone causal slots: %d LLM edges (%d on DAG), effects on %d profiles",
                 nrow(claims), nrow(on_dag), v2$n_profiles))

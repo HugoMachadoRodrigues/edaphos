@@ -44,6 +44,9 @@ test_that("the IV bundle records honest provenance", {
   expect_true(b$normalisation_source %in% c("aoi", "training"))
   if (identical(b$normalisation_source, "aoi"))
     expect_match(b$normalisation_note, "never persisted|cannot be recovered")
+  # the encoder's own statistics are published, so a real-stack run must use them
+  if (identical(b$stack_source, "real"))
+    expect_identical(b$normalisation_source, "training")
 
   # channel contract and encoder grid
   expect_equal(b$stack_nlyr, 31L)
@@ -61,9 +64,9 @@ test_that("the IV figures in README match the shipped bundle", {
 
   # Values as published in the README table.  Update both together.
   expected <- data.frame(
-    exposure = c("MAP (mm/a)", "Tree cover (%)", "Clay (%)"),
-    stage1_F = c(862, 8.4, 11.0),
-    sargan_p = c(0.250, 0.042, 0.0030),
+    exposure = c("MAP (mm/a)", "Tree cover (fraction)", "Clay (%)"),
+    stage1_F = c(815, 15.5, 14.5),
+    sargan_p = c(5.8e-8, 0.47, 8.8e-8),
     stringsAsFactors = FALSE
   )
   expect_equal(iv$exposure, expected$exposure)
@@ -71,14 +74,16 @@ test_that("the IV figures in README match the shipped bundle", {
   expect_equal(signif(iv$sargan_p, 2), signif(expected$sargan_p, 2),
                tolerance = 0.02)
 
-  # The qualitative claim the README makes: exactly one exposure survives
-  # over-identification at the 5 % level.
-  expect_equal(sum(iv$sargan_p > 0.05), 1L)
-  expect_true(iv$sargan_p[iv$exposure == "MAP (mm/a)"] > 0.05)
-
-  # and only that one has strong instruments
-  expect_gt(iv$stage1_F[iv$exposure == "MAP (mm/a)"], 10)
-  expect_lt(iv$stage1_F[iv$exposure == "Tree cover (%)"], 10)
+  # The qualitative claims the README makes: every first stage clears
+  # F = 10, the test rejects for MAP and clay, and the one exposure it does
+  # not reject for has an estimate eleven times the backdoor one.
+  expect_true(all(iv$stage1_F > 10))
+  expect_equal(iv$exposure[iv$sargan_p > 0.05], "Tree cover (fraction)")
+  bd <- bt[bt$estimator == "Backdoor OLS", ]
+  ratio <- iv$beta[iv$exposure == "Tree cover (fraction)"] /
+    bd$beta[bd$exposure == "Tree cover (fraction)"]
+  expect_equal(round(ratio), 11)
+  expect_identical(b$normalisation_source, "training")
 })
 
 test_that("README does not re-publish the withdrawn Sargan figures", {
@@ -90,8 +95,8 @@ test_that("README does not re-publish the withdrawn Sargan figures", {
   # The withdrawn table claimed all three exposures passed.
   expect_false(grepl("\\*\\*0\\.343\\*\\*\\s*✅", txt))
   expect_false(grepl("The decisive test passes", txt, fixed = TRUE))
-  # and the limitations must still be stated
-  expect_match(txt, "normalisation.*never persisted|never persisted")
+  # and the normalisation actually used must be stated
+  expect_match(txt, "training normalisation")
 })
 
 # ---------------------------------------------------------------------------
@@ -223,19 +228,20 @@ test_that("the GAT vs QRF figures in README match the tuning bundle", {
   qrf <- p[grepl("QRF", p$method), ]
 
   # Values as published. Update these and the README together.
-  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.184, tolerance = 0.002)
-  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.165, tolerance = 0.002)
-  expect_equal(round(gat$pooled_rmse, 3), 0.591, tolerance = 0.002)
-  expect_equal(round(qrf$pooled_rmse, 3), 0.598, tolerance = 0.002)
+  # (December 2026 re-run: buffered folds, de-duplicated hybrid edges.)
+  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.111, tolerance = 0.002)
+  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.161, tolerance = 0.002)
+  expect_equal(round(gat$pooled_rmse, 3), 0.620, tolerance = 0.002)
+  expect_equal(round(qrf$pooled_rmse, 3), 0.602, tolerance = 0.002)
 
-  # The qualitative claim: the GAT is ahead on the point estimate but the
-  # difference is NOT separable from zero. If a future run makes it separable
-  # the README wording has to change, so assert both halves.
-  expect_gt(gat$nse_vs_training_fold_mean, qrf$nse_vs_training_fold_mean)
+  # The qualitative claim: the forest is ahead on the point estimate but
+  # the difference is NOT separable from zero. If a future run makes it
+  # separable, or puts the GAT ahead, the README wording has to change.
+  expect_lt(gat$nse_vs_training_fold_mean, qrf$nse_vs_training_fold_mean)
   expect_lt(b$boot_diff_ci[[1]], 0)   # CI still spans zero
   expect_gt(b$boot_diff_ci[[2]], 0)
-  expect_gt(b$p_gat_beats_qrf, 0.5)
-  expect_lt(b$p_gat_beats_qrf, 0.95)  # not a significant win
+  expect_lt(b$p_gat_beats_qrf, 0.5)
+  expect_gt(b$p_gat_beats_qrf, 0.05)  # not a significant loss either
 })
 
 test_that("no edge construction dominates, so none may be presented as best", {
@@ -290,9 +296,9 @@ test_that("README's six-pillar figures match the shipped bundle", {
 
   # Ranking as published. Update the README and these together.
   expect_gt(get("p1"), get("p5"))
-  expect_gt(get("p5"), get("p7"))
-  expect_gt(get("p7"), get("p4"))
-  expect_gt(get("p4"), get("p6"))
+  expect_gt(get("p5"), get("p4"))
+  expect_gt(get("p4"), get("p7"))
+  expect_gt(get("p7"), get("p6"))
 
   # The qualitative claims the README makes.
   expect_gt(get("p1"), 0)          # the best method beats the achievable null

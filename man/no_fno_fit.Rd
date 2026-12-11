@@ -2,6 +2,7 @@
 % Please edit documentation in R/pillar8_neural_operators.R
 \name{no_fno_fit}
 \alias{no_fno_fit}
+\alias{predict.edaphos_no_fno}
 \title{Fit a 1-D Fourier Neural Operator for depth-profile operators}
 \usage{
 no_fno_fit(
@@ -17,6 +18,8 @@ no_fno_fit(
   backend = c("auto", "r", "torch"),
   device = c("cpu", "mps", "cuda")
 )
+
+\method{predict}{edaphos_no_fno}(object, newcovariates, ...)
 }
 \arguments{
 \item{depths}{Numeric vector of depths (common grid, length
@@ -33,7 +36,10 @@ trajectory that drives the operator.  A 2-D matrix is accepted
 and treated as \code{n_channels = 1}.}
 
 \item{n_modes}{Integer; number of Fourier modes retained in each
-spectral convolution.  Default \code{4L}.}
+spectral convolution (capped at \code{n_depths \%/\% 2}). Modes above it are
+zeroed in the spectral path, which is the truncation of Li et al.
+(2021); the pointwise linear path of each block still carries the full
+signal. Default \code{4L}.}
 
 \item{width}{Integer; number of latent channels.  Default \code{8L}.}
 
@@ -51,13 +57,28 @@ otherwise falls back to the pure-R path. The pure-R path is a
 \strong{frozen-spectral random-feature reference} that does not learn the
 operator (near-zero skill); it exists for illustration and torch-less
 checks, and emits a one-time note when used. Use \code{"torch"} for the trained
-Fourier Neural Operator (full autograd via \code{torch::optim_adam}).}
+Fourier Neural Operator (full autograd via \code{torch::optim_adam}).
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"} (default), \code{"mps"} (Apple Silicon) or
 \code{"cuda"} when \code{backend = "torch"}.}
+
+\item{object}{An \code{edaphos_no_fno} fit, for \code{predict()}.}
+
+\item{newcovariates}{For \code{predict()}: covariate trajectories at the sites
+to predict, an \verb{(n_new, n_depths, n_channels)} array on the training
+depth grid and with the training channel count (a matrix is read as one
+channel). Anything else is an error: an FNO fit is tied to its training
+grid.}
+
+\item{...}{Unused.}
 }
 \value{
 An \code{edaphos_no_fno} fit.
+
+\code{predict()}: an \verb{(n_new, n_depths)} matrix of predicted profiles
+on the training depth grid, in the units of \code{targets}.
 }
 \description{
 Learns the solution map \code{u(z) -> y(z)} from a collection of
@@ -89,9 +110,14 @@ cube <- function(x) {
   a
 }
 tr <- 1:30; te <- 31:50
+
+# `backend = "r"` is pinned: everything this example says is about the
+# pure-R reference. Left at "auto", the trained torch operator runs
+# wherever libtorch is installed and the output below no longer matches
+# the commentary.
 fno <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
                   n_modes = 4L, width = 8L, n_blocks = 1L,
-                  epochs = 20L, lr = 0.05, seed = 1L)
+                  epochs = 20L, lr = 0.05, seed = 1L, backend = "r")
 fno
 
 # Read that MSE against the only baseline that matters.  Targets are
@@ -120,7 +146,7 @@ round(c(rmse_fno  = sqrt(mean((pred - soc[te, ])^2)),
 # ELM regime, and a one-epoch fit proves it.
 fno1 <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
                    n_modes = 4L, width = 8L, n_blocks = 1L,
-                   epochs = 1L, lr = 0.05, seed = 1L)
+                   epochs = 1L, lr = 0.05, seed = 1L, backend = "r")
 c(lift_frozen     = identical(fno1$W_in, fno$W_in),
   spectral_frozen = identical(fno1$R_list, fno$R_list),
   bias_frozen     = identical(fno1$b_out, fno$b_out),
@@ -128,12 +154,10 @@ c(lift_frozen     = identical(fno1$W_in, fno$W_in),
 c(trained_weights = length(fno$W_out))
 
 # predict() takes no `newdepths`: an FNO fit is tied to its training
-# grid.  A cube with a different depth extent is silently RECYCLED
-# into that grid (with a warning) rather than rejected, so check the
-# shape of what you pass -- the result looks perfectly normal.
+# grid, and a cube with a different depth extent is rejected.
 short <- array(0, dim = c(length(te), 6L, 3L))
 for (j in 1:3) short[, , j] <- site[te, j]
-dim(suppressWarnings(predict(fno, short)))
+try(predict(fno, short))
 }
 \references{
 Li, Z., Kovachki, N., Azizzadenesheli, K., Liu, B., Bhattacharya, K.,

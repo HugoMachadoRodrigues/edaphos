@@ -136,20 +136,23 @@ causal_ontology_cerrado <- function() {
 #' keyless** and returns RDF/JSON.
 #'
 #' @param query Character concept label to search for (e.g.
-#'   `"soil organic carbon"`). A `rdfs:label` filter with English
-#'   language tag is applied.
+#'   `"soil organic carbon"`). Matched case-insensitively as a substring
+#'   of each concept's English `skos:prefLabel`.
 #' @param limit Integer, max number of matches returned.
 #' @param timeout_sec Request timeout (seconds).
 #'
 #' @param endpoint Override the default AGROVOC SPARQL endpoint URL
 #'   (mirror / proxy).
 #'
-#' @return A data frame with columns `uri` (AGROVOC concept URI) and
-#'   `term` (canonical lower-snake-case label).
+#' @return A data frame with columns `uri` (AGROVOC concept URI),
+#'   `term` (canonical lower-snake-case label) and `label` (the English
+#'   `skos:prefLabel` as AGROVOC spells it).
 #' @export
 #' @examples
-#' \dontrun{
-#'   causal_ontology_agrovoc("soil organic carbon", limit = 5)
+#' \donttest{
+#' # A live query; try() keeps an unreachable endpoint from being an error.
+#' try(causal_ontology_agrovoc("soil organic carbon", limit = 5,
+#'                             timeout_sec = 10))
 #' }
 causal_ontology_agrovoc <- function(query, limit = 10L,
                                      timeout_sec = 60L,
@@ -199,28 +202,38 @@ causal_ontology_agrovoc <- function(query, limit = 10L,
 #' @param path Path to an `envo.obo` file.
 #' @return A data frame with columns `id`, `term`, `label`.
 #' @examples
-#' \dontrun{
-#'   # ENVO is not bundled with edaphos. Download the OBO release from
-#'   # https://obofoundry.org/ontology/envo.html and install the
-#'   # optional `ontologyIndex` package first: without it the function
-#'   # stops rather than falling back to a partial parse.
-#'   envo <- causal_ontology_envo("~/ontologies/envo.obo")
-#'   head(envo)
+#' \donttest{
+#' # ENVO is not bundled with edaphos. Download the OBO release from
+#' # https://obofoundry.org/ontology/envo.html; parsing it needs the
+#' # optional `ontologyIndex` package: without it the function stops
+#' # rather than falling back to a partial parse. This three-term file
+#' # stands in for the release.
+#' if (requireNamespace("ontologyIndex", quietly = TRUE) &&
+#'     requireNamespace("igraph", quietly = TRUE)) {
+#'   obo <- tempfile(fileext = ".obo")
+#'   writeLines(c(
+#'     "format-version: 1.2", "",
+#'     "[Term]", "id: ENVO:00001998", "name: soil", "",
+#'     "[Term]", "id: ENVO:00002259", "name: agricultural soil",
+#'     "is_a: ENVO:00001998 ! soil", "",
+#'     "[Term]", "id: ENVO:00002007", "name: sediment"
+#'   ), obo)
+#'   envo <- causal_ontology_envo(obo)
+#'   print(head(envo))
 #'
 #'   # Unlike causal_ontology_cerrado(), every row carries a persistent
 #'   # ENVO id, so an alignment made against it stays traceable to a
 #'   # versioned ontology release.
-#'   subset(envo, grepl("savanna|ferralsol", term))
-#'
+#'   #
 #'   # Most ENVO classes have nothing to do with pedometry, and the
 #'   # fuzzy tier will cheerfully map a soil node onto one of them.
 #'   # Filter the vocabulary down first, and leave fuzzy switched off.
 #'   soil_vocab <- envo[grepl("soil|sediment", envo$term), ]
 #'   kg <- causal_kg_new()
-#'   kg <- causal_kg_add_edge(kg, "clay", "water_retention",
-#'                            source = "Paper A")
-#'   causal_kg_alignment(kg, vocab = soil_vocab,
-#'                       method = c("exact", "substring"))
+#'   kg <- causal_kg_add_edge(kg, "sediment", "soil", source = "Paper A")
+#'   print(causal_kg_alignment(kg, vocab = soil_vocab,
+#'                             method = c("exact", "substring")))
+#' }
 #' }
 #' @export
 causal_ontology_envo <- function(path) {
@@ -274,11 +287,15 @@ causal_ontology_envo <- function(path) {
 #' Live AGROVOC alignment for a vector of free-text terms
 #'
 #' For each input `term`, queries the AGROVOC SPARQL endpoint for
-#' concepts whose `skos:prefLabel` or `skos:altLabel` contains the
-#' term, ranks the matches by Levenshtein distance to the canonical
-#' label, and returns the best hit. Results are cached on disk via
+#' concepts whose English `skos:prefLabel` contains the term
+#' (`skos:altLabel` is not searched), ranks the matches by Levenshtein
+#' distance to the term, and returns the best hit. Terms are lower-cased
+#' and trimmed before duplicates are removed, so each distinct term is
+#' queried and returned once. Results are cached on disk via
 #' `cache_path` so that repeated runs over the same vocabulary do
-#' not re-query FAO.
+#' not re-query FAO: a hit, or a successful query that found nothing,
+#' is cached; a request that failed (network error, timeout) is not,
+#' so the next run retries it.
 #'
 #' @param terms Character vector of free-text terms (typically the
 #'   nodes of a Knowledge Graph).
@@ -294,36 +311,33 @@ causal_ontology_envo <- function(path) {
 #'   (AGROVOC concept), `label` (AGROVOC pref label), `distance`
 #'   (Levenshtein of lowercased label vs term).
 #' @examples
-#' \dontrun{
-#'   # Live SPARQL over HTTP: one round trip per uncached term, several
-#'   # seconds each. Point `cache_path` at a location that survives the
-#'   # session -- tempdir() is a fresh directory every time R starts, so
-#'   # a cache written there never gets read back.
-#'   cache <- "tools/.agrovoc_cache.rds"
-#'   ag <- causal_ontology_agrovoc_align(
-#'     c("soil organic carbon", "bulk density", "gibbsite"),
-#'     cache_path = cache, verbose = TRUE
-#'   )
-#'   ag
+#' \donttest{
+#' # Live SPARQL over HTTP: one round trip per uncached term, several
+#' # seconds each. In real use, point `cache_path` at a location that
+#' # survives the session -- tempdir() is a fresh directory every time R
+#' # starts, so a cache written there never gets read back.
+#' cache <- file.path(tempdir(), "agrovoc_cache.rds")
+#' ag <- causal_ontology_agrovoc_align(
+#'   c("soil organic carbon", "gibbsite"),
+#'   cache_path = cache, timeout_sec = 10, verbose = TRUE
+#' )
+#' ag
 #'
-#'   # `distance` is the Levenshtein distance between the AGROVOC pref
-#'   # label and the query, not a confidence. Zero means the label
-#'   # repeats the query verbatim; a large value means AGROVOC returned
-#'   # a much longer label that merely contains the query as a
-#'   # substring. Filter on it before trusting the mapping.
-#'   subset(ag, !is.na(uri) & distance <= 3)
+#' # `distance` is the Levenshtein distance between the AGROVOC pref
+#' # label and the query, not a confidence. Zero means the label
+#' # repeats the query verbatim; a large value means AGROVOC returned
+#' # a much longer label that merely contains the query as a
+#' # substring. Filter on it before trusting the mapping.
+#' subset(ag, !is.na(uri) & distance <= 3)
 #'
-#'   # Failures are cached as well as hits, so an endpoint outage is
-#'   # persisted as a permanent NA row and later runs will not retry it.
-#'   # Delete the cache file after an outage.
-#'   unlink(cache)
+#' # A failed request (endpoint outage, timeout) returns an NA row but
+#' # is not written to the cache, so the next run retries that term.
+#' unlink(cache)
 #'
-#'   # unique() is applied before the terms are lower-cased and trimmed,
-#'   # so two spellings of one concept both survive it and the result
-#'   # gains a duplicate row (only one query is sent -- the in-flight
-#'   # cache absorbs the second). De-duplicate yourself if the row count
-#'   # matters downstream.
-#'   nrow(causal_ontology_agrovoc_align(c("gibbsite", "Gibbsite")))
+#' # Terms are lower-cased and trimmed before de-duplication, so two
+#' # spellings of one concept give one query and one row.
+#' nrow(causal_ontology_agrovoc_align(c("gibbsite", "Gibbsite"),
+#'                                    timeout_sec = 10))
 #' }
 #' @export
 causal_ontology_agrovoc_align <- function(terms,
@@ -333,8 +347,8 @@ causal_ontology_agrovoc_align <- function(terms,
                                               "https://agrovoc.fao.org/sparql",
                                             timeout_sec = 60L,
                                             verbose = FALSE) {
-  terms <- tolower(trimws(unique(as.character(terms))))
-  terms <- terms[nzchar(terms)]
+  terms <- unique(tolower(trimws(as.character(terms))))
+  terms <- terms[!is.na(terms) & nzchar(terms)]
   cache <- list()
   if (!is.null(cache_path) && file.exists(cache_path)) {
     cache <- tryCatch(readRDS(cache_path), error = function(e) list())
@@ -350,7 +364,8 @@ causal_ontology_agrovoc_align <- function(terms,
                                endpoint = endpoint),
       error = function(e) NULL
     )
-    if (is.null(q) || nrow(q) == 0L) {
+    failed <- is.null(q)
+    if (failed || nrow(q) == 0L) {
       hit <- data.frame(
         term     = tm,
         uri      = NA_character_,
@@ -370,7 +385,9 @@ causal_ontology_agrovoc_align <- function(terms,
         stringsAsFactors = FALSE
       )
     }
-    cache[[tm]] <<- hit
+    # A failed request is not a "no match": caching it would make an
+    # outage permanent.
+    if (!failed) cache[[tm]] <<- hit
     if (verbose) message(sprintf("[agrovoc] %-30s -> %s  (d=%s)",
                                    tm,
                                    if (is.na(hit$uri)) "<none>"
@@ -489,8 +506,10 @@ causal_ontology_agrovoc_align <- function(terms,
 #' @section Caching and resumability:
 #' The cache is a named list keyed by normalised term, persisted as a
 #' single `.rds` file. On entry every cached term is short-circuited
-#' without a network call. Failed terms are **not** cached, so a
-#' resumed run retries them; successful terms become permanent.
+#' without a network call. Terms that did not resolve -- whether the
+#' request failed or AGROVOC had no match -- are **not** cached, so a
+#' resumed run retries them; resolved terms become permanent. Terms are
+#' lower-cased and trimmed before duplicates are removed.
 #' Pointing a fresh `cache_path` at an existing `.rds` keeps the
 #' cache; passing `NULL` disables persistence (in-memory only).
 #'
@@ -519,19 +538,20 @@ causal_ontology_agrovoc_align <- function(terms,
 #' @seealso [causal_ontology_agrovoc_align()] for the sequential
 #'   variant; [causal_kg_alignment()] for KG-level dispatch.
 #' @examples
-#' \dontrun{
-#'   # 100-term vocabulary extracted from a KG built over 10k abstracts.
-#'   vocab <- unique(c(causal_kg_edges(kg)$cause,
-#'                      causal_kg_edges(kg)$effect))
-#'   ag <- causal_ontology_agrovoc_align_batch(
-#'     vocab,
-#'     cache_path = "tools/.agrovoc_cache.rds",
-#'     max_active = 8L,
-#'     max_retries = 2L,
-#'     verbose = TRUE
-#'   )
-#'   # Resolution rate:
-#'   mean(!is.na(ag$uri))
+#' \donttest{
+#' # Live queries, several at a time. In real use `vocab` is the set of
+#' # causes and effects of a knowledge graph.
+#' vocab <- c("soil organic carbon", "gibbsite")
+#' ag <- causal_ontology_agrovoc_align_batch(
+#'   vocab,
+#'   cache_path = file.path(tempdir(), "agrovoc_batch_cache.rds"),
+#'   max_active = 2L,
+#'   max_retries = 0L,
+#'   timeout_sec = 10,
+#'   verbose = TRUE
+#' )
+#' # Resolution rate:
+#' mean(!is.na(ag$uri))
 #' }
 #' @export
 causal_ontology_agrovoc_align_batch <- function(terms,
@@ -544,8 +564,8 @@ causal_ontology_agrovoc_align_batch <- function(terms,
                                                   timeout_sec = 60L,
                                                   verbose = FALSE) {
   stopifnot(is.character(terms))
-  terms <- tolower(trimws(unique(as.character(terms))))
-  terms <- terms[nzchar(terms)]
+  terms <- unique(tolower(trimws(as.character(terms))))
+  terms <- terms[!is.na(terms) & nzchar(terms)]
   if (length(terms) == 0L) {
     return(data.frame(
       term = character(0), uri = character(0),
@@ -614,19 +634,20 @@ causal_ontology_agrovoc_align_batch <- function(terms,
     }
   }
 
-  # Emit NA rows for whatever still didn't resolve.
+  # Persist only resolved terms; unresolved ones get NA rows in the
+  # result but stay out of the cache, as documented, so they are retried.
+  if (!is.null(cache_path)) {
+    try(saveRDS(cache, cache_path), silent = TRUE)
+  }
+  res <- cache
   for (tm in todo) {
-    cache[[tm]] <- data.frame(
+    res[[tm]] <- data.frame(
       term = tm, uri = NA_character_, label = NA_character_,
       distance = NA_real_, stringsAsFactors = FALSE
     )
   }
 
-  if (!is.null(cache_path)) {
-    try(saveRDS(cache, cache_path), silent = TRUE)
-  }
-
-  out <- do.call(rbind, cache[terms])
+  out <- do.call(rbind, res[terms])
   rownames(out) <- NULL
   out
 }

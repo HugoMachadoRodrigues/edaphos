@@ -26,12 +26,17 @@
 #' @param lower Optional hard lower bound in the target units
 #'   (e.g. `0` for mass fractions). Applied as `max(lo_env, lower)`, so
 #'   it can only raise the floor, never widen the envelope downwards.
+#'   When `NULL` (the default) the floor is `0` for a
+#'   `edaphos_piml_profile` fit (which only accepts positive
+#'   observations), and `0` for a `edaphos_piml_neural_ode` fit only if
+#'   all its training values are positive; otherwise there is no floor.
 #' @param upper Optional hard upper bound, applied as
 #'   `min(hi_env, upper)`: likewise it can only lower the ceiling. Both
 #'   clamp inwards; use `safety_factor` to widen.
 #'
 #' @return A function `function(candidates, predicted_mean)` suitable for
-#'   `al_query(..., physics_gate = <this>)`.
+#'   `al_query(..., physics_gate = <this>)`. It returns `FALSE`, never
+#'   `NA`, for a missing prediction.
 #'
 #' @examples
 #' # One described pedon from a deep Cerrado Latossolo. The auger log
@@ -41,7 +46,7 @@
 #' values <- c(11.5, 9.2, 7.4, 6.1, 5.2)          # SOC, g/kg
 #' pf     <- piml_profile_fit(depths, values)
 #' y0     <- unname(pf$params$y0)
-#' y_asym <- unname(edaphos:::.piml_asymptote(pf$params))
+#' y_asym <- unname(predict(pf, Inf))
 #' round(c(y0 = y0, y_asym = y_asym, y_inf = unname(pf$params$y_inf),
 #'         shallowest_observed = values[1], fit_rmse = pf$rmse), 2)
 #'
@@ -152,6 +157,7 @@ al_physics_gate_piml <- function(profile_fit, safety_factor = 1.2,
   if (!is.null(upper)) hi_env <- min(hi_env, upper)
 
   function(candidates, predicted_mean, ...) {
-    predicted_mean >= lo_env & predicted_mean <= hi_env
+    !is.na(predicted_mean) &
+      predicted_mean >= lo_env & predicted_mean <= hi_env
   }
 }

@@ -168,3 +168,27 @@ test_that("all three benchmark posteriors pass uncertainty_calibrate()", {
     expect_true(is.finite(cal$crps))
   }
 })
+
+test_that("benchmark_fit_p1_causal() finds a DAG outcome named 'soc' (review 2026-12)", {
+  skip_if_not_installed("dagitty")
+  # The outcome node was hard-coded as "soc_topsoil_gkg"; a DAG using the
+  # response column's own name raised inside dagitty::parents() and fell
+  # back, silently, to every node in the graph.
+  set.seed(1)
+  sub <- br_cerrado[sample(nrow(br_cerrado), 120L), ]
+  covs <- c("elev", "slope", "twi", "map_mm", "ndvi")
+  tr <- sub[1:90, ]; te <- sub[91:120, ]
+  d_soc <- dagitty::dagitty(
+    "dag { elev -> ndvi ; ndvi -> soc ; map_mm -> soc ; slope -> twi }")
+  p <- benchmark_fit_p1_causal(tr, te, covs, dag = d_soc, n_boot = 10L)
+  expect_equal(p$metadata$adjusted_features, c("map_mm", "ndvi"))
+  # An outcome the DAG does not contain is reported, not hidden.
+  d_y <- dagitty::dagitty("dag { ndvi -> y ; map_mm -> y }")
+  expect_warning(
+    p2 <- benchmark_fit_p1_causal(tr, te, covs, dag = d_y, n_boot = 10L),
+    "no node named 'soc'")
+  expect_equal(p2$metadata$adjusted_features, covs)
+  p3 <- benchmark_fit_p1_causal(tr, te, covs, dag = d_y, outcome = "y",
+                                n_boot = 10L)
+  expect_equal(p3$metadata$adjusted_features, c("map_mm", "ndvi"))
+})

@@ -88,14 +88,17 @@
 # ---------------------------------------------------------------------------
 
 .torch_gat_module <- function(d_in, hidden, n_heads, n_layers,
-                                 d_out = 1L, readout_skip = TRUE) {
+                                 d_out = 1L, readout_skip = TRUE,
+                                 residual = TRUE, average_heads = TRUE) {
   torch::nn_module(
     "edaphos_gat",
     initialize = function() {
       layers <- list()
       curr <- d_in
       for (l in seq_len(n_layers)) {
-        concat_l <- (l < n_layers)
+        # As in the R backend: heads are concatenated on hidden layers and
+        # averaged on the output layer unless average_heads = FALSE.
+        concat_l <- (l < n_layers) || !average_heads
         layers[[l]] <- .torch_gat_layer(curr, hidden, n_heads,
                                            concat = concat_l)
         curr <- if (concat_l) hidden * n_heads else hidden
@@ -103,6 +106,7 @@
       self$layers <- torch::nn_module_list(layers)
       self$emb_dim <- curr
       self$readout_skip <- readout_skip
+      self$residual <- residual
       # Readout skip: hand the raw node features to the head alongside the
       # aggregated embedding. Every GAT layer averages over a neighbourhood,
       # smoothing each node's covariates towards its local mean; without a path
@@ -116,9 +120,14 @@
     # returns the GAT embedding (before the skip concat), for gnn_embed()
     encode = function(h, edge_index, edge_weight) {
       for (l in seq_len(self$n_layers)) {
-        h <- self$layers[[l]](h, edge_index, edge_weight)
+        out <- self$layers[[l]](h, edge_index, edge_weight)
+        # Residual connection where the widths match, placed before the
+        # activation exactly as in the R backend (.gat_forward_all()).
+        if (isTRUE(self$residual) && out$size(2L) == h$size(2L))
+          out <- out + h
         if (l < self$n_layers)
-          h <- torch::nnf_leaky_relu(h, negative_slope = 0.2)
+          out <- torch::nnf_leaky_relu(out, negative_slope = 0.2)
+        h <- out
       }
       h
     },
@@ -138,7 +147,8 @@
 .torch_gnn_fit <- function(graph, targets, hidden, n_heads,
                               n_layers, epochs, lr, seed, device_pref,
                               train_mask = NULL, readout_skip = TRUE,
-                              val_frac = 0.2) {
+                              val_frac = 0.2, weight_decay = 1e-4,
+                              residual = TRUE, average_heads = TRUE) {
   # See gnn_fit(): the graph spans train and test nodes, but the loss is
   # restricted to nodes whose target is observed.
   if (is.null(train_mask)) train_mask <- !is.na(targets)
@@ -191,9 +201,11 @@
                                  device = dev) else NULL
 
   mod <- .torch_gat_module(d_in, hidden, n_heads, n_layers,
-                             readout_skip = readout_skip)
+                             readout_skip = readout_skip,
+                             residual = residual,
+                             average_heads = average_heads)
   mod$to(device = dev)
-  opt <- torch::optim_adam(mod$parameters, lr = lr, weight_decay = 1e-4)
+  opt <- torch::optim_adam(mod$parameters, lr = lr, weight_decay = weight_decay)
 
   history <- numeric(epochs); val_history <- rep(NA_real_, epochs)
   best <- list(loss = Inf, epoch = NA_integer_, state = NULL)

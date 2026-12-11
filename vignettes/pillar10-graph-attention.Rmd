@@ -269,4 +269,7 @@ embeddings rather than raw covariates. See
 - `br_cerrado` is synthesised. For the real-data comparison on WoSIS
   profiles see `vignette("case-cerrado-end-to-end")`.
 
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette: `qf_krr_on_gat_embeddings()` (with Pillar 6) and `gnn_causal_discovery()` (with Pillar 1).
+
 ## References

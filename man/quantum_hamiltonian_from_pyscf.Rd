@@ -35,11 +35,13 @@ Default \code{0} (closed shell).}
 before the active-space transformation. Default \code{TRUE}.}
 
 \item{num_active_electrons}{Optional integer — size of the active
-electron space (after freezing the core). When \code{NULL}, no
-active-space reduction is applied (all frontier orbitals kept).}
+electron space (after freezing the core). When both this and
+\code{num_active_orbitals} are \code{NULL}, no active-space reduction is
+applied (all frontier orbitals kept). Supplying only one of the two
+is an error.}
 
 \item{num_active_orbitals}{Optional integer — size of the active
-orbital space.}
+orbital space; see \code{num_active_electrons}.}
 
 \item{mapper}{Character — fermion-to-qubit mapping. One of
 \code{"parity"} (default, with tapering by particle-number symmetry),
@@ -55,8 +57,10 @@ repulsion (constant).}
 \item{\code{frozen_core_shift}}{Constant energy shift introduced by
 the frozen-core transformation (0 when
 \code{freeze_core = FALSE}).}
-\item{\code{reference_energy}}{Hartree-Fock reference energy of the
-active-space problem.}
+\item{\code{reference_energy}}{Hartree-Fock total energy of the full
+molecule, as computed by the driver; qiskit-nature carries it
+through the frozen-core and active-space transformations
+unchanged.}
 \item{\code{num_particles}}{Length-2 integer vector
 \code{c(alpha, beta)} — the number of spin-up and spin-down
 electrons in the active space.}
@@ -105,15 +109,15 @@ applied). The helper \code{\link[=quantum_nature_total_energy]{quantum_nature_to
 this reconstruction on a fit object.
 }
 \examples{
-\dontrun{
-  # H2 at equilibrium bond length, 2 qubits after parity tapering:
-  h2 <- quantum_hamiltonian_from_pyscf(
-    atom = "H 0 0 0; H 0 0 0.735",
-    basis = "sto3g", charge = 0, spin = 0
-  )
-  fit <- quantum_vqe_fit(h2, seed = 1L)
-  fit$energy + attr(h2, "nuclear_repulsion_energy")
-}
+\dontshow{if (interactive() && quantum_nature_available()) withAutoprint(\{ # examplesIf}
+# H2 at equilibrium bond length, 2 qubits after parity tapering:
+h2 <- quantum_hamiltonian_from_pyscf(
+  atom = "H 0 0 0; H 0 0 0.735",
+  basis = "sto3g", charge = 0, spin = 0
+)
+fit <- quantum_vqe_fit(h2, seed = 1L)
+fit$energy + attr(h2, "nuclear_repulsion_energy")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sun, Q. et al. (2018). PySCF: the Python-based simulations of

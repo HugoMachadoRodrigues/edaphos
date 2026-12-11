@@ -620,7 +620,9 @@ foundation_moco_embed <- function(object, patches, projection = FALSE) {
 #' @param checkpoint_every Integer -- save a checkpoint every `k`
 #'   epochs.
 #' @param resume Optional path to a checkpoint directory to restart
-#'   from.
+#'   from. Training continues at the stored epoch up to `epochs`; if the
+#'   checkpoint is already at or past `epochs`, no step is taken and the
+#'   restored encoder is returned.
 #' @return An `edaphos_foundation_moco` (identical structure to
 #'   [foundation_moco_pretrain()]).
 #' @examples
@@ -701,11 +703,11 @@ foundation_moco_embed <- function(object, patches, projection = FALSE) {
 #' print(identical(run2$loss_history[1:4], run1$loss_history))
 #' unlink(ck, recursive = TRUE)
 #' }
-#'
-#' \dontrun{
+#' }
+#' @examplesIf interactive() && requireNamespace("geodata", quietly = TRUE) && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
 #' # The real target: a multi-source mosaic that does not fit in RAM.
-#' # Every source below downloads, so this block is never run by
-#' # examples -- but it is the working pipeline.
+#' # Every source below downloads several large rasters, so this only
+#' # runs in an interactive session -- but it is the working pipeline.
 #' aoi  <- c(-48.5, -47.0, -16.5, -15.0)   # xmin, xmax, ymin, ymax
 #' srtm <- foundation_tile_source_srtm(aoi, derive = c("slope", "TPI"),
 #'                                     country = "BRA")
@@ -720,10 +722,8 @@ foundation_moco_embed <- function(object, patches, projection = FALSE) {
 #'                                   n_patches = 20000L, seed = 1L)
 #' moco <- foundation_moco_pretrain_tiles(
 #'   ds_big, queue_size = 4096L, batch_size = 64L, epochs = 20000L,
-#'   device = "mps", checkpoint_dir = "moco_ck", checkpoint_every = 500L,
-#'   verbose = TRUE)
-#' }
-#' }
+#'   device = "cpu", checkpoint_dir = file.path(tempdir(), "moco_ck"),
+#'   checkpoint_every = 500L, verbose = TRUE)
 #' @export
 foundation_moco_pretrain_tiles <- function(dataset,
                                              feature_dim = 64L,
@@ -838,7 +838,15 @@ foundation_moco_pretrain_tiles <- function(dataset,
     dir.create(checkpoint_dir, showWarnings = FALSE, recursive = TRUE)
   }
 
-  for (ep in seq.int(start_epoch, epochs)) {
+  # seq.int(start_epoch, epochs) counts DOWN when the checkpoint is already
+  # past `epochs`, so resuming a finished run trained extra epochs (and
+  # overwrote its checkpoint). Nothing is left to train in that case.
+  if (start_epoch > epochs) {
+    message(sprintf(paste("note: checkpoint is at epoch %d, past `epochs` =",
+                          "%d; nothing left to train, returning the",
+                          "restored encoder."), start_epoch - 1L, epochs))
+  }
+  for (ep in seq_len(max(0L, epochs - start_epoch + 1L)) + start_epoch - 1L) {
     batch_arr <- dataset$sample(batch_size)
     batch <- torch::torch_tensor(batch_arr)$to(dtype = torch::torch_float(),
                                                  device = dev)
@@ -912,8 +920,14 @@ foundation_moco_pretrain_tiles <- function(dataset,
 #' stride `stride`, extracts each patch, encodes it with the
 #' backbone of `moco$encoder_q`, and writes the resulting embedding
 #' vector back as a multi-layer `terra::SpatRaster` whose layer count
-#' equals `moco$feature_dim`. Patches whose centre cell is NA in the
-#' input produce an NA row in the output.
+#' equals `moco$feature_dim`. Missing input is not propagated: NA cells
+#' are set to the channel mean before encoding, so a patch whose centre
+#' cell -- or every cell -- is NA still gets a finite embedding. Carry a
+#' separate mask if you need to know where the gaps were (the examples
+#' show this).
+#'
+#' The encoder runs in eval mode (BatchNorm on its running statistics);
+#' its previous train/eval mode is restored on exit.
 #'
 #' Normalisation uses the global per-layer mean and sd stored in
 #' `dataset`, so the embedding pipeline is consistent between
@@ -1061,6 +1075,17 @@ foundation_moco_embed_raster <- function(moco, stack, dataset,
 
   means <- dataset$means; sds <- dataset$sds
   enc <- moco$encoder_q
+  # Inference, not training: BatchNorm must use its running statistics.
+  # In train mode each one-patch batch was normalised by its own
+  # statistics (and the projection head's BatchNorm1d cannot run on a
+  # batch of one at all). The caller's mode is restored on exit.
+  was_training <- isTRUE(enc$training)
+  enc$eval()
+  on.exit(if (was_training) enc$train(), add = TRUE)
+  # Build the patch on the encoder's own device (a fit made on "mps" or
+  # "cuda" keeps its weights there).
+  enc_dev <- tryCatch(enc$parameters[[1L]]$device,
+                      error = function(e) torch::torch_device("cpu"))
   i_out <- 1L
   for (rc in centres_r) {
     for (cc in centres_c) {
@@ -1080,7 +1105,7 @@ foundation_moco_embed_raster <- function(moco, stack, dataset,
       }
       x <- torch::torch_tensor(array(arr, dim = c(1L, C, patch_size,
                                                     patch_size)))$to(
-        dtype = torch::torch_float()
+        dtype = torch::torch_float(), device = enc_dev
       )
       emb_vec <- torch::with_no_grad({
         if (projection) enc(x) else enc$backbone_features(x)
@@ -1100,6 +1125,14 @@ foundation_moco_embed_raster <- function(moco, stack, dataset,
 #' @export
 print.edaphos_foundation_moco <- function(x, ...) {
   cat("<edaphos_foundation_moco>  (MoCo v2 -- Pillar 4)\n")
+  if (is.null(x$in_channels)) {
+    # Loaded by foundation_weights_load(): no training history, and the
+    # channel count is stored as n_channels.
+    cat(sprintf("  pretrained encoder : %s\n", x$source))
+    cat(sprintf("  n_channels = %d  feature_dim = %d  proj_dim = %d\n",
+                x$n_channels, x$feature_dim, x$proj_dim))
+    return(invisible(x))
+  }
   cat(sprintf("  in_channels = %d  feature_dim = %d  proj_dim = %d\n",
               x$in_channels, x$feature_dim, x$proj_dim))
   cat(sprintf("  queue_size = %d  momentum = %.4f  tau = %.3g  batch = %d\n",

@@ -40,10 +40,16 @@ Slides a \verb{patch_size x patch_size} window over the input raster at
 stride \code{stride}, extracts each patch, encodes it with the
 backbone of \code{moco$encoder_q}, and writes the resulting embedding
 vector back as a multi-layer \code{terra::SpatRaster} whose layer count
-equals \code{moco$feature_dim}. Patches whose centre cell is NA in the
-input produce an NA row in the output.
+equals \code{moco$feature_dim}. Missing input is not propagated: NA cells
+are set to the channel mean before encoding, so a patch whose centre
+cell -- or every cell -- is NA still gets a finite embedding. Carry a
+separate mask if you need to know where the gaps were (the examples
+show this).
 }
 \details{
+The encoder runs in eval mode (BatchNorm on its running statistics);
+its previous train/eval mode is restored on exit.
+
 Normalisation uses the global per-layer mean and sd stored in
 \code{dataset}, so the embedding pipeline is consistent between
 pretraining and inference.

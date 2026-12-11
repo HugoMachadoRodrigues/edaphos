@@ -183,10 +183,11 @@ test_that("the weights registry records whether normalisation stats exist", {
   expect_true(all(c("norm_stats_url", "norm_stats_status") %in% names(reg)))
   expect_true(all(reg$norm_stats_status %in%
                     c("unrecoverable", "pending", "published")))
-  # v1's training statistics were never persisted; the registry must say so
-  # rather than leave a consumer to assume mean 0 / sd 1.
+  # v1's training statistics are in the metadata.json deposited with its
+  # weights; the registry once called them "unrecoverable".
   v1 <- reg[reg$name == "edaphos-cerrado-moco-v1", ]
-  expect_identical(v1$norm_stats_status, "unrecoverable")
+  expect_identical(v1$norm_stats_status, "published")
+  expect_match(v1$norm_stats_url, "19701276/files/metadata.json", fixed = TRUE)
   # a row claiming "published" must carry a URL
   pub <- reg[reg$norm_stats_status == "published", ]
   if (nrow(pub)) expect_true(all(!is.na(pub$norm_stats_url)))
@@ -367,4 +368,26 @@ test_that("a failed block read is NA and its cause is reported", {
     "2 of 2 raster block reads failed.*simulated read failure")
   expect_true(all(is.na(emb)))
   expect_true(all(is.na(attr(emb, "na_share"))))
+})
+
+test_that("foundation_weights_norm_stats reads a local encoder directory", {
+  d <- file.path(tempdir(), "enc_ns"); dir.create(d, showWarnings = FALSE)
+  jsonlite::write_json(list(n_channels = 2L, patch_size = 16L,
+                            layer_names = c("a", "b"),
+                            means = c(1, 2), sds = c(0.5, 0)),
+                       file.path(d, "metadata.json"), auto_unbox = TRUE)
+  ns <- foundation_weights_norm_stats(d)
+  expect_equal(ns$means, c(1, 2))
+  expect_true(all(ns$sds > 0))                 # a zero sd is floored
+  expect_identical(ns$normalisation_source, "training")
+  expect_error(foundation_weights_norm_stats("no-such-encoder"), "neither")
+})
+
+test_that("v1's published training statistics match its training stack", {
+  skip_on_cran(); skip_if_offline()
+  ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+                                      cache_dir = withr::local_tempdir())
+  expect_length(ns$means, 31L)
+  expect_identical(ns$layer_names[1], "soilgrids_soc")
+  expect_equal(ns$aoi, c(-53, -43, -23, -10))
 })

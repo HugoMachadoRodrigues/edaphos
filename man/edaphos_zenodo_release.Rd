@@ -12,11 +12,15 @@ edaphos_zenodo_release(
   authors = NULL,
   keywords = c("digital soil mapping", "causal inference", "foundation models",
     "quantum machine learning", "Cerrado", "pedometrics"),
-  zip = TRUE
+  zip = TRUE,
+  overwrite = FALSE
 )
 }
 \arguments{
-\item{output_dir}{Directory to create (overwritten if it exists).}
+\item{output_dir}{Directory to create. If it already exists and is not
+empty, the call stops unless \code{overwrite = TRUE} and the directory holds
+a previous release bundle (it contains \code{manifest.csv} or
+\code{ZENODO-README.md}), in which case it is deleted and rebuilt.}
 
 \item{include_tarball}{Logical.  If \code{TRUE} (default), also run
 \code{\link[devtools:build]{devtools::build()}} and drop the resulting \code{.tar.gz} into the
@@ -35,28 +39,49 @@ author entry for the package maintainer.}
 \item{keywords}{Character vector of Zenodo keywords.}
 
 \item{zip}{Logical; also produce a zip archive.  Default \code{TRUE}.}
+
+\item{overwrite}{Logical; allow replacing a previous release bundle in
+\code{output_dir}. Default \code{FALSE}.}
 }
 \value{
 Invisibly, the path of the created directory.
 }
 \description{
-Build a Zenodo-ready release bundle for the edaphos package
+Assembles, in one directory, what a Zenodo deposit of a package release
+needs: every \code{.rds} / \code{.jsonl} artefact shipped in the package's
+\code{extdata} directory (under \verb{bundles/}), copies of \code{CITATION.cff},
+\code{NEWS.md} and \code{README.md} when they can be found, optionally the package
+tarball, a DataCite-style \code{metadata.json} to paste into the Zenodo form,
+a \code{ZENODO-README.md} listing the contents, and \code{manifest.csv} with the
+size and SHA-256 checksum of every other file in the bundle. Nothing is
+uploaded: the deposit itself is made by hand at
+\url{https://zenodo.org/deposit/new}, and no Zenodo token is stored.
 }
 \examples{
-# `output_dir` is DELETED before it is written -- never point it at a
-# directory that holds anything else.  Everything here stays inside
-# tempdir(); suppressMessages() only hides the two [zenodo] progress
-# lines the function prints.
+# Everything here stays inside tempdir(); suppressMessages() only hides
+# the two [zenodo] progress lines the function prints.
 out <- file.path(tempdir(), "edaphos-zenodo-demo")
-dir.create(out, showWarnings = FALSE)
-writeLines("not a release artefact", file.path(out, "keep_me.txt"))
+unlink(out, recursive = TRUE)
 
 # include_tarball = FALSE skips devtools::build(), which compiles the
 # package found in getwd() rather than anything in `output_dir`; zip =
 # FALSE skips utils::zip(), which needs a zip binary on the PATH.
 suppressMessages(
   edaphos_zenodo_release(out, include_tarball = FALSE, zip = FALSE))
-file.exists(file.path(out, "keep_me.txt"))     # FALSE -- unlink() ran
+
+# A directory that holds anything else is never deleted: building into
+# one stops, with or without `overwrite`.
+other <- file.path(tempdir(), "edaphos-zenodo-other")
+dir.create(other, showWarnings = FALSE)
+writeLines("not a release artefact", file.path(other, "keep_me.txt"))
+try(edaphos_zenodo_release(other, include_tarball = FALSE, zip = FALSE,
+                           overwrite = TRUE))
+file.exists(file.path(other, "keep_me.txt"))   # TRUE
+
+# Rebuilding over a previous bundle needs `overwrite = TRUE`.
+suppressMessages(
+  edaphos_zenodo_release(out, include_tarball = FALSE, zip = FALSE,
+                         overwrite = TRUE))
 
 # Every shipped inst/extdata artefact is copied under bundles/.
 shipped <- list.files(system.file("extdata", package = "edaphos"),
@@ -64,10 +89,9 @@ shipped <- list.files(system.file("extdata", package = "edaphos"),
 c(shipped = length(shipped),
   copied  = length(list.files(file.path(out, "bundles"))))
 
-# manifest.csv carries a size and a SHA-256 per file -- but it is
-# written from a snapshot taken before itself and before
-# ZENODO-README.md exist, so the table advertised as "checksums for
-# every file" is missing exactly those two.
+# manifest.csv carries a size and a SHA-256 for every other file in the
+# bundle; a file cannot carry its own checksum, so it is the one file
+# not listed.
 man <- read.csv(file.path(out, "manifest.csv"))
 c(rows = nrow(man), files = length(list.files(out, recursive = TRUE)))
 setdiff(list.files(out, recursive = TRUE), man$path)
@@ -97,13 +121,13 @@ identical(meta$metadata$version, as.character(packageVersion("edaphos")))
 # bundle built outside a source checkout can be missing them.  Check
 # before uploading.
 intersect(c("CITATION.cff", "NEWS.md", "README.md"), list.files(out))
-
-\dontrun{
+\dontshow{if (interactive() && requireNamespace("devtools", quietly = TRUE) && file.exists("DESCRIPTION")) withAutoprint(\{ # examplesIf}
 # The full deposit: tarball + zip archive.  devtools::build() runs on
 # the package in the CURRENT working directory, so call this from a
 # source checkout.  Upload is manual at https://zenodo.org/deposit/new
 # -- the package never stores a Zenodo token.
 edaphos_zenodo_release(file.path(tempdir(), "edaphos-zenodo"),
-                       include_tarball = TRUE, zip = TRUE)
-}
+                       include_tarball = TRUE, zip = TRUE,
+                       overwrite = TRUE)
+\dontshow{\}) # examplesIf}
 }

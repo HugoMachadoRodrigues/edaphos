@@ -15,10 +15,12 @@ A data frame with columns \code{cause}, \code{effect}, \code{origin}
 (\code{"base"} or \code{"kg"}).
 }
 \description{
-Convenience helper that shows which edges are inherited from the
-\code{base_dag}, which are new from the Knowledge Graph, and (if any)
-which were rejected as cycle-forming. Handy for vignettes and
-auditing.
+Convenience helper that shows which directed edges are inherited
+from the \code{base_dag} and which are new from the Knowledge Graph.
+Handy for vignettes and auditing. It compares the two DAGs only, so
+edges \code{\link[=causal_augment_dag]{causal_augment_dag()}} rejected as cycle-forming do not appear
+(their count is the \code{n_rejected} attribute of the augmented DAG),
+and bidirected (\verb{<->}) edges are not listed.
 }
 \examples{
 if (requireNamespace("dagitty", quietly = TRUE) &&

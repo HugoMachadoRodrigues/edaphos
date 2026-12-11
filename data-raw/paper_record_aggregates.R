@@ -118,8 +118,89 @@ dag_test <- list(
   max_abs_r_test     = rownames(DT$pooled)[which.max(abs(DT$pooled$estimate))],
   # independencies whose verdict at 5% differs between the two tests
   n_verdict_changes  = sum((DT$pooled$p.value < 0.05) != (DT$spatial$p.value < 0.05)),
+  # Clay and sand are fractions of one composition (with silt they sum to
+  # 100%), so an implied independence between them cannot hold whatever the
+  # pedogenesis. Count those implications separately so the rejections that
+  # say something about the graph's soil science can be read on their own.
+  compositional      = local({
+    # localTests() abbreviates its row names, so identify the tests from the
+    # implied independencies of the same marginalised graph, which it lists
+    # in the same order.
+    allnodes <- names(dagitty::coordinates(dag)$x)
+    sub <- dag
+    dagitty::latents(sub) <- union(dagitty::latents(dag),
+                                   setdiff(allnodes, DT$nodes_tested))
+    ici <- dagitty::impliedConditionalIndependencies(sub)
+    stopifnot(length(ici) == nrow(DT$pooled))
+    vapply(ici, function(t) all(c("soilgrids_clay", "soilgrids_sand") %in%
+                                  c(t$X, t$Y)), logical(1))
+  }),
   pooled             = DT$pooled,
   spatial            = DT$spatial)
+# Distances between training and test rows of the benchmark folds, with and
+# without the buffer, from the fold object itself.
+SFb <- readRDS("data-raw/build/benchmark_wosis_p4_p5_p7.rds")$spatial_folds
+fold_distances <- list(
+  buffer_km = SFb$buffer_km, n_buffered = sum(SFb$n_buffered),
+  share_buffered = sum(SFb$n_buffered) / sum(lengths(SFb$train) + SFb$n_buffered),
+  min_km_unbuffered = min(SFb$min_dist_km_unbuffered),
+  min_km_buffered = min(SFb$min_dist_km))
+
+# External anchors of the depth-function parameters (the "Do the parameters
+# mean what they are called?" paragraphs), computed from the record-level
+# bundle of data-raw/piml_external_anchors.R. These were typed into the text
+# by hand before; every figure in those paragraphs now comes from here.
+XA <- read_records("piml_external_anchors")
+xp <- XA$profiles
+r2 <- function(f, d) summary(stats::lm(f, d))$r.squared
+pv <- function(m) summary(m)$coefficients[2, 4]
+A1 <- xp[xp$monotone & xp$cov_ok & is.finite(xp$A) & xp$A > 0 & is.finite(xp$fines), ]
+A2 <- xp[xp$monotone & is.finite(xp$beta), ]
+A2c <- A2[A2$cov_ok, ]
+fr <- range(A1$fines)
+external_anchors <- list(
+  hassink = list(
+    n = nrow(A1), slope = unname(stats::coef(XA$hassink$model)[2]),
+    p = pv(XA$hassink$model), r2 = summary(XA$hassink$model)$r.squared,
+    rho = unname(XA$hassink$spearman$estimate), rho_p = XA$hassink$spearman$p.value,
+    p_yasym = pv(XA$hassink$model_yasym),
+    fines_range = fr,
+    fold_over_range = exp(unname(stats::coef(XA$hassink$model)[2]) * diff(fr))),
+  beta = list(
+    n = nrow(A2), n_cov = nrow(A2c),
+    quantiles = XA$beta$quantiles,
+    trees_slope = unname(stats::coef(XA$beta$model_trees)[2]),
+    trees_p = pv(XA$beta$model_trees),
+    trees_r2 = summary(XA$beta$model_trees)$r.squared,
+    clay_r2 = r2(beta ~ clay, A2c), map_r2 = r2(beta ~ map, A2c),
+    zmax_r2 = r2(beta ~ z_max, A2), zmax_p = pv(stats::lm(beta ~ z_max, A2)),
+    y0_r2 = r2(beta ~ log(y0), A2)))
+
+# Bulk-density availability in the depth sample: share of horizons with a
+# measured density, and profiles whose deepest horizon carries one.
+.hz <- read_records("piml_wosis_cerrado")$horizons
+.hz <- .hz[order(.hz$profile_id, .hz$top), ]
+.deep <- .hz[!duplicated(.hz$profile_id, fromLast = TRUE), ]
+bulk_density <- list(
+  frac_horizons = mean(is.finite(.hz$bd_g_cm3)),
+  n_deepest_with_bd = sum(is.finite(.deep$bd_g_cm3)))
+
+# Sampling years of the same profiles: the exposure products are 2020
+# (ESA WorldCover) and the outcome is a WoSIS measurement, so the gap between
+# them is a property of THIS sample, not of the benchmark sample.
+yr <- dd$year
+sampling_years <- list(
+  n = length(yr), n_missing = sum(is.na(yr)),
+  median = stats::median(yr, na.rm = TRUE),
+  q25 = unname(stats::quantile(yr, 0.25, na.rm = TRUE)),
+  q75 = unname(stats::quantile(yr, 0.75, na.rm = TRUE)),
+  n_after_1990 = sum(yr > 1990, na.rm = TRUE),
+  gap_to_2020 = 2020 - stats::median(yr, na.rm = TRUE))
+dag_test$n_compositional <- sum(dag_test$compositional)
+dag_test$n_rejected_noncompositional <-
+  sum(DT$pooled$p.value[!dag_test$compositional] < 0.05)
+dag_test$n_rejected_spatial_noncompositional <-
+  sum(DT$spatial$p.value[!dag_test$compositional] < 0.05)
 
 # -- 7. Are the fitted depth-function parameters mappable? -------------------
 # piml_parameter_variograms.rds was deleted on 2026-08-27 (d8c1998) because
@@ -147,6 +228,10 @@ out <- list(
   ptf_in_application = ptf_in_application,
   extrapolation_distance = extrapolation_distance,
   dag_test = dag_test,
+  sampling_years = sampling_years,
+  fold_distances = fold_distances,
+  external_anchors = external_anchors,
+  bulk_density = bulk_density,
   variograms = variograms,
   built_by = "data-raw/paper_record_aggregates.R")
 

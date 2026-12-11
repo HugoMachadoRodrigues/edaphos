@@ -43,9 +43,13 @@ and CI builds where real LLM APIs are unreachable.
 }
 \details{
 The simulator is \strong{deterministic given a seed} and parameterised
-by the three probabilities.  Default profiles approximate published
-benchmarks for the three backends (Gemma 4, GPT-4o-mini,
-Claude Sonnet-4.5) on soil-science causal-claim extraction.
+by the three probabilities.  The defaults, and the per-backend
+profiles used in \code{data-raw/llm_benchmark_run.R}, are chosen by hand;
+they are not calibrated to any published or measured benchmark.
+
+With a \code{seed} the function calls \code{set.seed(seed)} on the global
+random-number stream and does not restore it, so any random draw
+the caller makes afterwards depends on that seed.
 }
 \examples{
 res_path <- system.file("extdata", "llm_benchmark_results.rds",

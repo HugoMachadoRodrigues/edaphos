@@ -59,14 +59,13 @@
 #' try(if (!chk$model_present) "missing")  # error: invalid argument type
 #' isFALSE(chk$model_present)              # FALSE -- the safe idiom,
 #'                                         # and the one the pipeline uses
-#' \dontrun{
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
 #' # Against a live `ollama serve` the result gains the two extra
 #' # elements; `models_available` is what you print when the model
 #' # check fails, so the user knows what was actually pulled.
 #' chk <- llm_kg_ollama_check(model = "gemma4:latest")
 #' chk$model_present
 #' chk$models_available
-#' }
 llm_kg_ollama_check <- function(host = "http://localhost:11434",
                                    model = NULL,
                                    timeout_sec = 1) {
@@ -109,10 +108,34 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
   out <- out[!vapply(out, is.null, logical(1L))]
   if (length(out) == 0L) return(NULL)
   do.call(rbind, lapply(out, function(x) {
-    as.data.frame(x[c("cause", "effect", "evidence",
-                        "confidence", "source")],
-                    stringsAsFactors = FALSE)
+    # A field written as JSON null (e.g. a missing evidence quote) comes
+    # back as NULL; keep the row and store NA instead.
+    data.frame(cause      = x$cause      %||% NA_character_,
+               effect     = x$effect     %||% NA_character_,
+               evidence   = x$evidence   %||% NA_character_,
+               confidence = x$confidence %||% NA_real_,
+               source     = x$source     %||% NA_character_,
+               stringsAsFactors = FALSE)
   }))
+}
+
+# Add a claims frame (cause, effect, evidence, confidence, source) to a
+# KG, skipping any claim causal_kg_add_edge() refuses (self-loops after
+# normalisation, out-of-range confidence) rather than aborting.
+.llm_kg_add_claims <- function(kg, claims) {
+  if (is.null(claims) || nrow(claims) == 0L) return(kg)
+  for (k in seq_len(nrow(claims))) {
+    kg <- tryCatch(
+      suppressWarnings(causal_kg_add_edge(kg,
+        cause = as.character(claims$cause[k]),
+        effect = as.character(claims$effect[k]),
+        source = as.character(claims$source[k]),
+        evidence = as.character(claims$evidence[k]),
+        confidence = as.numeric(claims$confidence[k]))),
+      error = function(e) kg
+    )
+  }
+  kg
 }
 
 # Append a single set of claims (a data frame) to the JSONL output.
@@ -150,7 +173,9 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' to `output_path` and the source identifier is appended to
 #' `output_path.done`.  When `llm_kg_pipeline_run()` is restarted
 #' on the same `output_path`, abstracts whose source is already in
-#' the `.done` file are skipped automatically.  This makes the
+#' the `.done` file are skipped automatically, and the claims already
+#' in `output_path` are read back into the returned `kg`, so `kg`
+#' always holds the whole job, not only this call.  This makes the
 #' pipeline safe under arbitrary process kills, network drops, or
 #' Ollama restarts.
 #'
@@ -158,8 +183,11 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #'
 #' Transient errors (HTTP 5xx, timeouts, JSON parse failures) are
 #' retried up to `max_retries` times with exponential back-off
-#' (1s, 2s, 4s, ...).  Persistent errors are logged to
-#' `output_path.errors` and skipped without halting the run.
+#' (1s, 2s, 4s, ...).  A response counts as a parse failure when the
+#' model's reply contains no JSON object with a `claims` key; a valid
+#' reply with an empty `claims` array is a success.  Persistent errors
+#' are logged to `output_path.errors` and skipped without halting the
+#' run.
 #'
 #' @param corpus_path Character path to a JSONL file with one
 #'   `{"source": ..., "abstract": ...}` object per line.
@@ -172,15 +200,17 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' @param timeout_sec Numeric; per-call HTTP timeout.  Default `120`.
 #' @param max_retries Integer; transient-error retry budget.
 #'   Default `3L`.
-#' @param min_confidence Numeric; claims below this confidence are
-#'   discarded.  Default `0.5`.
+#' @param min_confidence Numeric; claims below this confidence, or with
+#'   no confidence at all, are discarded.  Default `0.5`.
 #' @param verbose Logical; emit progress messages.  Default `TRUE`.
 #' @param max_abstracts Optional integer; for testing, cap the run.
 #' @return Invisibly, a list with `n_processed`, `n_skipped`,
-#'   `n_errors`, and the final `kg` object.
+#'   `n_errors`, `output_path`, and `kg`, the graph built from every
+#'   claim in `output_path` (including those written by earlier,
+#'   interrupted runs).
 #' @export
 #' @examples
-#' # Everything outside \dontrun{} below runs offline: the corpus is
+#' # Everything before the networked path at the end runs offline: the corpus is
 #' # arranged so that no record ever reaches an LLM.  The pipeline
 #' # opens an `edaphos_causal_kg` on every path, so it needs igraph
 #' # (a Suggests) even when it extracts nothing -- and R CMD check
@@ -222,26 +252,13 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #'   # logged.  Errors are logged and stepped over, never fatal.
 #'   print(readLines(paste0(out, ".errors")))  # "[reis2019]\tempty abstract"
 #'
-#'   # The trap: `res$kg` holds only the edges extracted in THIS call.
-#'   # Resumed sources are skipped and their claims are never read
-#'   # back from `output_path`, so the returned graph is empty while
-#'   # the claims file has two rows.  Never treat `res$kg` as the
-#'   # accumulated graph of a resumed job.
-#'   print(nrow(causal_kg_edges(res$kg)))      # 0
-#'   print(length(readLines(out)))             # 2
-#'
-#'   # The claims file is the durable artefact; rebuild the graph from
-#'   # it.  Node labels are normalised on insertion, so the two rows
+#'   # Resumed sources are skipped, but the claims they left in
+#'   # `output_path` are read back, so `res$kg` is the graph of the whole
+#'   # job.  Node labels are normalised on insertion, so the two rows
 #'   # become mean_annual_precipitation -> soil_organic_carbon and
 #'   # clay_content -> soil_organic_carbon.
-#'   prev <- jsonlite::stream_in(file(out), verbose = FALSE)
-#'   kg <- causal_kg_new()
-#'   for (i in seq_len(nrow(prev)))
-#'     kg <- causal_kg_add_edge(kg, prev$cause[i], prev$effect[i],
-#'                              source     = prev$source[i],
-#'                              evidence   = prev$evidence[i],
-#'                              confidence = prev$confidence[i])
-#'   print(causal_kg_edges(kg)[, c("cause", "effect", "confidence")])
+#'   print(causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")])
+#'   print(length(readLines(out)))             # 2
 #'
 #'   unlink(c(corpus, out, paste0(out, c(".done", ".errors"))))
 #' }
@@ -272,8 +289,7 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #'   # before the run; the pipeline will not do it for you.
 #'   unlink(c(corpus, paste0(out, ".errors")))
 #' }
-#'
-#' \dontrun{
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present)
 #' # The networked path.  No key is ever passed as an argument: each
 #' # backend reads its own environment variable, and `host` reaches
 #' # exactly one of them.
@@ -285,9 +301,11 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' # when it is non-NULL, so leaving it NULL starts the run happily
 #' # and then fails on every single abstract if the default
 #' # "gemma4:latest" was never pulled.
+#' corpus <- tempfile(fileext = ".jsonl")      # {source, abstract} per line
+#' writeLines('{"source":"silva2021","abstract":"MAP raised SOC."}', corpus)
 #' res <- llm_kg_pipeline_run(
-#'   corpus_path    = "cerrado_10k.jsonl",   # {source, abstract} per line
-#'   output_path    = "cerrado_claims.jsonl",
+#'   corpus_path    = corpus,
+#'   output_path    = tempfile(fileext = ".jsonl"),
 #'   backend        = "ollama",
 #'   model          = "gemma4:latest",
 #'   min_confidence = 0.6,
@@ -301,7 +319,6 @@ llm_kg_ollama_check <- function(host = "http://localhost:11434",
 #' # it does not revisit what is already in `.done`: delete
 #' # <output_path>.done to re-extract a corpus at a new threshold.
 #' causal_kg_edges(res$kg)[, c("cause", "effect", "confidence")]
-#' }
 llm_kg_pipeline_run <- function(corpus_path,
                                    output_path,
                                    backend = c("ollama", "openai", "anthropic"),
@@ -350,6 +367,9 @@ llm_kg_pipeline_run <- function(corpus_path,
     records <- records[seq_len(max_abstracts)]
 
   kg <- causal_kg_new()
+  # Rebuild the graph from the claims earlier (interrupted) runs left in
+  # `output_path`, so the returned `kg` covers the whole job.
+  kg <- .llm_kg_add_claims(kg, .llm_kg_read_jsonl(output_path))
   if (verbose)
     message(sprintf("[llm_kg_pipeline] corpus has %d abstracts; %d to process.",
                      length(records),
@@ -381,23 +401,22 @@ llm_kg_pipeline_run <- function(corpus_path,
                               timeout_sec = timeout_sec),
         error = function(e) e
       )
+      # A reply that parsed to zero claims because it was not valid JSON
+      # is a transient failure, not an abstract without claims.
+      if (inherits(claims, "data.frame") && nrow(claims) == 0L &&
+          !is.null(attr(claims, "raw_response")) &&
+          !.causal_llm_reply_parses(attr(claims, "raw_response"))) {
+        claims <- simpleError("LLM reply could not be parsed as JSON claims")
+      }
       if (inherits(claims, "data.frame")) {
         if (!is.null(min_confidence) && "confidence" %in% names(claims)) {
-          claims <- claims[claims$confidence >= min_confidence, ,
-                              drop = FALSE]
+          keep <- !is.na(claims$confidence) &
+                  claims$confidence >= min_confidence
+          claims <- claims[keep, , drop = FALSE]
         }
         .llm_kg_append_jsonl(output_path, claims, source = src)
-        if (nrow(claims) > 0L) {
-          for (k in seq_len(nrow(claims))) {
-            kg <- tryCatch(
-              causal_kg_add_edge(kg,
-                cause = claims$cause[k], effect = claims$effect[k],
-                source = src, evidence = claims$evidence[k],
-                confidence = claims$confidence[k]),
-              error = function(e) kg
-            )
-          }
-        }
+        claims$source <- rep(src, nrow(claims))
+        kg <- .llm_kg_add_claims(kg, claims)
         cat(src, "\n", file = done_path, sep = "", append = TRUE)
         success <- TRUE
         break

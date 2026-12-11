@@ -17,7 +17,7 @@ appear in the v1.3.1 case-study bundle (WoSIS 0-10 cm topsoil SOC +
 SoilGrids + WorldClim + SRTM + WorldCover). Unlike
 \code{\link[=causal_cerrado_dag]{causal_cerrado_dag()}}, which uses short schematic labels
 (\code{elev}, \code{slope}, \code{twi}, \code{map_mm}, \code{ndvi}, \code{soc}), this DAG is
-wired against \code{bio1}, \code{bio12}, \code{soilgrids_clay},
+wired against \code{wc_bio_01}, \code{wc_bio_12}, \code{soilgrids_clay},
 \code{wc_landcover_trees} etc. so that \code{causal_estimate_effect()} can
 consume the real profiles data frame without renaming.
 }
@@ -27,10 +27,11 @@ The edges encode six classes of Cerrado pedogenetic relations:
 \describe{
 \item{Relief -> climate}{Elevation modulates temperature
 (adiabatic lapse) and precipitation (orographic forcing) via
-\code{elev -> bio1}, \code{elev -> bio12}, \code{elev -> slope}.}
-\item{Climate -> vegetation / land cover}{Bio1 (mean annual
-temperature) and bio12 (mean annual precipitation) drive the
-fraction of land covered by trees, grassland and cropland.}
+\code{elev -> wc_bio_01}, \code{elev -> wc_bio_12}; it also sets the slope
+(\code{elev -> slope}).}
+\item{Climate -> vegetation / land cover}{\code{wc_bio_01} (mean annual
+temperature) and \code{wc_bio_12} (mean annual precipitation) drive
+the fraction of land covered by trees, grassland and cropland.}
 \item{Relief -> texture}{Steep slopes export fine fractions
 (\code{slope -> soilgrids_clay}) and accumulate coarse fractions
 downslope (\code{slope -> soilgrids_sand}).}

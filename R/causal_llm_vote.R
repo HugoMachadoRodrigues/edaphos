@@ -77,8 +77,19 @@
                       backend_id = character(0), model = character(0),
                       stringsAsFactors = FALSE))
   }
-  claims$cause      <- tolower(trimws(claims$cause))
-  claims$effect     <- tolower(trimws(claims$effect))
+  # Align labels the way causal_kg_add_edge() will store them, so two
+  # backends writing "soil organic carbon" and "soil_organic_carbon"
+  # are counted as agreeing on one edge rather than as two edges.
+  claims$cause      <- .normalise_node(claims$cause)
+  claims$effect     <- .normalise_node(claims$effect)
+  claims <- claims[nzchar(claims$cause) & nzchar(claims$effect) &
+                   claims$cause != claims$effect, , drop = FALSE]
+  if (nrow(claims) == 0L) {
+    return(data.frame(cause = character(0), effect = character(0),
+                      evidence = character(0), confidence = numeric(0),
+                      backend_id = character(0), model = character(0),
+                      stringsAsFactors = FALSE))
+  }
   claims$backend_id <- cfg$id
   claims$model      <- cfg$model %||% "default"
   claims
@@ -111,12 +122,15 @@
     # times with slightly different evidence quotes).
     sub <- sub[!duplicated(sub$backend_id), , drop = FALSE]
     supp_ids <- sub$backend_id
-    wscore   <- sum(w[supp_ids] * sub$confidence)
+    # A claim whose confidence the backend omitted still counts as
+    # support, but adds nothing to the weighted score.
+    wscore   <- sum(w[supp_ids] * sub$confidence, na.rm = TRUE)
     data.frame(
       cause               = sub$cause[1L],
       effect              = sub$effect[1L],
       n_backends          = nrow(sub),
-      mean_confidence     = mean(sub$confidence, na.rm = TRUE),
+      mean_confidence     = if (all(is.na(sub$confidence))) NA_real_
+                            else mean(sub$confidence, na.rm = TRUE),
       weighted_confidence = wscore,
       backends            = paste(sort(supp_ids), collapse = " | "),
       evidence            = paste(
@@ -134,7 +148,7 @@
     weighted     = out$weighted_confidence >= threshold,
     intersection = out$n_backends == N_backends
   )
-  out[keep, , drop = FALSE]
+  out[keep %in% TRUE, , drop = FALSE]
 }
 
 # ---- public entry points ---------------------------------------------------
@@ -153,8 +167,9 @@
 #'     `ceiling(length(backends) / 2)` so 2-out-of-3 or 3-out-of-5
 #'     agreement survives.}
 #'   \item{`"weighted"`}{Keep edges whose weighted confidence
-#'     \eqn{\sum_i w_i c_i} exceeds `threshold`. Weights are
-#'     supplied per backend via `weights`.}
+#'     \eqn{\sum_i w_i c_i} is at least `threshold`. Weights are
+#'     supplied per backend via `weights`; a claim with no confidence
+#'     contributes zero to the sum.}
 #'   \item{`"intersection"`}{Keep only edges asserted by **every**
 #'     backend. Most conservative; maximises precision at the
 #'     expense of recall.}
@@ -165,7 +180,8 @@
 #' contain at least a `backend` field (one of `"ollama"`,
 #' `"openai"`, `"anthropic"`) and may optionally carry `model`,
 #' `host` (for Ollama), `temperature`, `timeout_sec`, `api_key`,
-#' `id`. Example:
+#' `id`. Ids must be unique: two entries with the same backend and
+#' model need distinct `id`s. Example:
 #'
 #' \preformatted{
 #' backends = list(
@@ -196,22 +212,23 @@
 #'   `cause`, `effect`, `n_backends`, `mean_confidence`,
 #'   `weighted_confidence`, `backends` (`" | "`-separated list of
 #'   supporting backend ids), `evidence` (concatenated quotations).
+#'   Cause and effect labels are normalised with the same rule as
+#'   [causal_kg_add_edge()] before claims are aligned. A `per_backend`
+#'   attribute carries every backend's raw claims.
 #' @seealso [causal_llm_ingest_abstract_voted()] for the KG-insertion
 #'   wrapper; [causal_llm_extract()] for the single-backend call.
-#' @examples
-#' \dontrun{
-#'   backends <- list(
-#'     list(backend = "ollama",    model = "gemma4:latest"),
-#'     list(backend = "openai",    model = "gpt-4o-mini"),
-#'     list(backend = "anthropic", model = "claude-sonnet-4-6")
-#'   )
-#'   cons <- causal_llm_vote(
-#'     abstract = "In Cerrado Oxisols, precipitation drives SOC...",
-#'     backends = backends,
-#'     voting   = "majority"
-#'   )
-#'   cons
-#' }
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY")) && nzchar(Sys.getenv("ANTHROPIC_API_KEY"))
+#' backends <- list(
+#'   list(backend = "ollama",    model = "gemma4:latest"),
+#'   list(backend = "openai",    model = "gpt-4o-mini"),
+#'   list(backend = "anthropic", model = "claude-sonnet-4-6")
+#' )
+#' cons <- causal_llm_vote(
+#'   abstract = "In Cerrado Oxisols, precipitation drives SOC...",
+#'   backends = backends,
+#'   voting   = "majority"
+#' )
+#' cons
 #' @export
 causal_llm_vote <- function(abstract,
                              backends,
@@ -227,6 +244,12 @@ causal_llm_vote <- function(abstract,
   voting <- match.arg(voting)
   cfgs <- lapply(backends, .llm_vote_normalise_cfg)
   backend_ids <- vapply(cfgs, function(c) c$id, character(1L))
+  if (anyDuplicated(backend_ids)) {
+    stop("Backend ids must be unique, but these appear more than once: ",
+         paste(unique(backend_ids[duplicated(backend_ids)]), collapse = ", "),
+         ". Two entries with the same backend and model would be counted ",
+         "as one vote; give each a distinct `id`.", call. = FALSE)
+  }
 
   if (voting == "majority" && is.null(min_support)) {
     min_support <- ceiling(length(cfgs) / 2)
@@ -241,54 +264,78 @@ causal_llm_vote <- function(abstract,
                          default_timeout_sec = timeout_sec)
   all_claims <- do.call(rbind, per_backend)
 
-  .llm_vote_consensus(all_claims,
-                       N_backends  = length(cfgs),
-                       voting      = voting,
-                       min_support = min_support,
-                       threshold   = threshold,
-                       weights     = weights,
-                       backend_ids = backend_ids)
+  cons <- .llm_vote_consensus(all_claims,
+                               N_backends  = length(cfgs),
+                               voting      = voting,
+                               min_support = min_support,
+                               threshold   = threshold,
+                               weights     = weights,
+                               backend_ids = backend_ids)
+  attr(cons, "per_backend") <- all_claims
+  cons
 }
 
 #' Ingest an abstract into a KG via multi-extractor voting
 #'
 #' Single-call equivalent of running [causal_llm_vote()] and then
-#' [causal_kg_add_edge()] on every surviving edge. The resulting KG
-#' has a `source` tag of the form
-#' `"<abstract_source> | vote(<voting>, n=<N_backends>)"` so the
-#' provenance of every edge records both the underlying abstract and
-#' the backends that agreed on the claim.
+#' [causal_kg_add_edge()] on every surviving edge. Each edge gets a
+#' `source` tag of the form
+#' `"<abstract_source> [vote(<voting>,n=<n_backends>)]"`, where
+#' `n_backends` is the number of backends that asserted that edge, so
+#' the provenance records both the underlying abstract and the size of
+#' the agreement. The tag contains no `" | "`, which is the separator
+#' [causal_kg_add_edge()] uses when it merges the sources of a
+#' duplicate edge.
+#'
+#' @section Default voting rule:
+#' The default is `voting = "weighted"` with weights calibrated on the
+#' package's extraction benchmark: when `weights` is `NULL`, each
+#' backend's weight is its model's precision against the reviewed gold
+#' standard ([causal_llm_vote_weights()]), and `threshold` defaults to
+#' half their sum. On the 260-abstract benchmark this rule, with the
+#' weights cross-fitted so no abstract is scored by weights measured on
+#' it, reached F1 0.394 against 0.174 for a 2-of-3 majority (paired 95\%
+#' bootstrap interval of the difference +0.159 to +0.282), and was
+#' indistinguishable from the best single model alone (+0.017, interval
+#' -0.009 to +0.042); `data-raw/llm_vote_benchmark.R` holds the
+#' pre-declared analysis and `inst/extdata/llm_vote_benchmark.rds` its
+#' result. When a backend's model is not in the benchmark, no
+#' calibrated weight exists for it: the call says so in a message and
+#' falls back to `"majority"`. Pass `weights` to weight backends
+#' yourself, or `voting = "majority"` for the previous default.
 #'
 #' @param kg,abstract,source See [causal_llm_ingest_abstract()].
-#' @param backends,voting,min_support,threshold,weights,timeout_sec
+#' @param voting `"weighted"` (default), `"majority"` or
+#'   `"intersection"`; see the section on the default.
+#' @param backends,min_support,threshold,weights,timeout_sec
 #'   Forwarded to [causal_llm_vote()].
 #' @param min_confidence Claims whose `mean_confidence` is below this
 #'   threshold are dropped before insertion.
 #' @return The updated `edaphos_causal_kg`. A `claims` attribute
 #'   carries the tidy consensus data frame that was actually
-#'   inserted, and a `per_backend` attribute carries the raw
-#'   per-backend claims for audit / debugging.
-#' @examples
-#' \dontrun{
-#'   backends <- list(
-#'     list(backend = "ollama",    model = "gemma4:latest"),
-#'     list(backend = "openai",    model = "gpt-4o-mini")
-#'   )
-#'   kg <- causal_kg_new()
-#'   kg <- causal_llm_ingest_abstract_voted(
-#'     kg,
-#'     abstract = "Higher MAP drives SOC accumulation in Cerrado...",
-#'     source   = "Ferreira 2021",
-#'     backends = backends,
-#'     voting   = "majority"
-#'   )
-#' }
+#'   inserted (also available as `voted_claims`), and a `per_backend`
+#'   attribute carries the raw per-backend claims for audit /
+#'   debugging.
+#' @examplesIf interactive() && isTRUE(llm_kg_ollama_check(model = "gemma4:latest")$model_present) && nzchar(Sys.getenv("OPENAI_API_KEY"))
+#' backends <- list(
+#'   list(backend = "ollama",    model = "gemma4:latest"),
+#'   list(backend = "openai",    model = "gpt-4o-mini")
+#' )
+#' kg <- causal_kg_new()
+#' kg <- causal_llm_ingest_abstract_voted(
+#'   kg,
+#'   abstract = "Higher MAP drives SOC accumulation in Cerrado...",
+#'   source   = "Ferreira 2021",
+#'   backends = backends,
+#'   voting   = "majority"
+#' )
 #' @export
 causal_llm_ingest_abstract_voted <- function(kg,
                                                abstract,
                                                source,
                                                backends,
-                                               voting      = "majority",
+                                               voting      = c("weighted", "majority",
+                                                               "intersection"),
                                                min_support = NULL,
                                                threshold   = NULL,
                                                weights     = NULL,
@@ -297,6 +344,24 @@ causal_llm_ingest_abstract_voted <- function(kg,
   stopifnot(inherits(kg, "edaphos_causal_kg"),
             is.character(abstract), length(abstract) == 1L,
             is.character(source),   length(source)   == 1L)
+  voting <- match.arg(voting)
+  if (voting == "weighted" && is.null(weights)) {
+    models <- vapply(backends, function(b)
+      if (is.list(b)) as.character(b$model %||% NA_character_) else NA_character_,
+      character(1L))
+    weights <- tryCatch(causal_llm_vote_weights(models),
+                        error = function(e) NULL)
+    if (is.null(weights)) {
+      message("No calibrated weight for every backend's model (the ",
+              "benchmark covers ",
+              paste(rownames(.llm_vote_benchmark_table()), collapse = ", "),
+              "); voting by majority instead. Pass `weights` to weight ",
+              "the backends yourself.")
+      voting <- "majority"
+    } else {
+      weights <- unname(weights)
+    }
+  }
   cons <- causal_llm_vote(abstract = abstract, backends = backends,
                            voting = voting, min_support = min_support,
                            threshold = threshold, weights = weights,
@@ -304,22 +369,66 @@ causal_llm_ingest_abstract_voted <- function(kg,
   keep <- !is.na(cons$mean_confidence) &
           cons$mean_confidence >= min_confidence
   cons <- cons[keep, , drop = FALSE]
-  if (nrow(cons) == 0L) {
-    attr(kg, "voted_claims") <- cons
-    return(kg)
-  }
-  source_tag <- sprintf("%s | vote(%s,n=%d)", source, voting,
-                          max(cons$n_backends, na.rm = TRUE))
+  per_backend <- attr(cons, "per_backend")
+  attr(cons, "per_backend") <- NULL
   for (i in seq_len(nrow(cons))) {
     kg <- causal_kg_add_edge(
       kg,
       cause      = cons$cause[i],
       effect     = cons$effect[i],
-      source     = source_tag,
+      source     = sprintf("%s [vote(%s,n=%d)]", source, voting,
+                           as.integer(cons$n_backends[i])),
       evidence   = cons$evidence[i],
       confidence = cons$mean_confidence[i]
     )
   }
-  attr(kg, "voted_claims") <- cons
+  attr(kg, "claims")       <- cons
+  attr(kg, "voted_claims") <- cons   # kept for backward compatibility
+  attr(kg, "per_backend")  <- per_backend
   kg
+}
+
+# ---- calibrated weights ----------------------------------------------------
+
+.llm_vote_benchmark_table <- function() {
+  f <- system.file("extdata", "llm_benchmark_v2.rds", package = "edaphos")
+  if (!nzchar(f)) stop("The extraction benchmark bundle is not installed.",
+                       call. = FALSE)
+  tab <- readRDS(f)$table
+  stats::setNames(data.frame(precision = tab$precision,
+                             row.names = tab$model), "precision")
+}
+
+#' Calibrated voting weights from the extraction benchmark
+#'
+#' Returns, for each model, its precision against the reviewed
+#' 350-claim gold standard of the package's extraction benchmark
+#' (`inst/extdata/llm_benchmark_v2.rds`, built by
+#' `data-raw/llm_benchmark_v2_run.R`). These are the weights
+#' [causal_llm_ingest_abstract_voted()] uses by default. A model that
+#' was not benchmarked has no calibrated weight, and the function
+#' refuses it rather than guess one.
+#'
+#' @param models Character vector of model names as passed to Ollama
+#'   (for example `"qwen3.6:latest"`). `NULL` returns every benchmarked
+#'   model.
+#' @return A named numeric vector of weights, in the order of `models`.
+#' @seealso [causal_llm_ingest_abstract_voted()], [causal_llm_vote()].
+#' @examples
+#' causal_llm_vote_weights()
+#' causal_llm_vote_weights(c("qwen3.6:latest", "gemma4:latest"))
+#' @export
+causal_llm_vote_weights <- function(models = NULL) {
+  tab <- .llm_vote_benchmark_table()
+  if (is.null(models)) models <- rownames(tab)
+  stopifnot(is.character(models), length(models) >= 1L)
+  miss <- setdiff(models, rownames(tab))
+  if (length(miss) || anyNA(models)) {
+    stop("No calibrated weight for: ",
+         paste(unique(c(miss[!is.na(miss)], if (anyNA(models)) "<model not given>")),
+               collapse = ", "),
+         ". The benchmark covers ", paste(rownames(tab), collapse = ", "), ".",
+         call. = FALSE)
+  }
+  stats::setNames(tab[models, "precision"], models)
 }

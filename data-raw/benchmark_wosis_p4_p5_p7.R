@@ -19,10 +19,16 @@
 if (!requireNamespace("devtools", quietly = TRUE)) install.packages("devtools")
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 source("data-raw/records.R")  # record-level inputs, not shipped
+source("data-raw/encoder.R")
+# The Pillar 4 encoder: a registry name or a local encoder directory. The
+# default is the published v1; data-raw/pretrain_cerrado_train_nosoc.R
+# trains the control without the SoilGrids carbon channel.
+ENCODER <- Sys.getenv("EDAPHOS_ENCODER", "edaphos-cerrado-moco-v1")
 suppressMessages(library(dplyr))
 set.seed(20260424L)
 
-OUT_PATH <- file.path("data-raw", "build", "benchmark_wosis_p4_p5_p7.rds")
+OUT_PATH <- Sys.getenv("EDAPHOS_P457_OUT",
+                      file.path("data-raw", "build", "benchmark_wosis_p4_p5_p7.rds"))
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Load the 1 095 real WoSIS Cerrado profiles
@@ -219,7 +225,7 @@ fit_p7_bhs <- function(train, test, cov_cols,
 # 4. Set up MoCo v1 encoder + synthetic stack (shared across folds)
 # ─────────────────────────────────────────────────────────────────────────────
 message("=== [3/7] Loading MoCo v1 encoder + building the real covariate stack ===")
-moco <- foundation_weights_load("edaphos-cerrado-moco-v1", verbose = FALSE)
+moco <- load_encoder(ENCODER)
 bbox <- c(min(profiles$lon) - 0.2, min(profiles$lat) - 0.2,
            max(profiles$lon) + 0.2, max(profiles$lat) + 0.2)
 library(terra)
@@ -236,18 +242,20 @@ GEOCACHE <- if (nzchar(Sys.getenv("EDAPHOS_GEOCACHE")))
 stk <- foundation_build_cerrado_stack(bbox = bbox, target_res = 0.01,
                                        cache_dir = GEOCACHE,
                                        schema = "v1_encoder")
+NORM <- foundation_weights_norm_stats(ENCODER)
+# An encoder trained without SoilGrids carbon sees the stack without it.
+if (!"soilgrids_soc" %in% NORM$layer_names) stk <- stk[[-1]]
 stopifnot(terra::nlyr(stk) == moco$n_channels)
 
-# The v1 encoder's training means / sds were never persisted (the weights
-# registry records norm_stats_status = "unrecoverable"), so standardise
-# per channel over this AoI and record that this is an approximation of
-# the training normalisation, not a reconstruction of it.
-ch_stats <- terra::global(stk, fun = c("mean", "sd"), na.rm = TRUE)
+# Standardise with the encoder's own training statistics, published in the
+# metadata.json next to its weights. (Until November 2026 this script used
+# per-channel statistics of its own area, on the belief that v1's had never
+# been saved.)
+stopifnot(length(NORM$means) == terra::nlyr(stk))
 dataset_meta <- list(
   patch_size = 16L, n_channels = moco$n_channels,
-  means = as.numeric(ch_stats[, "mean"]),
-  sds   = pmax(as.numeric(ch_stats[, "sd"]), .Machine$double.eps),
-  normalisation_source = "aoi"
+  means = NORM$means, sds = NORM$sds,
+  normalisation_source = "training"
 )
 message(sprintf("  real stack: %d x %d x %d at %.3f deg",
                 terra::nrow(stk), terra::ncol(stk), terra::nlyr(stk),

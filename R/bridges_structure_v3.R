@@ -42,7 +42,9 @@
 #' @param method Passed to [`causal_structure_learn()`]; default
 #'   `"hc"`.
 #' @param whitelist,blacklist Optional edge constraints (see
-#'   [`causal_structure_learn()`]).
+#'   [`causal_structure_learn()`]). Every arc from a column of
+#'   `feature_frame` into a `z_emb_*` conditioner is always blacklisted; a
+#'   supplied `blacklist` is added to those.
 #' @param n_emb_cols Integer; how many GAT embedding dimensions to
 #'   use as conditioners.  Default `min(8, emb_dim)` to keep the
 #'   search space manageable.
@@ -81,8 +83,9 @@
 #'                              n_emb_cols = 4L, seed = 1L)
 #'
 #'   # The restriction the name promises lives in one extra field.
-#'   # `kg$graph` is still the augmented DAG -- 10 vertices, 25 arcs,
-#'   # 17 of them touching a conditioner.  Anything that reads
+#'   # `kg$graph` is still the augmented DAG -- 10 vertices, 23 arcs,
+#'   # 17 of them touching a conditioner (always FROM it: arcs from a
+#'   # feature into a conditioner are blacklisted).  Anything that reads
 #'   # `kg$graph` gets the nuisance nodes too.
 #'   print(c(vertices     = igraph::vcount(kg$graph),
 #'           arcs         = igraph::ecount(kg$graph),
@@ -91,7 +94,7 @@
 #'   print(sum(grepl("^z_emb_", e$cause) | grepl("^z_emb_", e$effect)))
 #'
 #'   # What the conditioning bought, read against the same search with
-#'   # no embeddings at all: eight arcs over the six covariates
+#'   # no embeddings at all: six arcs over the six covariates
 #'   # against seven, four of them shared.
 #'   plain <- causal_structure_learn(feats, variables = names(feats),
 #'                                   method = "hc")
@@ -100,7 +103,7 @@
 #'                   kg$edges_feature_only[, 2L])
 #'   p_arcs <- paste(p$cause, "->", p$effect)
 #'   print(setdiff(a_arcs, p_arcs))
-#'   # "elev -> map_mm" "map_mm -> ndvi" "slope -> soc" "twi -> soc"
+#'   # "slope -> soc" "elev -> map_mm"
 #'   print(setdiff(p_arcs, a_arcs))
 #'   # "soc -> map_mm" "slope -> map_mm" "twi -> map_mm"
 #'
@@ -108,7 +111,7 @@
 #'   # Without the embeddings three arrows run INTO mean annual
 #'   # rainfall, from carbon and from terrain; conditioning on four
 #'   # GAT dimensions removes all three, puts elevation upstream of
-#'   # rainfall instead, and sends slope and TWI straight to SOC.
+#'   # rainfall instead, and sends slope straight to SOC.
 #'   # Encouraging -- but a BIC score is identical across a Markov
 #'   # equivalence class, so arc DIRECTION out of `hc` is a search
 #'   # artefact and not evidence.  Pin the arrows you already know
@@ -140,14 +143,27 @@ gnn_causal_discovery <- function(gnn_fit, feature_frame,
 
   feat_cols <- names(feature_frame)
   augmented <- cbind(feature_frame, as.data.frame(emb_slice))
-  # Blacklist any edge INTO an embedding dimension or FROM features
-  # INTO other features that the user doesn't want
+  # Blacklist every arc FROM a feature INTO an embedding dimension. The
+  # embeddings are conditioners -- summaries of each node's neighbourhood
+  # that may explain features, never effects of them -- and the comment here
+  # always said so, but no such blacklist was built: only the caller's was
+  # passed on, so hill-climbing was free to point features at z_emb_* nodes.
+  # The caller's own blacklist is added to it.
+  emb_cols <- colnames(emb_slice)
+  bl_emb <- expand.grid(from = feat_cols, to = emb_cols,
+                        stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
+  if (!is.null(blacklist)) {
+    stopifnot(is.data.frame(blacklist),
+              all(c("from", "to") %in% names(blacklist)))
+    bl_emb <- unique(rbind(bl_emb, as.data.frame(blacklist[, c("from", "to")],
+                                                 stringsAsFactors = FALSE)))
+  }
   kg <- causal_structure_learn(
     data       = augmented,
     variables  = names(augmented),
     method     = method,
     whitelist  = whitelist,
-    blacklist  = blacklist,
+    blacklist  = bl_emb,
     bootstrap  = bootstrap,
     R_boot     = R_boot,
     seed       = seed
@@ -213,12 +229,13 @@ gnn_causal_discovery <- function(gnn_fit, feature_frame,
 #' depths <- c(5, 15, 30, 60, 100)             # horizon mid-depths, cm
 #' soc_z  <- c(27.6, 21.2, 15.4, 10.1, 7.8)    # SOC, g/kg
 #' ode <- piml_profile_fit(depths, soc_z)
-#' # y_inf is the equation's coordinate; y(Inf) is what the profile reaches.
+#' # y_inf is the equation's coordinate; y(Inf), the prediction at infinite
+#' # depth, is what the profile reaches.
 #' # The penalty targets the second, because the first is negative on most
 #' # real fits and no soil decays towards negative carbon.
 #' round(c(lambda0 = unname(ode$params$lambda0),
 #'         y_inf   = unname(ode$params$y_inf),
-#'         y_attained = unname(edaphos:::.piml_asymptote(ode$params)),
+#'         y_attained = unname(predict(ode, Inf)),
 #'         rmse    = ode$rmse), 4)
 #'
 #' pl <- temporal_piml_loss(ode, weight = 0.1)
@@ -233,12 +250,12 @@ gnn_causal_discovery <- function(gnn_fit, feature_frame,
 #' for (t in 2:6) {
 #'   obey[t, , ] <- obey[t - 1L, , ] -
 #'     ode$params$lambda0 *
-#'       (obey[t - 1L, , ] - edaphos:::.piml_asymptote(ode$params))
+#'       (obey[t - 1L, , ] - predict(ode, Inf))
 #'   walk[t, , ] <- walk[t - 1L, , ] + rnorm(16)
 #' }
 #' c(kinetic = pl(obey, obey, NULL), random_walk = pl(walk, walk, NULL))
-#' # 7.9e-32 and 0.1723
-#' temporal_piml_loss(ode, weight = 0.2)(walk, walk, NULL)   # 0.3447
+#' # about 1e-31, i.e. zero, and 0.1725
+#' temporal_piml_loss(ode, weight = 0.2)(walk, walk, NULL)   # 0.3451
 #'
 #' # Three arguments, one of them read.  Neither the observations nor
 #' # the driver enter the penalty, and neither does `mu`: this is a
@@ -253,8 +270,8 @@ gnn_causal_discovery <- function(gnn_fit, feature_frame,
 #' # STEP difference, so the change the penalty calls "expected" at a
 #' # 25 g/kg pixel is
 #' round(-ode$params$lambda0 *
-#'         (25 - edaphos:::.piml_asymptote(ode$params)) * c(1, 12), 3)
-#' # -0.698 per step and -8.37 over twelve of them: on monthly frames
+#'         (25 - predict(ode, Inf)) * c(1, 12), 3)
+#' # -0.700 per step and -8.40 over twelve of them: on monthly frames
 #' # that asserts the topsoil loses a third of its carbon every year.
 #' # Rescale lambda0 to the cube's time step before the term is
 #' # anything but a smoothness penalty.
@@ -270,6 +287,14 @@ gnn_causal_discovery <- function(gnn_fit, feature_frame,
 #' try(pl(cube4, cube4, NULL))
 #' @export
 temporal_piml_loss <- function(ode_fit, weight = 0.1) {
+  # .piml_extract_params() falls back to default rates for any object it does
+  # not recognise, so a wrong argument used to yield a loss built on
+  # lambda0 = 0.01 and y_inf = 0 without a word.
+  if (!inherits(ode_fit, c("edaphos_piml_profile", "edaphos_piml_bayes")))
+    .stopf("`ode_fit` must be an edaphos_piml_profile or edaphos_piml_bayes fit, not <%s>.",
+           paste(class(ode_fit), collapse = "/"),
+           hint = "Fit one with piml_profile_fit() or piml_profile_fit_bayesian().")
+  stopifnot(is.numeric(weight), length(weight) == 1L, is.finite(weight))
   # Parameters are stored differently across the two ODE-fit classes:
   # `edaphos_piml_profile`  -> `ode_fit$params$lambda0` etc.
   # `edaphos_piml_bayes`    -> `ode_fit$map$lambda0` etc.
@@ -347,11 +372,17 @@ temporal_piml_loss <- function(ode_fit, weight = 0.1) {
 #' through the stored rotation.
 #'
 #' @param gnn_fit An `edaphos_gnn_gat` fit.
-#' @param y Numeric response (one per training node).
+#' @param y Numeric response with one value per NODE of the graph
+#'   `gnn_fit` was built on (`nrow(gnn_fit$emb)`), in node order -- not one
+#'   per node the GAT was trained on. Nodes masked out of GAT training
+#'   (`NA` labels, `train_mask`) still need a value here, and the quantum KRR
+#'   is fitted on all of them; see the example for what that does to any
+#'   "held-out" score.
 #' @param n_pcs Integer; number of PCs (= qubits).  Default `6L`.
 #' @param reps ZZFeatureMap repetitions.  Default `2L`.
 #' @param lambda Ridge regulariser.  Default `0.5`.
-#' @return An `edaphos_qf_krr_gat` fit.
+#' @return An `edaphos_qf_krr_gat` fit; `predict()` returns a numeric
+#'   vector, one prediction per embedding row.
 #' @examples
 #' set.seed(1)
 #' sub <- br_cerrado[sample(nrow(br_cerrado), 150L), ]
@@ -412,6 +443,12 @@ qf_krr_on_gat_embeddings <- function(gnn_fit, y,
              class = c("edaphos_qf_krr_gat", class(fit)))
 }
 
+#' @rdname qf_krr_on_gat_embeddings
+#' @param object An `edaphos_qf_krr_gat` fit, for `predict()`.
+#' @param ... For `predict()`: passed to the `predict()` method of
+#'   [qf_krr_fit()], typically `newdata`, a matrix of GAT embeddings with the
+#'   columns of `gnn_fit$emb`. With nothing supplied, predicts at the
+#'   training embeddings -- in-sample for every node, see the example.
 #' @export
 predict.edaphos_qf_krr_gat <- function(object, ...) {
   # When no newdata is supplied, predict at training embeddings

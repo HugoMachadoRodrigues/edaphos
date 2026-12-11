@@ -77,8 +77,8 @@ block <- c(
                 "degenerate matrices, reproducibility, device dispatch)."),
           num(n_pass), num(n_blocks), num(n_files)),
   "- **Examples**: every exported function has at least one `@examples`",
-  "  block (some are `\\dontrun{}` because they need the torch runtime,",
-  "  network access, or a live Ollama instance).",
+  "  block (none is `\\dontrun{}`; those that need Python, a live Ollama",
+  "  instance, an API key or a large download run in interactive sessions).",
   sprintf(paste("- **Vignettes**: %s vignettes, plus %s longer-form",
                 "articles that are `.Rbuildignore`d to keep the vignette",
                 "build tractable."),
@@ -107,7 +107,7 @@ md <- sub("^- \\*\\*Version\\*\\*: .*$",
 b <- grep("^<!-- BEGIN GENERATED QA", md)
 e <- grep("^<!-- END GENERATED QA", md)
 if (length(b) == 1L && length(e) == 1L && e > b) {
-  md <- c(md[seq_len(b - 1L)], block, md[(e + 1L):length(md)])
+  md <- c(md[seq_len(b - 1L)], block, md[seq.int(e + 1L, length.out = length(md) - e)])
 } else {
   # First run: replace the hand-written self-report section wholesale.
   start <- grep("^## Quality-assurance self-report\\s*$", md)

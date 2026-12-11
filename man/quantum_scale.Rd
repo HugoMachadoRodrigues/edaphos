@@ -13,8 +13,7 @@ quantum_scale(X, lower = 0, upper = pi)
 }
 \value{
 Numeric matrix with the same dimensions as \code{X}, rescaled
-column-wise -- except for a single-row \code{X}, which the underlying
-\code{apply()} hands back as a plain named vector.
+column-wise (a single-row \code{X} included).
 }
 \description{
 Utility for preparing a feature matrix for quantum encoding. The
@@ -64,8 +63,7 @@ rng <- range(raw[, "clay"])
 round(c(own_map   = unname(quantum_scale(val)[2L, "clay"]),   # 2.1991
         train_map = (34 - rng[1L]) * pi / diff(rng)), 4)      # 1.5025
 
-## One site scaled on its own is doubly broken: range() has no spread
-## so every covariate collapses to pi/2, and apply() drops the result
-## to a vector rather than the 1-row matrix.
+## One site scaled on its own is still a 1-row matrix, but range() has
+## no spread, so every covariate collapses to pi/2.
 quantum_scale(val[1L, , drop = FALSE])
 }

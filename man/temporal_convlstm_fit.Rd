@@ -48,9 +48,12 @@ implied by the driver channel. This is the Pillar 2 × Pillar 3 fusion
 — a Physics-Informed ConvLSTM.}
 
 \item{physics_k_in, physics_k_out}{Numeric rate coefficients of the
-mass-balance prior in the \emph{normalised} units the model sees at
-training time. Setting both to zero collapses the physics loss to
-a pure temporal smoothness penalty.}
+mass-balance prior in the property's RAW units (for
+\code{\link[=temporal_synth_soc_cube]{temporal_synth_soc_cube()}}, g/kg of SOC per mm of precipitation),
+not in the standardised units the model sees: the residual is formed
+in raw units through \code{physics_scaling} and mapped back. The defaults
+are the generator's own \code{k_in} and \code{k_out}. Setting both to zero
+collapses the physics loss to a pure temporal smoothness penalty.}
 
 \item{physics_driver_channel}{Integer, index (1-based) of the input
 channel that carries the driver \eqn{P_t} (e.g. precipitation).}

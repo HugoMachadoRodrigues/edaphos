@@ -85,23 +85,23 @@
     # all. NA, like every other field of that row that describes a publication
     # which has not happened.
     edaphos_version = c("1.2.0", NA_character_),
-    # Path to an RDS holding the per-channel training mean / sd vectors the
-    # encoder was standardised with.  WITHOUT THESE THE ENCODER CANNOT BE
+    # Where the per-channel training mean / sd vectors the encoder was
+    # standardised with are published.  WITHOUT THESE THE ENCODER CANNOT BE
     # USED CORRECTLY: feeding it raw geophysical magnitudes kills roughly
     # half of its 64 backbone channels (measured), and any downstream result
-    # is then produced by half a network.
+    # is then produced by half a network.  foundation_weights_norm_stats()
+    # reads them.
     #
-    # v1 was published before this field existed and its training statistics
-    # were never written down, so they are unrecoverable.  Consumers must
-    # standardise over their own area of interest and say so.  Every future
-    # encoder MUST populate this; tools/pretrain/package_v2_for_zenodo.R is
-    # responsible for writing the file next to the weights.
+    # v1's statistics are in the metadata.json deposited next to its
+    # weights on 2026-04-22. Until November 2026 this registry called them
+    # "unrecoverable" -- nobody had looked in the deposit -- and every
+    # analysis that used v1 standardised over its own area instead.
     norm_stats_url = c(
-      NA_character_,          # v1: never persisted, unrecoverable
-      NA_character_           # v2: to be written by the packaging script
+      "https://zenodo.org/records/19701276/files/metadata.json",
+      NA_character_           # v2: written next to the weights at packaging
     ),
     norm_stats_status = c(
-      "unrecoverable",
+      "published",
       "pending"
     ),
     # Whether the encoder exists. "planned" rows describe a deposit that has
@@ -144,10 +144,9 @@
 #' all_reg <- foundation_weights_list(include_planned = TRUE)
 #' print(all_reg[, c("name", "status")])
 #'
-#' # `norm_stats_status` is not cosmetic. v1's per-channel training
-#' # mean / sd were never written down and are unrecoverable, so an
-#' # exact reproduction of its training-time inputs is not possible:
-#' # standardise over your own area of interest, and say that you did.
+#' # `norm_stats_status` is not cosmetic: an encoder is only used
+#' # correctly on inputs standardised with its own training statistics,
+#' # which foundation_weights_norm_stats() returns.
 #' @export
 foundation_weights_list <- function(include_planned = FALSE) {
   stopifnot(is.logical(include_planned), length(include_planned) == 1L,
@@ -222,35 +221,36 @@ foundation_weights_list <- function(include_planned = FALSE) {
 #'   \item{entry}{The registry row (a one-row data frame).}
 #' }
 #' @seealso [foundation_weights_load()], [foundation_weights_list()].
-#' @examples
-#' # Needs network access to Zenodo, so it is not run here.
-#' \dontrun{
-#'   loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
-#'                                      verbose = TRUE)
+#' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
+#' # Needs network access to Zenodo. `cache_dir` is the session's temporary
+#' # directory here; leave it out to keep the file between sessions.
+#' cache <- file.path(tempdir(), "edaphos-cache")
+#' loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
+#'                                    cache_dir = cache, verbose = TRUE)
 #'
-#'   # This function only fetches and SHA-256-verifies the file; it
-#'   # builds no encoder. `loc$path` is a bare state dict, and loading
-#'   # from a *path* cannot infer the encoder geometry, so the three
-#'   # shapes are mandatory. They live in the registry row that came
-#'   # back alongside the file:
-#'   moco <- foundation_weights_load(loc$path,
-#'                                   n_channels  = loc$entry$n_channels,
-#'                                   feature_dim = loc$entry$feature_dim,
-#'                                   proj_dim    = loc$entry$proj_dim)
+#' # This function only fetches and SHA-256-verifies the file; it
+#' # builds no encoder. `loc$path` is a bare state dict, and loading
+#' # from a *path* cannot infer the encoder geometry, so the three
+#' # shapes are mandatory. They live in the registry row that came
+#' # back alongside the file:
+#' moco <- foundation_weights_load(loc$path,
+#'                                 n_channels  = loc$entry$n_channels,
+#'                                 feature_dim = loc$entry$feature_dim,
+#'                                 proj_dim    = loc$entry$proj_dim)
 #'
-#'   # Equivalent, and the idiomatic route: pass the registry *name*
-#'   # and the download (or cache hit) and the shape lookup both happen
-#'   # for you. Call foundation_weights_download() directly only when
-#'   # you want the file itself — to stage it on an offline machine, or
-#'   # to pre-warm a shared cache_dir.
-#'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
+#' # Equivalent, and the idiomatic route: pass the registry *name*
+#' # and the download (or cache hit) and the shape lookup both happen
+#' # for you. Call foundation_weights_download() directly only when
+#' # you want the file itself — to stage it on an offline machine, or
+#' # to pre-warm a shared cache_dir.
+#' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
 #'
-#'   # Check what you got before you trust it. v1 predates the
-#'   # normalisation-statistics field, so its training mean / sd are
-#'   # unrecoverable: standardise your own inputs over your AoI and
-#'   # report that you did so.
-#'   print(loc$entry$norm_stats_status)   # "unrecoverable"
-#' }
+#' # Check what you got before you trust it, and standardise your inputs
+#' # with the encoder's own training statistics.
+#' print(loc$entry$norm_stats_status)   # "published"
+#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+#'                                     cache_dir = cache)
 #' @export
 foundation_weights_download <- function(name,
                                           cache_dir = NULL,
@@ -305,13 +305,13 @@ foundation_weights_download <- function(name,
     }
   }
 
-  # Best-effort download of a metadata sidecar. Every published Zenodo
-  # entry ships a `<name>.json` sidecar at a predictable URL next to
-  # the weights; missing sidecars are tolerated (we fall back to the
-  # registry row itself).
+  # Best-effort download of the metadata sidecar. Every published
+  # Zenodo entry ships a `metadata.json` next to the weights (its URL is
+  # the registry's `norm_stats_url`); missing sidecars are tolerated
+  # (we fall back to the registry row itself).
   if (!file.exists(meta_path)) {
-    meta_url <- sub("\\.pt(?:\\.gz)?$", ".json", entry$url, perl = TRUE)
-    if (meta_url != entry$url) {
+    meta_url <- .foundation_weights_meta_url(entry)
+    if (!is.na(meta_url)) {
       meta_resp <- tryCatch(
         httr2::req_perform(
           httr2::req_timeout(httr2::request(meta_url), timeout_sec),
@@ -331,6 +331,20 @@ foundation_weights_download <- function(name,
   }
 
   list(path = pt_path, metadata = meta_path, entry = entry)
+}
+
+# URL of the `metadata.json` sidecar of a registry row: the row's
+# `norm_stats_url` when it has one, otherwise the file of that name in
+# the same deposit directory as the weights. (Deriving it by swapping
+# the weights' extension gave `encoder_q.json`, a file that does not
+# exist in the deposit.)
+.foundation_weights_meta_url <- function(entry) {
+  nsu <- entry$norm_stats_url
+  if (length(nsu) == 1L && !is.na(nsu) && nzchar(nsu)) return(nsu)
+  url <- entry$url
+  if (length(url) != 1L || is.na(url) ||
+      !grepl("/[^/]+\\.pt(\\.gz)?$", url)) return(NA_character_)
+  sub("/[^/]+\\.pt(\\.gz)?$", "/metadata.json", url)
 }
 
 # ---- load ------------------------------------------------------------------
@@ -365,18 +379,19 @@ foundation_weights_download <- function(name,
 #'   `$encoder_q` (the query encoder; the momentum encoder is not
 #'   restored because it is only needed during training).
 #' @examples
-#' # The registry route needs a network download from Zenodo, so it is
-#' # not run here. It fills the three shapes from the registry row, so
+#' # The registry route needs a network download from Zenodo, so it only
+#' # runs in an interactive session. It fills the three shapes from the registry row, so
 #' # they are the one thing you do not have to pass.
-#' \dontrun{
-#'   moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
-#'   # v1 expects 31 channels in the registry's band order; `patches`
-#'   # must be a numeric (N, 31, 16, 16) array, standardised over your
-#'   # own AoI (v1's training mean / sd are unrecoverable — see
-#'   # foundation_weights_list()$norm_stats_status).
-#'   emb <- foundation_moco_embed(moco, patches)
-#' }
-#'
+#' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
+#' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#' # v1 expects 31 channels in the registry's band order; `patches`
+#' # must be a numeric (N, 31, 16, 16) array, standardised with the
+#' # encoder's training mean / sd (foundation_weights_norm_stats()).
+#' # Noise stands in for patches here.
+#' patches <- array(rnorm(4 * 31 * 16 * 16), dim = c(4, 31, 16, 16))
+#' emb <- foundation_moco_embed(moco, patches)
+#' @examples
 #' \donttest{
 #' # The local-path route is offline, and is also how you reload your
 #' # own encoders. It is shown here end to end on a throwaway model.
@@ -478,4 +493,73 @@ foundation_weights_load <- function(source,
     ),
     class = "edaphos_foundation_moco"
   )
+}
+
+
+#' Training normalisation statistics of a pretrained encoder
+#'
+#' An encoder sees its inputs standardised, channel by channel, with the
+#' mean and standard deviation of the stack it was trained on. Using it on
+#' inputs standardised any other way changes what it computes. This
+#' function returns those statistics so they can be passed to
+#' [foundation_embed_at_coords()] (as `dataset`) or applied by hand.
+#'
+#' @param source A registry name from [foundation_weights_list()] (the
+#'   statistics are read from the published `metadata.json` and cached), or
+#'   the path to a local encoder directory holding a `metadata.json`
+#'   written by the training script.
+#' @param cache_dir The same cache root as [foundation_weights_download()]:
+#'   the file is kept in `<cache_dir>/weights/<name>/`, next to the weights,
+#'   and is not downloaded again if the weights were. Defaults to the
+#'   package's user cache.
+#' @return A list with `means`, `sds` and `layer_names` (one entry per
+#'   input channel), `patch_size`, `n_channels`, the training `aoi` and
+#'   `target_res`, `normalisation_source = "training"`, and `source`.
+#' @export
+#' @examplesIf interactive()
+#' # Needs network access to Zenodo; cached in the session's temporary
+#' # directory here.
+#' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+#'                                     cache_dir = file.path(tempdir(), "edaphos-cache"))
+#' head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
+foundation_weights_norm_stats <- function(source,
+                                          cache_dir = NULL) {
+  stopifnot(is.character(source), length(source) == 1L, !is.na(source))
+  if (dir.exists(source)) {
+    path <- file.path(source, "metadata.json")
+    if (!file.exists(path))
+      stop("no metadata.json in '", source, "'.", call. = FALSE)
+  } else {
+    reg <- .foundation_weights_registry()
+    row <- reg[reg$name == source, , drop = FALSE]
+    if (!nrow(row))
+      stop("'", source, "' is neither a directory nor a registered encoder; ",
+           "see foundation_weights_list().", call. = FALSE)
+    if (!identical(row$norm_stats_status, "published") ||
+        is.na(row$norm_stats_url))
+      stop("the training statistics of '", source, "' are not published (",
+           "norm_stats_status = '", row$norm_stats_status, "').",
+           call. = FALSE)
+    path <- file.path(.foundation_weights_cache_dir(cache_dir, source),
+                      "metadata.json")
+    if (!file.exists(path)) {
+      ok <- tryCatch(utils::download.file(row$norm_stats_url, path,
+                                          mode = "wb", quiet = TRUE),
+                     error = function(e) 1L)
+      if (!identical(ok, 0L)) {
+        unlink(path)
+        stop("could not download ", row$norm_stats_url, call. = FALSE)
+      }
+    }
+  }
+  m <- jsonlite::fromJSON(path, simplifyVector = TRUE)
+  if (is.null(m$means) || is.null(m$sds) ||
+      length(m$means) != length(m$sds))
+    stop("'", path, "' carries no usable means / sds.", call. = FALSE)
+  list(means = as.numeric(m$means),
+       sds = pmax(as.numeric(m$sds), .Machine$double.eps),
+       layer_names = m$layer_names, patch_size = as.integer(m$patch_size),
+       n_channels = as.integer(m$n_channels), aoi = m$aoi,
+       target_res = m$target_res, normalisation_source = "training",
+       source = path)
 }

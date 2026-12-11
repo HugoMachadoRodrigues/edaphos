@@ -47,6 +47,7 @@ tools/case_cerrado/*.log
 # Pillar 3 real-data cube build tree (MODIS + POWER caches; rebuildable)
 tools/temporal_cerrado/
 tools/pretrain/edaphos-cerrado-moco-v2/
+tools/pretrain/edaphos-cerrado-moco-nosoc/
 
 # Environment files
 .Renviron
@@ -80,3 +81,7 @@ tools/pretrain/zenodo-upload.zip
 # Three of these were committed by accident; they are build output, not source.
 src/*.gcda
 src/*.gcno
+tools/zenodo/
+
+# Local Cerrado inputs (third-party WoSIS records and a 674 MB raster): never committed
+tools/case_cerrado/

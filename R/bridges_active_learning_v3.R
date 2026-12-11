@@ -44,16 +44,21 @@
 #'
 #' @param no_fit A fit from [`no_deeponet_fit()`] or [`no_fno_fit()`].
 #' @param ode_fit A fit from [`piml_profile_fit()`] or
-#'   [`piml_profile_fit_bayesian()`].
+#'   [`piml_profile_fit_bayesian()`]. For a Bayesian fit the ODE curve is
+#'   the posterior mean of the predicted profile across draws.
 #' @param pool_covariates Matrix of per-site summary covariates
 #'   (n_pool x p_in) matching the branch input of `no_fit`.
 #' @param pool_depths Optional depths to evaluate at; defaults to
 #'   the training depths of `no_fit`.
-#' @param n_select Integer; number of candidates to return.
+#' @param n_select Integer; how many top candidates the print method
+#'   shows. It is stored as an attribute and does not subset: the full
+#'   ranked pool is returned.
 #' @param n_pert Integer; number of Gaussian-noise perturbations per
 #'   candidate to estimate NO uncertainty.
 #' @param pert_sd Numeric; standard deviation of the Gaussian
-#'   perturbation (in covariate-standard-deviation units).
+#'   perturbation, in the units of `pool_covariates` (no rescaling is
+#'   done, so it is in covariate-SD units only if the covariates were
+#'   standardised).
 #' @param seed Optional RNG seed.
 #' @return A data frame of class `edaphos_al_neural_operator_query`
 #'   sorted by descending score.
@@ -74,7 +79,8 @@
 #'
 #' no <- no_deeponet_fit(zz, prof[tr, ], Xc[tr, ], branch_hidden = 12L,
 #'                       trunk_hidden = 12L, output_dim = 6L,
-#'                       epochs = 300L, lr = 0.02, seed = 1L)
+#'                       epochs = 300L, lr = 0.02, seed = 1L,
+#'                       backend = "r")
 #' # Worth checking before ranking anything by its disagreement: the
 #' # operator is ahead of the regional mean profile, but only by 21 %.
 #' c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],
@@ -100,7 +106,7 @@
 #' # regional reference, and two candidates with the same operator
 #' # profile score identically however different their soils are.
 #' round(as.numeric(predict(ode, newdepths = zz)), 2)
-#' # 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites
+#' # 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites
 #'
 #' # Third: the denominator is a perturbation proxy, not a posterior,
 #' # and it barely reorders anything.  Read the two together.
@@ -140,8 +146,13 @@ al_query_neural_operator <- function(no_fit, ode_fit,
                             newdepths = pool_depths)
 
   # ODE prediction (shared across sites, depth-only)
-  pr_ode <- tryCatch(
-    as.numeric(stats::predict(ode_fit, newdepths = pool_depths)),
+  pr_ode <- tryCatch({
+    p <- stats::predict(ode_fit, newdepths = pool_depths)
+    # predict() on a Bayesian fit returns a draws x depths matrix; its
+    # flattened draws were recycled across the depth grid by sweep().
+    if (is.matrix(p)) p <- colMeans(p, na.rm = TRUE)
+    as.numeric(p)
+  },
     error = function(e) {
       # Fallback: exponential-decay surrogate using whichever params
       # happen to live on the fit object (handled by .piml_extract_params).
@@ -151,6 +162,11 @@ al_query_neural_operator <- function(no_fit, ode_fit,
       yi + (y0 - yi) * exp(-l0 * pool_depths * exp(-mu * pool_depths))
     }
   )
+
+  if (length(pr_ode) != length(pool_depths)) {
+    stop("`ode_fit` predicted ", length(pr_ode), " values for ",
+         length(pool_depths), " depths.", call. = FALSE)
+  }
 
   # Mean absolute disagreement across the depth grid, per candidate
   disagree <- rowMeans(abs(sweep(pr_no, 2L, pr_ode, "-")))
@@ -225,10 +241,13 @@ print.edaphos_al_neural_operator_query <- function(x, ...) {
 #'   row per posterior draw); when `NULL` the model is sampled
 #'   unconditionally.
 #' @param n_samples Integer; number of posterior draws.
-#' @param candidate_cells Optional integer matrix with columns `row`,
-#'   `col` restricting the candidate pool to accessible sites.
+#' @param candidate_cells Optional data frame or integer matrix with
+#'   columns `row`, `col` restricting the candidate pool to accessible
+#'   sites.
 #'   Defaults to the full H x W grid.
-#' @param n_select Integer; how many cells to return.
+#' @param n_select Integer; how many top cells the print method shows.
+#'   It is stored as an attribute and does not subset: every candidate
+#'   cell is returned, ranked.
 #' @param combine One of `"sd"` or `"sd_x_mean_abs"` to weight SD by
 #'   the absolute expected value (prioritises cells where the model
 #'   thinks the SOC is BOTH high and uncertain).
@@ -321,6 +340,9 @@ al_query_diffusion <- function(dm_fit, conditioning = NULL,
   if (is.null(candidate_cells)) {
     candidate_cells <- expand.grid(row = seq_len(H), col = seq_len(W))
   }
+  if (is.matrix(candidate_cells)) {
+    candidate_cells <- as.data.frame(candidate_cells)
+  }
   stopifnot(all(c("row", "col") %in% names(candidate_cells)))
   sd_vals   <- post_sd[ cbind(candidate_cells$row, candidate_cells$col) ]
   mean_vals <- post_mean[cbind(candidate_cells$row, candidate_cells$col)]
@@ -382,9 +404,12 @@ print.edaphos_al_diffusion_query <- function(x, ...) {
 #' the language of Settles (2009, Section 3.3).
 #'
 #' @param bhs_fit An `edaphos_bhs` from [`bhs_fit()`].
-#' @param pool_data Data frame of candidate sites with covariates +
-#'   coords.
-#' @param n_select Integer; number of candidates to return.
+#' @param pool_data Data frame of candidate sites. Only the coordinate
+#'   columns of the fit are read: the predictive variance depends on
+#'   location and the variance parameters, not on covariates.
+#' @param n_select Integer; how many top candidates the print method
+#'   shows. It is stored as an attribute and does not subset: the full
+#'   ranked pool is returned.
 #' @param n_draws Integer; number of posterior draws to average.
 #' @return `edaphos_al_bhs_query` data frame sorted by descending
 #'   average predictive variance.
@@ -466,11 +491,11 @@ al_query_bhs <- function(bhs_fit, pool_data,
                            n_select = 5L, n_draws = 200L) {
   stopifnot(inherits(bhs_fit, "edaphos_bhs"))
   # Gate on what this function reads, not on the backend's name. It needs
-  # the variance draws, phi and the training design -- which the rcpp
+  # the variance draws, phi and the training coordinates -- which the rcpp
   # backend has always stored and the spBayes backend now does too. The old
   # guard admitted "gibbs" only, so choosing the faster backend silently cost
   # the active-learning bridge for no technical reason.
-  need <- c("beta_draws", "sigma2_draws", "tau2_draws", "X", "coords", "formula")
+  need <- c("beta_draws", "sigma2_draws", "tau2_draws", "coords")
   miss <- need[vapply(need, function(k) is.null(bhs_fit[[k]]), TRUE)]
   if (is.null(bhs_fit$phi_hat) && is.null(bhs_fit$phi_draws)) miss <- c(miss, "phi")
   if (length(miss))
@@ -478,10 +503,6 @@ al_query_bhs <- function(bhs_fit, pool_data,
                  paste(miss, collapse = ", "), sQuote(bhs_fit$backend, FALSE)),
          call. = FALSE)
 
-  # Build X_new with the same column set used at training
-  rhs_terms <- stats::delete.response(stats::terms(bhs_fit$formula))
-  X_new <- stats::model.matrix(rhs_terms, data = pool_data)
-  X_new <- X_new[, colnames(bhs_fit$X), drop = FALSE]
   coord_cols <- colnames(bhs_fit$coords)
   S_new <- as.matrix(pool_data[, coord_cols, drop = FALSE])
 

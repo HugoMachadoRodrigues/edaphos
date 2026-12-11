@@ -17,7 +17,9 @@ foundation_tile_source_srtm(
 \item{derive}{Character vector of additional topographic layers to
 compute. Any subset of \code{c("slope","aspect","TPI","TRI","roughness")}.}
 
-\item{country}{Optional ISO3 code for country-scope download.}
+\item{country}{ISO3 code of the country tile to download (default
+\code{"BRA"}); \code{geodata::elevation_30s()} has no global option, so the
+AoI must lie inside this country to be fully covered.}
 
 \item{path}{Cache directory.}
 }
@@ -26,17 +28,18 @@ A \code{terra::SpatRaster} with layer \code{elev} plus any derived
 layers.
 }
 \description{
-Wraps \code{geodata::elevation_30s()} (global, 30 arc-second SRTM) and
-crops it to the AoI. Optionally derives \code{slope} and \code{aspect} via
+Wraps \code{geodata::elevation_30s()} (30 arc-second SRTM, downloaded
+per country and masked to that country's border) and crops it to
+the AoI, so cells of the AoI outside \code{country} come back \code{NA}. Optionally derives \code{slope} and \code{aspect} via
 \code{terra::terrain()}.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 aoi <- c(-50, -48, -16, -14)
 
 topo <- foundation_tile_source_srtm(
   aoi = aoi, derive = c("slope", "TPI"), country = "BRA",
-  path = tools::R_user_dir("edaphos", "cache")
+  path = tempdir()
 )
 names(topo)   # "elev" "slope" "TPI"
 
@@ -66,5 +69,5 @@ terra::global(topo, "isNA")
 terra::res(topo)   # ~0.008333 degrees = 30 arc-seconds, roughly 1 km
 # Slope computed from that is a kilometre-scale gradient and will not
 # match a slope map derived from a fine LiDAR DEM over the same field.
-}
+\dontshow{\}) # examplesIf}
 }

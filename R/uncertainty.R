@@ -69,8 +69,24 @@
 #'   downstream helpers (`uncertainty_calibrate`, `autoplot`) always
 #'   have a sample to work with. Defaults to `500L`.
 #'
-#' @return An `edaphos_posterior` object. See `?edaphos_posterior`
-#'   for the list of invariants the class satisfies.
+#' @return An `edaphos_posterior` object: a list with elements `mean`,
+#'   `sd`, `samples`, `epistemic_sd`, `aleatoric_sd`, `quantiles`, `method`,
+#'   `query_type`, `units` and `metadata`. The class guarantees that
+#'   * `samples` has at least two dimensions, draws first: a bare vector or a
+#'     1-D array becomes an `n_samples x 1` matrix;
+#'   * `mean` and `sd` have the query shape, i.e. `dim(samples)[-1]` (a plain
+#'     vector when there is one query axis), and are computed from `samples`
+#'     unless they were supplied, in which case the supplied values are kept
+#'     verbatim;
+#'   * `quantiles` is a list with one element per entry of `probs` (sorted,
+#'     duplicates removed), named `q05`, `q50`, ... and each of the query
+#'     shape, always computed from `samples` (skipping missing draws; a
+#'     cell with a missing draw has `NA` mean and sd unless they were
+#'     supplied);
+#'   * `method` and `query_type` are one of the values listed above, and
+#'     `metadata` is a list.
+#'
+#'   Nothing checks that `epistemic_sd^2 + aleatoric_sd^2` matches `sd^2`.
 #' @export
 #' @examples
 #' # Both posteriors below are built from synthetic random draws, so
@@ -162,8 +178,11 @@ edaphos_posterior <- function(samples = NULL,
       stop("`samples` must be a numeric vector, matrix or array.",
            call. = FALSE)
     }
-    if (is.vector(samples) && !is.matrix(samples) && !is.array(samples)) {
-      # Treat a bare numeric vector as n_samples scalar draws.
+    if (is.null(dim(samples)) || length(dim(samples)) == 1L) {
+      # Treat a bare numeric vector -- or a 1-D array, which is.vector()
+      # does not recognise and which used to fall through to `samples[, 1L]`
+      # and fail with "incorrect number of dimensions" -- as n_samples scalar
+      # draws.
       samples <- matrix(as.numeric(samples), ncol = 1L)
     }
   }
@@ -173,12 +192,19 @@ edaphos_posterior <- function(samples = NULL,
   query_dims <- dim(samples)[-1L]
   .margin <- if (length(query_dims) == 0L) NULL else seq_along(query_dims) + 1L
 
+  # Quantiles skip missing draws (na.rm = TRUE) so that a posterior with
+  # masked cells -- a map with pixels outside the study area, a prediction at
+  # a site with a missing covariate -- can be built at all; quantile() used
+  # to stop on the first NA. `mean` and `sd` stay NA for such a cell, which
+  # is how uncertainty_calibrate() recognises it. Finite draws give exactly
+  # the values they always did.
   if (is.null(.margin)) {
     # (n_samples, 1) matrix produced from a bare vector
     mean_out <- mean(samples[, 1L])
     sd_out   <- stats::sd(samples[, 1L])
     q_out    <- stats::setNames(
-      as.list(stats::quantile(samples[, 1L], probs = probs, names = FALSE)),
+      as.list(stats::quantile(samples[, 1L], probs = probs, names = FALSE,
+                              na.rm = TRUE)),
       sprintf("q%02d", round(probs * 100))
     )
   } else {
@@ -187,7 +213,7 @@ edaphos_posterior <- function(samples = NULL,
     q_out    <- stats::setNames(
       lapply(probs, function(p) apply(samples, .margin,
                                         stats::quantile, probs = p,
-                                        names = FALSE)),
+                                        names = FALSE, na.rm = TRUE)),
       sprintf("q%02d", round(probs * 100))
     )
   }
@@ -365,6 +391,11 @@ as_edaphos_posterior.default <- function(x,
 #' proper scoring rule interpretation). The per-query CRPS is
 #' averaged across all query cells for a single reported scalar.
 #'
+#' A query cell whose truth, posterior mean or any posterior draw is missing
+#' or non-finite cannot be scored. Such cells are left out of every summary
+#' -- CRPS, PICP, MPIW and RMSE are all computed over the same remaining
+#' cells -- and a warning reports how many were dropped.
+#'
 #' @param post An `edaphos_posterior`.
 #' @param truth Numeric array with the same shape as `post$mean`;
 #'   the ground-truth values.
@@ -376,7 +407,8 @@ as_edaphos_posterior.default <- function(x,
 #' \describe{
 #'   \item{crps}{Mean sample-based CRPS across query cells.}
 #'   \item{crps_per}{Numeric vector of per-query-cell CRPS, in the
-#'     flattened order of `post$mean`; `crps` is its mean.}
+#'     flattened order of `post$mean`; `crps` is its mean. `NA` for a cell
+#'     that could not be scored (see below).}
 #'   \item{picp}{Named vector of empirical coverage, one per `probs`.}
 #'   \item{mpiw}{Named vector of mean interval widths, one per `probs`.}
 #'   \item{reliability_df}{Data frame with columns `nominal`,
@@ -469,8 +501,35 @@ uncertainty_calibrate <- function(post, truth,
   n_samp  <- nrow(s); n_query <- ncol(s)
   stopifnot(n_query == length(truth))
 
+  # -- Cells that can be scored ----------------------------------------------
+  # A missing truth, or a missing draw, used to make every summary NA (truth)
+  # or stop inside quantile() (draws). The cells that cannot be scored are now
+  # dropped -- from CRPS, PICP, MPIW and RMSE alike, so all of them describe
+  # the same cells -- with a warning saying how many.
+  ok <- is.finite(truth) & colSums(!is.finite(s)) == 0L & is.finite(mean_v)
+  if (!all(ok)) {
+    warning(sprintf(paste("uncertainty_calibrate(): %d of %d query cells have",
+                          "a missing truth, draw or mean and are left out of",
+                          "every summary (their `crps_per` is NA)."),
+                    sum(!ok), n_query), call. = FALSE)
+  }
+  crps_per <- rep(NA_real_, n_query)
+  if (!any(ok)) {
+    picp_v <- stats::setNames(rep(NA_real_, length(probs)),
+                              sprintf("%.02f", probs))
+    return(list(crps = NA_real_, crps_per = crps_per, picp = picp_v,
+                mpiw = picp_v,
+                reliability_df = data.frame(nominal = probs,
+                                            empirical = NA_real_,
+                                            diff = NA_real_),
+                point_rmse = NA_real_))
+  }
+  s <- s[, ok, drop = FALSE]; truth <- truth[ok]; mean_v <- mean_v[ok]
+  idx_ok <- which(ok)
+  n_query <- ncol(s)
+
   # -- CRPS via the Monte-Carlo formula, per query cell ---------------------
-  crps_per <- vapply(seq_len(n_query), function(j) {
+  crps_per[idx_ok] <- vapply(seq_len(n_query), function(j) {
     z <- s[, j]
     term_a <- mean(abs(z - truth[j]))
     # 0.5 * E|Z - Z'| via a pairwise estimator that is O(N log N)
@@ -507,7 +566,7 @@ uncertainty_calibrate <- function(post, truth,
   rmse <- sqrt(mean((mean_v - truth)^2))
 
   list(
-    crps           = mean(crps_per),
+    crps           = mean(crps_per, na.rm = TRUE),
     crps_per       = crps_per,
     picp           = picp_v,
     mpiw           = mpiw_v,
@@ -528,11 +587,14 @@ uncertainty_calibrate <- function(post, truth,
 #'
 #' Dispatches on the posterior's `query_type` to produce a suitable
 #' figure. For `"effect"`, `"param"`, `"energy"` the plot is a
-#' posterior-density histogram with a 95 % interval; for `"map"`
-#' a three-panel mean / SD / 90 % interval-width facet; for
-#' `"sample"` a quantile ribbon indexed by query position; for
-#' `"feature"` a faceted density by feature; for `"other"` it falls
-#' back to the `"sample"` layout.
+#' posterior-draw histogram with the posterior mean and a 95 % interval,
+#' one facet per query cell when there is more than one; for `"map"` with a
+#' 2-D (rows x columns) query shape, a three-panel mean / SD / 90 %
+#' interval-width raster; for `"sample"`, `"feature"`, `"other"`, and a
+#' `"map"` whose query shape is not 2-D (for example the per-site posterior
+#' that [as_edaphos_posterior()] builds from a [bhs_fit()]), a ribbon
+#' between the lowest and highest stored quantiles, indexed by query
+#' position.
 #'
 #' Requires the `ggplot2` package.
 #'
@@ -549,26 +611,43 @@ autoplot.edaphos_posterior <- function(object, ...) {
   qt <- object$query_type
   ylab <- if (!is.null(object$units)) object$units else "value"
 
+  is_grid <- (is.matrix(object$mean) ||
+                (is.array(object$mean) && length(dim(object$mean)) == 2L))
   if (qt %in% c("effect", "param", "energy")) {
-    flat <- as.numeric(object$samples)
-    ci   <- stats::quantile(flat, probs = c(0.025, 0.975), names = FALSE)
-    df <- data.frame(draw = flat)
-    ggplot2$ggplot(df, ggplot2$aes(x = .data$draw)) +
+    # One histogram per query cell. Pooling the draws of several cells into
+    # one histogram, as this used to, plotted a mixture no one asked for,
+    # and sprintf() over a vector mean returned one subtitle per cell.
+    s <- object$samples
+    s <- matrix(s, nrow = dim(s)[1L])
+    n_cell <- ncol(s)
+    df <- data.frame(draw = as.numeric(s),
+                     cell = factor(rep(seq_len(n_cell), each = nrow(s))))
+    ci <- t(apply(s, 2L, stats::quantile, probs = c(0.025, 0.975),
+                  names = FALSE))
+    lines <- data.frame(cell = factor(seq_len(n_cell)),
+                        mean = as.numeric(object$mean),
+                        lo = ci[, 1L], hi = ci[, 2L])
+    p <- ggplot2$ggplot(df, ggplot2$aes(x = .data$draw)) +
       ggplot2$geom_histogram(bins = 40, fill = "#4A90E2", alpha = 0.7) +
-      ggplot2$geom_vline(xintercept = ci, colour = "#D9534F",
-                           linetype = "dashed") +
-      ggplot2$geom_vline(xintercept = as.numeric(object$mean),
-                           colour = "#2C3E50", linewidth = 1.0) +
+      ggplot2$geom_vline(data = lines, ggplot2$aes(xintercept = .data$lo),
+                         colour = "#D9534F", linetype = "dashed") +
+      ggplot2$geom_vline(data = lines, ggplot2$aes(xintercept = .data$hi),
+                         colour = "#D9534F", linetype = "dashed") +
+      ggplot2$geom_vline(data = lines, ggplot2$aes(xintercept = .data$mean),
+                         colour = "#2C3E50", linewidth = 1.0) +
       ggplot2$labs(x = ylab, y = "count",
-                     title = sprintf("Posterior density  (method = %s)",
-                                      object$method),
-                     subtitle = sprintf("mean = %+.4f  95%%CI = [%+.4f, %+.4f]",
-                                         as.numeric(object$mean), ci[1], ci[2])) +
+                   title = sprintf("Posterior density  (method = %s)",
+                                   object$method),
+                   subtitle = if (n_cell == 1L)
+                     sprintf("mean = %+.4f  95%%CI = [%+.4f, %+.4f]",
+                             lines$mean, lines$lo, lines$hi)
+                   else sprintf("%d query cells; solid = mean, dashed = 95%% interval",
+                                n_cell)) +
       ggplot2$theme_minimal(base_size = 12)
-  } else if (qt == "map") {
-    # Expect 2-D mean / sd arrays.
-    stopifnot(is.matrix(object$mean) || (is.array(object$mean) &&
-                                            length(dim(object$mean)) == 2L))
+    if (n_cell > 1L)
+      p <- p + ggplot2$facet_wrap(~ .data$cell, scales = "free")
+    p
+  } else if (qt == "map" && is_grid) {
     H <- dim(object$mean)[1L]; W <- dim(object$mean)[2L]
     df <- data.frame(
       row = rep(seq_len(H), times = W),
@@ -576,18 +655,21 @@ autoplot.edaphos_posterior <- function(object, ...) {
       mean = as.vector(object$mean),
       sd   = as.vector(object$sd)
     )
+    # q95 - q05 is the width of the central 90% interval (and 2 * 1.645 sd
+    # its Gaussian counterpart), so the panel is labelled width90. It used
+    # to be called width95.
     if (!is.null(object$quantiles$q05) && !is.null(object$quantiles$q95)) {
-      df$width95 <- as.vector(object$quantiles$q95) -
+      df$width90 <- as.vector(object$quantiles$q95) -
                     as.vector(object$quantiles$q05)
     } else {
-      df$width95 <- 3.29 * df$sd    # Gaussian fallback
+      df$width90 <- 3.29 * df$sd    # Gaussian fallback
     }
     long <- do.call(rbind, list(
       cbind(df[, c("row", "col")], panel = "mean",     value = df$mean),
       cbind(df[, c("row", "col")], panel = "sd",       value = df$sd),
-      cbind(df[, c("row", "col")], panel = "width95",  value = df$width95)
+      cbind(df[, c("row", "col")], panel = "width90",  value = df$width90)
     ))
-    long$panel <- factor(long$panel, levels = c("mean", "sd", "width95"))
+    long$panel <- factor(long$panel, levels = c("mean", "sd", "width90"))
     ggplot2$ggplot(long, ggplot2$aes(x = .data$col, y = -.data$row,
                                         fill = .data$value)) +
       ggplot2$geom_raster() +
@@ -599,8 +681,8 @@ autoplot.edaphos_posterior <- function(object, ...) {
                      title = sprintf("Posterior map  (method = %s)",
                                       object$method))
   } else {
-    # "sample", "feature", "other" -- treat as a quantile ribbon vs
-    # query position.
+    # "sample", "feature", "other", and a "map" without a 2-D query shape --
+    # treat as a quantile ribbon vs query position.
     mu <- as.numeric(object$mean)
     q_lo <- as.numeric(
       object$quantiles[[utils::head(names(object$quantiles), 1L)]] %||% (mu - object$sd))

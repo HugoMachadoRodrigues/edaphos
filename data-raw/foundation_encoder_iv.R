@@ -21,7 +21,7 @@
 suppressPackageStartupMessages({ library(terra); pkgload::load_all(".", quiet = TRUE) })
 source("data-raw/records.R")  # record-level inputs, not shipped
 stopifnot(torch::torch_is_installed())
-CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", file.path(tempdir(), "edaphos_real"))
+CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", "data-raw/build/real_cache")
 dev <- if (torch::backends_mps_is_available()) "mps" else
        if (torch::cuda_is_available()) "cuda" else "cpu"
 

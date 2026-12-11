@@ -57,8 +57,26 @@ downstream helpers (\code{uncertainty_calibrate}, \code{autoplot}) always
 have a sample to work with. Defaults to \code{500L}.}
 }
 \value{
-An \code{edaphos_posterior} object. See \code{?edaphos_posterior}
-for the list of invariants the class satisfies.
+An \code{edaphos_posterior} object: a list with elements \code{mean},
+\code{sd}, \code{samples}, \code{epistemic_sd}, \code{aleatoric_sd}, \code{quantiles}, \code{method},
+\code{query_type}, \code{units} and \code{metadata}. The class guarantees that
+\itemize{
+\item \code{samples} has at least two dimensions, draws first: a bare vector or a
+1-D array becomes an \verb{n_samples x 1} matrix;
+\item \code{mean} and \code{sd} have the query shape, i.e. \code{dim(samples)[-1]} (a plain
+vector when there is one query axis), and are computed from \code{samples}
+unless they were supplied, in which case the supplied values are kept
+verbatim;
+\item \code{quantiles} is a list with one element per entry of \code{probs} (sorted,
+duplicates removed), named \code{q05}, \code{q50}, ... and each of the query
+shape, always computed from \code{samples} (skipping missing draws; a
+cell with a missing draw has \code{NA} mean and sd unless they were
+supplied);
+\item \code{method} and \code{query_type} are one of the values listed above, and
+\code{metadata} is a list.
+}
+
+Nothing checks that \code{epistemic_sd^2 + aleatoric_sd^2} matches \code{sd^2}.
 }
 \description{
 Constructs an \code{edaphos_posterior} --- the single S3 class that

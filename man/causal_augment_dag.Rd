@@ -33,6 +33,14 @@ directed cycle is rejected (warned but not inserted), so the
 returned DAG is guaranteed to be acyclic and usable for
 \code{\link[=causal_adjustment_set]{causal_adjustment_set()}}.
 }
+\details{
+Bidirected edges (\verb{<->}, latent confounding) of \code{base_dag} are kept,
+as are its latent, exposure and outcome declarations. KG node names
+are lower snake case (see \code{\link[=causal_kg_add_edge]{causal_kg_add_edge()}}); a KG node that
+matches a base node after the same normalisation (e.g. \code{"clay"} and
+a base node \code{Clay}) is mapped onto the base spelling instead of
+becoming a second node.
+}
 \examples{
 if (requireNamespace("dagitty", quietly = TRUE) &&
     requireNamespace("igraph", quietly = TRUE)) {

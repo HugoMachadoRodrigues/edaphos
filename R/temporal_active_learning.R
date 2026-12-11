@@ -1,16 +1,12 @@
 # Pillar 3 x Pillar 5 bridge -- Temporal Active Learning with EnKF
 # feedback.
 #
-# The v1.5.0 stochastic Ensemble Kalman Filter of Pillar 3 produces
-# a per-cell *Kalman gain* on every assimilation step -- a map of
-# which pixels responded most to the most recent in-situ observation.
-# Those cells are, by definition, the ones where the forecast
-# ensemble is most *informative to* new data: sampling there next
-# maximises the ensemble spread shrinkage per dollar.
-#
-# `al_query_temporal()` wraps the existing `temporal_kalman_update()`
-# output and turns the row-wise gain norm into an AL priority score
-# for Pillar 5's candidate selection.
+# The stochastic Ensemble Kalman Filter of Pillar 3 computes a Kalman
+# gain on every assimilation step. temporal_kalman_update()$gain_row_norm
+# holds the ROW norms of that gain as an H x W map -- one value per grid
+# cell -- and `al_query_temporal()` ranks that map (optionally weighted by
+# the remaining analysis SD) into an AL priority score for Pillar 5's
+# candidate selection.
 
 #' Temporal Active Learning: rank candidate cells by their Kalman
 #' gain norm after the latest EnKF assimilation
@@ -22,13 +18,11 @@
 #' at each spatial cell; candidates with high gain are the natural
 #' next sampling locations.
 #'
-#' @param kalman_update A `edaphos_temporal_kalman` object whose
-#'   `gain_row_norm` and `analysis_sd` slots are both `H x W` matrices
-#'   of per-cell values.  `analysis_sd` already is one, but note that
-#'   [`temporal_kalman_update()`] fills `gain_row_norm` with one number
-#'   per *observation* (the column norms of the Kalman gain), so a
-#'   result taken straight from it is rejected: write a per-cell
-#'   informativeness map into that slot first.  See the examples.
+#' @param kalman_update A `edaphos_temporal_kalman` object, as returned
+#'   by [`temporal_kalman_update()`], whose `gain_row_norm` (per-cell
+#'   Kalman-gain row norms) and `analysis_sd` slots are both `H x W`
+#'   matrices. Any other per-cell informativeness map of the same shape
+#'   may be written into `gain_row_norm` instead.
 #' @param candidate_coords Optional data frame with integer `row` and
 #'   `col` grid indices (not lon / lat) that restrict scoring to a
 #'   finite set of physically accessible cells.  When `NULL`, every
@@ -62,18 +56,10 @@
 #'                              obs_sd = 0.5, localization_radius = 3,
 #'                              seed = 9L)
 #'
-#' # Trap first: ku$gain_row_norm holds one number per OBSERVATION, not
-#' # the H x W per-cell map this function ranks, so the raw EnKF result
-#' # is refused.
-#' c(is_matrix = is.matrix(ku$gain_row_norm),
-#'   length    = length(ku$gain_row_norm))
-#' tryCatch(al_query_temporal(ku), error = function(e) conditionMessage(e))
-#'
-#' # Supply a per-cell informativeness map instead. The realised spread
-#' # shrinkage (forecast sd - analysis sd) is the one you can build
-#' # from what the EnKF actually returns; with localization_radius = 3
-#' # it is 1.099 at the sampled cells and ~0 (median 0.002) elsewhere.
-#' ku$gain_row_norm <- apply(fc, c(2, 3), stats::sd) - ku$analysis_sd
+#' # ku$gain_row_norm is the per-cell map of Kalman-gain row norms:
+#' # 0.90 at the sampled cells, falling to a grid median of 0.015 under
+#' # the localization taper (zero beyond 2 * localization_radius = 6
+#' # cells from every observation).
 #' round(c(at_observed = mean(ku$gain_row_norm[cbind(obs_row, obs_col)]),
 #'         grid_median = stats::median(ku$gain_row_norm),
 #'         far_corner  = ku$gain_row_norm[1L, 1L]), 4)
@@ -102,8 +88,9 @@
 #' as.data.frame(al_query_temporal(ku, cand, n_select = 3L,
 #'                                 combine = "gain"))
 #'
-#' # "gain_sd_normalised" rescales within the candidate set, so these
-#' # two rankings over the identical 141 cells disagree on the order.
+#' # "gain_sd_normalised" rescales each factor within the candidate set,
+#' # so it can order cells differently from the raw product; on these
+#' # 141 cells the two agree on the top four.
 #' a <- al_query_temporal(ku, cand, n_select = 141L,
 #'                        combine = "gain_sd_normalised")
 #' b <- al_query_temporal(ku, cand, n_select = 141L, combine = "gain_sd")
@@ -146,10 +133,9 @@ al_query_temporal <- function(kalman_update,
   if (!is.matrix(gain_m) || !is.matrix(sd_m) ||
       !identical(dim(gain_m), dim(sd_m))) {
     stop("`gain_row_norm` and `analysis_sd` must both be H x W ",
-          "matrices of per-cell values. temporal_kalman_update() ",
-          "returns `gain_row_norm` as one value per observation (the ",
-          "column norms of the Kalman gain), so write a per-cell ",
-          "informativeness map into that slot before calling.",
+          "matrices of per-cell values, as temporal_kalman_update() ",
+          "returns them. (Results from versions in which gain_row_norm ",
+          "held one value per observation must be recomputed.)",
           call. = FALSE)
   }
 

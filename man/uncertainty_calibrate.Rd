@@ -21,7 +21,8 @@ A list with:
 \describe{
 \item{crps}{Mean sample-based CRPS across query cells.}
 \item{crps_per}{Numeric vector of per-query-cell CRPS, in the
-flattened order of \code{post$mean}; \code{crps} is its mean.}
+flattened order of \code{post$mean}; \code{crps} is its mean. \code{NA} for a cell
+that could not be scored (see below).}
 \item{picp}{Named vector of empirical coverage, one per \code{probs}.}
 \item{mpiw}{Named vector of mean interval widths, one per \code{probs}.}
 \item{reliability_df}{Data frame with columns \code{nominal},
@@ -46,6 +47,11 @@ is computed from the Monte-Carlo formula
 (see Gneiting & Raftery 2007 for the derivation and its strictly
 proper scoring rule interpretation). The per-query CRPS is
 averaged across all query cells for a single reported scalar.
+
+A query cell whose truth, posterior mean or any posterior draw is missing
+or non-finite cannot be scored. Such cells are left out of every summary
+-- CRPS, PICP, MPIW and RMSE are all computed over the same remaining
+cells -- and a warning reports how many were dropped.
 }
 \examples{
 # A stand-in for a pillar posterior: `lm()` on 1825 Cerrado cells

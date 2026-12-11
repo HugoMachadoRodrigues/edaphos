@@ -332,8 +332,8 @@ covered <- test$soc >= pred$q025 & test$soc <= pred$q975
 c(picp_95    = mean(covered),
   mean_width = mean(pred$q975 - pred$q025),
   rmse       = sqrt(mean((test$soc - pred$mean)^2)),
-  r2         = 1 - sum((test$soc - pred$mean)^2) /
-                   sum((test$soc - mean(train$soc))^2))
+  nse_train  = edaphos_nse(test$soc, pred$mean,
+                           null_prediction = mean(train$soc)))
 ```
 
 Read coverage and width together, never separately. An interval from
@@ -341,19 +341,28 @@ $-\infty$ to $\infty$ has perfect coverage; a degenerate one has
 perfect width. A model earns trust when coverage lands near nominal
 *while* the width stays narrow enough to inform a decision.
 
-Note the $R^2$ denominator: the **training** mean, not the test-set
-mean. Scoring against the test mean measures the model against an
-oracle no deployed map has, and inflates $R^2$ for free.
+Note the skill score's null: the **training** mean, not the test-set
+mean. `edaphos_nse()` with `null_prediction = mean(train$soc)` is
+Nash–Sutcliffe efficiency against that achievable null; `edaphos_r2()`
+uses the test-set mean, an oracle no deployed map has, which is the
+harder bar and a different number. Name the null whenever you report
+either.
 
 ## 6. Where this connects
 
 `bhs_fit()` returns an object the package's unified uncertainty layer
 understands, so the same calibration diagnostic applies here as to
-every other pillar:
+every other pillar. One caution: `as_edaphos_posterior(fit_drop)` is the
+posterior of the fitted values at the **training** sites, so scoring it
+against `train$soc` would be an in-sample check. For calibration, wrap
+the predictive draws at the held-out sites instead:
 
 ```{r posterior-class}
-post <- as_edaphos_posterior(fit_drop)
-class(post)
+pd   <- predict(fit_drop, newdata = test, draws = TRUE)
+post <- edaphos_posterior(samples = attr(pd, "draws"), method = "bayesian",
+                          query_type = "map", units = "g/kg")
+cal  <- uncertainty_calibrate(post, truth = test$soc)
+c(crps = cal$crps, picp_90 = unname(cal$picp["0.90"]))
 ```
 
 See `vignette("uncertainty-unified")` for the cross-pillar comparison
@@ -375,5 +384,8 @@ full sampling-campaign decision.
 - `br_cerrado` is synthesised. The numbers above demonstrate machinery,
   not a published finding about the Cerrado. For real WoSIS profiles
   see `vignette("case-cerrado-end-to-end")`.
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette: `al_query_bhs()`, which ranks sampling sites by this model's predictive variance.
 
 ## References

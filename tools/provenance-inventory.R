@@ -15,8 +15,8 @@
 #
 # 1. SEARCH DECOMPRESSED CONTENT, NOT RAW BYTES. `.rds` is gzip/xz and `.docx`
 #    is a ZIP. Grepping their raw bytes for a four-letter term produces
-#    matches by chance: `paper/plos-manuscript.docx` "contains" the bytes
-#    `ncss` in its DEFLATE stream, and unzipping it shows the XML contains no
+#    matches by chance: the former `paper/plos-manuscript.docx` "contained" the bytes
+#    `ncss` in its DEFLATE stream, and unzipping it showed the XML contained no
 #    such word. Every content search here decompresses first.
 #
 # 2. HASHES USE THE PACKAGE'S OWN CONVENTION. `.script_hash()` hashes the

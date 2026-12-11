@@ -258,7 +258,72 @@ res_B_mon <- report(rB[rB$monotone, ],
                     "B'. EXTRAPOLACAO, apenas perfis monotonos -- o dominio declarado do modelo",
                     NOSPLINE)
 
+# --- which profiles carry the extrapolation error, and what are they? -------
+# The squared error of the held-out deepest horizon is dominated by very few
+# profiles. Before anything is said about them, look at the record: the
+# horizon's designation, its value against the horizons above it, and the
+# survey it came from. A mineral B or C horizon reported with an organic-soil
+# carbon content under horizons of a few g/kg is more likely a transcription
+# error than a buried organic layer, and the two readings must not be
+# conflated.
+H <- D$horizons
+deepest <- do.call(rbind, lapply(split(H, H$profile_id), function(s) {
+  s <- s[order(s$top), ]; k <- nrow(s)
+  data.frame(profile_id = s$profile_id[1], layer_name = s$layer_name[k],
+             dataset_id = s$dataset_id[k], top = s$top[k], bottom = s$bottom[k],
+             max_above = max(s$soc_g_kg[-k]), stringsAsFactors = FALSE)
+}))
+xm <- rB[rB$monotone, ]
+xm$sq <- (xm$ode - xm$obs)^2
+xm <- merge(xm, deepest, by = "profile_id", all.x = TRUE)
+xm <- xm[order(-xm$sq), ]
+xm$share <- xm$sq / sum(xm$sq)
+xm$ratio_to_max_above <- xm$obs / xm$max_above
+top_contributors <- data.frame(
+  rank = seq_len(10L), layer_name = xm$layer_name[1:10],
+  top = xm$top[1:10], bottom = xm$bottom[1:10], obs = xm$obs[1:10],
+  max_above = xm$max_above[1:10], ode = xm$ode[1:10],
+  share = xm$share[1:10], stringsAsFactors = FALSE)
+cat("\n=== B'. the ten largest contributors to squared error ===\n")
+print(top_contributors, row.names = FALSE, digits = 3)
+abs_e <- abs(xm$ode - xm$obs)
+error_concentration <- list(
+  n = nrow(xm), mae = mean(abs_e), median_ae = stats::median(abs_e),
+  share_top1 = xm$share[1], share_top10 = sum(xm$share[1:10]),
+  # the same scores with the single largest contributor set aside
+  rmse_without_top1 = sqrt(mean(xm$sq[-1])), mae_without_top1 = mean(abs_e[-1]),
+  rmse = sqrt(mean(xm$sq)),
+  # what the record says about the largest contributor, as a designation and
+  # a ratio rather than a raw measurement
+  top1_layer_name = xm$layer_name[1], top1_depth = paste0(xm$top[1], "-", xm$bottom[1], " cm"),
+  top1_ratio_to_max_above = xm$ratio_to_max_above[1],
+  top1_dataset = xm$dataset_id[1])
+str(error_concentration)
+
+# --- the domain leak, and whether anything at fit time flags the hard cases --
+# In the extrapolation task copy_near is the deepest TRAINING horizon, so
+# obs - copy_near is the jump into the held-out horizon.
+xb <- rB
+xb$jump <- abs(xb$obs - xb$copy_near)
+leak_diagnostics <- list(
+  n = nrow(xb),
+  n_not_monotone_train = sum(!xb$monotone),
+  share_not_monotone_train = mean(!xb$monotone),
+  n_monotone_train_not_full = sum(xb$monotone & !xb$monotone_full_profile),
+  max_jump_full_profile_admitted = max(xb$jump[xb$monotone_full_profile]),
+  max_jump_train_admitted = max(xb$jump[xb$monotone]),
+  # does anything known at fit time predict the size of the jump?
+  abs_cor_jump = c(
+    n_train  = abs(stats::cor(xb$jump, xb$n_train, method = "spearman")),
+    z_test   = abs(stats::cor(xb$jump, xb$z_test, method = "spearman")),
+    progress = abs(stats::cor(xb$jump, xb$progress, method = "spearman",
+                              use = "complete.obs"))))
+str(leak_diagnostics)
+
 saveRDS(list(rows = rows, interpolation = res_A, extrapolation = res_B,
+             leak_diagnostics = leak_diagnostics,
+             top_contributors = top_contributors,
+             error_concentration = error_concentration,
              extrapolation_monotone = res_B_mon, methods = METHODS,
              n_profiles = length(profs),
              n_monotone = sum(rows$monotone[rows$task == "extrapolation"]),

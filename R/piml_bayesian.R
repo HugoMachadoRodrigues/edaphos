@@ -191,9 +191,25 @@
 #'   `z = -1/log(beta)`.
 #' @param kappa_mean Prior mean for the total relaxation `lambda0/mu`.
 #'   `kappa = 3` means the profile closes 95% of its gap.
-#' @param sigma_scale Scale of the half-t(3) prior on the observation noise,
-#'   in the property's units. The default, 2 g/kg, reflects laboratory plus
-#'   short-range spatial variability rather than the spread of this profile.
+#' @param sigma_sd Observation noise in the property's units that the
+#'   prior on `sigma` is built from. The default, 2 g/kg, reflects
+#'   laboratory plus short-range spatial variability rather than the
+#'   spread of any one profile.
+#' @param family The observation family of the fit this prior is for, as
+#'   in [piml_profile_fit_bayesian()] (default `"lognormal"`, that
+#'   function's default). It fixes the units of `sigma_scale`.
+#' @param sigma_scale Scale of the half-t(3) prior on the observation
+#'   noise, in the units `family` gives `sigma`: an SD in the property's
+#'   units for `"gaussian"`, a coefficient of variation for `"lognormal"`
+#'   and `"gamma"`. By default it is derived from `sigma_sd`: used as is
+#'   for `"gaussian"`, and for the other two families converted to the CV
+#'   that `sigma_sd` represents at the geometric mean of the prior surface
+#'   and deep concentrations, `sigma_sd / sqrt(y0_mean * y_asym_mean)`
+#'   (2 / sqrt(25 * 3) = 0.231 with the defaults). The geometric mean is
+#'   used because lognormal and gamma noise act on the log scale, where the
+#'   profile's midpoint between 25 and 3 g/kg is their geometric mean.
+#'   Earlier versions passed 2 through unchanged, which the default
+#'   lognormal fit read as a CV of 200%. Supply a value to override.
 #'
 #' @return A list in the form [piml_profile_fit_bayesian()] expects for its
 #'   `prior` argument.
@@ -220,10 +236,20 @@
 piml_prior_literature <- function(y_asym_mean = 3, y_asym_sd = 1.2,
                                   y0_mean = 25, y0_sd = 0.8,
                                   z_scale = 35, kappa_mean = 3,
-                                  sigma_scale = 2) {
+                                  sigma_sd = 2,
+                                  family = c("lognormal", "gaussian",
+                                             "gamma"),
+                                  sigma_scale = NULL) {
+  family <- match.arg(family)
   stopifnot(y_asym_mean > 0, y0_mean > 0, z_scale > 0, kappa_mean > 0,
+            sigma_sd > 0)
+  if (is.null(sigma_scale)) {
+    sigma_scale <- if (identical(family, "gaussian")) sigma_sd else
+      sigma_sd / sqrt(y0_mean * y_asym_mean)
+  }
+  stopifnot(is.numeric(sigma_scale), length(sigma_scale) == 1L,
             sigma_scale > 0)
-  list(
+  out <- list(
     log_kappa_mean  = log(kappa_mean),
     log_kappa_sd    = 1.5,
     log_mu_mean     = log(1 / z_scale),
@@ -234,6 +260,8 @@ piml_prior_literature <- function(y_asym_mean = 3, y_asym_sd = 1.2,
     log_y0_sd       = y0_sd,
     sigma_scale     = sigma_scale
   )
+  attr(out, "family") <- family
+  out
 }
 
 # Numerical Hessian via finite differences at `theta`. `fn(theta + eps)`
@@ -514,12 +542,19 @@ piml_prior_literature <- function(y_asym_mean = 3, y_asym_sd = 1.2,
 #' @seealso [piml_profile_fit_bayesian()]
 #' @export
 #' @examples
-#' # A frozen chain: R-hat is undefined, and the verdict says so rather than
-#' # letting an empty-set reduction turn it into a pass.
-#' frozen <- lapply(1:4, function(k) matrix(rep(k, 400), 200, 2))
-#' dg <- edaphos:::.piml_rhat_ess(frozen)
-#' dg$rhat          # Inf, not NA
-#' max(dg$rhat, na.rm = TRUE) > 1.01   # TRUE -- this used to be FALSE
+#' # The diagnostics a fit carries when its chains never moved: R-hat is
+#' # undefined and encoded as Inf, not NA, and the verdict says so rather
+#' # than letting an empty-set reduction turn it into a pass.
+#' frozen <- list(diagnostics = list(rhat = c(Inf, Inf), ess = c(0, 0),
+#'                                   status = rep("degenerate: frozen", 2)),
+#'                accept_rate = rep(0, 4))
+#' piml_bayes_converged(frozen)
+#'
+#' # The same call on diagnostics that pass.
+#' good <- list(diagnostics = list(rhat = c(1.002, 1.004), ess = c(900, 850),
+#'                                 status = c("ok", "ok")),
+#'              accept_rate = rep(0.25, 4))
+#' piml_bayes_converged(good)$ok
 piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
                                  accept_min = 0.005) {
   reasons <- character(0)
@@ -666,9 +701,10 @@ piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
 #' @param depths,values Numeric vectors — same as [piml_profile_fit()].
 #' @param y_surface Optional fixed surface value.
 #' @param method One of `"laplace"` (default) or `"mcmc"`.
-#' @param family Observation family, as in [piml_profile_fit()]. `"gaussian"`
-#'   (default) puts predictive mass below zero and weights every horizon by
-#'   the same absolute error; `"lognormal"` and `"gamma"` are strictly
+#' @param family Observation family, as in [piml_profile_fit()]:
+#'   `"lognormal"` (default), `"gaussian"` or `"gamma"`. `"gaussian"`
+#'   puts predictive mass below zero and weights every horizon by the
+#'   same absolute error; `"lognormal"` and `"gamma"` are strictly
 #'   positive, mean-preserving, and weight by relative error. When it is not
 #'   `"gaussian"`, `sigma` is a coefficient of variation rather than an SD in
 #'   the property's units, and the default prior on it changes accordingly.
@@ -679,7 +715,12 @@ piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
 #' @param prior Named list of hyperparameters for the priors, placed on the
 #'   identified log coordinates (fields `log_kappa_mean`, `log_kappa_sd`,
 #'   `log_mu_mean`, `log_mu_sd`, `log_y_asym_mean`, `log_y_asym_sd`,
-#'   `log_y0_mean`, `log_y0_sd`). Each is log-normal on its natural scale,
+#'   `log_y0_mean`, `log_y0_sd`, plus `sigma_scale`, the scale of the
+#'   half-t(3) prior on the observation noise -- an SD in the units of
+#'   `values` for `family = "gaussian"`, a coefficient of variation
+#'   otherwise). Fields left out of a custom list are filled from the
+#'   default (data-centred) prior; unknown field names are an error.
+#'   Each is log-normal on its natural scale,
 #'   which is the right family for a rate, a depth scale and a
 #'   concentration, and which puts no mass on the impossible region. Note
 #'   there is no prior on `y_inf`: it is a derived coordinate the profile
@@ -750,10 +791,11 @@ piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
 #' fit_bayes
 #' summary(fit_bayes)
 #'
-#' # With seed = 1 this profile gives a lambda0 posterior mean of 0.0493
-#' # and a 95% credible interval of [0.04434, 0.05456] -- a relative
-#' # width of 21%, so the decay rate is identified to roughly +/- 10%
-#' # and the point estimate alone would overstate what 5 horizons buy.
+#' # With seed = 1 and the default lognormal family this profile gives a
+#' # lambda0 posterior mean of 0.0374 and a 95% credible interval of
+#' # [0.01894, 0.06675] -- wider than the mean itself, so five horizons
+#' # pin the decay rate down only to within a factor of about two and the
+#' # point estimate alone would overstate what they buy.
 #' round(subset(summary(fit_bayes), parameter == "lambda0",
 #'              c("mean", "q2.5", "q97.5")), 5)
 #' @export
@@ -778,8 +820,30 @@ piml_profile_fit_bayesian <- function(depths, values, y_surface = NULL,
   method <- match.arg(method)
   family <- match.arg(family)
 
-  if (is.null(prior)) prior <- .piml_bayes_default_prior(depths, values,
-                                                            y_surface, family)
+  default_prior <- .piml_bayes_default_prior(depths, values, y_surface,
+                                             family)
+  if (is.null(prior)) {
+    prior <- default_prior
+  } else {
+    # A partial list used to leave e.g. `sigma_scale` NULL, which turned
+    # the log-posterior into numeric(0) and failed deep inside optim().
+    stopifnot(is.list(prior))
+    pf <- attr(prior, "family")
+    if (!is.null(pf) && !identical(pf, family))
+      warning("`prior` was built for family = \"", pf, "\" but the fit ",
+              "uses family = \"", family, "\"; its `sigma_scale` is in ",
+              "the wrong units.", call. = FALSE)
+    unknown <- setdiff(names(prior), names(default_prior))
+    if (length(unknown) || is.null(names(prior)) ||
+        any(!nzchar(names(prior)))) {
+      stop("`prior` must be a named list with fields among: ",
+           paste(names(default_prior), collapse = ", "),
+           if (length(unknown)) paste0("; unknown: ",
+                                       paste(unknown, collapse = ", ")),
+           call. = FALSE)
+    }
+    prior <- utils::modifyList(default_prior, prior)
+  }
   if (is.null(start)) {
     start <- piml_profile_fit(depths, values, y_surface = y_surface,
                                 top = top, bottom = bottom, family = family,
@@ -1033,8 +1097,11 @@ summary.edaphos_piml_bayes <- function(object, ...) object$summary
 #'   per depth (symmetric central credible interval). When `NULL`
 #'   (default), returns the full `n_draws`-by-length(newdepths) matrix
 #'   of predictive draws.
-#' @param include_obs_noise Logical — if `TRUE`, Gaussian observation
-#'   noise `N(0, sigma^2)` is added to every predictive draw so the
+#' @param include_obs_noise Logical — if `TRUE`, observation noise from
+#'   the family the model was fitted with (Gaussian `N(0, sigma^2)`, or
+#'   mean-preserving lognormal / gamma noise with coefficient of
+#'   variation `sigma`), using each draw's own `sigma`, is added to
+#'   every predictive draw so the
 #'   interval represents the predictive distribution of a *future
 #'   observation*. If `FALSE` (default), the interval represents the
 #'   uncertainty on the *mean function* \eqn{g(z; \theta)} alone.
@@ -1066,10 +1133,12 @@ summary.edaphos_piml_bayes <- function(object, ...) object$summary
 #' fit <- piml_profile_fit_bayesian(depths, values, seed = 1)
 #' predict(fit, newdepths = c(10, 20, 40, 80), interval = 0.95, seed = 1)
 #'
-#' # At depth 10 that prints mean 21.00 with a 95% interval of
-#' # [20.75, 21.24] for the mean function. `include_obs_noise = TRUE`
-#' # widens it to [20.58, 21.39], the interval for a single future
-#' # observation rather than for the mean function:
+#' # At depth 10 that prints mean 20.60 with a 95% interval of
+#' # [19.21, 21.08] for the mean function. `include_obs_noise = TRUE`
+#' # gives [19.32, 21.29], the interval for a single future observation
+#' # rather than for the mean function: wider (1.97 against 1.86 g/kg),
+#' # though not nested in the first, because the default lognormal noise
+#' # is right-skewed while the mean-function posterior is left-skewed:
 #' predict(fit, newdepths = 10, interval = 0.95, seed = 1,
 #'         include_obs_noise = TRUE)
 #' @export

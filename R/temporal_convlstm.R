@@ -13,10 +13,22 @@
   .require_torch("temporal_convlstm_*()")
 }
 
+# "Same" padding of (k - 1) %/% 2 keeps the H x W grid only for an odd
+# kernel. An even one shrinks the gate map by one cell, and the cell then
+# fails deep inside torch_cat() against the H x W hidden state.
+.temporal_check_kernel <- function(kernel_size) {
+  k <- as.integer(kernel_size)
+  if (length(k) != 1L || is.na(k) || k < 1L || k %% 2L == 0L)
+    stop("`kernel_size` must be a single odd positive integer (got ",
+         paste(kernel_size, collapse = ", "), ").", call. = FALSE)
+  invisible(k)
+}
+
 .temporal_build_cell <- function() {
   torch::nn_module(
     "ConvLSTMCell",
     initialize = function(input_dim, hidden_dim, kernel_size = 3L) {
+      .temporal_check_kernel(kernel_size)
       self$input_dim  <- as.integer(input_dim)
       self$hidden_dim <- as.integer(hidden_dim)
       padding <- (as.integer(kernel_size) - 1L) %/% 2L
@@ -96,17 +108,12 @@
 #'   # h_absmax c_absmax
 #'   #   0.1323   0.2638
 #'
-#'   # Trap: padding is floor((kernel_size - 1) / 2), which preserves
-#'   # H and W only for ODD kernels. kernel_size = 2 gives padding 0,
-#'   # so the gates come back 7 x 7 while c_prev is still 8 x 8 and
-#'   # the cell dies on f * c_prev. There is no check for this.
-#'   torch::torch_manual_seed(1)
-#'   even <- temporal_convlstm_cell(2, 3, kernel_size = 2)
-#'   print(tryCatch(even(x1, even$init_state(1, 8, 8)),
-#'                  error = function(e) trimws(
-#'                    sub("Exception raised.*", "", conditionMessage(e)))))
-#'   # "The size of tensor a (7) must match the size of tensor b (8) at
-#'   #  non-singleton dimension 3"
+#'   # Padding is floor((kernel_size - 1) / 2), which preserves H and W
+#'   # only for ODD kernels: an even kernel would return 7 x 7 gates
+#'   # against an 8 x 8 c_prev. The constructor therefore refuses it.
+#'   print(tryCatch(temporal_convlstm_cell(2, 3, kernel_size = 2),
+#'                  error = function(e) conditionMessage(e)))
+#'   # "`kernel_size` must be a single odd positive integer (got 2)."
 #' }
 #' }
 #' @export
@@ -207,9 +214,12 @@ temporal_convlstm_cell <- function(input_dim, hidden_dim, kernel_size = 3L) {
 #'   implied by the driver channel. This is the Pillar 2 × Pillar 3 fusion
 #'   — a Physics-Informed ConvLSTM.
 #' @param physics_k_in,physics_k_out Numeric rate coefficients of the
-#'   mass-balance prior in the *normalised* units the model sees at
-#'   training time. Setting both to zero collapses the physics loss to
-#'   a pure temporal smoothness penalty.
+#'   mass-balance prior in the property's RAW units (for
+#'   [temporal_synth_soc_cube()], g/kg of SOC per mm of precipitation),
+#'   not in the standardised units the model sees: the residual is formed
+#'   in raw units through `physics_scaling` and mapped back. The defaults
+#'   are the generator's own `k_in` and `k_out`. Setting both to zero
+#'   collapses the physics loss to a pure temporal smoothness penalty.
 #' @param physics_driver_channel Integer, index (1-based) of the input
 #'   channel that carries the driver \eqn{P_t} (e.g. precipitation).
 #' @param physics_scaling The `scaling` list returned by
@@ -331,6 +341,7 @@ temporal_convlstm_fit <- function(sequence, target,
                                   physics_scaling = NULL,
                                   seed = NULL, verbose = FALSE) {
   .temporal_require_torch()
+  .temporal_check_kernel(kernel_size)
   if (!is.null(seed)) torch::torch_manual_seed(seed)
 
   if (!inherits(sequence, "torch_tensor")) {
@@ -657,8 +668,11 @@ temporal_convlstm_rollout <- function(object, past_sequence, future_drivers) {
   pred_all <- torch::with_no_grad({
     object$model(full, return_sequence = TRUE)
   })
-  # Keep only the future segment.
-  as.array(pred_all[, (T_past + 1L):(T_past + T_future), , ]$cpu())
+  # Keep only the future segment. drop = FALSE: a one-step horizon (or a
+  # batch of one) must keep its axis, so the result is always
+  # (batch, T_future, H, W).
+  as.array(pred_all[, (T_past + 1L):(T_past + T_future), , ,
+                    drop = FALSE]$cpu())
 }
 
 #' @export

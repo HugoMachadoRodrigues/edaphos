@@ -89,3 +89,17 @@ test_that("dm_fit: extremely small T still produces valid sampling output", {
   expect_equal(dim(out), c(2L, 4L, 4L))
   expect_true(all(is.finite(out)))
 })
+
+test_that("dm_fit() rejects missing cells in `stack` and `conditioning` (review 2026-12)", {
+  # A NaN cell used to stop inside `if (sd_ < 1e-6)` with "missing value
+  # where TRUE/FALSE needed", on either backend.
+  set.seed(1)
+  st <- array(stats::rnorm(6 * 4 * 4), c(6L, 4L, 4L))
+  st_na <- st; st_na[2, 3, 1] <- NA
+  expect_error(dm_fit(st_na, T = 5L, epochs = 1L, backend = "r"),
+               "missing or non-finite")
+  cond <- matrix(stats::rnorm(6), 6L, 1L); cond[4, 1] <- NaN
+  expect_error(dm_fit(st, conditioning = cond, T = 5L, epochs = 1L,
+                      backend = "r"),
+               "missing or non-finite")
+})

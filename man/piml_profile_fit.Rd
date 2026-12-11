@@ -37,8 +37,9 @@ profile, by the mid-point rule error. The correction is concentrated in
 the thick, strongly curved surface horizons — across 207 WoSIS pedons it
 moves the fitted \code{y0} by a median 0.28 g/kg and the asymptote by 0.03.}
 
-\item{family}{Observation family. \code{"gaussian"} (default, for backward
-compatibility) assumes additive error of constant absolute size;
+\item{family}{Observation family: \code{"lognormal"} (default),
+\code{"gaussian"} or \code{"gamma"}. \code{"gaussian"} assumes additive error of
+constant absolute size;
 \code{"lognormal"} and \code{"gamma"} assume multiplicative error of constant
 \emph{relative} size, which is what laboratory error on a concentration looks
 like, and both keep the prediction as the mean of the observation. The
@@ -73,9 +74,11 @@ plus the identified coordinates \code{kappa} and \code{y_asym}.}
 \description{
 Fits the ODE
 \deqn{\frac{dy}{dz} = -\lambda_0 e^{-\mu z} (y - y_\infty)}
-to one soil pedon by minimising the sum of squared errors between the
-ODE-predicted and the observed values, with an L2 regulariser on the
-(re-parametrised) parameters. Physics is encoded in \strong{the forward
+to one soil pedon by minimising the negative log-likelihood of the
+observed values under the chosen \code{family} (a sum of squared errors only
+for \code{family = "gaussian"}; relative errors for the default
+\code{"lognormal"}), with an L2 regulariser on the (re-parametrised)
+parameters. Physics is encoded in \strong{the forward
 model itself} — the fit can never produce a profile that violates the
 prescribed exponential-asymptote dynamics.
 }

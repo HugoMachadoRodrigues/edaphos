@@ -48,34 +48,37 @@ users on a shared HPC filesystem, or to redirect the cache away
 from a quota-limited home directory.
 }
 \examples{
-# Needs network access to Zenodo, so it is not run here.
-\dontrun{
-  loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
-                                     verbose = TRUE)
+\dontshow{if (interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
+# Needs network access to Zenodo. `cache_dir` is the session's temporary
+# directory here; leave it out to keep the file between sessions.
+cache <- file.path(tempdir(), "edaphos-cache")
+loc <- foundation_weights_download("edaphos-cerrado-moco-v1",
+                                   cache_dir = cache, verbose = TRUE)
 
-  # This function only fetches and SHA-256-verifies the file; it
-  # builds no encoder. `loc$path` is a bare state dict, and loading
-  # from a *path* cannot infer the encoder geometry, so the three
-  # shapes are mandatory. They live in the registry row that came
-  # back alongside the file:
-  moco <- foundation_weights_load(loc$path,
-                                  n_channels  = loc$entry$n_channels,
-                                  feature_dim = loc$entry$feature_dim,
-                                  proj_dim    = loc$entry$proj_dim)
+# This function only fetches and SHA-256-verifies the file; it
+# builds no encoder. `loc$path` is a bare state dict, and loading
+# from a *path* cannot infer the encoder geometry, so the three
+# shapes are mandatory. They live in the registry row that came
+# back alongside the file:
+moco <- foundation_weights_load(loc$path,
+                                n_channels  = loc$entry$n_channels,
+                                feature_dim = loc$entry$feature_dim,
+                                proj_dim    = loc$entry$proj_dim)
 
-  # Equivalent, and the idiomatic route: pass the registry *name*
-  # and the download (or cache hit) and the shape lookup both happen
-  # for you. Call foundation_weights_download() directly only when
-  # you want the file itself — to stage it on an offline machine, or
-  # to pre-warm a shared cache_dir.
-  moco <- foundation_weights_load("edaphos-cerrado-moco-v1")
+# Equivalent, and the idiomatic route: pass the registry *name*
+# and the download (or cache hit) and the shape lookup both happen
+# for you. Call foundation_weights_download() directly only when
+# you want the file itself — to stage it on an offline machine, or
+# to pre-warm a shared cache_dir.
+moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
+                                cache_dir = file.path(tempdir(), "edaphos-cache"))
 
-  # Check what you got before you trust it. v1 predates the
-  # normalisation-statistics field, so its training mean / sd are
-  # unrecoverable: standardise your own inputs over your AoI and
-  # report that you did so.
-  print(loc$entry$norm_stats_status)   # "unrecoverable"
-}
+# Check what you got before you trust it, and standardise your inputs
+# with the encoder's own training statistics.
+print(loc$entry$norm_stats_status)   # "published"
+ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+                                    cache_dir = cache)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=foundation_weights_load]{foundation_weights_load()}}, \code{\link[=foundation_weights_list]{foundation_weights_list()}}.

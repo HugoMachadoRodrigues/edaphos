@@ -1,14 +1,16 @@
 #' Query the most informative unlabeled candidates
 #'
 #' Given a fitted Active-Learning model, picks the next `n` candidates to
-#' sample according to a trade-off strategy. All strategies use a **greedy
-#' batch-mode** selection: the second and later picks within the same call
-#' see the previously picked points as if they were already labeled, so the
-#' batch remains internally diverse.
+#' sample according to a trade-off strategy. Selection is **greedy
+#' batch-mode**: for `"diverse"`, `"hybrid"` and `"cost"` the second and
+#' later picks within the same call see the previously picked points as if
+#' they were already labeled, so the batch stays internally diverse.
+#' `"uncertainty"` has no diversity term: it returns the `n` widest
+#' intervals, which may sit next to each other.
 #'
 #' # Strategies
-#' * `"uncertainty"` — highest QRF prediction-interval width (pure
-#'   exploitation of model uncertainty).
+#' * `"uncertainty"` — the `n` highest QRF prediction-interval widths
+#'   (pure exploitation of model uncertainty; no batch diversification).
 #' * `"diverse"` — max-min distance in the *standardised* covariate space
 #'   from both the current labeled set and the already-picked batch
 #'   members (pure exploration).
@@ -37,7 +39,8 @@
 #' @param physics_gate Optional function
 #'   `function(candidates, predicted_mean) -> logical` that returns
 #'   `TRUE` for physically feasible candidates and `FALSE` for
-#'   infeasible ones. Infeasible rows are excluded from the greedy
+#'   infeasible ones (`NA` counts as infeasible). Infeasible rows are
+#'   excluded from the greedy
 #'   selection, linking Pillar 5 to Pillar 2 — see
 #'   [al_physics_gate_piml()] for a ready-made gate driven by a PIML
 #'   profile fit.
@@ -159,6 +162,9 @@ al_query <- function(model, candidates, n = 5L,
       stop("`physics_gate(candidates, predicted_mean)` must return a ",
            "logical vector of length nrow(candidates).", call. = FALSE)
     }
+    # An NA verdict cannot certify feasibility: treat it as rejected
+    # (it previously broke `any()` and the `score[!gate_mask]` subscript).
+    gate_mask[is.na(gate_mask)] <- FALSE
     if (!any(gate_mask)) {
       stop("`physics_gate` rejected every candidate; loosen the gate.",
            call. = FALSE)

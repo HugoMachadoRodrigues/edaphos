@@ -82,7 +82,14 @@ Pillar 10 R backend trains the GAT itself.}
 An \code{edaphos_gnn_gat} fit.
 }
 \description{
-Fit a Graph Attention Network on a WoSIS-style co-location graph
+Trains a graph attention network (Velickovic et al. 2018) that predicts
+one value per node of a graph built by \code{\link[=gnn_build_graph]{gnn_build_graph()}}. The setting
+is transductive: the graph holds the training profiles AND the locations
+to predict, so held-out nodes take part in message passing, but only the
+nodes in \code{train_mask} contribute to the loss. Each layer lets a node
+attend to its neighbours; a readout skip hands the head the node's own
+covariates, and the returned parameters come from the epoch with the
+lowest loss on an internal validation split of the training nodes.
 }
 \examples{
 data(br_cerrado)

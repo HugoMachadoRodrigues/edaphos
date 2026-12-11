@@ -19,7 +19,8 @@ al_query_neural_operator(
 \item{no_fit}{A fit from \code{\link[=no_deeponet_fit]{no_deeponet_fit()}} or \code{\link[=no_fno_fit]{no_fno_fit()}}.}
 
 \item{ode_fit}{A fit from \code{\link[=piml_profile_fit]{piml_profile_fit()}} or
-\code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}}.}
+\code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}}. For a Bayesian fit the ODE curve is
+the posterior mean of the predicted profile across draws.}
 
 \item{pool_covariates}{Matrix of per-site summary covariates
 (n_pool x p_in) matching the branch input of \code{no_fit}.}
@@ -27,13 +28,17 @@ al_query_neural_operator(
 \item{pool_depths}{Optional depths to evaluate at; defaults to
 the training depths of \code{no_fit}.}
 
-\item{n_select}{Integer; number of candidates to return.}
+\item{n_select}{Integer; how many top candidates the print method
+shows. It is stored as an attribute and does not subset: the full
+ranked pool is returned.}
 
 \item{n_pert}{Integer; number of Gaussian-noise perturbations per
 candidate to estimate NO uncertainty.}
 
 \item{pert_sd}{Numeric; standard deviation of the Gaussian
-perturbation (in covariate-standard-deviation units).}
+perturbation, in the units of \code{pool_covariates} (no rescaling is
+done, so it is in covariate-SD units only if the covariates were
+standardised).}
 
 \item{seed}{Optional RNG seed.}
 }
@@ -64,7 +69,8 @@ tr <- 1:60; po <- 61:90
 
 no <- no_deeponet_fit(zz, prof[tr, ], Xc[tr, ], branch_hidden = 12L,
                       trunk_hidden = 12L, output_dim = 6L,
-                      epochs = 300L, lr = 0.02, seed = 1L)
+                      epochs = 300L, lr = 0.02, seed = 1L,
+                      backend = "r")
 # Worth checking before ranking anything by its disagreement: the
 # operator is ahead of the regional mean profile, but only by 21 \%.
 c(deeponet = edaphos_rmse(prof[po, ], predict(no, Xc[po, ],
@@ -90,7 +96,7 @@ c(rows = nrow(q), n_select = attr(q, "n_select"))          # 30 and 5
 # regional reference, and two candidates with the same operator
 # profile score identically however different their soils are.
 round(as.numeric(predict(ode, newdepths = zz)), 2)
-# 17.92 15.89 13.43 9.98 7.19 g/kg -- the same for all 30 sites
+# 18.00 15.90 13.38 9.92 7.23 g/kg -- the same for all 30 sites
 
 # Third: the denominator is a perturbation proxy, not a posterior,
 # and it barely reorders anything.  Read the two together.

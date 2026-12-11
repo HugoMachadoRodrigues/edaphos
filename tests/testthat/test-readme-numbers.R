@@ -70,11 +70,11 @@ test_that("the README's pooled benchmark table matches the bundle", {
   # THE POOLED QUANTITY, not the mean of per-fold values. They differ: P1's
   # pooled R-squared is +0.162 and its per-fold mean is +0.069.
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 2L)),
-               round(p$pooled_rmse, 3), tolerance = 5e-4)
+               round(p$pooled_rmse, 3), tolerance = 1e-8)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 3L)),
-               round(p$pooled_r2_vs_global_mean, 3), tolerance = 5e-4)
+               round(p$pooled_r2_vs_global_mean, 3), tolerance = 1e-8)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 4L)),
-               round(p$nse_vs_training_fold_mean, 3), tolerance = 5e-4)
+               round(p$nse_vs_training_fold_mean, 3), tolerance = 1e-8)
 
   # rows in RMSE order, and the bolded NSE is the best one
   expect_false(is.unsorted(p$pooled_rmse))
@@ -95,16 +95,18 @@ test_that("the README's buffer table matches the bundle", {
   skip_if(is.null(tb), "buffer table not found in README")
 
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 2L)),
-               round(b$rmse_mean_unbuf, 3), tolerance = 5e-4)
+               round(b$rmse_mean_unbuf, 3), tolerance = 1e-8)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 3L)),
-               round(b$rmse_mean_buf, 3), tolerance = 5e-4)
+               round(b$rmse_mean_buf, 3), tolerance = 1e-8)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 4L)),
-               round(b$d_rmse, 3), tolerance = 5e-4)
+               round(b$d_rmse, 3), tolerance = 1e-8)
 
-  # The claim the surrounding prose makes: the buffer costs every method
-  # something and never reorders them.
-  expect_true(all(b$d_rmse >= -5e-4))
+  # The claims the surrounding prose makes, with matched settings: the
+  # buffer never reorders the methods, costs the hierarchical model most,
+  # and moves no method by more than 0.02.
   expect_equal(b$rank_buf, b$rank_unbuf)
+  expect_match(b$method[which.max(b$d_rmse)], "^P7")
+  expect_lt(max(abs(b$d_rmse)), 0.02)
 })
 
 test_that("the README's quantum-foundation table matches the rebuilt bundle", {
@@ -132,9 +134,9 @@ test_that("the README's quantum-foundation table matches the rebuilt bundle", {
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 3L)),
                round(s$mae_mean, 1), tolerance = 5e-2)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 4L)),
-               round(s$r2_pooled, 3), tolerance = 5e-4)
+               round(s$r2_pooled, 3), tolerance = 1e-8)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 5L)),
-               round(s$r2_mean, 3), tolerance = 5e-4)
+               round(s$r2_mean, 3), tolerance = 1e-8)
 
   # The prose states the profile count; it said 1 095 while the bundle used
   # 1 081. Matched on the single line rather than on the whole file collapsed
@@ -182,7 +184,7 @@ test_that("the extdata inventory table's sizes match the files", {
   skip_if_not(dir.exists(ed), "inst/extdata not present")
 
   md <- readLines(rp, warn = FALSE, encoding = "UTF-8")
-  hdr <- grep("^\\| File\\s+\\| Size\\s+\\|", md)
+  hdr <- grep("^\\| File\\s+\\|\\s+Size\\s+\\|", md)
   skip_if(length(hdr) != 1L, "inventory table not found")
 
   i <- hdr + 2L

@@ -33,9 +33,10 @@ piml_profile_fit_bayesian(
 the model's depth-average over its horizon rather than to a point
 evaluation at the mid-depth.}
 
-\item{family}{Observation family, as in \code{\link[=piml_profile_fit]{piml_profile_fit()}}. \code{"gaussian"}
-(default) puts predictive mass below zero and weights every horizon by
-the same absolute error; \code{"lognormal"} and \code{"gamma"} are strictly
+\item{family}{Observation family, as in \code{\link[=piml_profile_fit]{piml_profile_fit()}}:
+\code{"lognormal"} (default), \code{"gaussian"} or \code{"gamma"}. \code{"gaussian"}
+puts predictive mass below zero and weights every horizon by the
+same absolute error; \code{"lognormal"} and \code{"gamma"} are strictly
 positive, mean-preserving, and weight by relative error. When it is not
 \code{"gaussian"}, \code{sigma} is a coefficient of variation rather than an SD in
 the property's units, and the default prior on it changes accordingly.}
@@ -45,7 +46,12 @@ the property's units, and the default prior on it changes accordingly.}
 \item{prior}{Named list of hyperparameters for the priors, placed on the
 identified log coordinates (fields \code{log_kappa_mean}, \code{log_kappa_sd},
 \code{log_mu_mean}, \code{log_mu_sd}, \code{log_y_asym_mean}, \code{log_y_asym_sd},
-\code{log_y0_mean}, \code{log_y0_sd}). Each is log-normal on its natural scale,
+\code{log_y0_mean}, \code{log_y0_sd}, plus \code{sigma_scale}, the scale of the
+half-t(3) prior on the observation noise -- an SD in the units of
+\code{values} for \code{family = "gaussian"}, a coefficient of variation
+otherwise). Fields left out of a custom list are filled from the
+default (data-centred) prior; unknown field names are an error.
+Each is log-normal on its natural scale,
 which is the right family for a rate, a depth scale and a
 concentration, and which puts no mass on the impossible region. Note
 there is no prior on \code{y_inf}: it is a derived coordinate the profile
@@ -145,10 +151,11 @@ fit_bayes <- piml_profile_fit_bayesian(depths, values, seed = 1)
 fit_bayes
 summary(fit_bayes)
 
-# With seed = 1 this profile gives a lambda0 posterior mean of 0.0493
-# and a 95\% credible interval of [0.04434, 0.05456] -- a relative
-# width of 21\%, so the decay rate is identified to roughly +/- 10\%
-# and the point estimate alone would overstate what 5 horizons buy.
+# With seed = 1 and the default lognormal family this profile gives a
+# lambda0 posterior mean of 0.0374 and a 95\% credible interval of
+# [0.01894, 0.06675] -- wider than the mean itself, so five horizons
+# pin the decay rate down only to within a factor of about two and the
+# point estimate alone would overstate what they buy.
 round(subset(summary(fit_bayes), parameter == "lambda0",
              c("mean", "q2.5", "q97.5")), 5)
 }

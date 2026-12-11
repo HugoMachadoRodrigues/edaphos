@@ -181,7 +181,8 @@ for (fd in 1:5) {
                                                    n_heads = 2L,
                                                    n_layers = 2L,
                                                    epochs = 80L, lr = 0.03,
-                                                   n_ensemble = 8L),
+                                                   n_ensemble = 8L,
+                                                   buffer_km = SF$buffer_km),
                          error = function(e) {
                            message("    [P10 warn] ", conditionMessage(e))
                            NULL

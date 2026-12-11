@@ -260,8 +260,7 @@ quantum_kernel <- function(X, Y = NULL, reps = 2L,
 #' @param X Numeric matrix / data frame.
 #' @param lower,upper Target interval bounds (default `0` and `pi`).
 #' @return Numeric matrix with the same dimensions as `X`, rescaled
-#'   column-wise -- except for a single-row `X`, which the underlying
-#'   `apply()` hands back as a plain named vector.
+#'   column-wise (a single-row `X` included).
 #' @export
 #' @examples
 #' ## A clay sweep at constant pH, in field units. Holding pH fixed
@@ -306,18 +305,23 @@ quantum_kernel <- function(X, Y = NULL, reps = 2L,
 #' round(c(own_map   = unname(quantum_scale(val)[2L, "clay"]),   # 2.1991
 #'         train_map = (34 - rng[1L]) * pi / diff(rng)), 4)      # 1.5025
 #'
-#' ## One site scaled on its own is doubly broken: range() has no spread
-#' ## so every covariate collapses to pi/2, and apply() drops the result
-#' ## to a vector rather than the 1-row matrix.
+#' ## One site scaled on its own is still a 1-row matrix, but range() has
+#' ## no spread, so every covariate collapses to pi/2.
 #' quantum_scale(val[1L, , drop = FALSE])
 quantum_scale <- function(X, lower = 0, upper = pi) {
   X <- as.matrix(X)
   stopifnot(is.numeric(X), upper > lower)
-  apply(X, 2L, function(col) {
+  out <- apply(X, 2L, function(col) {
     r <- range(col, na.rm = TRUE)
     if (diff(r) == 0) return(rep((lower + upper) / 2, length(col)))
     lower + (col - r[1L]) * (upper - lower) / diff(r)
   })
+  # apply() simplifies a one-row input to a plain vector; keep the matrix
+  # shape (and the column names) so the result always has nrow(X) rows.
+  if (is.null(dim(out)))
+    out <- matrix(out, nrow = nrow(X), ncol = ncol(X),
+                  dimnames = list(NULL, colnames(X)))
+  out
 }
 
 # ----- Kernel Ridge Regression wrapper ---------------------------------------

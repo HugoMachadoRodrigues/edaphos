@@ -4,7 +4,14 @@
 # `skip_if_not_installed("torch")` is NOT enough -- those tests fail
 # with `Error: Lantern is not loaded` when they actually try to
 # allocate a tensor.
+# On CRAN no test touches libtorch. On the Windows check machine, where it is
+# installed, the 2.0.0 submission's test run hung for eight hours inside the
+# OpenMP runtime after "Cannot form a team with 48 threads". The option also
+# keeps backend = "auto" on the R path for tests that do not ask for torch.
+if (!identical(Sys.getenv("NOT_CRAN"), "true")) options(edaphos.torch = FALSE)
+
 .skip_if_no_torch <- function() {
+  testthat::skip_on_cran()
   testthat::skip_if_not_installed("torch")
   if (!isTRUE(tryCatch(torch::torch_is_installed(), error = function(e) FALSE)))
     testthat::skip("Lantern (libtorch) backend is not installed.")

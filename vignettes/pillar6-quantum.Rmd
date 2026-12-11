@@ -552,6 +552,19 @@ finite-shot Aer simulation (§8), and to **hundreds of qubits** on
 real IBM Quantum hardware through the v0.9.0 runtime bridge (§9),
 with IBM-supported readout (M3) and gate-folding (ZNE) mitigation.
 
+Those are statements about what the backends can simulate, not about
+predictive skill, and the skill result is negative. On the package's
+real regression benchmark (`benchmark_wosis_6pillar.rds`,
+`r .b6 <- readRDS(system.file("extdata", "benchmark_wosis_6pillar.rds", package = "edaphos")); .b6$n_profiles`
+WoSIS Cerrado profiles, spatially blocked folds), quantum KRR scores a
+pooled NSE of
+`r sprintf("%.3f", .b6$cv_pooled$nse_vs_training_fold_mean[.b6$cv_pooled$method == "p6"])`
+against the training-fold mean, below that achievable null, and its 90 %
+intervals cover
+`r sprintf("%.2f", .b6$cv_aggregate$picp90_mean[grepl("^P6", .b6$cv_aggregate$method)])`
+of held-out profiles. The binary NDVI example in §5 is plumbing, not
+evidence of an advantage.
+
 The remaining frontier is scientific rather than infrastructural:
 
 1. **Transition-metal active spaces.** Fe(III), Mn(III/IV), Al(III)
@@ -569,5 +582,8 @@ The remaining frontier is scientific rather than infrastructural:
    give the Pillar 6 kernel its first chemistry-aware embedding and
    close the loop between §1–6 (kernel regression) and §7–10
    (ground-state chemistry).
+
+The bridges from this pillar to the others are demonstrated in the
+`bridges` vignette: `qf_krr_on_gat_embeddings()` (with Pillar 10) and `piml_quantum_kernel()` / `piml_qkrr_fit()` (with Pillar 2).
 
 ## References

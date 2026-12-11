@@ -23,11 +23,14 @@ unconditionally.}
 
 \item{n_samples}{Integer; number of posterior draws.}
 
-\item{candidate_cells}{Optional integer matrix with columns \code{row},
-\code{col} restricting the candidate pool to accessible sites.
+\item{candidate_cells}{Optional data frame or integer matrix with
+columns \code{row}, \code{col} restricting the candidate pool to accessible
+sites.
 Defaults to the full H x W grid.}
 
-\item{n_select}{Integer; how many cells to return.}
+\item{n_select}{Integer; how many top cells the print method shows.
+It is stored as an attribute and does not subset: every candidate
+cell is returned, ranked.}
 
 \item{combine}{One of \code{"sd"} or \code{"sd_x_mean_abs"} to weight SD by
 the absolute expected value (prioritises cells where the model

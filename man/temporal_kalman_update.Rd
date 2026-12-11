@@ -18,7 +18,12 @@ temporal_kalman_update(
 \arguments{
 \item{forecast_ensemble}{A 3-D array \verb{(N_ens, H, W)} (single-step
 forecast) or 4-D array \verb{(N_ens, H, W, T)} (multi-step). For 4-D
-input the update is applied at \code{time_step}.}
+input the update is applied at \code{time_step}. The
+\verb{(K_ens, T_future, H, W)} output of
+\code{\link[=temporal_convlstm_ensemble_rollout]{temporal_convlstm_ensemble_rollout()}} is recognised by its \code{axes}
+attribute and accepted as is; \code{analysis_ensemble} then comes back in
+that same layout. An unlabelled 4-D array is always read as
+\verb{(N_ens, H, W, T)}.}
 
 \item{obs_value}{Numeric vector of length \code{n_obs} — the observed
 values to assimilate.}
@@ -53,9 +58,14 @@ A list with:
 \item{analysis_mean, analysis_sd}{Pointwise posterior mean /
 standard deviation across ensemble members, at the updated
 time step.}
-\item{gain_row_norm}{For diagnostics: the \eqn{L_2} norm of each
-column of the Kalman gain, one per observation. Large values
-indicate observations that moved the posterior a lot.}
+\item{gain_row_norm}{An \verb{H x W} matrix: the \eqn{L_2} norm of each
+row of the (localised) Kalman gain, i.e. one value per grid cell
+measuring how strongly the assimilated observations moved that
+cell per unit innovation. It is the map \code{\link[=al_query_temporal]{al_query_temporal()}}
+ranks.}
+\item{gain_obs_norm}{The \eqn{L_2} norm of each column of the gain,
+one value per observation (what \code{gain_row_norm} used to hold):
+large values flag observations that moved the posterior a lot.}
 \item{innovation}{The vector \eqn{y - H \bar X_f} of
 observation-minus-forecast differences, a standard EnKF
 diagnostic.}
@@ -102,22 +112,20 @@ spread shrinks.
 }
 
 \examples{
-\dontrun{
-  # Forecast ensemble from a ConvLSTM with K members
-  fc <- array(rnorm(10 * 20 * 20), dim = c(10, 20, 20))
+# Forecast ensemble from a ConvLSTM with K members
+fc <- array(rnorm(10 * 20 * 20), dim = c(10, 20, 20))
 
-  # Three in-situ observations at known grid cells
-  assim <- temporal_kalman_update(
-    forecast_ensemble = fc,
-    obs_value = c(0.62, 0.58, 0.51),
-    obs_row   = c(5L, 10L, 15L),
-    obs_col   = c(5L, 10L, 15L),
-    obs_sd    = 0.02,
-    seed      = 1L
-  )
-  assim$analysis_mean          # posterior mean field
-  assim$analysis_sd            # posterior SD field
-}
+# Three in-situ observations at known grid cells
+assim <- temporal_kalman_update(
+  forecast_ensemble = fc,
+  obs_value = c(0.62, 0.58, 0.51),
+  obs_row   = c(5L, 10L, 15L),
+  obs_col   = c(5L, 10L, 15L),
+  obs_sd    = 0.02,
+  seed      = 1L
+)
+assim$analysis_mean          # posterior mean field
+assim$analysis_sd            # posterior SD field
 }
 \references{
 Evensen, G. (1994). Sequential data assimilation with a

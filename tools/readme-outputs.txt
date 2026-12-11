@@ -3,18 +3,22 @@ map_mm, slope, twi
 
 ===== pillar1_fit =====
 <edaphos_causal_effect>
-  ndvi -> soc
+  ndvi -> soc   (estimator: lm)
   adjustment set : {map_mm, slope, twi}
   direct effect  : 18.43   (95% CI: 14.61, 22.25)
-  naive effect   : 49.36   (un-adjusted, likely confounded)
+  naive effect   : 49.36   (un-adjusted lm; adjusted - naive = -30.93)
 
 ===== pillar2_param =====
 <edaphos_piml_profile>
   dy/dz = -lambda0 * exp(-mu*z) * (y - y_inf)
-  lambda0 = 0.005289  mu = -0.09641
-  y_inf   = 61.91     y0 = 22.83   
-  n obs   = 4         rmse = 1.757
+  lambda0 = 0.004409  mu = 0.003333
+  y0      = 19.9      y(Inf) = 180.5      (kappa = 1.32)
+  y_inf   = 238.8     (ODE coordinate, not the attained value)
+  n obs   = 4 (point)        rmse = 3.548
   converged = TRUE 
+  NOTE: the deepest horizon (36 cm) has travelled only 19% of the
+        way to y(Inf), so the deep value is an extrapolation, not an
+        estimate. Do not read it as a parent-material value.
 
 ===== pillar2_neural =====
 <edaphos_piml_neural_ode>
@@ -39,15 +43,15 @@ map_mm, slope, twi
   coords     : x, y 
   n labeled  : 70 
   iterations : 9 
-  last RMSE  : 4.942 
+  last RMSE  : 5.507 
 
 ===== pillar5_history_tail =====
    iter n_labeled rmse_oob mean_uncertainty
-6     5        50 5.387328          20.1760
-7     6        55 5.376662          19.1320
-8     7        60 5.294309          19.1900
-9     8        65 4.913287          18.3640
-10    9        70 4.942248          16.9916
+6     5        50 4.952449           19.160
+7     6        55 5.149447           17.736
+8     7        60 5.237052           20.690
+9     8        65 5.358029           20.042
+10    9        70 5.507107           20.526
 
 ===== pillar6_fit =====
 <edaphos_quantum_krr>

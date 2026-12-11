@@ -9,13 +9,17 @@ edaphos_rmse(observed, predicted)
 \arguments{
 \item{observed}{Numeric vector of observed values.}
 
-\item{predicted}{Numeric vector of predicted values.}
+\item{predicted}{Numeric vector of predicted values, the same length as
+\code{observed}.}
 }
 \value{
-Non-negative numeric scalar.
+Non-negative numeric scalar, or \code{NA} when no complete pair
+remains.
 }
 \description{
-\eqn{\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}}.
+\eqn{\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_i (y_i - \hat y_i)^2}},
+in the units of the response. Pairs where either value is missing or
+non-finite are dropped; the two vectors must have the same length.
 }
 \examples{
 obs  <- c(12.1, 18.4,  9.7, 22.0, 15.3)

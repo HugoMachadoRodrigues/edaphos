@@ -124,6 +124,11 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   }
   coords <- as.matrix(profiles[, c("lon", "lat")])
   n <- nrow(coords)
+  if (anyNA(coords)) {
+    .stopf("`profiles` has %d row(s) with missing lon/lat.",
+            sum(!stats::complete.cases(coords)),
+            hint = "Drop or impute those rows first: a node without coordinates has no spatial neighbours.")
+  }
   if (is.null(feature_cols)) {
     numeric_cols <- names(profiles)[vapply(profiles, is.numeric, logical(1L))]
     feature_cols <- setdiff(numeric_cols, c("lon", "lat"))
@@ -178,8 +183,14 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   e_raw <- switch(edges,
     spatial = knn_from(coords, geodesic = TRUE),
     feature = knn_from(feats_z),
-    hybrid  = unique(rbind(knn_from(coords, geodesic = TRUE),
-                           knn_from(feats_z))))
+    hybrid  = rbind(knn_from(coords, geodesic = TRUE),
+                    knn_from(feats_z)))
+  # A pair that is near in BOTH spaces comes out of both branches with two
+  # different distances (km and standardised units), so unique() on
+  # (src, dst, d) kept it twice and gave that neighbour double weight in the
+  # softmax -- about 9% of hybrid edges on the Cerrado benchmark. Keep one
+  # edge per (src, dst): the spatial one, which rbind() put first.
+  e_raw <- e_raw[!duplicated(e_raw[, c("src", "dst")]), , drop = FALSE]
 
   # SELF-LOOPS.  The aggregation is out_i = sum_j alpha_ij Wh_j over the
   # neighbours of i.  k-NN excludes i from its own neighbour list, so without
@@ -442,6 +453,15 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
 
 #' Fit a Graph Attention Network on a WoSIS-style co-location graph
 #'
+#' Trains a graph attention network (Velickovic et al. 2018) that predicts
+#' one value per node of a graph built by [gnn_build_graph()]. The setting
+#' is transductive: the graph holds the training profiles AND the locations
+#' to predict, so held-out nodes take part in message passing, but only the
+#' nodes in `train_mask` contribute to the loss. Each layer lets a node
+#' attend to its neighbours; a readout skip hands the head the node's own
+#' covariates, and the returned parameters come from the epoch with the
+#' lowest loss on an internal validation split of the training nodes.
+#'
 #' @param weight_decay Numeric; L2 penalty applied to the attention
 #'   projections `W`. Default `1e-4`.
 #' @param residual Logical; add a skip connection around each layer whose
@@ -568,16 +588,19 @@ gnn_fit <- function(graph, targets, train_mask = NULL,
   # previous behaviour for callers that genuinely observe every node.
   if (is.null(train_mask)) train_mask <- !is.na(targets)
   train_mask <- as.logical(train_mask)
+  stopifnot(inherits(graph, "edaphos_gnn_graph"),
+             length(targets) == graph$n,
+             length(train_mask) == graph$n)
   if (backend == "torch") {
     .require_torch("gnn_fit(backend = 'torch')")
     return(.torch_gnn_fit(graph, targets, hidden, n_heads, n_layers,
                              epochs, lr, seed, device,
                              train_mask = train_mask,
-                             readout_skip = readout_skip, val_frac = val_frac))
+                             readout_skip = readout_skip, val_frac = val_frac,
+                             weight_decay = weight_decay,
+                             residual = residual,
+                             average_heads = average_heads))
   }
-  stopifnot(inherits(graph, "edaphos_gnn_graph"),
-             length(targets) == graph$n,
-             length(train_mask) == graph$n)
   if (sum(train_mask) < 2L)
     stop("`train_mask` must select at least 2 nodes with observed targets.",
           call. = FALSE)
@@ -862,7 +885,10 @@ gnn_fit_ensemble <- function(graph, targets, train_mask = NULL,
   n_ensemble <- as.integer(n_ensemble)
   if (!is.finite(n_ensemble) || n_ensemble < 1L)
     stop("`n_ensemble` must be a positive integer.", call. = FALSE)
-  base_seed <- if (is.null(seed)) 0L else as.integer(seed)
+  # seed = NULL means "not reproducible", as everywhere else in R; it used
+  # to mean seed 0, so two NULL-seed ensembles were silently identical.
+  base_seed <- if (is.null(seed)) sample.int(.Machine$integer.max - n_ensemble, 1L)
+               else as.integer(seed)
   members <- lapply(seq_len(n_ensemble), function(b)
     gnn_fit(graph, targets, train_mask = train_mask,
              seed = base_seed + b, ...))
@@ -907,6 +933,11 @@ print.edaphos_gnn_ensemble <- function(x, ...) {
 }
 
 #' Node-level embeddings from a fitted GAT
+#'
+#' Returns the output of the last attention layer of a fitted GAT, before
+#' the readout skip and the regression head: a learned summary of each
+#' node and its neighbourhood that can feed another model (for example
+#' [qf_krr_on_gat_embeddings()]).
 #'
 #' @param object An `edaphos_gnn_gat` fit.  A `gnn_fit_ensemble()`
 #'   result is not accepted; pass one of its `members` instead.

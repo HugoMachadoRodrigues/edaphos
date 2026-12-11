@@ -56,23 +56,43 @@ test_that("causal_corpus_openalex mocks end-to-end into a tidy frame", {
 test_that("causal_corpus_scielo mocks end-to-end into a tidy frame", {
   skip_if_not_installed("httr2")
   mock_body <- list(
-    objects = list(
-      list(
-        code  = "S1234-5678",
-        title = "Cerrado pedogenesis",
-        doi   = "10.1000/cerrado1",
-        publication_year = "2022",
-        abstract = "Precipitation drives soil organic carbon accumulation.",
-        url   = "https://scielo.br/fake"
+    message = list(
+      items = list(
+        list(
+          DOI      = "10.1590/cerrado1",
+          title    = list("Cerrado pedogenesis"),
+          abstract = paste0("<jats:p>Precipitation drives soil organic ",
+                            "carbon &amp; clay.</jats:p>"),
+          issued   = list(`date-parts` = list(list(2022L, 5L))),
+          URL      = "https://doi.org/10.1590/cerrado1"
+        )
       )
     )
   )
-  mock_resp <- httr2::response_json(body = mock_body)
+  seen <- NULL
   out <- httr2::with_mocked_responses(
-    mock = function(req) mock_resp,
+    mock = function(req) { seen <<- req$url; httr2::response_json(body = mock_body) },
     causal_corpus_scielo("cerrado pedogenesis", max_results = 5L)
   )
   expect_equal(nrow(out), 1L)
   expect_equal(out$year, 2022L)
-  expect_true(grepl("Precipitation", out$abstract))
+  expect_equal(out$doi, "10.1590/cerrado1")
+  expect_equal(out$abstract,
+               "Precipitation drives soil organic carbon & clay.")
+  # The query goes to Crossref's /works, restricted to SciELO's prefix,
+  # not to ArticleMeta's lookup-only endpoint (which answers 404).
+  expect_match(seen, "api.crossref.org/works", fixed = TRUE)
+  expect_match(utils::URLdecode(seen), "prefix:10.1590", fixed = TRUE)
+})
+
+test_that("causal_corpus_openalex warns instead of failing silently", {
+  skip_if_not_installed("httr2")
+  expect_warning(
+    out <- httr2::with_mocked_responses(
+      mock = function(req) httr2::response(status_code = 503L),
+      causal_corpus_openalex("cerrado soc", max_results = 5L)
+    ),
+    "network failure"
+  )
+  expect_equal(nrow(out), 0L)
 })

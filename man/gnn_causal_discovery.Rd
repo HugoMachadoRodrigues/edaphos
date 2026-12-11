@@ -27,7 +27,9 @@ on which \code{gnn_fit} was trained.}
 \code{"hc"}.}
 
 \item{whitelist, blacklist}{Optional edge constraints (see
-\code{\link[=causal_structure_learn]{causal_structure_learn()}}).}
+\code{\link[=causal_structure_learn]{causal_structure_learn()}}). Every arc from a column of
+\code{feature_frame} into a \verb{z_emb_*} conditioner is always blacklisted; a
+supplied \code{blacklist} is added to those.}
 
 \item{n_emb_cols}{Integer; how many GAT embedding dimensions to
 use as conditioners.  Default \code{min(8, emb_dim)} to keep the
@@ -86,8 +88,9 @@ if (requireNamespace("bnlearn", quietly = TRUE) &&
                              n_emb_cols = 4L, seed = 1L)
 
   # The restriction the name promises lives in one extra field.
-  # `kg$graph` is still the augmented DAG -- 10 vertices, 25 arcs,
-  # 17 of them touching a conditioner.  Anything that reads
+  # `kg$graph` is still the augmented DAG -- 10 vertices, 23 arcs,
+  # 17 of them touching a conditioner (always FROM it: arcs from a
+  # feature into a conditioner are blacklisted).  Anything that reads
   # `kg$graph` gets the nuisance nodes too.
   print(c(vertices     = igraph::vcount(kg$graph),
           arcs         = igraph::ecount(kg$graph),
@@ -96,7 +99,7 @@ if (requireNamespace("bnlearn", quietly = TRUE) &&
   print(sum(grepl("^z_emb_", e$cause) | grepl("^z_emb_", e$effect)))
 
   # What the conditioning bought, read against the same search with
-  # no embeddings at all: eight arcs over the six covariates
+  # no embeddings at all: six arcs over the six covariates
   # against seven, four of them shared.
   plain <- causal_structure_learn(feats, variables = names(feats),
                                   method = "hc")
@@ -105,7 +108,7 @@ if (requireNamespace("bnlearn", quietly = TRUE) &&
                   kg$edges_feature_only[, 2L])
   p_arcs <- paste(p$cause, "->", p$effect)
   print(setdiff(a_arcs, p_arcs))
-  # "elev -> map_mm" "map_mm -> ndvi" "slope -> soc" "twi -> soc"
+  # "slope -> soc" "elev -> map_mm"
   print(setdiff(p_arcs, a_arcs))
   # "soc -> map_mm" "slope -> map_mm" "twi -> map_mm"
 
@@ -113,7 +116,7 @@ if (requireNamespace("bnlearn", quietly = TRUE) &&
   # Without the embeddings three arrows run INTO mean annual
   # rainfall, from carbon and from terrain; conditioning on four
   # GAT dimensions removes all three, puts elevation upstream of
-  # rainfall instead, and sends slope and TWI straight to SOC.
+  # rainfall instead, and sends slope straight to SOC.
   # Encouraging -- but a BIC score is identical across a Markov
   # equivalence class, so arc DIRECTION out of `hc` is a search
   # artefact and not evidence.  Pin the arrows you already know

@@ -20,8 +20,9 @@ Invisibly, the list of records written.
 }
 \description{
 Drops claims flagged as \code{rejected}, drops draft-only claims that
-have not been reviewed, removes the internal \code{status} field, and
-re-validates the result.
+have not been reviewed, and removes the internal \code{status} field. The
+result is not validated here: run \code{\link[=llm_annotation_validate]{llm_annotation_validate()}} on
+\code{output_path} before depositing it.
 }
 \examples{
 n_claims <- function(recs) sum(vapply(recs, function(r)

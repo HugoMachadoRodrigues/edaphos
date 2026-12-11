@@ -31,7 +31,8 @@ the client and unlock the "polite" rate-limit pool.}
 }
 \value{
 A data frame with columns \code{source}, \code{title}, \code{abstract},
-\code{year}, \code{doi}, \code{url}.
+\code{year}, \code{doi}, \code{url}. If a request fails, a warning is raised and
+the records fetched before the failure are returned.
 }
 \description{
 Thin wrapper around the \strong{OpenAlex Works API} (no account needed;
@@ -41,10 +42,9 @@ reconstructed to plain text here so the result is
 LLM-extractor-ready.
 }
 \examples{
-\dontrun{
-  oa <- causal_corpus_openalex("Cerrado soil organic carbon",
-                                max_results = 2500L,
-                                mailto = "you@example.org")
-  head(oa[, c("source", "title", "year")])
+\donttest{
+oa <- causal_corpus_openalex("Cerrado soil organic carbon",
+                              max_results = 5L, timeout_sec = 10)
+head(oa[, c("source", "title", "year")])
 }
 }

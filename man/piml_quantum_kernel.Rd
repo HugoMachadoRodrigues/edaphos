@@ -26,8 +26,12 @@ compute residuals against the ODE fit.}
 \item{depths}{Numeric vector of depths (same length as \code{y}) at
 which observations were taken.}
 
-\item{ode_fit}{A fitted object from \code{\link[=piml_profile_fit]{piml_profile_fit()}} or
-\code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}} providing a \code{predict()} method.}
+\item{ode_fit}{The reference ODE: a fit from \code{\link[=piml_profile_fit]{piml_profile_fit()}}
+(or any object whose \code{predict(newdepths =)} returns one value per
+depth), a fit from \code{\link[=piml_profile_fit_bayesian]{piml_profile_fit_bayesian()}} (its MAP profile,
+\code{ode_fit$map}, is used, not a Monte-Carlo posterior mean), or a plain
+list carrying \code{lambda0}, \code{mu}, \code{y_inf} and \code{y0} at the top level or
+under \verb{$params}, evaluated with \code{\link[=piml_profile_predict]{piml_profile_predict()}}.}
 
 \item{alpha}{Numeric in \verb{[0, 1]}; mixing weight.  Default \code{0.7}
 (quantum-heavy, physics-informed but not physics-dominated).}
@@ -73,7 +77,7 @@ ref <- piml_profile_fit(c(5, 15, 30, 60, 100), c(25, 18, 12, 8, 6.5))
 K <- piml_quantum_kernel(X, d$soc, depths = rep(2.5, 60L), ode_fit = ref)
 
 # TRAP. With one sampling depth the ODE prediction is one number, so
-# e_i = y_i - 27.361 and the physics half is EXACTLY a Gaussian
+# e_i = y_i - 27.514 and the physics half is EXACTLY a Gaussian
 # kernel on the response. 30\% of this Gram matrix is the label.
 unique(round(d$soc - attr(K, "residuals"), 6))
 Kq <- quantum_kernel(X, reps = 2L)
@@ -108,7 +112,7 @@ round(c(quantum = stats::cor(Kq[od], -D[od]),
 
 # The default `sigma` is the median absolute deviation of the
 # residuals about their median, unscaled --- 3.115 here, against
-# 8.221 for the median absolute residual and 4.618 for stats::mad().
+# 8.374 for the median absolute residual and 4.618 for stats::mad().
 # Pass `sigma` explicitly if you meant one of the other two.
 r <- attr(K, "residuals")
 round(c(default    = attr(K, "sigma"),

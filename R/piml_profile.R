@@ -359,9 +359,11 @@ piml_profile_predict <- function(params, depths) {
 #'
 #' Fits the ODE
 #' \deqn{\frac{dy}{dz} = -\lambda_0 e^{-\mu z} (y - y_\infty)}
-#' to one soil pedon by minimising the sum of squared errors between the
-#' ODE-predicted and the observed values, with an L2 regulariser on the
-#' (re-parametrised) parameters. Physics is encoded in **the forward
+#' to one soil pedon by minimising the negative log-likelihood of the
+#' observed values under the chosen `family` (a sum of squared errors only
+#' for `family = "gaussian"`; relative errors for the default
+#' `"lognormal"`), with an L2 regulariser on the (re-parametrised)
+#' parameters. Physics is encoded in **the forward
 #' model itself** — the fit can never produce a profile that violates the
 #' prescribed exponential-asymptote dynamics.
 #'
@@ -381,8 +383,9 @@ piml_profile_predict <- function(params, depths) {
 #'   profile, by the mid-point rule error. The correction is concentrated in
 #'   the thick, strongly curved surface horizons — across 207 WoSIS pedons it
 #'   moves the fitted `y0` by a median 0.28 g/kg and the asymptote by 0.03.
-#' @param family Observation family. `"gaussian"` (default, for backward
-#'   compatibility) assumes additive error of constant absolute size;
+#' @param family Observation family: `"lognormal"` (default),
+#'   `"gaussian"` or `"gamma"`. `"gaussian"` assumes additive error of
+#'   constant absolute size;
 #'   `"lognormal"` and `"gamma"` assume multiplicative error of constant
 #'   *relative* size, which is what laboratory error on a concentration looks
 #'   like, and both keep the prediction as the mean of the observation. The

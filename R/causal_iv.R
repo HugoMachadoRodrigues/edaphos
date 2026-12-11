@@ -358,7 +358,9 @@ print.edaphos_causal_iv <- function(x, ...) {
 #' rule of thumb to avoid weak-instrument bias.
 #'
 #' @inheritParams causal_iv_fit_2sls
-#' @return Named list with `F`, `F_pvalue`, `R2`, `R2_partial`.
+#' @return Named list with `F`, `F_pvalue`, `R2`, `R2_partial`, and
+#'   `full_fit`, the fitted first-stage `lm` (exposure on covariates and
+#'   instruments).
 #'
 #' @examples
 #' # Relevance is the one IV assumption the data can actually check,
@@ -734,7 +736,9 @@ causal_iv_posterior <- function(data, exposure, outcome, instruments,
 #'   data row) and any number of columns (embedding dimensions).
 #' @param exposure,outcome,covariates See [`causal_iv_fit_2sls()`].
 #' @param n_pcs Integer; number of top principal components to keep
-#'   as instruments.  Default `5L`.
+#'   as instruments.  Default `5L`.  Must not exceed the number of
+#'   non-constant embedding columns (constant ones are dropped before
+#'   the PCA) nor `nrow(embeddings) - 1`.
 #' @return `edaphos_causal_iv` object (see [`causal_iv_fit_2sls()`]).
 #'
 #' @examples
@@ -794,11 +798,20 @@ causal_iv_from_embeddings <- function(data, embeddings,
                                         exposure, outcome,
                                         covariates = NULL,
                                         n_pcs = 5L) {
-  stopifnot(nrow(embeddings) == nrow(data),
-            n_pcs >= 1L, n_pcs <= ncol(embeddings))
+  stopifnot(nrow(embeddings) == nrow(data), n_pcs >= 1L)
   # Drop zero-variance columns before PCA
   vv <- apply(embeddings, 2, stats::var, na.rm = TRUE)
-  emb <- embeddings[, vv > 1e-12, drop = FALSE]
+  emb <- embeddings[, !is.na(vv) & vv > 1e-12, drop = FALSE]
+  # prcomp() can return at most min(n - 1, p) components; checking
+  # against the raw column count let a request through that then failed
+  # with "subscript out of bounds".
+  max_pcs <- min(ncol(emb), nrow(emb) - 1L)
+  if (n_pcs > max_pcs)
+    stop(sprintf(paste0("`n_pcs` = %d, but only %d principal component(s) ",
+                        "are available (%d non-constant embedding ",
+                        "column(s), %d rows)."),
+                 as.integer(n_pcs), max_pcs, ncol(emb), nrow(emb)),
+         call. = FALSE)
   pr  <- stats::prcomp(emb, center = TRUE, scale. = TRUE,
                          rank. = n_pcs)
   pc_mat <- pr$x[, seq_len(n_pcs), drop = FALSE]

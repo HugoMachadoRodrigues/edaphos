@@ -29,7 +29,7 @@ test_that(".causal_llm_parse_claims handles an empty claims array", {
   expect_s3_class(out, "data.frame")
   expect_equal(nrow(out), 0L)
   expect_equal(names(out),
-               c("cause", "effect", "evidence", "confidence"))
+               c("cause", "effect", "polarity", "evidence", "confidence"))
 })
 
 test_that(".causal_llm_parse_claims survives markdown fences and prose", {
@@ -145,4 +145,71 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
   e <- causal_kg_edges(kg)
   expect_equal(nrow(e), 2L)
   expect_setequal(e$source, c("S1", "S2"))
+})
+
+test_that(".causal_llm_parse_claims keeps polarity and never invents one", {
+  out <- edaphos:::.causal_llm_parse_claims(paste0(
+    '{"claims":[{"cause":"no_tillage","effect":"soc","polarity":"+",',
+    '"evidence":"x","confidence":0.8},',
+    '{"cause":"clay","effect":"soc","polarity":"up"},',
+    '{"cause":"fire_frequency","effect":"soc"}]}'))
+  expect_identical(out$polarity, c("+", NA, NA))
+})
+
+test_that("the extraction prompt lists every vocabulary term", {
+  p <- edaphos:::.causal_llm_prompt()
+  for (t in llm_annotation_vocabulary()) expect_match(p, paste0("  ", t, ": "), fixed = TRUE)
+})
+
+.claims_df <- function(cause, effect, conf = 0.9) {
+  data.frame(cause = cause, effect = effect, polarity = "+",
+             evidence = "q", confidence = conf, stringsAsFactors = FALSE)
+}
+
+test_that("causal_llm_ingest_corpus replays an empty cached row instead of crashing", {
+  skip_if_not_installed("igraph")
+  cache <- withr::local_tempdir()
+  corpus <- data.frame(source = "S1", abstract = "text1",
+                       stringsAsFactors = FALSE)
+  key <- edaphos:::.cache_fallback_key("S1", "text1")
+  # What the function itself writes for a row that produced no claims.
+  writeLines("[]", file.path(cache, paste0(key, ".json")))
+  testthat::local_mocked_bindings(
+    causal_llm_extract = function(text, ...) .claims_df("a", "b")
+  )
+  kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus, cache_dir = cache)
+  expect_equal(nrow(causal_kg_edges(kg)), 1L)
+})
+
+test_that("causal_llm_ingest_corpus makes max_retries + 1 attempts", {
+  skip_if_not_installed("igraph")
+  calls <- 0L
+  testthat::local_mocked_bindings(
+    causal_llm_extract = function(text, ...) {
+      calls <<- calls + 1L
+      stop("transient")
+    }
+  )
+  corpus <- data.frame(source = "S1", abstract = "text1",
+                       stringsAsFactors = FALSE)
+  kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus, max_retries = 0L)
+  expect_equal(calls, 1L)
+  expect_identical(attr(kg, "failed"), "S1")
+})
+
+test_that("claims that are self-loops only after normalisation are skipped", {
+  skip_if_not_installed("igraph")
+  testthat::local_mocked_bindings(
+    causal_llm_extract = function(text, ...)
+      .claims_df(c("soil organic carbon", "clay"),
+                 c("soil-organic-carbon", "soc"))
+  )
+  kg <- causal_llm_ingest_abstract(causal_kg_new(), "x", source = "S")
+  e <- causal_kg_edges(kg)
+  expect_equal(nrow(e), 1L)
+  expect_equal(e$cause, "clay")
+  corpus <- data.frame(source = c("S1", "S2"), abstract = c("x", "y"),
+                       stringsAsFactors = FALSE)
+  kg2 <- causal_llm_ingest_corpus(causal_kg_new(), corpus)
+  expect_equal(nrow(causal_kg_edges(kg2)), 1L)
 })

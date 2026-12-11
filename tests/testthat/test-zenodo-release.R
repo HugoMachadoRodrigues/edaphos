@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # edaphos_zenodo_release() and llm_annotation_launch()
 #
-# Both are exported, both had \dontrun examples, and until this file neither
+# Both are exported, both had examples no check ran, and until this file neither
 # was touched by a single test. The release helper is the more dangerous of
 # the two: it unlink()s output_dir before it writes, it is the last thing that
 # runs before a DOI is minted, and the manifest it emits is the only record
@@ -201,15 +201,15 @@ test_that("manifest.csv lists the files actually written, with matching SHA-256 
                        character(1), USE.NAMES = FALSE)
   expect_identical(man$sha256, recomputed)
 
-  # DOCUMENTED GAP, PINNED ON PURPOSE. ZENODO-README.md advertises "SHA-256
-  # checksums for every file", but the manifest is built from a listing taken
-  # before manifest.csv and ZENODO-README.md exist, so those two are the only
-  # files in the bundle with no checksum. That is stated in the function's own
-  # examples. If the ordering is ever fixed this test fails -- which is the
-  # point: the claim in the README and the contents of the table have to move
-  # together.
+  # Every file but manifest.csv itself carries a checksum. Until 2026-12 the
+  # manifest was built from a listing taken before ZENODO-README.md existed,
+  # so the README -- which advertised "checksums for every file" -- had none.
   expect_setequal(setdiff(list.files(out, recursive = TRUE), man$path),
-                  c("manifest.csv", "ZENODO-README.md"))
+                  "manifest.csv")
+  # And the README's content list names every file, the manifest included.
+  readme <- readLines(file.path(out, "ZENODO-README.md"))
+  for (f in list.files(out, recursive = TRUE))
+    expect_true(paste(" -", f) %in% readme, info = f)
 })
 
 
@@ -228,20 +228,27 @@ test_that("include_tarball = FALSE and zip = FALSE produce no tarball and no arc
   expect_equal(list.files(tmp), "release")
 })
 
-test_that("edaphos_zenodo_release() deletes output_dir before writing into it", {
+test_that("edaphos_zenodo_release() never deletes a directory that is not a bundle", {
+  # Until 2026-12 output_dir was unlink()ed unconditionally, whatever it held.
   tmp <- withr::local_tempdir()
   out <- file.path(tmp, "release")
   dir.create(out)
   writeLines("not a release artefact", file.path(out, "keep_me.txt"))
   dir.create(file.path(out, "subdir"))
 
-  build_release(out)
+  expect_error(build_release(out), "not empty")
+  expect_error(build_release(out, overwrite = TRUE), "never deleted")
+  expect_true(file.exists(file.path(out, "keep_me.txt")))
+  expect_true(dir.exists(file.path(out, "subdir")))
 
-  # Documented, destructive, and the reason the examples warn never to point
-  # output_dir at a directory holding anything else.
-  expect_false(file.exists(file.path(out, "keep_me.txt")))
-  expect_false(dir.exists(file.path(out, "subdir")))
-  expect_true(file.exists(file.path(out, "metadata.json")))
+  # A previous bundle is replaced only on request.
+  rel <- file.path(tmp, "bundle")
+  build_release(rel)
+  writeLines("stale", file.path(rel, "stale.txt"))
+  expect_error(build_release(rel), "overwrite = TRUE")
+  build_release(rel, overwrite = TRUE)
+  expect_false(file.exists(file.path(rel, "stale.txt")))
+  expect_true(file.exists(file.path(rel, "metadata.json")))
 })
 
 
@@ -279,6 +286,12 @@ test_that("llm_annotation_launch() rejects a draft path that does not exist", {
   expect_error(llm_annotation_launch(file.path(tmp, "no_such_draft.jsonl")),
                "file\\.exists\\(draft_path\\)")
   expect_error(llm_annotation_launch(), "draft_path.*missing")
+
+  # Nothing is written to a location the user did not name.
+  expect_identical(formals(llm_annotation_launch)$output_path, quote(expr = ))
+  expect_identical(formals(llm_preannotate)$output_path, quote(expr = ))
+  expect_error(llm_preannotate(list(), backend = "simulator"),
+               "output_path.*missing")
 
   # The check is the first statement in the body, so a rejected call cannot
   # have reached options() -- let alone runApp().

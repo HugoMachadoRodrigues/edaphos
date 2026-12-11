@@ -18,7 +18,10 @@ causal_kg_add_edge(
 \item{kg}{An \code{edaphos_causal_kg} returned by \code{\link[=causal_kg_new]{causal_kg_new()}}.}
 
 \item{cause, effect}{Character scalar — the causal exposure and the
-outcome node. Node names are normalised to lower-snake-case.}
+outcome node. Node names are normalised to lower-snake-case:
+accented letters are transliterated to ASCII, spaces and hyphens
+become underscores, and any other character outside \verb{[a-z0-9_]}
+is dropped.}
 
 \item{source}{Character scalar with a bibliographic key or human
 description of the evidence source (e.g. \code{"Jenny 1941"},

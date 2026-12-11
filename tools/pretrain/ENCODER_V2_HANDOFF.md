@@ -17,7 +17,7 @@ run.  Step 3 is the Zenodo web UI.
 
 ---
 
-## Step 1.  Resume training: 110k -> 200k steps  (~2 hours on MPS)
+## Step 1.  Resume training: 110k -> 200k steps  (~13 hours or more on MPS)
 
 ```bash
 cd /path/to/edaphos
@@ -30,8 +30,11 @@ What happens:
   `tools/pretrain/edaphos-cerrado-moco-v2/checkpoints/state.rds`
   and prints
   `[train-v2] resuming from epoch 110000 (loss 0.815)`.
-* It runs another 90 000 InfoNCE steps on the MPS device
-  (~2 hours on an M1 Max; ~1.3 hours on an M3 Pro).
+* It runs another 90 000 InfoNCE steps on the MPS device. Measured in
+  November 2026: about 0.5 s per step on an otherwise idle machine
+  (v1 took 0.43 s per step in April), so about 13 hours; much longer on a
+  loaded one. The per-step augmentation runs in R on the CPU, so CPU load
+  from other jobs slows it more than GPU load does.
 * Checkpoints land every 10 000 epochs in the same directory
   (so a Ctrl-C is safe -- the next `Rscript` call resumes from
   the latest checkpoint, never wasting more than 10 000 steps).
@@ -171,13 +174,13 @@ the result, it is the FAIR test the v1.3.0 NEWS asked for.
 
 ## Total wall-clock budget
 
-  Step 1 (your MPS):     ~2 h
+  Step 1 (your MPS):     ~13 h
   Step 2 (R script):     ~5 s
   Step 3 (Zenodo UI):    ~10 min
   Step 4 (R script):     ~30 s
   Step 5 (optional):     ~3 min
   --
-  ~2 h 15 min + the time you choose to spend in the Zenodo UI
+  ~13 h + the time you choose to spend in the Zenodo UI
 
 After Step 4, the roadmap item is closed and the README
 badge / catalog automatically picks up the v2 weights for any

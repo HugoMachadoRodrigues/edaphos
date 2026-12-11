@@ -6,7 +6,7 @@
 \usage{
 llm_annotation_launch(
   draft_path,
-  output_path = NULL,
+  output_path,
   keyboard_shortcuts = TRUE,
   port = NULL
 )
@@ -15,8 +15,9 @@ llm_annotation_launch(
 \item{draft_path}{Path to the draft JSONL produced by
 \code{\link[=llm_preannotate]{llm_preannotate()}}.}
 
-\item{output_path}{Where to write the reviewed JSONL.  Defaults to
-\code{draft_path} (in-place review).}
+\item{output_path}{Where to write the reviewed JSONL.  Required: there
+is no default location.  Pass the same path as \code{draft_path} to review
+in place.}
 
 \item{keyboard_shortcuts}{Logical; enable keyboard bindings.}
 
@@ -38,9 +39,14 @@ they left off.
 \code{a} -- accept all and next | \code{r} -- reject all | \code{n} -- next abstract
 (save) | \code{p} -- previous | \code{+} -- add claim | \verb{1..9} -- toggle
 accept on claim \emph{n}.
+
+Each claim records the reviewer's certainty in the decision
+(\code{"low"}, \code{"medium"} or \code{"high"}) and, on save, the character span of
+its evidence in the abstract (\code{\link[=llm_evidence_span]{llm_evidence_span()}}); an evidence that
+is not a verbatim passage is flagged.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Phase 2.  This blocks until the browser tab is closed, so it only
 # makes sense from an interactive session, and it needs shiny, DT,
 # bslib and shinyjs installed.
@@ -51,10 +57,9 @@ corpus <- list(
 draft <- file.path(tempdir(), "cerrado_draft.jsonl")
 llm_preannotate(corpus, backend = "simulator", output_path = draft)
 
-# In-place review: `output_path` defaults to `draft_path`, and the
-# app rewrites the file after every abstract, so an interrupted
-# session loses at most the abstract you were on.
-llm_annotation_launch(draft)
+# In-place review: the app rewrites the file after every abstract, so
+# an interrupted session loses at most the abstract you were on.
+llm_annotation_launch(draft, output_path = draft)
 
 # Better for anything you will publish: keep the machine draft
 # pristine and write the human verdicts elsewhere.  In-place review
@@ -73,5 +78,5 @@ llm_annotation_launch(draft, output_path = reviewed, port = 8080)
 # treating the result as a finished gold standard.
 llm_annotation_export(reviewed, file.path(tempdir(), "cerrado_gold.jsonl"))
 llm_annotation_validate(file.path(tempdir(), "cerrado_gold.jsonl"))
-}
+\dontshow{\}) # examplesIf}
 }

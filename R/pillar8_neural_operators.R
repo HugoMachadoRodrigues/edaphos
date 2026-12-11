@@ -113,6 +113,48 @@
 # depths across all profiles via a vectorised gradient descent on the
 # spectral-multiplier matrices (complex-valued) and the linear layers.
 
+# The truncated spectral multiplier of one FNO block, pure-R path.
+#
+# `v_spec` is the full (two-sided) DFT along the depth axis, shape
+# (n_obs, n_depths, width). Frequency k (0 <= k < n_modes) sits in column
+# k + 1 and its conjugate mirror -k in column n_depths - k + 1; both get the
+# same real multiplier R[k + 1, c], so the inverse transform stays real.
+# Every other frequency is ZEROED -- that is what "truncated to n_modes"
+# means. The path used to scale the first n_modes columns only and pass the
+# rest through unchanged (multiplier 1), mirrors included, so nothing was
+# truncated and the scaled modes lost their conjugate symmetry.
+.no_fno_spectral <- function(v_spec, R, n_modes) {
+  n_depths <- dim(v_spec)[2L]
+  out <- array(0 + 0i, dim = dim(v_spec))
+  for (m in seq_len(n_modes)) {
+    cols <- if (m > 1L) c(m, n_depths - m + 2L) else m
+    for (c in seq_len(dim(v_spec)[3L])) {
+      out[, cols, c] <- v_spec[, cols, c, drop = FALSE] * R[m, c]
+    }
+  }
+  out
+}
+
+# Coerce and check the covariate cube handed to predict() for an FNO fit.
+# matrix(newcovariates, nrow = n_new * n_depths, ...) used to RECYCLE a cube
+# of the wrong depth extent or channel count into the training grid, with at
+# most a warning, and return a normal-looking answer.
+.no_fno_newcovariates <- function(object, newcovariates) {
+  if (is.matrix(newcovariates))
+    newcovariates <- array(newcovariates,
+                           dim = c(nrow(newcovariates), ncol(newcovariates), 1L))
+  if (!is.array(newcovariates) || length(dim(newcovariates)) != 3L ||
+      dim(newcovariates)[2L] != object$n_depths ||
+      dim(newcovariates)[3L] != object$C_in)
+    .stopf(paste("`newcovariates` must be an (n_new, %d, %d) array -- the",
+                 "training depth grid and channel count -- got %s."),
+           object$n_depths, object$C_in,
+           if (is.null(dim(newcovariates))) class(newcovariates)[1L]
+           else paste(dim(newcovariates), collapse = " x "),
+           hint = "An FNO fit is tied to its training depth grid.")
+  newcovariates
+}
+
 #' Fit a 1-D Fourier Neural Operator for depth-profile operators
 #'
 #' Learns the solution map `u(z) -> y(z)` from a collection of
@@ -130,7 +172,10 @@
 #'   trajectory that drives the operator.  A 2-D matrix is accepted
 #'   and treated as `n_channels = 1`.
 #' @param n_modes Integer; number of Fourier modes retained in each
-#'   spectral convolution.  Default `4L`.
+#'   spectral convolution (capped at `n_depths %/% 2`). Modes above it are
+#'   zeroed in the spectral path, which is the truncation of Li et al.
+#'   (2021); the pointwise linear path of each block still carries the full
+#'   signal. Default `4L`.
 #' @param width Integer; number of latent channels.  Default `8L`.
 #' @param n_blocks Integer; number of FNO blocks.  Default `2L`.
 #' @param epochs Integer; SGD epochs.
@@ -143,6 +188,8 @@
 #'   operator (near-zero skill); it exists for illustration and torch-less
 #'   checks, and emits a one-time note when used. Use `"torch"` for the trained
 #'   Fourier Neural Operator (full autograd via `torch::optim_adam`).
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"` (default), `"mps"` (Apple Silicon) or
 #'   `"cuda"` when `backend = "torch"`.
 #' @return An `edaphos_no_fno` fit.
@@ -182,9 +229,14 @@
 #'   a
 #' }
 #' tr <- 1:30; te <- 31:50
+#'
+#' # `backend = "r"` is pinned: everything this example says is about the
+#' # pure-R reference. Left at "auto", the trained torch operator runs
+#' # wherever libtorch is installed and the output below no longer matches
+#' # the commentary.
 #' fno <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
 #'                   n_modes = 4L, width = 8L, n_blocks = 1L,
-#'                   epochs = 20L, lr = 0.05, seed = 1L)
+#'                   epochs = 20L, lr = 0.05, seed = 1L, backend = "r")
 #' fno
 #'
 #' # Read that MSE against the only baseline that matters.  Targets are
@@ -213,7 +265,7 @@
 #' # ELM regime, and a one-epoch fit proves it.
 #' fno1 <- no_fno_fit(depths, soc[tr, ], cube(site[tr, ]),
 #'                    n_modes = 4L, width = 8L, n_blocks = 1L,
-#'                    epochs = 1L, lr = 0.05, seed = 1L)
+#'                    epochs = 1L, lr = 0.05, seed = 1L, backend = "r")
 #' c(lift_frozen     = identical(fno1$W_in, fno$W_in),
 #'   spectral_frozen = identical(fno1$R_list, fno$R_list),
 #'   bias_frozen     = identical(fno1$b_out, fno$b_out),
@@ -221,12 +273,10 @@
 #' c(trained_weights = length(fno$W_out))
 #'
 #' # predict() takes no `newdepths`: an FNO fit is tied to its training
-#' # grid.  A cube with a different depth extent is silently RECYCLED
-#' # into that grid (with a warning) rather than rejected, so check the
-#' # shape of what you pass -- the result looks perfectly normal.
+#' # grid, and a cube with a different depth extent is rejected.
 #' short <- array(0, dim = c(length(te), 6L, 3L))
 #' for (j in 1:3) short[, , j] <- site[te, j]
-#' dim(suppressWarnings(predict(fno, short)))
+#' try(predict(fno, short))
 #' @export
 no_fno_fit <- function(depths, targets, covariates,
                          n_modes = 4L, width = 8L, n_blocks = 2L,
@@ -252,6 +302,17 @@ no_fno_fit <- function(depths, targets, covariates,
            hint = paste("The FFT along the depth axis needs a complete regular",
                         "grid. Use no_deeponet_fit(), which treats NA as a",
                         "mask, or fill the grid before calling this."))
+  # The covariate cube is checked here too, before the dispatch: the torch
+  # path used to receive it unchecked and fail (or silently recycle) inside
+  # matrix() / array() instead of raising this error.
+  if (is.matrix(covariates)) {
+    # Broadcast to n_obs x n_depths x 1
+    covariates <- array(covariates,
+                         dim = c(nrow(covariates), ncol(covariates), 1L))
+  }
+  stopifnot(is.array(covariates), length(dim(covariates)) == 3L,
+             dim(covariates)[1L] == nrow(targets),
+             dim(covariates)[2L] == length(depths))
   backend <- .resolve_backend(
     backend, fn = "no_fno_fit",
     r_note = paste0("backend = 'r' is a frozen-spectral random-feature ",
@@ -262,14 +323,6 @@ no_fno_fit <- function(depths, targets, covariates,
     return(.torch_fno_fit(depths, targets, covariates,
                             n_modes, width, n_blocks,
                             epochs, lr, seed, device))
-  if (is.matrix(covariates)) {
-    # Broadcast to n_obs x n_depths x 1
-    covariates <- array(covariates,
-                         dim = c(nrow(covariates), ncol(covariates), 1L))
-  }
-  stopifnot(is.array(covariates), length(dim(covariates)) == 3L,
-             dim(covariates)[1L] == nrow(targets),
-             dim(covariates)[2L] == length(depths))
   if (!is.null(seed)) set.seed(seed)
 
   n_obs    <- nrow(targets)
@@ -331,12 +384,8 @@ no_fno_fit <- function(depths, targets, covariates,
         v_spec[, , c] <- t(apply(v[, , c, drop = FALSE], 1L, stats::fft))
       }
       # Apply REAL spectral multiplier at the first n_modes frequencies
-      v_out_spec <- v_spec
-      for (m in seq_len(n_modes)) {
-        for (c in seq_len(width)) {
-          v_out_spec[, m, c] <- v_spec[, m, c] * R_list[[l]][m, c]
-        }
-      }
+      # and truncate the rest.
+      v_out_spec <- .no_fno_spectral(v_spec, R_list[[l]], n_modes)
       # Inverse FFT back to spatial domain
       v_new <- array(0, dim = dim(v))
       for (c in seq_len(width)) {
@@ -435,13 +484,21 @@ no_fno_fit <- function(depths, targets, covariates,
   ), class = "edaphos_no_fno")
 }
 
+#' @rdname no_fno_fit
+#' @param object An `edaphos_no_fno` fit, for `predict()`.
+#' @param newcovariates For `predict()`: covariate trajectories at the sites
+#'   to predict, an `(n_new, n_depths, n_channels)` array on the training
+#'   depth grid and with the training channel count (a matrix is read as one
+#'   channel). Anything else is an error: an FNO fit is tied to its training
+#'   grid.
+#' @param ... Unused.
+#' @return `predict()`: an `(n_new, n_depths)` matrix of predicted profiles
+#'   on the training depth grid, in the units of `targets`.
 #' @export
 predict.edaphos_no_fno <- function(object, newcovariates, ...) {
   # Torch-backend dispatch
+  newcovariates <- .no_fno_newcovariates(object, newcovariates)
   if (identical(object$backend, "torch")) {
-    if (is.matrix(newcovariates))
-      newcovariates <- array(newcovariates,
-                               dim = c(nrow(newcovariates), ncol(newcovariates), 1L))
     n_new <- dim(newcovariates)[1L]
     cov_flat <- matrix(newcovariates, nrow = n_new * object$n_depths,
                          ncol = object$C_in)
@@ -458,10 +515,6 @@ predict.edaphos_no_fno <- function(object, newcovariates, ...) {
   }
 
   # Standardise new covariates with the training stats
-  if (is.matrix(newcovariates)) {
-    newcovariates <- array(newcovariates,
-                             dim = c(nrow(newcovariates), ncol(newcovariates), 1L))
-  }
   n_new <- dim(newcovariates)[1L]
   cov_flat <- matrix(newcovariates, nrow = n_new * object$n_depths,
                        ncol = object$C_in)
@@ -483,12 +536,8 @@ predict.edaphos_no_fno <- function(object, newcovariates, ...) {
     for (c in seq_len(object$width)) {
       v_spec[, , c] <- t(apply(v[, , c, drop = FALSE], 1L, stats::fft))
     }
-    v_out_spec <- v_spec
-    for (m in seq_len(object$n_modes)) {
-      for (c in seq_len(object$width)) {
-        v_out_spec[, m, c] <- v_spec[, m, c] * object$R_list[[l]][m, c]
-      }
-    }
+    v_out_spec <- .no_fno_spectral(v_spec, object$R_list[[l]],
+                                   object$n_modes)
     v_new <- array(0, dim = dim(v))
     for (c in seq_len(object$width)) {
       v_new[, , c] <- t(apply(v_out_spec[, , c, drop = FALSE], 1L,
@@ -539,6 +588,15 @@ print.edaphos_no_fno <- function(x, ...) {
 
 #' Fit a DeepONet for depth-profile operators
 #'
+#' Learns the operator from a site's static covariates to its depth profile
+#' as a Deep Operator Network (Lu et al., 2021): a branch network encodes the
+#' covariate vector, a trunk network encodes the query depth, and the
+#' prediction is their inner product plus a bias. Because the trunk takes the
+#' depth as an input, `predict()` can return the profile at depths that were
+#' never in the training grid. Missing values in `targets` are treated as a
+#' mask -- a depth node that observation does not constrain -- so pedons
+#' measured on different horizons can share one rectangular matrix.
+#'
 #' @param depths Numeric vector of depths (length `n_depths`).
 #' @param targets Matrix of targets, shape `(n_obs, n_depths)`.
 #' @param covariates Matrix of per-site summary covariates, shape
@@ -556,6 +614,8 @@ print.edaphos_no_fno <- function(x, ...) {
 #'   else pure-R), `"torch"` (full autograd), or `"r"`. The pure-R path
 #'   freezes the branch/trunk hidden layers and trains a random-feature
 #'   readout — it does learn, but is not the full DeepONet.
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"`, `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
 #'
@@ -598,10 +658,13 @@ print.edaphos_no_fno <- function(x, ...) {
 #'
 #' # The branch net takes a per-site covariate MATRIX -- not the depth
 #' # cube no_fno_fit() wants -- and the trunk net takes the depth.
+#' #
+#' # `backend = "r"` is pinned so the output matches the commentary on any
+#' # machine; "auto" would train the torch DeepONet where libtorch exists.
 #' don <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
 #'                        branch_hidden = 16L, trunk_hidden = 16L,
 #'                        output_dim = 8L, epochs = 300L, lr = 0.02,
-#'                        seed = 1L)
+#'                        seed = 1L, backend = "r")
 #' don
 #'
 #' # Targets are standardised per depth, so the mean-profile predictor
@@ -644,7 +707,7 @@ print.edaphos_no_fno <- function(x, ...) {
 #' don1 <- no_deeponet_fit(depths, soc[tr, ], site[tr, ],
 #'                         branch_hidden = 16L, trunk_hidden = 16L,
 #'                         output_dim = 8L, epochs = 1L, lr = 0.02,
-#'                         seed = 1L)
+#'                         seed = 1L, backend = "r")
 #' c(branch_hidden_frozen = identical(don1$W_b1, don$W_b1),
 #'   trunk_hidden_frozen  = identical(don1$W_t1, don$W_t1),
 #'   second_layer_trained = !identical(don1$W_b2, don$W_b2))
@@ -816,6 +879,17 @@ no_deeponet_fit <- function(depths, targets, covariates,
   ), class = "edaphos_no_deeponet")
 }
 
+#' @rdname no_deeponet_fit
+#' @param object An `edaphos_no_deeponet` fit, for `predict()`.
+#' @param newcovariates For `predict()`: an `(n_new, p)` matrix of the same
+#'   per-site covariates, in the same column order, as `covariates`.
+#' @param newdepths For `predict()`: optional depths to predict at; `NULL`
+#'   (default) uses the training `depths`. Depths outside the training range
+#'   hold the per-depth un-standardisation constants flat at the nearest
+#'   training depth (see the example).
+#' @param ... Unused.
+#' @return `predict()`: an `(n_new, length(newdepths))` matrix of predicted
+#'   values, in the units of `targets`.
 #' @export
 predict.edaphos_no_deeponet <- function(object, newcovariates,
                                           newdepths = NULL, ...) {

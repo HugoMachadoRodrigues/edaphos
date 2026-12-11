@@ -112,7 +112,8 @@
 #' @param R_boot Integer — number of bootstrap replicates. Default
 #'   `200`.
 #' @param seed Optional integer — used by the bootstrap resampler.
-#' @param verbose Logical — forwarded to `bnlearn`.
+#' @param verbose Logical — forwarded to `bnlearn` as `debug`, which
+#'   prints the algorithm's search trace (very verbose).
 #' @return An `edaphos_causal_kg` whose `source` field on every edge
 #'   reads `"structure_learn(method=...)"` and whose `confidence` is
 #'   either `1.0` (point learned DAG, no bootstrap) or the bootstrap
@@ -134,7 +135,9 @@
 #' @seealso [causal_kg_new()], [causal_augment_dag()],
 #'   [causal_kg_to_dagitty()], [causal_kg_to_turtle()].
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' if (requireNamespace("bnlearn", quietly = TRUE) &&
+#'     requireNamespace("igraph", quietly = TRUE)) {
 #'   data(br_cerrado)
 #'   kg_learned <- causal_structure_learn(
 #'     br_cerrado,
@@ -142,9 +145,10 @@
 #'     method    = "hc",
 #'     whitelist = data.frame(from = c("elev", "map_mm"),
 #'                             to   = c("twi",  "soc")),
-#'     bootstrap = TRUE, R_boot = 200L, seed = 1L
+#'     bootstrap = TRUE, R_boot = 20L, seed = 1L
 #'   )
 #'   print(kg_learned)
+#' }
 #' }
 #' @export
 causal_structure_learn <- function(data,
@@ -278,14 +282,22 @@ causal_structure_learn <- function(data,
 # bootstrap path can forward the same argument set.
 .causal_structure_args <- function(method, wl, bl, score, alpha,
                                      verbose) {
-  args <- list(debug = FALSE)
+  args <- list(debug = isTRUE(verbose))
   if (!is.null(wl)) args$whitelist <- wl
   if (!is.null(bl)) args$blacklist <- bl
-  if (method %in% c("hc", "tabu", "mmhc")) {
+  if (method %in% c("hc", "tabu")) {
     args$score <- score
   }
-  if (method %in% c("pc-stable", "mmhc")) {
+  if (method == "pc-stable") {
     args$alpha <- alpha
+  }
+  if (method == "mmhc") {
+    # bnlearn::mmhc() takes no `score` / `alpha` of its own: they go to
+    # its restrict (max-min parents & children) and maximize (hill
+    # climbing) phases. Passed flat they raised "unused argument", so
+    # method = "mmhc" always failed.
+    args$restrict.args <- list(alpha = alpha)
+    args$maximize.args <- list(score = score)
   }
   if (method == "tabu") {
     args$tabu <- 10L

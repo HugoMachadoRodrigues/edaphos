@@ -107,3 +107,32 @@ test_that("causal_dag_test records the Holm count it prints", {
   expect_lte(tst$n_rejected_holm, tst$n_rejected)
   expect_true(is.na(tst$n_rejected_spatial_holm))
 })
+
+test_that("causal_dag_test marginalises an unmeasured common cause instead of deleting it", {
+  skip_if_not_installed("dagitty")
+  set.seed(3)
+  n <- 400
+  u <- rnorm(n); a <- u + rnorm(n); b <- u + rnorm(n); c <- a + rnorm(n)
+  d <- data.frame(a, b, c)
+  dag <- dagitty::dagitty("dag { U -> a  U -> b  a -> c }")
+  tst <- causal_dag_test(dag, d)
+  # With U unobserved, a and b are dependent; only b _||_ c | a is implied.
+  expect_equal(tst$n_tests, 1L)
+  expect_identical(tst$nodes_without_data, "U")
+  expect_equal(tst$n_rejected, 0L)
+})
+
+test_that("causal_dag_test keeps bidirected edges bidirected", {
+  skip_if_not_installed("dagitty")
+  set.seed(4)
+  n <- 300
+  l <- rnorm(n); c <- rnorm(n)
+  a <- c + l + rnorm(n); b <- l + rnorm(n)
+  # c -> a <-> b: a is a collider between c and the latent behind a <-> b,
+  # so the graph implies c _||_ b marginally. Read as c -> a -> b it would
+  # imply c _||_ b | a instead.
+  dag <- dagitty::dagitty("dag { a <-> b  c -> a }")
+  tst <- causal_dag_test(dag, data.frame(a, b, c))
+  expect_equal(tst$n_tests, 1L)
+  expect_identical(rownames(tst$pooled), "b _||_ c")
+})

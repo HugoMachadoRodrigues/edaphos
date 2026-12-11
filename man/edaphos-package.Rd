@@ -146,20 +146,24 @@ reduction, ActiveSpace projection and a \code{ParityMapper} with
 Z2 tapering, producing a qubit Hamiltonian ready for VQE
 minimisation. Curated presets cover the three canonical
 organo-mineral motifs: the carboxylate (\code{"formic_acid"}), the
-ortho-diol (\code{"methanediol"}), and a monodentate Fe(III)–
-carboxylate coordination complex (\code{"ferric_formate"}).}
+ortho-diol (\code{"methanediol"}), and a monodentate iron–
+carboxylate complex (\code{"ferric_formate"}; its shipped geometry does
+not yet build, see \code{\link[=quantum_hamiltonian_organo_mineral_nature]{quantum_hamiltonian_organo_mineral_nature()}}).}
 \item{\strong{7. Bayesian Hierarchical Spatial.}}{Hierarchical
 spatial linear model \eqn{y = X\beta + w + \varepsilon} with a
 Gaussian-process random effect \eqn{w \sim GP(0, \sigma^2
     \rho(\cdot; \phi))} — \code{\link[=bhs_fit]{bhs_fit()}}. The \eqn{\beta} and variance
-updates are conjugate and therefore closed-form; the range
-\eqn{\phi} is profiled over a user-supplied grid by maximum
-likelihood, which keeps the whole sampler free of Metropolis
+updates are conjugate and therefore closed-form; the correlation
+rate \eqn{\phi} (practical range \eqn{3/\phi}) is fixed at its
+profile-likelihood maximum, found by \code{stats::optimise()} over a
+bracket derived from the site spacing and the domain extent unless
+one is supplied, which keeps the whole sampler free of Metropolis
 steps. The Cholesky-heavy inner loop runs through an
-RcppArmadillo backend. \code{\link[=predict]{predict()}} performs Bayesian kriging at
-unobserved sites, propagating every posterior draw into the
-predictive distribution rather than plugging in a point
-estimate.}
+RcppArmadillo backend; \code{backend = "spBayes"} samples \eqn{\phi}
+instead, through \code{spBayes::spLM()}. \code{\link[=predict.edaphos_bhs]{predict.edaphos_bhs()}}
+performs Bayesian kriging at unobserved sites, propagating every
+posterior draw into the predictive distribution rather than
+plugging in a point estimate.}
 \item{\strong{8. Neural Operators.}}{Learns the solution operator
 \eqn{\mathcal{G}: u(z) \mapsto y(z)} between depth-function
 spaces instead of a pointwise regression. A 1-D \strong{Fourier
@@ -248,6 +252,16 @@ vignettes, so the vignette once named \code{pilar6-quantum} is now
 \code{vignette("pillar6-quantum")}. On the pkgdown site the old article
 addresses redirect to the new ones. No exported function carried either
 spelling, so no code calling the package changes.
+}
+
+\section{Options}{
+
+\describe{
+\item{\code{edaphos.torch}}{\code{TRUE} (default) lets \code{backend = "auto"} use
+torch when a working libtorch is installed. \code{FALSE} makes every
+\code{"auto"} resolve to the pure-R path and every torch entry point
+refuse, without loading libtorch.}
+}
 }
 
 \section{Vignettes}{

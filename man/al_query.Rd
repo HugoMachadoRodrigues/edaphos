@@ -42,7 +42,8 @@ used to measure the QRF interval width. Defaults to \code{c(0.1, 0.9)}.}
 \item{physics_gate}{Optional function
 \verb{function(candidates, predicted_mean) -> logical} that returns
 \code{TRUE} for physically feasible candidates and \code{FALSE} for
-infeasible ones. Infeasible rows are excluded from the greedy
+infeasible ones (\code{NA} counts as infeasible). Infeasible rows are
+excluded from the greedy
 selection, linking Pillar 5 to Pillar 2 — see
 \code{\link[=al_physics_gate_piml]{al_physics_gate_piml()}} for a ready-made gate driven by a PIML
 profile fit.}
@@ -53,15 +54,17 @@ next batch, in selection order.
 }
 \description{
 Given a fitted Active-Learning model, picks the next \code{n} candidates to
-sample according to a trade-off strategy. All strategies use a \strong{greedy
-batch-mode} selection: the second and later picks within the same call
-see the previously picked points as if they were already labeled, so the
-batch remains internally diverse.
+sample according to a trade-off strategy. Selection is \strong{greedy
+batch-mode}: for \code{"diverse"}, \code{"hybrid"} and \code{"cost"} the second and
+later picks within the same call see the previously picked points as if
+they were already labeled, so the batch stays internally diverse.
+\code{"uncertainty"} has no diversity term: it returns the \code{n} widest
+intervals, which may sit next to each other.
 }
 \section{Strategies}{
 \itemize{
-\item \code{"uncertainty"} — highest QRF prediction-interval width (pure
-exploitation of model uncertainty).
+\item \code{"uncertainty"} — the \code{n} highest QRF prediction-interval widths
+(pure exploitation of model uncertainty; no batch diversification).
 \item \code{"diverse"} — max-min distance in the \emph{standardised} covariate space
 from both the current labeled set and the already-picked batch
 members (pure exploration).

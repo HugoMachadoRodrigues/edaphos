@@ -62,19 +62,16 @@
 #' post <- quantum_krr_posterior(fit, X[te, ], units = "g/kg")
 #' post
 #'
-#' ## TRAP -- `post$mean` is on the CENTRED scale. quantum_krr_fit()
-#' ## subtracts mean(y) and predict() adds it back; this function does
-#' ## not, so the posterior must be shifted by `fit$y_mean` before it
-#' ## meets an observation in g/kg.
+#' ## quantum_krr_fit() centres the response and carries mean(y) as an
+#' ## intercept; the posterior mean adds it back, so it is on the scale
+#' ## of `y` (g/kg) and equals predict(). (Earlier versions did not, and a
+#' ## posterior in g/kg came out centred near zero.)
 #' pred <- predict(fit, X[te, ])
-#' round(c(post_mean = post$mean[1L], predict = pred[1L],
-#'         y_mean    = fit$y_mean), 3)          # 1.024, 24.430, 23.406
+#' all.equal(post$mean, pred)                   # TRUE
 #'
-#' lo <- post$mean + fit$y_mean - 1.96 * post$sd
-#' up <- post$mean + fit$y_mean + 1.96 * post$sd
-#' round(c(unshifted = edaphos_picp(soc[te], post$mean - 1.96 * post$sd,
-#'                                  post$mean + 1.96 * post$sd),
-#'         shifted   = edaphos_picp(soc[te], lo, up)), 3)   # 0.000, 0.933
+#' lo <- post$mean - 1.96 * post$sd
+#' up <- post$mean + 1.96 * post$sd
+#' round(edaphos_picp(soc[te], lo, up), 3)      # 0.933
 #'
 #' ## 0.933 against a nominal 0.95 reads like a calibrated model. It is
 #' ## not one: on this split the point predictions are WORSE than the
@@ -149,8 +146,11 @@ quantum_krr_posterior <- function(object, newdata,
   # normalised state, so k(x*, x*) = 1 for every test point.
   k_tt_diag <- rep(1, nrow(Xt))
 
-  # Predictive mean.
-  mu <- as.vector(K_nt %*% object$alpha)
+  # Predictive mean. quantum_krr_fit() solves for alpha on the CENTRED
+  # response and carries mean(y) as an intercept; predict() adds it back
+  # and so must the posterior, or every interval is centred near zero.
+  # (`y_mean` is absent from fits made before the intercept existed.)
+  mu <- as.vector(K_nt %*% object$alpha) + (object$y_mean %||% 0)
 
   # Epistemic variance: diag(k(X*, X*) - K_nt A^{-1} K_nt^T).
   # Use per-row quadratic form to avoid forming the full n_test x n_test.

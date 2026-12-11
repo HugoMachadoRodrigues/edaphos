@@ -13,7 +13,8 @@ dm_fit(
   lr = 0.01,
   seed = NULL,
   backend = c("auto", "r", "torch"),
-  device = c("cpu", "mps", "cuda")
+  device = c("cpu", "mps", "cuda"),
+  batch_size = NULL
 )
 }
 \arguments{
@@ -29,7 +30,11 @@ network as conditioning.  Default \code{NULL}.}
 
 \item{epochs}{Integer; training epochs.}
 
-\item{hidden}{Integer; hidden width of the denoising MLP.}
+\item{hidden}{Integer. For \code{backend = "r"}, the hidden width of the
+two-layer denoising MLP. For \code{backend = "torch"} it is the width of the
+sinusoidal time embedding fed to the U-Net; the U-Net's channel widths
+are fixed (8, 16 and 32 channels at its three levels) and do not follow
+\code{hidden}.}
 
 \item{lr}{Numeric; learning rate.}
 
@@ -40,16 +45,30 @@ uses the torch U-Net denoiser when a working libtorch is present and
 otherwise falls back to the pure-R path. The pure-R denoiser is an
 \strong{uncalibrated reference}: its samples are over-dispersed and spatially
 incoherent (see the Pillar 9 vignette), so publication figures must use
-\code{"torch"}. The R path emits a one-time note when used.}
+\code{"torch"}. The R path emits a one-time note when used.
+With \code{options(edaphos.torch = FALSE)}, \code{"auto"} always resolves to
+\code{"r"}.}
 
 \item{device}{\code{"cpu"} (default), \code{"mps"}, or \code{"cuda"} when
 \code{backend = "torch"}.}
+
+\item{batch_size}{For \code{backend = "torch"}: patches per training step.
+\code{NULL} (default) uses every patch at every step, which suits the
+dozens of patches of a demonstration; set it (for example 64) when
+training on thousands. Ignored by the R backend.}
 }
 \value{
 An \code{edaphos_dm_fit} fit.
 }
 \description{
-Train a tiny DDPM on a collection of soil-map patches
+Trains the denoiser \eqn{\epsilon_\theta(x_t, t)} of a Denoising
+Diffusion Probabilistic Model (Ho, Jain and Abbeel, 2020) on a bank of
+equally sized soil-map patches, by score matching under the cosine noise
+schedule of \code{\link[=dm_cosine_schedule]{dm_cosine_schedule()}}. Patches are standardised with one
+mean and one standard deviation over the whole bank, and every cell must
+be finite: a diffusion model has no notion of a missing pixel, so fill or
+drop incomplete patches first. Draw new patches from the fit with
+\code{\link[=dm_sample]{dm_sample()}}.
 }
 \examples{
 \donttest{

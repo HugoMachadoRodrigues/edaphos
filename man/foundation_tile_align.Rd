@@ -29,7 +29,12 @@ to \code{"bilinear"} (good for continuous covariates).}
 }
 \value{
 A single \code{terra::SpatRaster} with one layer per input
-layer, aligned.
+layer, aligned. Layer names are kept as they are when they are
+unique across sources. When two sources carry layers of the same
+name, every layer is renamed \verb{<source>_<layer>} (using the names
+of \code{sources}, or \code{source1}, \code{source2}, ... when the list is
+unnamed) and a message says so, because \verb{[[name]]} on a stack with
+duplicated names silently returns every match.
 }
 \description{
 Projects every input \code{SpatRaster} onto a single template (common
@@ -125,14 +130,13 @@ if (requireNamespace("terra", quietly = TRUE)) {
                                        target_crs = "EPSG:5880")
   print(terra::res(polyconic))   # near 5000 m, not exactly 5000
 
-  # Two sources that each carry a layer called "soc" give a stack with
-  # two layers called "soc", and [["soc"]] then returns both of them
-  # with only a warning. Rename before aligning, not after.
+  # Two sources that each carry a layer called "soc" would give a
+  # stack with two layers called "soc", on which [["soc"]] returns
+  # both. The layers are therefore prefixed with their source names
+  # (with a message) as soon as any name repeats.
   dup <- foundation_tile_align(list(a = soc, b = soc), target_res = 0.05)
-  print(names(dup))                  # "soc" "soc"
-  print(terra::nlyr(dup[["soc"]]))   # 2, after a warning that reads
-                                     # "[subset] using a name that is
-                                     # not unique"
+  print(names(dup))                  # "a_soc" "b_soc"
+  print(terra::nlyr(dup[["a_soc"]])) # 1
 
   # method = "bilinear" is for continuous covariates. Use "near" for
   # anything categorical -- interpolating soil-class codes invents

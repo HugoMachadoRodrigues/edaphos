@@ -37,7 +37,9 @@
 #' @param verbose Logical; print per-iteration diagnostics.
 #'
 #' @return A `edaphos_al_model` whose `$history` contains one entry per
-#'   iteration (iter 0 is the initial fit).
+#'   iteration (iter 0 is the initial fit). Each entry's `queried` holds
+#'   the row indices, in the original `candidates`, labelled at that
+#'   iteration.
 #'
 #' @examples
 #' \donttest{
@@ -96,6 +98,10 @@ al_loop <- function(labeled, candidates, target, covariates, coords = NULL,
   }
 
   cand          <- candidates
+  # Row ids into the original `candidates`; `cand` shrinks every
+  # iteration, so al_query()'s indices are positions in the shrunken
+  # pool and must be mapped back before they are recorded.
+  cand_ids      <- seq_len(nrow(candidates))
   queried_total <- 0L
   iter          <- 0L
 
@@ -120,7 +126,9 @@ al_loop <- function(labeled, candidates, target, covariates, coords = NULL,
     )$predictions
     mean_unc <- mean(qp[, 2L] - qp[, 1L], na.rm = TRUE)
 
-    cand <- cand[-idx, , drop = FALSE]
+    queried_ids <- cand_ids[idx]
+    cand     <- cand[-idx, , drop = FALSE]
+    cand_ids <- cand_ids[-idx]
     cols <- c(target, covariates, coords)
     labeled <- rbind(model$labeled[cols], new_samples[cols])
     model   <- al_fit(labeled, target = target, covariates = covariates,
@@ -129,7 +137,7 @@ al_loop <- function(labeled, candidates, target, covariates, coords = NULL,
     history <- c(history, list(list(
       iter             = iter,
       n_labeled        = nrow(labeled),
-      queried          = idx,
+      queried          = queried_ids,
       rmse_oob         = model$history[[1L]]$rmse_oob,
       mean_uncertainty = mean_unc
     )))

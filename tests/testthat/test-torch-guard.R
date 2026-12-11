@@ -6,6 +6,7 @@
 ## absent.
 
 test_that("torch entry points refuse cleanly when libtorch is missing", {
+  skip_on_cran()   # loading the torch namespace starts libtorch; see helper-torch.R
   skip_if_not_installed("torch")
   local_mocked_bindings(.torch_usable = function() FALSE)
   msg <- "needs the `torch` package with a working libtorch"

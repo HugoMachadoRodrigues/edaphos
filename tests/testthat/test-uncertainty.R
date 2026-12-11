@@ -157,3 +157,55 @@ test_that("validation rejects mismatched mean / truth lengths", {
   expect_error(uncertainty_calibrate(post, truth = c(0.1, 0.2)),
                regexp = "length.*posterior mean")
 })
+
+# ---- review 2026-12 -----------------------------------------------------------
+
+test_that("a 1-D array of draws is a scalar posterior, like a bare vector", {
+  set.seed(1)
+  v <- stats::rnorm(50)
+  p_arr <- edaphos_posterior(samples = array(v, dim = 50L))
+  p_vec <- edaphos_posterior(samples = v)
+  expect_equal(dim(p_arr$samples), c(50L, 1L))
+  expect_equal(p_arr$mean, p_vec$mean)
+  expect_equal(p_arr$quantiles, p_vec$quantiles)
+})
+
+test_that("uncertainty_calibrate() drops unscorable cells instead of failing", {
+  set.seed(2)
+  S <- matrix(stats::rnorm(200 * 6), 200L, 6L)
+  truth <- stats::rnorm(6)
+  ref <- uncertainty_calibrate(edaphos_posterior(samples = S[, -c(2, 5)]),
+                               truth[-c(2, 5)])
+  truth_na <- truth; truth_na[2] <- NA       # missing truth
+  S_na <- S; S_na[7, 5] <- NA                # a missing draw
+  expect_warning(
+    cal <- uncertainty_calibrate(edaphos_posterior(samples = S_na), truth_na),
+    "2 of 6 query cells")
+  expect_equal(cal$crps, ref$crps)
+  expect_equal(cal$picp, ref$picp)
+  expect_equal(cal$mpiw, ref$mpiw)
+  expect_equal(cal$point_rmse, ref$point_rmse)
+  expect_length(cal$crps_per, 6L)
+  expect_true(all(is.na(cal$crps_per[c(2, 5)])))
+})
+
+test_that("autoplot() handles several effect cells and a non-grid map", {
+  skip_if_not_installed("ggplot2")
+  set.seed(3)
+  p_eff <- edaphos_posterior(samples = matrix(stats::rnorm(300), 100L, 3L),
+                             method = "bootstrap", query_type = "effect")
+  g <- ggplot2::autoplot(p_eff)
+  expect_s3_class(g, "ggplot")
+  expect_length(g$labels$subtitle, 1L)
+  expect_silent(ggplot2::ggplot_build(g))
+  # A "map" posterior over sites (draws x sites), as as_edaphos_posterior()
+  # builds from a bhs_fit(): it used to stop on its vector-shaped mean.
+  p_map <- edaphos_posterior(samples = matrix(stats::rnorm(400), 100L, 4L),
+                             method = "bayesian", query_type = "map")
+  expect_s3_class(ggplot2::autoplot(p_map), "ggplot")
+  # The grid layout labels the q05..q95 width as a 90% interval.
+  arr <- array(stats::rnorm(100 * 3 * 3), dim = c(100, 3, 3))
+  g_map <- ggplot2::autoplot(edaphos_posterior(samples = arr,
+                                               query_type = "map"))
+  expect_true("width90" %in% levels(g_map$data$panel))
+})

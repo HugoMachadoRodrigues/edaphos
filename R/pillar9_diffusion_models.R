@@ -182,6 +182,15 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 
 #' Train a tiny DDPM on a collection of soil-map patches
 #'
+#' Trains the denoiser \eqn{\epsilon_\theta(x_t, t)} of a Denoising
+#' Diffusion Probabilistic Model (Ho, Jain and Abbeel, 2020) on a bank of
+#' equally sized soil-map patches, by score matching under the cosine noise
+#' schedule of [dm_cosine_schedule()]. Patches are standardised with one
+#' mean and one standard deviation over the whole bank, and every cell must
+#' be finite: a diffusion model has no notion of a missing pixel, so fill or
+#' drop incomplete patches first. Draw new patches from the fit with
+#' [dm_sample()].
+#'
 #' @param stack A 3-D array of shape `(n_patches, H, W)` of soil-
 #'   property patches (e.g. SOC at each pixel, already standardised
 #'   to zero mean / unit variance).
@@ -190,7 +199,11 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #'   network as conditioning.  Default `NULL`.
 #' @param T Integer; number of diffusion timesteps.
 #' @param epochs Integer; training epochs.
-#' @param hidden Integer; hidden width of the denoising MLP.
+#' @param hidden Integer. For `backend = "r"`, the hidden width of the
+#'   two-layer denoising MLP. For `backend = "torch"` it is the width of the
+#'   sinusoidal time embedding fed to the U-Net; the U-Net's channel widths
+#'   are fixed (8, 16 and 32 channels at its three levels) and do not follow
+#'   `hidden`.
 #' @param lr Numeric; learning rate.
 #' @param seed Optional RNG seed.
 #' @param backend One of `"auto"` (default), `"torch"` or `"r"`. `"auto"`
@@ -199,8 +212,14 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #'   **uncalibrated reference**: its samples are over-dispersed and spatially
 #'   incoherent (see the Pillar 9 vignette), so publication figures must use
 #'   `"torch"`. The R path emits a one-time note when used.
+#'   With `options(edaphos.torch = FALSE)`, `"auto"` always resolves to
+#'   `"r"`.
 #' @param device `"cpu"` (default), `"mps"`, or `"cuda"` when
 #'   `backend = "torch"`.
+#' @param batch_size For `backend = "torch"`: patches per training step.
+#'   `NULL` (default) uses every patch at every step, which suits the
+#'   dozens of patches of a demonstration; set it (for example 64) when
+#'   training on thousands. Ignored by the R backend.
 #' @return An `edaphos_dm_fit` fit.
 #'
 #' @references
@@ -293,7 +312,8 @@ dm_fit <- function(stack, conditioning = NULL,
                      T = 50L, epochs = 100L,
                      hidden = 32L, lr = 0.01, seed = NULL,
                      backend = c("auto", "r", "torch"),
-                     device = c("cpu", "mps", "cuda")) {
+                     device = c("cpu", "mps", "cuda"),
+                     batch_size = NULL) {
   device  <- match.arg(device)
   # Input validation is backend-independent: a bad `stack`/`conditioning` must
   # raise the same helpful error whether the torch or R path runs. (The torch
@@ -307,6 +327,14 @@ dm_fit <- function(stack, conditioning = NULL,
             hint = "Use `array(your_data, dim = c(n_patches, H, W))`.")
   }
   n_patches <- dim(stack)[1L]; H <- dim(stack)[2L]; W <- dim(stack)[3L]
+  # A missing cell used to reach mean() and sd() and stop inside
+  # `if (sd_ < 1e-6)` with "missing value where TRUE/FALSE needed".
+  if (!is.numeric(stack) || any(!is.finite(stack))) {
+    .stopf("`stack` has %d missing or non-finite cells.",
+           sum(!is.finite(stack)),
+           hint = paste("A diffusion model has no notion of a missing pixel:",
+                        "fill the gaps or drop the incomplete patches."))
+  }
   if (!is.null(conditioning)) {
     if (!is.matrix(conditioning)) {
       .stopf("`conditioning` must be a matrix when supplied, got %s.",
@@ -318,6 +346,11 @@ dm_fit <- function(stack, conditioning = NULL,
               n_patches, nrow(conditioning),
               hint = "The order of `conditioning` rows must match the first dim of `stack`.")
     }
+    if (any(!is.finite(conditioning))) {
+      .stopf("`conditioning` has %d missing or non-finite values.",
+             sum(!is.finite(conditioning)),
+             hint = "Every patch needs a complete conditioning vector.")
+    }
   }
   backend <- .resolve_backend(
     backend, fn = "dm_fit",
@@ -328,7 +361,7 @@ dm_fit <- function(stack, conditioning = NULL,
                     "samples."))
   if (backend == "torch")
     return(.torch_ddpm_fit(stack, conditioning, T, epochs, hidden,
-                              lr, seed, device))
+                              lr, seed, device, batch_size = batch_size))
   cond_dim <- if (!is.null(conditioning)) ncol(conditioning) else 0L
   if (is.null(conditioning)) conditioning <- matrix(0, n_patches, 0L)
   if (!is.null(seed)) set.seed(seed)

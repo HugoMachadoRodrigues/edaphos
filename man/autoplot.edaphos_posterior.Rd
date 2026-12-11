@@ -17,11 +17,14 @@ A \code{ggplot} object.
 \description{
 Dispatches on the posterior's \code{query_type} to produce a suitable
 figure. For \code{"effect"}, \code{"param"}, \code{"energy"} the plot is a
-posterior-density histogram with a 95 \% interval; for \code{"map"}
-a three-panel mean / SD / 90 \% interval-width facet; for
-\code{"sample"} a quantile ribbon indexed by query position; for
-\code{"feature"} a faceted density by feature; for \code{"other"} it falls
-back to the \code{"sample"} layout.
+posterior-draw histogram with the posterior mean and a 95 \% interval,
+one facet per query cell when there is more than one; for \code{"map"} with a
+2-D (rows x columns) query shape, a three-panel mean / SD / 90 \%
+interval-width raster; for \code{"sample"}, \code{"feature"}, \code{"other"}, and a
+\code{"map"} whose query shape is not 2-D (for example the per-site posterior
+that \code{\link[=as_edaphos_posterior]{as_edaphos_posterior()}} builds from a \code{\link[=bhs_fit]{bhs_fit()}}), a ribbon
+between the lowest and highest stored quantiles, indexed by query
+position.
 }
 \details{
 Requires the \code{ggplot2} package.

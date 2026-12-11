@@ -17,7 +17,7 @@
 # GeoTIFF (~6 MB). Writes $EDAPHOS_REAL_CACHE/simpson_global.rds.
 # =============================================================================
 suppressPackageStartupMessages({ library(sf); library(terra) })
-CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", file.path(tempdir(), "edaphos_real"))
+CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", "data-raw/build/real_cache")
 
 wfs <- function(bbox, count, dest) {
   if (file.exists(dest) && file.size(dest) > 1e5) return(invisible())

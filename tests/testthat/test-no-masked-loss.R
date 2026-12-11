@@ -70,7 +70,7 @@ test_that("on measured pedons the operator loses to the depth-node mean", {
   R8 <- readRDS(p)
   t8 <- R8$table
 
-  expect_gt(R8$n_profiles, 500L)
+  expect_gt(R8$n_profiles, 200L)   # pedons inside the Cerrado polygon
   expect_gt(R8$frac_observed, 0.5)   # standard nodes, not the sparse union
   # The paper's claim, which is negative and therefore the kind that inverts
   # quietly: the operator is beaten by the training-set mean at each node.
@@ -78,8 +78,8 @@ test_that("on measured pedons the operator loses to the depth-node mean", {
   mn <- t8$RMSE[t8$method == "training-set node mean"]
   expect_gt(dn, mn)
   expect_lt(t8$skill[t8$method == "DeepONet (real pedons)"], 0)
-  # and it does clear the one-sample baseline, which is the other half
-  expect_lt(dn, t8$RMSE[t8$method == "carry the shallowest value down"])
+  # and on the in-biome sample it does not even clear the one-sample baseline
+  expect_gt(dn, t8$RMSE[t8$method == "carry the shallowest value down"])
   # losing at every node separately, not on average
   expect_true(all(R8$by_node$rmse_deeponet >= R8$by_node$rmse_mean))
 })

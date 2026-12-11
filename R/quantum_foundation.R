@@ -54,8 +54,9 @@
 #'   simulable on a laptop).
 #' @return A list with components `X_q` (the PCs in `[-pi, pi]`,
 #'   ready for `quantum_krr_fit()`), `rotation`, `variance_explained`,
-#'   `pca_center`, `pca_scale`, and `range_min`/`range_max` used for
-#'   the pi-rescale.
+#'   `pca_center`, `pca_scale`, `kept_columns` (the non-constant
+#'   columns the PCA saw), `all_columns` (every input column, in input
+#'   order), and `range_min`/`range_max` used for the pi-rescale.
 #' @examples
 #' \donttest{
 #' # A stand-in for a MoCo v2 patch encoder: 64 columns built by a
@@ -130,6 +131,7 @@ qf_embed_reduce <- function(embeddings, n_pcs = 8L) {
     pca_center         = pr$center,
     pca_scale          = pr$scale %||% rep(1, ncol(emb_k)),
     kept_columns       = colnames(emb_k),
+    all_columns        = colnames(emb),
     range_min          = rmin,
     range_max          = rmax,
     n_pcs              = n_pcs
@@ -303,9 +305,9 @@ qf_kernel_compare <- function(X_q, reps = 2L, rbf_sigma = NULL) {
 #' rng <- range(fit$reduction$range_min, fit$reduction$range_max)
 #' rng                              # training PC span, pre-rescale
 #'
-#' # Keep column names on newdata as well: an unnamed matrix against
-#' # a named training embedding falls back to positional alignment
-#' # and warns "NAs introduced by coercion".
+#' # An unnamed newdata matrix is read positionally, in the column
+#' # order of the training embedding; with names, columns are matched
+#' # by name. Keep the names when you have them.
 #' @export
 qf_krr_fit <- function(embeddings, y, n_pcs = 8L,
                          reps = 2L, lambda = 0.1) {
@@ -331,13 +333,17 @@ predict.edaphos_qf_krr <- function(object, newdata, type = "numeric", ...) {
         ncol(emb_new), length(kept)
       ), call. = FALSE)
     }
-    # Assume first ncol(original training embedding) columns -- after
-    # training dropped zero-variance ones.  Align by position of kept.
-    pos <- as.integer(sub("^emb_", "", kept))
-    if (any(is.na(pos))) {
-      # Custom naming in training; fall back to first-N
-      pos <- seq_along(kept)
-    }
+    # Unnamed newdata is read positionally, in the column order of the
+    # TRAINING embedding. Map each kept (non-constant) column back to its
+    # position there. The old fallback for custom training names took the
+    # first length(kept) columns, which is wrong as soon as a constant
+    # column was dropped, and warned "NAs introduced by coercion" on the way.
+    all_cols <- object$reduction$all_columns
+    pos <- if (!is.null(all_cols)) match(kept, all_cols) else
+      suppressWarnings(as.integer(sub("^emb_", "", kept)))
+    if (anyNA(pos))
+      stop("newdata has no column names and the training column order is ",
+           "unknown; give newdata the training column names.", call. = FALSE)
     if (max(pos) > ncol(emb_new))
       stop("newdata has fewer columns than training embedding space.",
             call. = FALSE)
@@ -351,15 +357,37 @@ predict.edaphos_qf_krr <- function(object, newdata, type = "numeric", ...) {
             call. = FALSE)
     emb_new <- emb_new[, kept, drop = FALSE]
   }
-  X_cs <- sweep(emb_new, 2, object$reduction$pca_center, "-")
-  X_cs <- sweep(X_cs, 2, object$reduction$pca_scale, "/")
-  pcs  <- X_cs %*% object$reduction$rotation
-  X_q  <- sweep(pcs, 2, object$reduction$range_min, "-")
-  X_q  <- sweep(X_q, 2,
-                  object$reduction$range_max - object$reduction$range_min + 1e-9,
-                  "/")
-  X_q  <- X_q * 2 * pi - pi
+  X_q <- .qf_project(object$reduction, emb_new)
   stats::predict(object$fit, X_q, type = type, ...)
+}
+
+# Project new rows (columns already aligned to `red$kept_columns`) through
+# a reduction fitted by qf_embed_reduce(): the same centring, scaling,
+# rotation and [-pi, pi] rescale, all with the FITTED constants. Rows unlike
+# the fitting rows may land outside [-pi, pi]; that is the honest encoding.
+.qf_project <- function(red, emb_new) {
+  X_cs <- sweep(emb_new, 2, red$pca_center, "-")
+  X_cs <- sweep(X_cs, 2, red$pca_scale, "/")
+  pcs  <- X_cs %*% red$rotation
+  X_q  <- sweep(pcs, 2, red$range_min, "-")
+  X_q  <- sweep(X_q, 2, red$range_max - red$range_min + 1e-9, "/")
+  X_q  <- X_q * 2 * pi - pi
+  colnames(X_q) <- paste0("QPC_", seq_len(ncol(X_q)))
+  X_q
+}
+
+# quantum_scale() with the column ranges taken from `ref` (the training
+# rows) instead of from `X` itself, so test rows are encoded with the
+# training map rather than with their own min/max.
+.qf_scale_with <- function(X, ref, lower = 0, upper = pi) {
+  X <- as.matrix(X); ref <- as.matrix(ref)
+  out <- X
+  for (j in seq_len(ncol(X))) {
+    r <- range(ref[, j], na.rm = TRUE)
+    out[, j] <- if (diff(r) == 0) (lower + upper) / 2 else
+      lower + (X[, j] - r[1L]) * (upper - lower) / diff(r)
+  }
+  out
 }
 
 # Local helper
@@ -422,7 +450,7 @@ print.edaphos_qf_krr <- function(x, ...) {
 #'                        n_pcs = 5L, reps = 2L, lambda = 0.1)
 #' bm[, c("method", "rmse", "r2")]
 #' #   ranger (raw covariates)         5.02   0.513
-#' #   RBF-KRR on foundation PCs       4.98   0.520
+#' #   RBF-KRR on foundation PCs       4.95   0.525
 #' #   Quantum KRR on raw covariates   6.80   0.105
 #' #   Quantum KRR on foundation PCs   7.39  -0.057
 #'
@@ -434,20 +462,22 @@ print.edaphos_qf_krr <- function(x, ...) {
 #' # which is what a Gram matrix collapsed onto the identity looks
 #' # like downstream -- see qf_kernel_compare().
 #'
-#' # Three things that make this table less of a head-to-head than
-#' # it reads:
-#' #  * arms 2 and 3 fit their preprocessing (the PCA, and
-#' #    quantum_scale()'s column min/max) on ALL rows, test included;
-#' #    arms 1 and 4 only ever see the training rows.
+#' # Every arm fits its preprocessing (the PCA, the [-pi, pi] and
+#' # [0, pi] rescales) on the training rows only and projects the test
+#' # rows with those constants, and both kernel ridges carry the
+#' # training mean as an intercept. Two things still make this table
+#' # less of a head-to-head than it reads:
 #' #  * arm 3 quantum-encodes the FIRST n_pcs covariate columns, in
 #' #    whatever order the matrix happens to have -- not a selection.
 #' colnames(as.matrix(sub[, covs]))[1:5]
-#' #  * if ncol(covariates) < n_pcs, arm 3 is dropped in silence and
-#' #    you get a three-row table with no warning:
+#' #  * if ncol(covariates) < n_pcs, arm 3 is dropped (with a warning)
+#' #    and the table has three rows; the same happens to arm 1 when
+#' #    `ranger` is not installed:
 #' set.seed(7)
-#' nrow(qf_krr_benchmark(emb, as.matrix(sub[, covs[1:3]]), y,
-#'                       train_ix = tr, test_ix = te,
-#'                       n_pcs = 5L, reps = 2L, lambda = 0.1))   # 3
+#' nrow(suppressWarnings(
+#'   qf_krr_benchmark(emb, as.matrix(sub[, covs[1:3]]), y,
+#'                    train_ix = tr, test_ix = te,
+#'                    n_pcs = 5L, reps = 2L, lambda = 0.1)))   # 3
 #' @export
 qf_krr_benchmark <- function(embeddings, covariates, y,
                                train_ix = NULL, test_ix = NULL,
@@ -482,7 +512,10 @@ qf_krr_benchmark <- function(embeddings, covariates, y,
   out     <- list()
 
   # 1. ranger baseline on raw covariates
-  if (requireNamespace("ranger", quietly = TRUE)) {
+  if (!requireNamespace("ranger", quietly = TRUE)) {
+    warning("qf_krr_benchmark(): `ranger` is not installed, so the ranger ",
+            "arm is omitted from the table.", call. = FALSE)
+  } else {
     df_tr <- data.frame(y = y_num[train_ix],
                          as.data.frame(cov_mat[train_ix, , drop = FALSE]))
     rf <- ranger::ranger(y ~ ., data = df_tr, num.trees = 500L,
@@ -493,14 +526,23 @@ qf_krr_benchmark <- function(embeddings, covariates, y,
                        pred_rf, y_num[test_ix])
   }
 
-  # 2. RBF-KRR on foundation embedding PCs
-  red <- qf_embed_reduce(embeddings, n_pcs = n_pcs)
-  X_q_tr <- red$X_q[train_ix, , drop = FALSE]
-  X_q_te <- red$X_q[test_ix,  , drop = FALSE]
+  # 2. RBF-KRR on foundation embedding PCs. The PCA and the [-pi, pi]
+  # rescale are fitted on the TRAINING rows only and the test rows are
+  # projected with those constants -- fitting them on all rows let the test
+  # covariates shape the encoding the model is scored on.
+  emb_mat <- as.matrix(embeddings)
+  if (is.null(colnames(emb_mat)))
+    colnames(emb_mat) <- sprintf("emb_%03d", seq_len(ncol(emb_mat)))
+  red <- qf_embed_reduce(emb_mat[train_ix, , drop = FALSE], n_pcs = n_pcs)
+  X_q_tr <- red$X_q
+  X_q_te <- .qf_project(red, emb_mat[test_ix, red$kept_columns, drop = FALSE])
   sigma <- stats::median(stats::dist(X_q_tr))
   K_tr  <- exp(- as.matrix(stats::dist(X_q_tr))^2 / (2 * sigma^2))
   n_tr <- nrow(X_q_tr)
-  alpha_rbf <- solve(K_tr + lambda * diag(n_tr), y_num[train_ix])
+  # Centre the response, as quantum_krr_fit() does: a ridge without an
+  # intercept shrinks towards zero instead of towards the training mean.
+  y_mu_rbf  <- mean(y_num[train_ix])
+  alpha_rbf <- solve(K_tr + lambda * diag(n_tr), y_num[train_ix] - y_mu_rbf)
   # Predict: K(te, tr). Manual cross-distance via block of
   # `stats::dist(rbind(te, tr))` to avoid a `proxy` Suggests.
   combo   <- rbind(X_q_te, X_q_tr)
@@ -509,20 +551,27 @@ qf_krr_benchmark <- function(embeddings, covariates, y,
   d_mat   <- dcombo[seq_len(n_te),
                       seq(n_te + 1L, n_te + nrow(X_q_tr)), drop = FALSE]
   K_te    <- exp(- d_mat^2 / (2 * sigma^2))
-  pred_rbf <- as.numeric(K_te %*% alpha_rbf)
+  pred_rbf <- as.numeric(K_te %*% alpha_rbf) + y_mu_rbf
   out$rbf <- metrics("RBF-KRR on foundation PCs",
                       pred_rbf, y_num[test_ix])
 
   # 3. Quantum KRR on raw covariates (subset to n_pcs to keep qubits manageable)
   C <- ncol(cov_mat)
-  if (C >= n_pcs) {
-    X_raw_q <- quantum_scale(cov_mat[, seq_len(n_pcs), drop = FALSE])
-    fit_raw <- quantum_krr_fit(X_raw_q[train_ix, , drop = FALSE],
-                                  y_num[train_ix],
+  if (C < n_pcs) {
+    warning(sprintf(paste("qf_krr_benchmark(): `covariates` has %d columns,",
+                          "fewer than n_pcs = %d, so the 'Quantum KRR on raw",
+                          "covariates' arm is omitted from the table."),
+                    C, n_pcs), call. = FALSE)
+  } else {
+    # Column ranges for the [0, pi] encoding come from the training rows.
+    cov_q   <- cov_mat[, seq_len(n_pcs), drop = FALSE]
+    X_raw_tr <- .qf_scale_with(cov_q[train_ix, , drop = FALSE],
+                               cov_q[train_ix, , drop = FALSE])
+    X_raw_te <- .qf_scale_with(cov_q[test_ix, , drop = FALSE],
+                               cov_q[train_ix, , drop = FALSE])
+    fit_raw <- quantum_krr_fit(X_raw_tr, y_num[train_ix],
                                   reps = reps, lambda = lambda)
-    pred_raw <- as.numeric(
-      stats::predict(fit_raw, X_raw_q[test_ix, , drop = FALSE])
-    )
+    pred_raw <- as.numeric(stats::predict(fit_raw, X_raw_te))
     out$qraw <- metrics("Quantum KRR on raw covariates",
                          pred_raw, y_num[test_ix])
   }

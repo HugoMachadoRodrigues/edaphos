@@ -149,10 +149,12 @@ vapply(list(fit_auto, fit_wide, fit_huge),
 # phi = 2000 the correlation between the two CLOSEST sites in the block
 # is 1e-06: exp(-phi * d) has decayed to nothing well inside one grid
 # cell, so w and eps are the same white noise and their split is
-# arbitrary.  An "89\% spatial" fit whose correlation range is 55 m on a
-# 750 m grid is reporting a nugget under another name.
+# arbitrary.  An "89\% spatial" fit whose practical range (3 / phi, where
+# the correlation has fallen to 0.05) is 0.0015 degrees -- about 165 m --
+# on a 750 m grid is reporting a nugget under another name.
 d <- as.matrix(dist(as.matrix(blk[, c("lon", "lat")])))
-round(c(range_deg = 1 / fit_wide$phi_hat, min_spacing = min(d[d > 0]),
+round(c(practical_range_deg = 3 / fit_wide$phi_hat,
+        min_spacing = min(d[d > 0]),
         corr_at_min_spacing = exp(-fit_wide$phi_hat * min(d[d > 0]))), 6)
 
 # Which is also why the beta posterior sits on top of OLS: with the

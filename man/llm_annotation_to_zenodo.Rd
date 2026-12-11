@@ -20,8 +20,10 @@ llm_annotation_to_zenodo(
 \arguments{
 \item{reviewed_path}{Path to the reviewed JSONL.}
 
-\item{output_dir}{Directory to create.  Will be made if it doesn't
-exist.  Existing contents are overwritten.}
+\item{output_dir}{Directory to write the bundle into.  Created if it
+does not exist.  The four bundle files listed above are overwritten
+if present; any other file already in the directory is left alone
+(earlier versions deleted the whole directory first).}
 
 \item{title}{Deposit title (will appear on Zenodo).}
 

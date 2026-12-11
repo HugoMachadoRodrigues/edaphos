@@ -242,3 +242,13 @@ test_that("weak but identified instruments are reported, not refused", {
   expect_true(is.finite(f$effect) && is.finite(f$se) && is.finite(f$stage1_F))
   expect_identical(f$dropped_instruments, character(0))
 })
+
+test_that("causal_iv_from_embeddings checks n_pcs after dropping constant columns", {
+  set.seed(2)
+  n <- 60
+  z <- rnorm(n); x <- z + rnorm(n); y <- x + rnorm(n)
+  emb <- cbind(e1 = z + rnorm(n, 0, 0.1), e2 = rnorm(n), dead = 1)
+  expect_error(causal_iv_from_embeddings(data.frame(x, y), emb, "x", "y",
+                                         n_pcs = 3L),
+               "only 2 principal component")
+})

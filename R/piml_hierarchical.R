@@ -197,6 +197,18 @@ piml_hierarchical_fit <- function(pedons,
   .assert_covariates(pedons,
                      c(id_col, depth_col, value_col, covariate_cols))
   stopifnot(length(covariate_cols) >= 1L)
+  # Missing values would turn the shared loss into NaN on the first
+  # epoch (and colMeans / sd into NA), silently producing a NaN model.
+  bad <- vapply(c(id_col, depth_col, value_col, covariate_cols),
+                function(cl) anyNA(pedons[[cl]]) ||
+                  (is.numeric(pedons[[cl]]) &&
+                     any(!is.finite(pedons[[cl]][!is.na(pedons[[cl]])]))),
+                logical(1L))
+  if (any(bad)) {
+    stop("piml_hierarchical_fit(): missing or non-finite values in ",
+         paste(names(bad)[bad], collapse = ", "),
+         "; drop or impute those rows first.", call. = FALSE)
+  }
   if (!is.null(seed)) torch::torch_manual_seed(seed)
 
   depth_scale <- max(pedons[[depth_col]], 1)
@@ -474,19 +486,25 @@ print.edaphos_piml_hierarchical <- function(x, ...) {
 #'
 #'   # Each candidate is judged against ITS OWN predicted profile:
 #'   # [min, max] over `envelope_depths`, widened by
-#'   # (safety_factor - 1) * (max - min) on each side.
+#'   # (safety_factor - 1) * (max - min) on each side, and then widened
+#'   # again to at least the range of SOC in the training pedons
+#'   # (fit$value_range). `lo` / `hi` below are the model envelope
+#'   # before that last step.
 #'   env <- piml_hierarchical_predict(fit, cand, c(0, 30, 60))
 #'   print(data.frame(pred = round(pm, 2),
 #'                    lo   = round(apply(env, 1L, min), 2),
 #'                    hi   = round(apply(env, 1L, max), 2),
 #'                    keep = gate(cand, pm)))
 #'
-#'   # Six of the eight are rejected even though every predicted value
-#'   # lies inside the SOC actually measured in br_cerrado.  The
-#'   # envelope inherits everything wrong with a five-pedon fit, so
-#'   # read the rejection rate -- and sweep safety_factor -- before
-#'   # wiring a gate into al_loop().
+#'   # Two of the eight are rejected (candidates 1 and 2): their
+#'   # predicted means lie above both their own envelope and the
+#'   # highest SOC in the five training pedons, although they are inside
+#'   # the SOC range of br_cerrado as a whole. The envelope inherits
+#'   # everything wrong with a five-pedon fit, so read the rejection
+#'   # rate -- and sweep safety_factor -- before wiring a gate into
+#'   # al_loop().
 #'   print(round(range(pm), 1))
+#'   print(round(fit$value_range, 1))
 #'   print(round(range(br_cerrado$soc), 1))
 #'   \donttest{
 #'   print(vapply(c(1, 1.2, 2, 5), function(s)
@@ -495,17 +513,18 @@ print.edaphos_piml_hierarchical <- function(x, ...) {
 #'           envelope_depths = c(0, 30, 60))(cand, pm)), 0))
 #'   }
 #'
-#'   # A gate can also shrink the batch: al_query() clamps `n` to the
-#'   # number of survivors, so n = 3 returns 2 rows here -- and none
-#'   # of the three ungated picks is among them.
+#'   # The gate changes the batch: the ungated query picks candidate 2,
+#'   # which the gate rejects, so the gated batch takes candidate 8 in
+#'   # its place. (al_query() also clamps `n` to the number of
+#'   # survivors, so a stricter gate can return fewer rows than asked.)
 #'   print(al_query(m, cand, n = 3L, physics_gate = gate))
 #'   print(al_query(m, cand, n = 3L))
 #'
 #'   \donttest{
 #'   # `candidate_covariate_cols` is a positional rename, not a lookup.
 #'   # Given in training order it reproduces the gate above; permuted,
-#'   # it feeds rainfall into the twi input and silently flips two of
-#'   # the eight decisions -- no error, no warning.
+#'   # it feeds rainfall into the twi input and silently flips one of
+#'   # the eight decisions here -- no error, no warning.
 #'   cand2 <- cand
 #'   names(cand2)[match(c("twi", "ndvi", "map_mm"), names(cand2))] <-
 #'     c("wetness", "greenness", "rain")
@@ -520,9 +539,9 @@ print.edaphos_piml_hierarchical <- function(x, ...) {
 #'   }
 #'
 #'   # Cost: one ODE integration per candidate per call, times
-#'   # length(envelope_depths).  Eight rows are instant, 400 rows with
-#'   # the default five depths take a few seconds -- gate a subset,
-#'   # not a whole raster.
+#'   # length(envelope_depths).  Eight rows are instant; 400 rows with
+#'   # the default five depths took about 7 s of CPU time when this
+#'   # example was written -- gate a subset, not a whole raster.
 #' }
 #' }
 #' @export

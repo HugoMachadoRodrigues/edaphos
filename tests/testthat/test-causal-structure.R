@@ -113,3 +113,25 @@ test_that("causal_structure_learn + causal_augment_dag unions with an LLM KG", {
   }
   expect_true(any(causal_kg_edges(kg_struct)$source == "LLM mock"))
 })
+
+test_that("causal_structure_learn runs method = 'mmhc'", {
+  skip_if_not_installed("bnlearn")
+  skip_if_not_installed("igraph")
+  set.seed(1)
+  n <- 300
+  a <- rnorm(n); b <- a + rnorm(n, 0, 0.5); c <- b + rnorm(n, 0, 0.5)
+  kg <- causal_structure_learn(data.frame(a, b, c), method = "mmhc")
+  expect_s3_class(kg, "edaphos_causal_kg")
+  expect_gte(nrow(causal_kg_edges(kg)), 1L)
+})
+
+test_that("causal_structure_learn forwards `verbose` to bnlearn's debug", {
+  args <- edaphos:::.causal_structure_args("hc", NULL, NULL, "bic-g", 0.05,
+                                           verbose = TRUE)
+  expect_true(args$debug)
+  mm <- edaphos:::.causal_structure_args("mmhc", NULL, NULL, "bic-g", 0.01,
+                                         verbose = FALSE)
+  expect_null(mm$score); expect_null(mm$alpha)
+  expect_equal(mm$restrict.args$alpha, 0.01)
+  expect_equal(mm$maximize.args$score, "bic-g")
+})
