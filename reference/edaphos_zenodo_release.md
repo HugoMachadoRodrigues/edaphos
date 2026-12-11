@@ -96,7 +96,7 @@ dir.create(other, showWarnings = FALSE)
 writeLines("not a release artefact", file.path(other, "keep_me.txt"))
 try(edaphos_zenodo_release(other, include_tarball = FALSE, zip = FALSE,
                            overwrite = TRUE))
-#> Error : `output_dir` (/tmp/Rtmp81P13G/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.
+#> Error : `output_dir` (/tmp/RtmpBvTqsf/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.
 file.exists(file.path(other, "keep_me.txt"))   # TRUE
 #> [1] TRUE
 
