@@ -36,8 +36,10 @@ From the repository root. Steps 1 and 2 are needed only for the figures and
 for `data-raw/` scripts that read records; the manuscript text needs neither.
 
 ```sh
-# 1. local record cache: data-raw/build/records/ (gitignored, never shipped)
-Rscript data-raw/restore_records.R
+# 1. local record cache: data-raw/build/records/ (gitignored, never shipped).
+#    Rebuild the samples in the order of RUN-ORDER.md in Supplementary File 2
+#    ("Rebuilding the record-level samples"), then confirm them:
+Rscript data-raw/check_record_totals.R   # expects 1,095 / 1,096 / 281 / 239
 
 # 2. figures (Figure 1, the Figure 3 pedon and Figure 5 plot records from that cache)
 Rscript paper/assets/figures.R          # EDAPHOS_FIGS_FORCE=1 to redraw all
@@ -50,12 +52,17 @@ cd paper && Rscript -e 'rmarkdown::render("eds-manuscript.Rmd")'
 Rscript paper/assets/clean_docx.R paper/eds-manuscript.docx   # strip bookmarks
 ```
 
-`restore_records.R` reads the records back out of the repository's git history
-(the last commit before the 2026-08-28 strip) and checks each file against its
-git blob, so it needs a clone with history and no network. A fresh pull from
-the public sources instead (`data-raw/piml_wosis_multihorizon.R` and the other
-retrieval scripts, which write to the same cache) re-runs the analysis on the
-archives as they stand today, which will differ from the published snapshot.
+The record-level samples come from one WoSIS extract (April 2026, saved by
+`data-raw/case_cerrado_prepare.R` in `tools/case_cerrado/`), clipped to the
+IBGE 2019 Cerrado polygon by `data-raw/cerrado_domain.R`. A fresh request can
+return a different extract as WoSIS is updated; if `check_record_totals.R`
+then fails, the record-level tables will not reproduce exactly, while every
+number in the text still recomputes from the aggregates in `inst/extdata`.
+
+`restore_records.R` is not the route to these samples. It reads the records
+back out of the git history (the last commit before the 2026-08-28 strip),
+which predates the biome clip of edaphos 2.1.0: its causal and depth samples
+hold 3,077 and 1,105 profiles. It serves the bundles of edaphos 2.0.0.
 
 **Caveat for `data-raw/` producers.** Re-running a producer writes its full
 bundle, records included, into `inst/extdata/`.

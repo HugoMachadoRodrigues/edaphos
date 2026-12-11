@@ -6,8 +6,8 @@
 # (Cambridge's preferred format) and PNG (for the Word build). Every figure is drawn
 # from data distributed with the package, from public boundaries, or -- for the
 # three figures that plot records the package no longer ships (Fig 1, the
-# Fig 3 pedon, Fig 5) -- from the local record cache that
-# data-raw/restore_records.R rebuilds. Nothing is mocked up.
+# Fig 3 pedon, Fig 5) -- from the local record cache, rebuilt as RUN-ORDER.md
+# describes and checked by data-raw/check_record_totals.R. Nothing is mocked up.
 #
 #   Rscript paper/assets/figures.R
 # =============================================================================

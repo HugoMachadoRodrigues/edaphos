@@ -1,11 +1,11 @@
-# rOpenSci pre-submission inquiry — edaphos v2.1.0
+# rOpenSci pre-submission inquiry — edaphos v2.1.1
 
 Notes for the author, not part of the issue. The issue body starts at
 "Issue body" below and is pasted into a new issue opened with the
 "Submit a presubmission inquiry" template at
 <https://github.com/ropensci/software-review/issues/new/choose>.
 
-- **Version**: 2.1.0
+- **Version**: 2.1.1
 - **Status (2026-12-11).** Opened on 2026-12-11 as
   <https://github.com/ropensci/software-review/issues/844>, after PR 25 was merged
   (PR 24, the CRAN branch, waits for CRAN's decision). The issue body is final and follows the
@@ -55,7 +55,7 @@ Language: <!--language-->en<!--end-language-->
 ```
 Package: edaphos
 Title: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods
-Version: 2.1.0
+Version: 2.1.1
 Authors@R:
     person("Hugo", "Rodrigues", , "rodrigues.machado.hugo@gmail.com",
            role = c("aut", "cre", "cph"),
@@ -261,7 +261,7 @@ Config/roxygen2/version: 8.1.1
      turns it off everywhere, which is how the CRAN checks run. Is this
      pattern acceptable?
   3. **CRAN and the paper.** Version 2.0.0 is under CRAN review
-     (resubmitted 2026-12-09); 2.1.0, the version the paper describes, is
+     (resubmitted 2026-12-09); 2.1.1, the version the paper describes, is
      on GitHub and Zenodo. A paper describing the package is in
      preparation; we will time the full submission so that it does not
      overlap with the paper's review.

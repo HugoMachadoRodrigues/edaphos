@@ -1,7 +1,40 @@
-# edaphos 2.1.0
+# edaphos 2.1.1
 
 This is the version the manuscript submitted to Environmental Data Science
-describes. Every result bundle the manuscript reads was re-run for it; the
+describes. It changes no package code and no result: it brings the manuscript
+and Supplementary File 2 in line with the 2.1.0 results after a further
+pre-submission review.
+
+## Reproduction
+
+* `data-raw/check_record_totals.R` (new) checks that the local record cache
+  holds the samples the manuscript reports, 1,095 benchmark, 1,096 causal and
+  281 depth profiles with 239 in the monotone domain, against the shipped
+  aggregates as well, and stops with an error if any total differs.
+* The RUN-ORDER of Supplementary File 2 gains a section, "Rebuilding the
+  record-level samples", giving the order in which the samples are rebuilt
+  from the WoSIS extract of April 2026 starting from an empty cache. It no
+  longer presents `restore_records.R` as the source of the published samples:
+  that script restores the August 2026 snapshot, taken before the biome clip,
+  and serves 2.0.0. `restore_records.R`, `records.R` and `paper/README.md`
+  say the same.
+
+## Manuscript
+
+* The introduction and discussion no longer say that adjustment demonstrated
+  confounding; precipitation and clay are described as associations.
+* The data section states the covariates, resolutions and complete-case
+  filters of the benchmark and of the causal analysis separately.
+* Table 13 shows the foundation-embedding pipeline with the encoder
+  pre-trained without the SoilGrids carbon channel beside the published one;
+  least squares leads in RMSE, and the encoder without the channel has the
+  highest NSE of the configurations shown.
+* Captions of Tables 1, 7, 13 and 14 and the depth results state what each
+  number is computed on.
+
+# edaphos 2.1.0
+
+Every result bundle the manuscript reads was re-run for it; the
 Corrections section lists what changed and why.
 
 ## New features

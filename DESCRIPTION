@@ -1,6 +1,6 @@
 Package: edaphos
 Title: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods
-Version: 2.1.0
+Version: 2.1.1
 Authors@R:
     person("Hugo", "Rodrigues", , "rodrigues.machado.hugo@gmail.com",
            role = c("aut", "cre", "cph"),

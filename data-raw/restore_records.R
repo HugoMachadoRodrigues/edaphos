@@ -15,6 +15,13 @@
 # written next to it. Nothing here is written to inst/extdata.
 #
 # Needs a git checkout with history; no network.
+#
+# This snapshot predates edaphos 2.1.0, which clipped the causal and depth
+# samples to the IBGE Cerrado polygon (cerrado_domain.R). Restored here, those
+# samples hold 3,077 and 1,105 profiles, not the 1,096 and 281 that the
+# manuscript reports. To rebuild the published samples, follow "Rebuilding
+# the record-level samples" in RUN-ORDER.md (tools/build_s2_pipeline.R) and
+# confirm them with data-raw/check_record_totals.R.
 # ---------------------------------------------------------------------------
 
 source("data-raw/records.R")

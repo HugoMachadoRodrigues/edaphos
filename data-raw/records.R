@@ -15,12 +15,15 @@
 # reads `read_records("piml_coverage")$coverage` gets the exact table the
 # published aggregates were computed from. Two ways to fill it:
 #
-#   Rscript data-raw/restore_records.R   # the published snapshot, from git
-#                                        # history, offline, sha256-checked
-#   Rscript data-raw/piml_wosis_multihorizon.R  (and the other fetchers)
-#                                        # a fresh pull from the public
-#                                        # sources; numbers will move as
-#                                        # WoSIS "latest" moves
+#   The samples of edaphos 2.1.0 (the ones the manuscript reports): rebuild
+#   them from the WoSIS extract in the order given in RUN-ORDER.md,
+#   "Rebuilding the record-level samples", then confirm them with
+#       Rscript data-raw/check_record_totals.R
+#   Rscript data-raw/restore_records.R   # the August 2026 snapshot, from git
+#                                        # history, offline, sha256-checked;
+#                                        # it predates the biome clip of 2.1.0
+#                                        # (3,077 causal and 1,105 depth
+#                                        # profiles), so it serves 2.0.0
 #
 # Source this file; it defines records_path() and read_records().
 # ---------------------------------------------------------------------------
@@ -42,7 +45,8 @@ read_records <- function(name) {
   if (!file.exists(p))
     stop(sprintf(paste0(
       "record-level input '%s' is not in the local cache (%s).\n",
-      "  Rebuild the cache with:  Rscript data-raw/restore_records.R\n",
+      "  Rebuild it as RUN-ORDER.md describes (\"Rebuilding the record-level\n",
+      "  samples\") and check it with  Rscript data-raw/check_record_totals.R\n",
       "  These records are third-party measurements and are not shipped ",
       "with the package; see PROVENANCE.md."), basename(p), records_dir()),
       call. = FALSE)
