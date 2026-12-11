@@ -65,13 +65,26 @@ d$wc_landcover_trees <- d$trees; d$soilgrids_clay <- d$clay
 set.seed(1); cl <- stats::kmeans(scale(d[, c("lon", "lat")]), 20L, iter.max = 50L)$cluster
 adj <- c(wc_bio_12 = "slope + wc_bio_01", wc_bio_01 = "slope + wc_bio_12",
          wc_landcover_trees = "wc_bio_01 + wc_bio_12", soilgrids_clay = "slope")
+units <- c(wc_bio_12 = "g/kg per mm", wc_bio_01 = "g/kg per °C",
+           wc_landcover_trees = "g/kg per unit tree-cover fraction",
+           soilgrids_clay = "g/kg per % clay")
 causal_posteriors <- setNames(lapply(names(adj), function(ex) {
   f <- stats::as.formula(sprintf("soc_topsoil_gkg ~ %s + %s", ex, adj[[ex]]))
   s <- vapply(1:500, function(b) {
     idx <- unlist(lapply(sample(unique(cl), replace = TRUE), function(k) which(cl == k)))
     unname(tryCatch(coef(lm(f, d[idx, ]))[ex], error = function(e) NA_real_))
   }, numeric(1))
-  list(samples = s[is.finite(s)])
+  # An edaphos_posterior, like every other posterior in the bundle: the
+  # capstone vignette reads $metadata$B and the calibration code reads
+  # $samples as a one-column matrix.
+  s <- s[is.finite(s)]
+  edaphos_posterior(
+    samples = matrix(s, ncol = 1L), method = "bootstrap", query_type = "effect",
+    units = units[[ex]],
+    metadata = list(exposure = ex, outcome = "soc_topsoil_gkg",
+                    adjustment = trimws(strsplit(adj[[ex]], "+", fixed = TRUE)[[1]]),
+                    estimator = "lm", cluster = "kmeans_20_lonlat", B = 500L,
+                    n_finite = length(s), seed = 1L))
 }), unname(lbl[names(adj)]))
 
 ## ---- map LLM concepts onto DAG nodes ---------------------------------------
