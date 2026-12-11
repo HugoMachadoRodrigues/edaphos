@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/LICENSE.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19683708.svg)](https://doi.org/10.5281/zenodo.19683708)
 [![GitHub release](https://img.shields.io/github/v/release/HugoMachadoRodrigues/edaphos?color=blue)](https://github.com/HugoMachadoRodrigues/edaphos/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.0.0-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
+[![Version](https://img.shields.io/badge/version-2.1.0-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
 [![Pillars](https://img.shields.io/badge/pillars-10%2F10%20shipped-success)](#the-ten-pillars-at-a-glance)
 [![Vignettes](https://img.shields.io/badge/vignettes-20-9cf)](#vignettes)
 [![Tests](https://img.shields.io/badge/tests-4603%20pass-brightgreen)](#testing-and-continuous-integration)
@@ -81,8 +81,8 @@ specified processes. Pillar 2 does that for the depth dimension, and
 `piml_profile_fit_mechanistic()` derives its equation from a carbon
 balance. Pillar 1's graph, however, is over **observed state variables**
 — climate, terrain, texture — not over process parameters, and the
-shipped graph is rejected by `causal_dag_test()` on 33 of the 37
-conditional independencies it implies (28 of 37 after removing spatial
+shipped graph is rejected by `causal_dag_test()` on 28 of the 37
+conditional independencies it implies (25 of 37 after removing spatial
 structure). So the package operationalises pieces of the generative
 paradigm and gives you the tools to find out where they fail; it does
 not deliver it end-to-end, and the failures are reported rather than
@@ -273,16 +273,14 @@ These folds carry a **68 km buffer**: training rows within that distance
 of any test row are discarded, which cost 88 training rows across the five
 folds — 2.0% of the fold-wise training rows, not of the 1,095 profiles — and raised the
 realised minimum training-to-test distance from 15.2 km to 68.5 km on
-these 1,095 profiles. (12.3 km is the corresponding figure for the denser
-3,077-profile causal extract, a different data set; earlier versions of
-this README quoted it here by mistake.) Blocking without a dead zone
-under-states generalisation error (Roberts et al. 2017), and 15.2 km sits
-well inside the 69 km range at which the one fitted depth-function
-parameter with an identified variogram is still correlated. (Earlier
-versions said "the 55–68 km range" from two identified parameters; those
-variograms were computed on Gaussian-likelihood fits. Under the lognormal
-likelihood the package now defaults to, only one of the four parameters
-has an identified range — see `data-raw/piml_parameter_variograms.R`.)
+these 1,095 profiles. Blocking without a dead zone under-states
+generalisation error (Roberts et al. 2017). The 68 km width was originally
+justified by variogram ranges of the depth-function parameters (55–68 km)
+that did not survive later corrections: on the 271 profiles of the
+in-biome depth sample, the two shape parameters have ranges below the
+30 km nearest lag and the two level parameters are mostly nugget — see
+`data-raw/piml_parameter_variograms.R`. The width is kept as a fixed
+design choice, and what it costs each method is measured below.
 
 **What the buffer is worth, measured rather than asserted.** Earlier
 versions of this README stated that P10 GAT "went from RMSE 0.617 to
@@ -290,26 +288,27 @@ versions of this README stated that P10 GAT "went from RMSE 0.617 to
 was never scripted, and does not reproduce: it also predated the
 correction of the Pillar-10 graph from Euclidean degrees to great-circle
 kilometres, so it compared two different models. `data-raw/buffer_effect.R`
-now runs the same harness with the buffer switched off and writes
-`inst/extdata/buffer_effect.rds`. Fold-mean RMSE, five methods on
-identical test blocks:
+now runs both conditions in one loop with identical settings (seeds,
+ensemble sizes, MCMC budget), so the only difference is which training
+rows are discarded, and writes `inst/extdata/buffer_effect.rds`.
+Fold-mean RMSE, five methods on identical test blocks:
 
 | Method | unbuffered | buffered | Δ | rank un. | rank buf. |
 |:---|---:|---:|---:|---:|---:|
-| P1 OLS (DAG-selected covariates) | 0.583 | 0.583 | +0.000 | 1 | 1 |
+| P1 OLS (DAG-selected covariates) | 0.583 | 0.583 | −0.000 | 1 | 1 |
 | P5 QRF                           | 0.588 | 0.592 | +0.004 | 2 | 2 |
-| P7 BHS                           | 0.605 | 0.608 | +0.003 | 3 | 3 |
+| P7 BHS                           | 0.598 | 0.608 | +0.010 | 3 | 3 |
 | P6 Quantum KRR                   | 0.661 | 0.659 | −0.002 | 4 | 4 |
 | P10 GAT (trained attention)      | 0.672 | 0.680 | +0.007 | 5 | 5 |
 
-The buffer costs four of the five methods a little and the graph network
-the most, which is the direction the mechanism predicts — a network built
-on a spatial neighbour graph is what gains most from training points
-immediately across a block boundary. P6 is the exception: its RMSE is
-0.002 lower with the buffer, a difference well inside fold-to-fold noise. But the effect is an order of
-magnitude smaller than previously reported and **the ranking is
-identical either way**. The buffer stays because it is the right
-protocol, not because it changes the answer. (P4 is scored in a separate
+The buffer costs three of the five methods a little — the hierarchical
+model most (+0.010), then the graph network (+0.007) — and P1 and P6 score
+marginally better with it. Every movement is inside fold-to-fold noise,
+and **the ranking is identical either way**. An earlier version of this
+table compared runs with unmatched settings and showed the graph network
+paying most; with the settings matched, that does not appear. The buffer
+stays because it is the right protocol, not because it changes the answer.
+(P4 is scored in a separate
 harness and is absent from this comparison rather than omitted quietly.)
 
 **The honest reading.** Ordinary least squares on a DAG-selected
@@ -759,13 +758,14 @@ Pillar 1 is not just an in-memory toy:
   `mmhc`) with whitelist / blacklist of pedological priors + bootstrap
   edge strengths.
 
-### Real-data results: 3 077 Cerrado profiles
+### Real-data results: 1 096 Cerrado profiles
 
 We estimate backdoor-**adjusted associations** — not identified causal
-effects — on **3 077 real WoSIS topsoil profiles** over the Cerrado,
-with covariates drawn from WorldClim 2.1, SoilGrids and Copernicus tree
-cover (all fetched from public endpoints; see
-`data-raw/causal_cerrado_real_rebuild.R`). Following
+effects — on **1 096 real WoSIS topsoil profiles** inside the IBGE (2019)
+Cerrado biome polygon (shallowest horizon starting at 0 cm and ending at
+5–30 cm, positional uncertainty ≤ 2 km, exact duplicates removed), with
+covariates drawn from WorldClim 2.1, SoilGrids 2.0 and ESA WorldCover 2020
+tree cover (see `data-raw/causal_cerrado_real_rebuild.R`). Following
 [Zhang & Wadoux (2026)][zhang2026], we do not claim causal sufficiency;
 instead each effect carries a Cinelli–Hazlett **robustness value (RV)**:
 the share of residual variance an unobserved confounder would need to
@@ -776,20 +776,22 @@ spatial clusters. Every figure below is reproduced from the shipped
 
 | Exposure | Naive β | Adjusted β | 95% CI | Significant? | RV |
 |:---|---:|---:|:---:|:---:|---:|
-| MAP (g/kg per mm)        | 0.0082 | **0.0097** | [0.0028, 0.0186] | yes | 0.16 |
-| MAT (g/kg per °C)        | −0.467 | **−0.824** | [−1.37, 0.22]    | no  | 0.08 |
-| Tree cover (g/kg per 0–1)| 2.86   | **0.35**   | [−3.31, 2.94]    | no  | 0.01 |
-| Clay (g/kg per %)        | 0.446  | **0.449**  | [0.29, 0.64]     | yes | 0.18 |
+| MAP (g/kg per mm)        | 0.0074 | **0.0076** | [0.0013, 0.0146] | yes | 0.10 |
+| MAT (g/kg per °C)        | −0.391 | **−0.347** | [−1.23, 1.09]    | no  | 0.04 |
+| Tree cover (g/kg per 0–1)| 0.619  | **1.442**  | [−2.00, 5.62]    | no  | 0.03 |
+| Clay (g/kg per %)        | 0.512  | **0.538**  | [0.38, 0.73]     | yes | 0.25 |
 
-Two effects survive as robust, mechanistically coherent associations:
-**precipitation** and **clay content** both raise topsoil carbon, and
-each would need a confounder explaining ~16–18 % of residual variance to
-overturn. The temperature effect has the expected (decomposition) sign
-but is not distinguishable from zero. The **tree-cover** row is the
-confounding demonstration: its naive association (2.86) all but
-disappears once climate is adjusted for (0.35, CI spanning zero, RV
-0.01) — the raw signal was mostly shared climatic ancestry, exactly the
-pattern [Zhang & Wadoux (2026)][zhang2026] warn is misread as causal.
+Two associations survive as robust and mechanistically coherent:
+**precipitation** and **clay content** both raise topsoil carbon; a
+confounder would need to explain about 10% (precipitation) and 25% (clay)
+of residual variance to overturn them. The temperature effect has the
+expected (decomposition) sign but is not distinguishable from zero.
+**Tree cover** is not distinguishable from zero either way. Earlier
+versions of this README presented it as a confounding demonstration — a
+naive 2.86 collapsing to 0.35 after climate adjustment — but that came
+from a rectangular extract that reached beyond the biome. Inside the
+polygon, adjustment moves the estimate *away* from zero, and no
+confounding is demonstrated.
 Each effect is returned as an `edaphos_posterior`, so
 `uncertainty_calibrate()` applies uniformly (see
 [§9](#unified-uncertainty-api-v160)).
@@ -2186,7 +2188,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `case_cerrado_results.rds`             |  ~96 KB | QRF/kriging/MoCo benchmark scores + predictions (profiles removed) | `case-cerrado-end-to-end`       |
 | `causal_cerrado_real_v2.rds`           |   ~2 KB | DAG + identified effects + Simpson check + IV + encoder metadata   | `pillar1-pillar4-iv`              |
 | `temporal_cerrado_results.rds`         |   ~5 KB | EnKF skill summary for the 4D ConvLSTM run (observed cube removed) | `capstone-cerrado-campaign`     |
-| `capstone_campaign_results.rds`        | ~285 KB | Six-pillar capstone demonstration bundle (grid inputs simulated)   | `capstone-cerrado-campaign`     |
+| `capstone_campaign_results.rds`        | ~297 KB | Six-pillar capstone demonstration bundle (grid inputs simulated)   | `capstone-cerrado-campaign`     |
 | `capstone_native_calibration.rds`      | ~290 KB | Native-query calibration per pillar                                | `capstone-cerrado-campaign` §10 |
 | `causal_discovery_results.rds`         |   ~1 KB | Expert x LLM x data-driven DAG benchmark                           | `causal-discovery-trio`         |
 | `cerrado_gold_standard_v1.jsonl`       |  ~18 KB | 30 simulated abstracts x 72 annotated causal claims (seed set)     | `articles/llm-kg-benchmark`     |
@@ -2211,7 +2213,8 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |
 | `pillar8_real_pedons.rds`              |   ~1 KB | Pillar 8 DeepONet fitted to measured WoSIS pedons with a masked loss, against node-mean and carry-down baselines | manuscript                      |
 | `pillar9_real_patches.rds`             |   ~1 KB | Pillar 9 conditional diffusion against geostatistical simulation and an analog on held-out SoilGrids carbon patches | manuscript                      |
-| `piml_depth_benchmark.rds`             |   ~2 KB | Pillar 2 depth-function benchmark on 1,105 multi-horizon WoSIS profiles: the ODE against nested, spline, RF and copy baselines | manuscript                      |
+| `piml_depth_benchmark.rds`             |   ~2 KB | Pillar 2 depth-function benchmark on 281 multi-horizon WoSIS profiles inside the Cerrado polygon: the ODE against nested, spline, RF and copy baselines | manuscript                      |
+| `piml_specification_checks.rds`        |   ~1 KB | Pillar 2 specification checks on the 281-profile depth sample: median κ and lognormal against Gaussian likelihood on the held-out deepest horizon | manuscript                      |
 | `piml_coverage.rds`                    |   ~1 KB | Coverage of Pillar 2's predictive interval, by depth and by number of horizons | manuscript                      |
 | `piml_prior_sensitivity.rds`           |   ~2 KB | Pillar 2 posterior under the empirical-Bayes prior against the literature prior | manuscript                      |
 | `piml_stock_validation.rds`            |   ~1 KB | Pillar 2 scored as carbon stock on held-out horizons with measured bulk density | manuscript                      |
@@ -2314,7 +2317,9 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.0.0** (2026-11-06, [10.5281/zenodo.24017391](https://doi.org/10.5281/zenodo.24017391)). It is not 0.9.0, the number
+**The current release is 2.1.0** (2026-12-11), the version the manuscript submitted to Environmental Data Science describes; its result bundles were re-run after the Cerrado profiles were clipped to the IBGE biome boundary, and NEWS.md lists every correction. Zenodo assigns it a version DOI under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+
+**2.0.0** (2026-11-06, [10.5281/zenodo.24017391](https://doi.org/10.5281/zenodo.24017391)). It is not 0.9.0, the number
 the code carried during development until November 2026: 0.9.0 already
 exists, as a public release with a permanent DOI ([10.5281/zenodo.19697669](https://doi.org/10.5281/zenodo.19697669)),
 and reusing it would put two different packages under one version. 2.0.0 is
@@ -2351,12 +2356,12 @@ mistaken for a release:
 
 ## Citation
 
-The current release is 2.0.0. To cite it:
+The current release is 2.1.0. To cite it:
 
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
-> Physics-Informed and Generative Methods* (version 2.0.0)
+> Physics-Informed and Generative Methods* (version 2.1.0)
 > [Software]. <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.24017391>
+> <https://doi.org/10.5281/zenodo.19683708>
 
 ```bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2364,16 +2369,14 @@ The current release is 2.0.0. To cite it:
   title     = {edaphos: Digital Soil Mapping with Causal, Physics-Informed
                and Generative Methods},
   year      = {2026},
-  version   = {2.0.0},
-  doi       = {10.5281/zenodo.24017391},
+  version   = {2.1.0},
+  doi       = {10.5281/zenodo.19683708},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the version DOI of 2.0.0. The concept DOI,
-[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), covers
-every version and always resolves to the latest; cite it when the version
-does not matter.
+The DOI above is the concept DOI: it covers every version and always
+resolves to the latest.
 
 An auto-generated citation is also available in R:
 

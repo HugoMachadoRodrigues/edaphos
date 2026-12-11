@@ -14,10 +14,14 @@
 # where rasters are cached; the analysis-ready bundle it writes is ~70 KB.
 #
 # Data sources (all open-licensed, attribution in the bundle's `sources`):
-#   * WoSIS soil profiles         ISRIC WFS  maps.isric.org  (CC-BY-4.0)
+#   * WoSIS soil profiles         ISRIC WFS  maps.isric.org  (CC-BY-4.0), the
+#                                  same snapshot the benchmark sample uses
+#                                  (tools/case_cerrado/wosis_orgc_cerrado.gml)
 #   * WorldClim 2.1 bio/elev       geodata::worldclim_global (Fick&Hijmans 2017)
-#   * SoilGrids 0-5cm              geodata::soil_world       (Hengl et al. 2017)
-#   * Copernicus tree cover        geodata::landcover
+#   * SoilGrids 2.0 0-5cm          geodata::soil_world       (Poggio et al. 2021)
+#   * Tree-cover fraction          geodata::landcover, 30 s fractions derived
+#                                  from ESA WorldCover 10 m 2020 v100
+#                                  (Zanaga et al. 2021)
 #   * MODIS MOD13C2 NDVI (global)  NASA NEO archive  (Simpson demo only)
 #
 # Scientific framing follows Zhang & Wadoux (2026, EJSS 77:e70284): Pillar 1
@@ -29,37 +33,22 @@
 suppressPackageStartupMessages({
   library(sf); library(terra); library(geodata); pkgload::load_all(".", quiet = TRUE)
 })
-CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", file.path(tempdir(), "edaphos_real"))
+source("data-raw/cerrado_domain.R")   # in_cerrado(), cerrado_topsoil()
+# Persistent by default: foundation_encoder_iv.R reads the same rasters and
+# writes iv_results.rds here, and this script merges it on its second pass.
+CACHE <- Sys.getenv("EDAPHOS_REAL_CACHE", "data-raw/build/real_cache")
 dir.create(CACHE, showWarnings = FALSE, recursive = TRUE)
 message("cache: ", CACHE)
 
-wfs <- function(bbox, count, dest) {                       # WoSIS WFS helper
-  if (file.exists(dest) && file.size(dest) > 1e5) return(invisible())
-  u <- paste0("https://maps.isric.org/mapserv?map=/map/wosis_latest.map&",
-              "service=WFS&version=2.0.0&request=GetFeature&",
-              "typeName=wosis_latest:wosis_latest_orgc&srsName=EPSG:4326&count=",
-              count, "&bbox=", bbox)
-  r <- httr2::req_retry(httr2::req_timeout(httr2::request(u), 1800L),
-                        max_tries = 4L, backoff = function(i) 8 * i)
-  stopifnot(httr2::resp_status(httr2::req_perform(r, path = dest)) == 200L)
-}
-qc_topsoil <- function(gml) {                              # -> one topsoil row per profile
-  g <- sf::st_read(gml, quiet = TRUE); nm <- names(g)
-  vc <- nm[grepl("value_avg", nm)][1]; if (is.na(vc)) vc <- nm[grepl("value", nm)][1]
-  co <- sf::st_coordinates(sf::st_centroid(sf::st_geometry(g)))
-  d <- data.frame(profile_id = g[[nm[grepl("profile_id", nm)][1]]],
-                  lon = co[, 1], lat = co[, 2],
-                  upper = suppressWarnings(as.numeric(as.character(g[["upper_depth"]]))),
-                  lower = suppressWarnings(as.numeric(as.character(g[["lower_depth"]]))),
-                  soc   = suppressWarnings(as.numeric(as.character(g[[vc]]))))
-  ok <- with(d, is.finite(upper) & is.finite(lower) & is.finite(soc) & upper >= 0 &
-               lower > upper & upper < 30 & soc >= 0 & soc < 500 & is.finite(lon) & is.finite(lat))
-  d <- d[ok, ]; d <- d[order(d$profile_id, d$upper), ]; d[!duplicated(d$profile_id), ]
-}
-
-## 1. WoSIS topsoil SOC over the Cerrado --------------------------------------
-wfs("-24,-60,-2,-41,urn:ogc:def:crs:EPSG::4326", 100000, file.path(CACHE, "wosis_cerrado.gml"))
-top <- qc_topsoil(file.path(CACHE, "wosis_cerrado.gml"))
+## 1. WoSIS topsoil SOC inside the IBGE Cerrado polygon ----------------------
+# This sample used to be a separate WFS request over the rectangle lat -24..-2,
+# lon -60..-41, keeping any horizon with upper depth below 30 cm: 3,077
+# profiles, of which 1,270 were in the biome. It now reads the same WoSIS
+# snapshot as the benchmark sample, applies the same topsoil rule and the same
+# polygon (data-raw/cerrado_domain.R), so the causal analysis and the
+# benchmark describe one population with one target.
+GML <- "tools/case_cerrado/wosis_orgc_cerrado.gml"
+top <- cerrado_topsoil(sf::st_read(GML, quiet = TRUE))
 message(sprintf("[1] WoSIS Cerrado topsoil profiles: %d", nrow(top)))
 
 ## 2. Real covariates extracted at the profile coordinates --------------------
@@ -82,6 +71,7 @@ d$soilgrids_clay <- d$clay; d$soilgrids_sand <- d$sand; d$soilgrids_bdod <- d$bd
 dag <- causal_cerrado_real_dag(); outcome <- "soc_topsoil_gkg"
 kfit <- function(cl, K = 20L) stats::kmeans(scale(d[, c("lon","lat")]), centers = K,
                                             iter.max = 50L)$cluster
+set.seed(20261210L)   # k-means starts are random; pin them
 cl <- kfit()
 block_ci <- function(form, ex, B = 500L) {
   set.seed(1)
@@ -118,16 +108,29 @@ message("[3] backdoor + robustness table:"); print(eff, digits = 3, row.names = 
 iv_path <- file.path(CACHE, "iv_results.rds")
 ivr <- if (file.exists(iv_path)) readRDS(iv_path) else NULL
 
+## The global Simpson demonstration does not depend on this sample. Carry it
+## forward from the previous complete bundle so a rebuild does not drop it
+## (tests/testthat/test-causal-real-bundle.R requires the slot).
+simpson <- local({
+  f <- file.path(CACHE, "simpson_global.rds")
+  if (file.exists(f)) return(readRDS(f))
+  source("data-raw/records.R", local = TRUE)
+  prev <- records_path("causal_cerrado_real_v2")
+  if (file.exists(prev)) readRDS(prev)$simpson else NULL
+})
+
 ## 6. Assemble the shipping bundle --------------------------------------------
 bundle <- list(
-  schema_version = 2L, profiles = d[, c("lon","lat","soc","mat","map","elev","slope","clay","sand","bdod","trees")],
-  n_profiles = nrow(d), dag = dag, effects = eff,
+  schema_version = 3L,
+  profiles = d[, c("profile_id","dataset_id","year","lon","lat","soc","mat","map","elev","slope","clay","sand","bdod","trees")],
+  domain = "IBGE Cerrado biome polygon (2019) via geobr; shallowest 0-cm-starting horizon ending at 5-30 cm; positional uncertainty <= 2 km",
+  n_profiles = nrow(d), dag = dag, effects = eff, simpson = simpson,
   iv = if (!is.null(ivr)) ivr$iv else NULL, encoder = if (!is.null(ivr)) ivr$config else NULL,
   sources = list(
-    soc = "WoSIS latest (ISRIC WFS); Batjes et al.; CC-BY-4.0",
+    soc = "WoSIS latest (ISRIC WFS), wosis_latest_orgc snapshot of April 2026; Batjes et al.; CC-BY-4.0",
     climate = "WorldClim 2.1 bio1/bio12/elev 2.5' (Fick & Hijmans 2017)",
-    soil = "SoilGrids 0-5cm clay/sand/bdod (Hengl et al. 2017)",
-    vegetation = "Copernicus fractional tree cover; MODIS MOD13C2 NDVI (NASA NEO) for the global demo",
+    soil = "SoilGrids 2.0 0-5 cm clay/sand/bdod, 30 s (Poggio et al. 2021) via geodata::soil_world",
+    vegetation = "Tree-cover fraction at 30 s derived from ESA WorldCover 10 m 2020 v100 (Zanaga et al. 2021) via geodata::landcover",
     method_ref = "Zhang & Wadoux (2026) EJSS 77:e70284, doi:10.1111/ejss.70284"),
   created_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   edaphos_ver = as.character(utils::packageVersion("edaphos")))

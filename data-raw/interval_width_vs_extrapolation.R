@@ -73,14 +73,24 @@ for (fd in seq_along(SF$train)) {
 
   # --- P7 BHS: a geostatistical variance model -----------------------------
   # named explicitly: bhs_fit()'s first formal is `data`, not `formula`
+  # Same sampler budget and the same predictive draws as the benchmark
+  # (data-raw/benchmark_wosis_p4_p5_p7.R): the full predictive, sigma^2 +
+  # tau^2, so the interval includes the nugget, i.e. residual noise.
   b7 <- bhs_fit(data = train, formula = fml, coords = c("lon", "lat"),
-                nmcmc = 400L, burn = 200L, verbose = FALSE)
-  pr7 <- stats::predict(b7, newdata = test, coords = c("lon", "lat"))
+                backend = "rcpp", nmcmc = 300L, burn = 150L, seed = 1L,
+                verbose = FALSE)
+  pr7 <- stats::predict(b7, newdata = test,
+                        quantiles = seq(0.025, 0.975, length.out = 20L),
+                        n_draws = 200L, draws = TRUE)
+  S7 <- attr(pr7, "draws")
 
   # --- P10 GAT -------------------------------------------------------------
   p10 <- benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
                                n_heads = 2L, n_layers = 2L, epochs = 80L,
-                               lr = 0.03, n_ensemble = 8L)
+                               lr = 0.03, n_ensemble = 8L,
+                               # as in the benchmark: the residual scale is
+                               # tuned under the same buffer as the outer folds
+                               buffer_km = SF$buffer_km)
   S10 <- p10$samples
 
   # --- P5 QRF --------------------------------------------------------------
@@ -89,13 +99,21 @@ for (fd in seq_along(SF$train)) {
   q5 <- stats::predict(rf, data = test, type = "quantiles",
                        quantiles = c(0.05, 0.95))$predictions
 
+  # Central 90% intervals. All three include residual noise: P7's draws are
+  # from the full predictive, P10's ensemble carries a noise term scaled by
+  # inner blocked CV, and QRF quantiles are quantiles of the response.
+  q <- function(M, p) apply(M, 2L, stats::quantile, p)
+  lo7 <- q(S7, 0.05); hi7 <- q(S7, 0.95)
+  lo10 <- q(S10, 0.05); hi10 <- q(S10, 0.95)
   rows[[fd]] <- data.frame(
     fold = fd, d_km = d_near, d_maha = d_maha, truth = test$soc,
-    w_p7  = 2 * 1.645 * pr7$sd,
-    w_p10 = apply(S10, 2L, stats::quantile, 0.95) -
-            apply(S10, 2L, stats::quantile, 0.05),
+    w_p7  = hi7 - lo7,
+    w_p10 = hi10 - lo10,
     w_p5  = q5[, 2] - q5[, 1],
-    e_p7  = abs(pr7$mean - test$soc),
+    c_p7  = test$soc >= lo7 & test$soc <= hi7,
+    c_p10 = test$soc >= lo10 & test$soc <= hi10,
+    c_p5  = test$soc >= q5[, 1] & test$soc <= q5[, 2],
+    e_p7  = abs(colMeans(S7) - test$soc),
     e_p10 = abs(colMeans(S10) - test$soc),
     e_p5  = abs(stats::predict(rf, data = test)$predictions - test$soc),
     phi_hat = b7$phi_hat, phi_railed = isTRUE(b7$phi_railed),
@@ -151,7 +169,30 @@ if (any(D$phi_railed)) {
       "  interpretable until phi is identified.\n")
 }
 
-saveRDS(list(per_profile = D, summary = tab,
+# --- coverage and width by distance band -----------------------------------
+# Quartiles of the distance to the nearest training profile, pooled over the
+# five folds. Every held-out profile counts once, so coverage is a rate over
+# profiles, not a mean of fold rates.
+brk  <- stats::quantile(D$d_km, probs = seq(0, 1, 0.25))
+band <- cut(D$d_km, breaks = unique(brk), include.lowest = TRUE, dig.lab = 4)
+by_distance <- do.call(rbind, lapply(levels(band), function(lv) {
+  i <- which(band == lv)
+  data.frame(band = lv, n = length(i),
+             d_km_median = stats::median(D$d_km[i]),
+             width_P7 = mean(D$w_p7[i]), width_P5 = mean(D$w_p5[i]),
+             width_P10 = mean(D$w_p10[i]),
+             picp_P7 = mean(D$c_p7[i]), picp_P5 = mean(D$c_p5[i]),
+             picp_P10 = mean(D$c_p10[i]),
+             mae_P7 = mean(D$e_p7[i]), mae_P5 = mean(D$e_p5[i]),
+             mae_P10 = mean(D$e_p10[i]), stringsAsFactors = FALSE)
+}))
+cat("\n=== coverage and width by distance quartile (90% nominal) ===\n")
+print(by_distance, row.names = FALSE, digits = 3)
+phi <- list(n_folds_railed = sum(tapply(D$phi_railed, D$fold, any)),
+            edges = unique(stats::na.omit(D$phi_rail_edge)))
+
+saveRDS(list(per_profile = D, summary = tab, by_distance = by_distance,
+             phi = phi, provenance = edaphos_provenance(),
              n_folds = length(SF$train), buffer_km = SF$buffer_km,
              built_by = "data-raw/interval_width_vs_extrapolation.R"),
         "inst/extdata/interval_width_vs_extrapolation.rds")

@@ -12,10 +12,17 @@
 # graph was corrected to great-circle distance, so it described a different
 # model from the one the buffered figure describes.
 #
-# This script runs the identical six-method harness on UNBUFFERED folds --
-# same k-means blocks, same seeds, same budgets, buffer_km = 0 -- and compares
-# against the buffered bundle. Every number in that sentence then comes from a
-# file.
+# This script runs BOTH conditions in one loop -- the 68 km buffer and no
+# buffer -- through the same fitting code, on the same k-means blocks, with
+# the same graph, quantile grid, sampler budget, ensemble sizes and seeds.
+# Only the training rows within the buffer distance of the test block differ.
+# An earlier version compared a fresh unbuffered run against the shipped
+# buffered bundle, and the two differed in more than the buffer (P1 without
+# the graph, 40 quantiles instead of 99, a different BHS chain and predictive,
+# P6 with reps = 2 instead of 1), so its differences could not be attributed
+# to the buffer. The one deliberate coupling: P10 tunes its residual scale by
+# an inner CV, and that inner CV uses the same buffer as the outer folds,
+# because the buffer is part of the validation regime being compared.
 #
 # Output: inst/extdata/buffer_effect.rds
 # ---------------------------------------------------------------------------
@@ -23,12 +30,12 @@
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 source("data-raw/records.R")  # record-level inputs, not shipped
 suppressMessages(library(dplyr))
-set.seed(20260501L)
 
 BUF <- readRDS("inst/extdata/benchmark_wosis_6pillar.rds")
 v28 <- readRDS("data-raw/build/benchmark_wosis_p4_p5_p7.rds")
+causal_rds <- readRDS(records_path("causal_cerrado_real"))
 
-P <- readRDS(records_path("causal_cerrado_real"))$profiles |>
+P <- causal_rds$profiles |>
   filter(!is.na(soc_topsoil_gkg), !is.na(lon), !is.na(lat)) |>
   mutate(soc = soc_topsoil_gkg, map = wc_bio_12, mat = wc_bio_01 / 10,
          trees = wc_landcover_trees, cropland = wc_landcover_cropland,
@@ -39,29 +46,43 @@ P <- P[stats::complete.cases(P[, cov_cols]), ]
 if (identical(BUF$response_scale, "log1p")) P$soc <- log1p(P$soc)
 prof <- P[, c("lon", "lat", "soc", cov_cols)]
 
-# The SAME blocks, with the buffer switched off. Reusing the fold labels
-# rather than re-clustering keeps the test partitions identical, so the only
-# difference between the two runs is which training rows are discarded.
-fold <- v28$spatial_folds$fold
+SF   <- v28$spatial_folds
+fold <- SF$fold
 stopifnot(length(fold) == nrow(prof))
 K <- length(unique(fold))
-message(sprintf("%d profiles, %d blocks; buffered run discarded %d training rows",
-                nrow(prof), K, sum(v28$spatial_folds$n_buffered)))
+message(sprintf("%d profiles, %d blocks; the buffer discards %d training rows",
+                nrow(prof), K, sum(SF$n_buffered)))
 
 fml <- stats::as.formula(paste("soc ~", paste(cov_cols, collapse = " + ")))
-rows <- list()
+QS  <- seq(0.01, 0.99, length.out = 99L)          # as benchmark_wosis_p4_p5_p7.R
 
-for (fd in seq_len(K)) {
-  message(sprintf("  fold %d/%d ...", fd, K))
+fit_p5 <- function(train, test) {
+  rf <- ranger::ranger(fml, data = train, num.trees = 500L, quantreg = TRUE,
+                       seed = 1L, verbose = FALSE)
+  edaphos_posterior(samples = t(stats::predict(rf, data = test,
+                                type = "quantiles", quantiles = QS)$predictions),
+                    method = "loo_cv", query_type = "map",
+                    units = BUF$response_units)
+}
+fit_p7 <- function(train, test) {
+  b7 <- bhs_fit(data = train, formula = fml, coords = c("lon", "lat"),
+                backend = "rcpp", nmcmc = 300L, burn = 150L, seed = 1L,
+                verbose = FALSE)
+  pr <- stats::predict(b7, newdata = test,
+                       quantiles = seq(0.025, 0.975, length.out = 20L),
+                       n_draws = 200L, draws = TRUE)
+  edaphos_posterior(samples = attr(pr, "draws"), method = "bayesian",
+                    query_type = "map", units = BUF$response_units)
+}
+
+rows <- list()
+for (cond in c("buffered", "unbuffered")) for (fd in seq_len(K)) {
+  message(sprintf("  %s, fold %d/%d ...", cond, fd, K))
   test  <- prof[fold == fd, ]
-  train <- prof[fold != fd, ]          # NO buffer: the exact complement
+  train <- if (cond == "buffered") prof[SF$train[[fd]], ] else prof[fold != fd, ]
+  bkm   <- if (cond == "buffered") SF$buffer_km else 0
   truth <- test$soc
   train_mean <- mean(train$soc)
-
-  # `uncertainty_calibrate()` returns picp/mpiw as NAMED VECTORS over the
-  # requested levels, not scalar fields -- the same lookup the main harness
-  # uses, kept identical so the two runs are comparable rather than merely
-  # similar.
   pick <- function(v, keys) {
     for (k in keys) if (k %in% names(v)) return(as.numeric(v[[k]]))
     NA_real_
@@ -72,69 +93,52 @@ for (fd in seq_len(K)) {
                     error = function(e) NULL)
     pt <- colMeans(post$samples)
     rows[[length(rows) + 1L]] <<- data.frame(
-      fold = fd, method = label,
+      condition = cond, fold = fd, method = label, n_train = nrow(train),
       rmse = sqrt(mean((pt - truth)^2)),
       nse  = edaphos_nse(truth, pt, null_prediction = train_mean),
       picp90 = if (is.null(cal)) NA_real_ else pick(cal$picp, c("0.90", "0.9")),
       elapsed = unname(secs), stringsAsFactors = FALSE)
   }
-
+  set.seed(1000L + fd)
   t1 <- system.time(p1 <- tryCatch(
-    benchmark_fit_p1_causal(train, test, cov_cols, n_boot = 300L),
+    benchmark_fit_p1_causal(train, test, cov_cols, dag = causal_rds$dag,
+                            n_boot = 300L),
     error = function(e) NULL))["elapsed"]
   add("P1 OLS (DAG-selected covariates)", p1, t1)
-
-  t5 <- system.time({
-    rf <- ranger::ranger(fml, data = train, num.trees = 500L,
-                         quantreg = TRUE, seed = 1L)
-    qs <- seq(0.025, 0.975, length.out = 40L)
-    p5 <- edaphos_posterior(
-      samples = t(stats::predict(rf, data = test, type = "quantiles",
-                                 quantiles = qs)$predictions),
-      method = "loo_cv", query_type = "map", units = BUF$response_units)
-  })["elapsed"]
+  set.seed(2000L + fd)
+  t5 <- system.time(p5 <- fit_p5(train, test))["elapsed"]
   add("P5 QRF", p5, t5)
-
-  t7 <- system.time({
-    b7 <- bhs_fit(data = train, formula = fml, coords = c("lon", "lat"),
-                  nmcmc = 400L, burn = 200L, verbose = FALSE)
-    pr <- stats::predict(b7, newdata = test, coords = c("lon", "lat"))
-    sm <- vapply(seq_len(nrow(test)), function(j)
-      stats::rnorm(200L, pr$mean[j], pr$sd[j]), numeric(200L))
-    p7 <- edaphos_posterior(samples = sm, method = "bayesian",
-                            query_type = "map", units = BUF$response_units)
-  })["elapsed"]
+  set.seed(3000L + fd)
+  t7 <- system.time(p7 <- tryCatch(fit_p7(train, test),
+                                   error = function(e) NULL))["elapsed"]
   add("P7 BHS", p7, t7)
-
+  set.seed(4000L + fd)
   t6 <- system.time(p6 <- tryCatch(
-    benchmark_fit_p6_quantum(train, test, cov_cols, n_pcs = 6L, reps = 2L,
+    benchmark_fit_p6_quantum(train, test, cov_cols, n_pcs = 6L, reps = 1L,
                              lambda = 0.5, n_boot = 100L),
     error = function(e) NULL))["elapsed"]
   add("P6 Quantum KRR", p6, t6)
-
+  set.seed(5000L + fd)
   t10 <- system.time(p10 <- tryCatch(
     benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
                           n_heads = 2L, n_layers = 2L, epochs = 80L,
-                          lr = 0.03, n_ensemble = 8L,
-                          # inner residual-scale CV under the SAME regime
-                          # as these outer folds: no buffer.
-                          buffer_km = 0),
+                          lr = 0.03, n_ensemble = 8L, buffer_km = bkm),
     error = function(e) NULL))["elapsed"]
   add("P10 GAT (trained attention)", p10, t10)
 }
 
 # P4 needs the MoCo encoder and the covariate stack; it is scored in the
 # P4/P5/P7 harness (data-raw/benchmark_wosis_p4_p5_p7.R) rather than here. Reported as absent rather than omitted.
-UNB <- do.call(rbind, rows)
-agg <- UNB |>
-  group_by(method) |>
+FT  <- do.call(rbind, rows)
+stopifnot(nrow(FT) == 2L * 5L * K)                 # every fit succeeded
+agg <- FT |>
+  group_by(condition, method) |>
   summarise(rmse_mean = mean(rmse), nse_mean = mean(nse),
             picp90_mean = mean(picp90, na.rm = TRUE), .groups = "drop") |>
   as.data.frame()
-
-cmp <- merge(agg, BUF$cv_aggregate[, c("method", "rmse_mean", "nse_mean",
-                                       "picp90_mean")],
-             by = "method", suffixes = c("_unbuf", "_buf"))
+w <- function(cn, sfx) { x <- agg[agg$condition == cn, -1L]
+  names(x)[-1L] <- paste0(names(x)[-1L], sfx); x }
+cmp <- merge(w("unbuffered", "_unbuf"), w("buffered", "_buf"), by = "method")
 cmp$d_rmse <- cmp$rmse_mean_buf - cmp$rmse_mean_unbuf
 cmp <- cmp[order(cmp$rmse_mean_buf), ]
 cmp$rank_buf   <- rank(cmp$rmse_mean_buf)
@@ -154,7 +158,8 @@ cat(sprintf("every other method moved by at most %.3f\n", max(abs(others))))
 cat("\nNOTE: P4 (foundation embeddings) is scored in benchmark_wosis_p4_p5_p7.R and is\n")
 cat("      not re-run here, so it is absent from this comparison.\n")
 
-saveRDS(list(fold_table = UNB, aggregate = agg, comparison = cmp,
+saveRDS(list(fold_table = FT, aggregate = agg, comparison = cmp,
+             matched = TRUE,
              buffer_km = v28$spatial_folds$buffer_km,
              n_buffered = v28$spatial_folds$n_buffered,
              built_by = "data-raw/buffer_effect.R"),

@@ -101,12 +101,12 @@ test_that("the README's buffer table matches the bundle", {
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 4L)),
                round(b$d_rmse, 3), tolerance = 1e-8)
 
-  # The claims the surrounding prose makes: the buffer never reorders the
-  # methods and costs the graph network the most. It no longer costs every
-  # method: once P6's PCA stopped seeing the test rows, P6 came out
-  # marginally better with the buffer than without it.
+  # The claims the surrounding prose makes, with matched settings: the
+  # buffer never reorders the methods, costs the hierarchical model most,
+  # and moves no method by more than 0.02.
   expect_equal(b$rank_buf, b$rank_unbuf)
-  expect_match(b$method[which.max(b$d_rmse)], "^P10")
+  expect_match(b$method[which.max(b$d_rmse)], "^P7")
+  expect_lt(max(abs(b$d_rmse)), 0.02)
 })
 
 test_that("the README's quantum-foundation table matches the rebuilt bundle", {

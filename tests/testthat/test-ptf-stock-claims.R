@@ -61,7 +61,7 @@ test_that("the PTF's application error exceeds its cross-validated error", {
 test_that("the ranking survives the change of units at scale", {
   S <- bundle("piml_stock_at_scale.rds")
   t <- S$table
-  expect_gt(S$n_profiles, 500L)
+  expect_gt(S$n_profiles, 200L)
   expect_equal(t$method[which.min(t$MAE)], "edaphos ODE")
   # beating the zero-parameter baseline on a paired test, not just on a mean
   p1 <- S$paired[S$paired$vs == "copy nearest training horizon", ]

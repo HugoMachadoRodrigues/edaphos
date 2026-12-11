@@ -10,8 +10,8 @@ bpath <- system.file("extdata", "causal_cerrado_real_v2.rds", package = "edaphos
 test_that("the real causal bundle is present and well-formed", {
   skip_if(bpath == "", "causal_cerrado_real_v2.rds not installed")
   b <- readRDS(bpath)
-  expect_identical(b$schema_version, 2L)
-  expect_gt(b$n_profiles, 3000L)   # the size of the pull the analysis used
+  expect_identical(b$schema_version, 3L)
+  expect_gt(b$n_profiles, 1000L)   # WoSIS topsoil profiles inside the IBGE Cerrado polygon
   # $profiles itself is no longer shipped -- it was the pull.
   expect_null(b$profiles)
   expect_true(all(c("effects", "iv", "simpson", "encoder") %in% names(b)))
@@ -41,14 +41,15 @@ test_that("shipped backdoor betas are reproduced from the shipped profiles", {
   }
 })
 
-test_that("MAP and clay are the significant, robust associations; tree cover collapses", {
+test_that("MAP and clay are the significant, robust associations; tree cover is not distinguishable from zero", {
   skip_if(bpath == "", "bundle not installed")
   e <- readRDS(bpath)$effects
   sig <- e$exposure[e$signif]
   expect_setequal(sig, c("wc_bio_12", "soilgrids_clay"))
   tc <- e[e$exposure == "wc_landcover_trees", ]
-  expect_gt(tc$beta_naive, 2)          # large naive association ...
-  expect_lt(abs(tc$beta_adj), 1)       # ... collapses once climate is adjusted
+  # Inside the IBGE polygon adjustment moves the estimate away from zero;
+  # the earlier "collapse" came from profiles outside the biome.
+  expect_gt(abs(tc$beta_adj), abs(tc$beta_naive))
   expect_true(tc$ci_lo < 0 && tc$ci_hi > 0)   # CI spans zero
 })
 

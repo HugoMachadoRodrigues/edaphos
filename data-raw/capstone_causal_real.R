@@ -7,7 +7,7 @@
 #   * llm_claims        -- a real Gemma-4 knowledge-graph extraction over the
 #                          10 real Cerrado abstracts in cerrado_abstracts.jsonl
 #                          (requires a local Ollama with the `gemma4` model)
-#   * causal_effects    -- the real 3077-profile backdoor table from
+#   * causal_effects    -- the real backdoor table from
 #                          causal_cerrado_real_v2.rds (adjusted associations +
 #                          Cinelli-Hazlett robustness values)
 #   * causal_posteriors -- real block-bootstrap (B=500) samples per exposure
@@ -36,6 +36,17 @@ for (a in abs) {
   if (!is.null(r) && nrow(r)) { r$source <- a$source; raw[[length(raw) + 1]] <- r }
 }
 claims <- do.call(rbind, raw)
+# The extraction reads the abstracts, not the soil profiles, so it does not
+# change when the profile sample does. If the model is not installed, keep the
+# claims the bundle already holds instead of failing, and say so below.
+llm_reused <- is.null(claims) || !nrow(claims)
+if (llm_reused) {
+  if (is.null(R$llm_claims) || !nrow(R$llm_claims))
+    stop("no local gemma4 model and no stored claims to reuse")
+  message("gemma4 unavailable: reusing the ", nrow(R$llm_claims),
+          " claims already in the bundle")
+  claims <- R$llm_claims
+}
 claims <- claims[order(-claims$confidence), ]
 claims <- claims[!duplicated(paste(tolower(claims$cause), tolower(claims$effect))), ]
 
@@ -99,8 +110,9 @@ R$dag_info <- list(
   edges_df = data.frame(from = with(dagitty::edges(dag), v), to = with(dagitty::edges(dag), w)),
   n_llm_claims_total = nrow(claims), n_llm_claims_on_dag = nrow(on_dag))
 R$causal_provenance <- list(n_profiles = v2$n_profiles, source = "causal_cerrado_real_v2.rds",
-  llm = sprintf("Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG",
-                length(abs), nrow(claims), nrow(on_dag)))
+  llm = sprintf("Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG%s",
+                length(abs), nrow(claims), nrow(on_dag),
+                if (llm_reused) " (claims carried over from the previous extraction; the profile sample changed, the abstracts did not)" else ""))
 saveRDS(R, CAP, compress = "xz")
 message(sprintf("patched capstone causal slots: %d LLM edges (%d on DAG), effects on %d profiles",
                 nrow(claims), nrow(on_dag), v2$n_profiles))

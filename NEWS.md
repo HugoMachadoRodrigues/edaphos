@@ -1,4 +1,8 @@
-# edaphos (development version)
+# edaphos 2.1.0
+
+This is the version the manuscript submitted to Environmental Data Science
+describes. Every result bundle the manuscript reads was re-run for it; the
+Corrections section lists what changed and why.
 
 ## New features
 
@@ -61,6 +65,47 @@
   thousands of patches.
 
 ## Corrections
+
+* **The Cerrado samples are now clipped to the biome.** The causal sample
+  and the multi-horizon depth sample were drawn from a longitude/latitude
+  rectangle, so many of their profiles lay outside the Cerrado (1,807 of
+  3,077 and 817 of 1,105). Both are now clipped to the IBGE (2019) biome
+  polygon (`data-raw/cerrado_domain.R`), with the benchmark's topsoil rule
+  (shallowest horizon from 0 cm ending at 5–30 cm, positional uncertainty
+  ≤ 2 km) applied to the causal sample and exact duplicate profiles
+  removed from the depth sample. Every downstream analysis was re-run.
+  The causal sample is now 1,096 profiles and the depth sample 281. What
+  changed:
+  - Tree cover no longer demonstrates confounding. Its naive association
+    (0.62) moves away from zero under adjustment (1.44, interval spanning
+    zero); the "eightfold collapse" reported before came from profiles
+    outside the biome.
+  - Precipitation and clay remain robust (RV 0.10 and 0.25).
+  - The depth benchmark's RMSE is driven by a single record — a B22
+    horizon at 100–150 cm recorded as 430 g/kg under horizons of at most
+    7 g/kg — and not by "buried organic horizons". Its median absolute
+    error is 0.70 g/kg.
+  - The derived advection–reaction model and the attenuating-rate equation
+    are tied on mean absolute error.
+  - Neither external anchor supports the interpretation of the
+    depth-function parameters: the Hassink slope is negative and not
+    significant.
+  - The neural depth operator on real pedons is also beaten by carrying
+    the shallowest value down.
+* `data-raw/buffer_effect.R` now runs buffered and unbuffered folds with
+  identical settings, so the only difference between the two columns is
+  which training rows are discarded.
+* `data-raw/interval_width_vs_extrapolation.R` now reports coverage, width
+  and error by distance quartile. All three intervals include residual
+  noise.
+* `data-raw/piml_specification_checks.R` (new) computes the median κ and
+  the lognormal-versus-Gaussian comparison the manuscript quotes, which
+  had been typed in by hand.
+* `data-raw/publish_bundle.R` (new) strips third-party records from a
+  regenerated bundle and keeps the full copy in the local record cache.
+  It replaces the one-shot `strip_third_party_records.R` for re-runs.
+* Covariate sources are now named correctly: SoilGrids 2.0 (Poggio et al.
+  2021) and ESA WorldCover 2020, not "Copernicus tree cover".
 
 * Every README example was re-run on 2026-12-09. The active-learning
   output and the Pillar 2 figures were stale: the loop's out-of-bag RMSE

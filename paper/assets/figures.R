@@ -97,7 +97,7 @@ map <- ggplot() +
        subtitle = sprintf("%s WoSIS topsoil profiles across the Cerrado biome",
                           format(nrow(prof), big.mark = ","))) +
   theme_map() +
-  theme(legend.position = c(0.16, 0.28),
+  theme(legend.position = "right",
         legend.background = element_rect(fill = alpha("white", 0.8), colour = NA))
 
 dens <- ggplot(prof, aes(x = soc)) +
@@ -121,7 +121,7 @@ cov_p <- ggplot(covlong, aes(x = value, fill = var)) +
   facet_wrap(~var, scales = "free", nrow = 1) +
   scale_fill_manual(values = c("#1B6CA8", "#C1440E", "#B08968", "#2E7D5B")) +
   labs(title = "C  Covariates at the profile locations",
-       subtitle = "WorldClim 2.1, SoilGrids and Copernicus tree cover, extracted per profile",
+       subtitle = "WorldClim 2.1, SoilGrids 2.0 and ESA WorldCover 2020 tree cover, extracted per profile",
        x = NULL, y = "Density") +
   theme_edaphos() + theme(legend.position = "none",
                           axis.text.y = element_blank())
@@ -250,7 +250,7 @@ pf <- ggplot(e, aes(y = lab)) +
   scale_colour_manual(values = c("interval excludes zero" = PAL[["good"]],
                                  "interval covers zero"   = PAL[["bad"]]),
                       name = NULL) +
-  labs(title = "A  Adjustment moves the estimate, sometimes to nothing",
+  labs(title = "A  What adjustment does to each estimate",
        subtitle = "open circle: unadjusted. filled: backdoor-adjusted, with 95% spatial block bootstrap.\nArrow shows the movement. Effects scaled by each covariate's standard deviation.",
        x = expression(paste("Change in topsoil carbon (g kg"^-1, ") per 1 SD of the exposure")),
        y = NULL) +

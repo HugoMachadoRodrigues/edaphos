@@ -33,6 +33,7 @@
 # ---------------------------------------------------------------------------
 
 source("data-raw/records.R")  # record-level inputs, not shipped
+source("data-raw/cerrado_domain.R")
 suppressMessages({
   library(sf)
 })
@@ -113,9 +114,25 @@ d <- data.frame(
   top        = orgc$upper_depth,
   bottom     = orgc$lower_depth,
   soc_g_kg   = orgc$value_avg,
+  # the horizon designation as recorded by the source survey (A1, B22, Cg,
+  # ...). Kept so that a horizon whose carbon is out of line with its profile
+  # can be checked against what the surveyor called it.
+  layer_name = as.character(orgc$layer_name),
+  dataset_id = as.character(orgc$dataset_id),
   stringsAsFactors = FALSE
 )
 d$depth_mid <- (d$top + d$bottom) / 2
+
+# The GMLs were requested over the bounding box of the biome, which is a
+# rectangle; keep only profiles inside the IBGE Cerrado polygon itself.
+# Before this clip the sample held 1,105 profiles of which 288 were in the
+# biome.
+pin <- tapply(seq_len(nrow(d)), d$profile_id, `[`, 1L)
+keep_pid <- names(pin)[in_cerrado(d$x[pin], d$y[pin])]
+message(sprintf("IBGE Cerrado polygon: %d of %d profiles inside",
+                length(keep_pid), length(pin)))
+n_bbox_profiles <- length(pin)
+d <- d[d$profile_id %in% keep_pid, ]
 
 # Drop exact duplicate horizons (same profile, same interval) -- WoSIS
 # occasionally serves a layer twice under different layer_id.
@@ -132,6 +149,23 @@ d$bd_g_cm3 <- if (is.null(bd)) NA_real_ else
 #  g/kg x g/cm3 x cm to Mg/ha; coarse fragments are not served by this WoSIS
 #  layer, so the stock is a fine-earth stock and is labelled as such.)
 d$stock_mg_ha <- d$soc_g_kg * d$bd_g_cm3 * (d$bottom - d$top) * 0.1
+
+# --- 3b. drop duplicated profiles ----------------------------------------
+# WoSIS serves some pedons twice under different profile_id (the same site,
+# the same horizon limits and the same carbon values; e.g. 1115679 and
+# 1124573). Count them once, keeping the lower id. Profiles that only share
+# coordinates but differ in their horizons are kept: they are distinct pits
+# with coarse coordinates, not copies.
+.sig <- vapply(split(d, d$profile_id), function(s) {
+  s <- s[order(s$top), ]
+  paste(round(s$x[1], 4), round(s$y[1], 4),
+        paste(s$top, s$bottom, round(s$soc_g_kg, 2), collapse = ";"))
+}, character(1))
+.ids <- names(.sig)[order(as.numeric(names(.sig)))]
+dup_ids <- .ids[duplicated(.sig[.ids])]
+message(sprintf("duplicate profiles (identical site and horizons): %d removed",
+                length(dup_ids)))
+d <- d[!d$profile_id %in% dup_ids, ]
 
 # --- 4. keep profiles with enough horizons to identify a depth function ---
 # Four horizons is the minimum at which the four-parameter ODE is not
@@ -183,7 +217,10 @@ out <- list(
   horizons = d,
   profiles = sp,
   meta = list(
-    source = "ISRIC WoSIS latest (wosis_latest_orgc, wosis_latest_bdfiod), Cerrado bbox",
+    source = "ISRIC WoSIS latest (wosis_latest_orgc, wosis_latest_bdfiod), clipped to the IBGE Cerrado biome polygon (2019)",
+    domain = "IBGE Cerrado biome polygon, 2019 edition, via geobr",
+    n_profiles_bbox_all_horizons = n_bbox_profiles,
+    duplicate_profiles_removed = dup_ids,
     cached_from = c(ORGC_GML, BDFIOD_GML),
     built_by = "data-raw/piml_wosis_multihorizon.R",
     n_profiles = nrow(sp),
@@ -197,5 +234,5 @@ out <- list(
 )
 
 dir.create(dirname(OUT), showWarnings = FALSE, recursive = TRUE)
-saveRDS(out, OUT)
+tmp <- paste0(OUT, ".tmp"); saveRDS(out, tmp); file.rename(tmp, OUT)
 message("\nwrote ", OUT, " (", round(file.size(OUT) / 1024), " KB)")

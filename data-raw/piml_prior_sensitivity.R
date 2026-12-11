@@ -135,17 +135,17 @@ cat(sprintf("\nparameters whose mean moves by more than half a posterior SD: %s\
 cat(sprintf("largest shift: %s at %.2f SD\n",
             tab$parameter[which.max(tab$shift_sd)], max(tab$shift_sd)))
 
-# --- does y_inf have a posterior mean at all? -------------------------------
+# --- is the posterior mean of y_inf a usable summary? ----------------------
 #
-# "Unidentified" is usually shown by a wide interval. Something stronger is
-# true here. y_inf = (A - y0 e^-kappa)/(1 - e^-kappa) has a pole at kappa -> 0,
+# "Unidentified" is usually shown by a wide interval. Something stronger may
+# be true here, although a budget sweep cannot prove it. y_inf = (A - y0 e^-kappa)/(1 - e^-kappa) has a pole at kappa -> 0,
 # and the posterior puts mass arbitrarily close to it, so the further the
 # sampler runs the further into that tail it reaches. If the mean existed, the
 # estimate would settle as the budget grows. It does not.
 #
-# Reported as a budget sweep because that is the only honest way to say it: a
-# single number for the posterior mean of y_inf is an artefact of how long we
-# sampled, whereas the identified quantities settle by the second row.
+# A sweep shows that the sample mean does not settle at these budgets; it does
+# not show that the mean is infinite. The median and the quantiles are stored
+# with it so the parameter can be reported by summaries that do settle.
 message("\nsweeping the MCMC budget to test whether y_inf has a mean ...")
 sweep <- do.call(rbind, lapply(c(20000L, 60000L, 120000L), function(n) {
   f <- piml_profile_fit_bayesian(ped$depth_mid, ped$soc_g_kg,
@@ -155,6 +155,8 @@ sweep <- do.call(rbind, lapply(c(20000L, 60000L, 120000L), function(n) {
   g <- function(p, c) f$summary[[c]][f$summary$parameter == p]
   data.frame(n_iter = n,
              y_inf_mean = g("y_inf", "mean"), y_inf_q2.5 = g("y_inf", "q2.5"),
+             y_inf_q50 = g("y_inf", "q50"), y_inf_q97.5 = g("y_inf", "q97.5"),
+             kappa_q2.5 = g("kappa", "q2.5"),
              y_asym_mean = g("y_asym", "mean"), sigma_mean = g("sigma", "mean"),
              stringsAsFactors = FALSE)
 }))

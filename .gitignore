@@ -82,3 +82,6 @@ tools/pretrain/zenodo-upload.zip
 src/*.gcda
 src/*.gcno
 tools/zenodo/
+
+# Local Cerrado inputs (third-party WoSIS records and a 674 MB raster): never committed
+tools/case_cerrado/

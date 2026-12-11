@@ -510,10 +510,10 @@ stopifnot(identical(IVR$exposure[IVR$sargan_p > 0.05], "Tree cover (fraction)"))
    times the backdoor one; a test that does not reject is not evidence
    of validity. Tree cover is a fraction from 0 to 1.
 
-On the 3,077-profile analysis in `causal_cerrado_real_v2.rds`, the
-effects that are both robust and significant are MAP → SOC (RV ≈ 16%)
-and clay → SOC (RV ≈ 18%); temperature and tree cover do not survive
-the adjustment.
+On the 1,096-profile analysis in `causal_cerrado_real_v2.rds` (WoSIS
+topsoil profiles inside the IBGE Cerrado polygon), the effects that are
+both robust and significant are MAP → SOC (RV ≈ 10%) and clay → SOC
+(RV ≈ 25%); the intervals for temperature and tree cover include zero.
 
 ## Bias contour: MAP → SOC under backdoor
 
