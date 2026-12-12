@@ -37,7 +37,7 @@ redraws its figures and tables.
   logits; the quantile forest's nominal 90% interval is in effect 88%).
 * Every figure is redrawn at print size with one colour per method, and a new
   Figure 1 summarises the protocol; Figure 13 shows the k = 8 graph the
-  benchmark uses. Every table is set in one flextable style.
+  benchmark uses. Every table is set in one `flextable` style.
 * Figure and table captions are short; what they used to explain is in the
   text.
 * The Pillar 5 example called `al_query()` with an argument it does not take;
