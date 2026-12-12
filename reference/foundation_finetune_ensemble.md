@@ -208,27 +208,27 @@ if (requireNamespace("torch", quietly = TRUE) &&
   # a standard error near 0.1: a smoke test that the plumbing runs,
   # not a calibration result for this or any encoder.
 }
-#> [1] 7.772 3.906 5.423 4.332 2.749
+#> [1] 7.772 3.906 5.423 4.332 2.750
 #>    final_infonce all_logits_equal      patch_draws 
-#>            2.749            2.833           40.000 
+#>            2.750            2.833           40.000 
 #> monotone 
 #>    FALSE 
 #> <edaphos_foundation_ensemble>
 #>   task    : regression
 #>   K_ens   : 3
-#>   final losses : min=0.4989  median=0.5972  max=0.7343
-#> [1] 0.499 0.597 0.734
+#>   final losses : min=0.4932  median=0.5838  max=0.731
+#> [1] 0.493 0.584 0.731
 #> [1]  3 12
 #>       [,1]  [,2]  [,3]  [,4]
-#> mean 21.00 20.38 22.44 20.82
-#> sd    0.92  0.88  1.68  1.06
+#> mean 21.03 20.40 22.51 20.86
+#> sd    0.92  0.87  1.65  1.05
 #>        member1        member2        member3  ensemble_mean average_member 
-#>          1.913          2.490          3.284          1.725          2.562 
+#>          1.840          2.400          3.250          1.675          2.497 
 #>     train_mean 
 #>          5.216 
 #>   member1_enc_5ep same_head_enc_1ep     member_spread 
-#>             1.913             2.050             1.371 
+#>             1.840             1.998             1.410 
 #>           picp     mean_width interval_score 
-#>          0.917          4.304          8.841 
+#>          0.917          4.268          8.624 
 # }
 ```
