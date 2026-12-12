@@ -2,8 +2,8 @@
 
 This is the version the manuscript submitted to Environmental Data Science
 describes. It changes no package code and no result: it brings the manuscript
-and Supplementary File 2 in line with the 2.1.0 results after a further
-pre-submission review.
+in line with the 2.1.0 results after a further pre-submission review, and
+redraws its figures and tables.
 
 ## Reproduction
 
@@ -11,7 +11,12 @@ pre-submission review.
   holds the samples the manuscript reports, 1,095 benchmark, 1,096 causal and
   281 depth profiles with 239 in the monotone domain, against the shipped
   aggregates as well, and stops with an error if any total differs.
-* The RUN-ORDER of Supplementary File 2 gains a section, "Rebuilding the
+* The manuscript no longer has supplementary material. The RUN-ORDER of the
+  `data-raw/` scripts, previously shipped inside the zip offered as
+  Supplementary File 2, is now written to `data-raw/RUN-ORDER.md` by
+  `tools/build_run_order.R` (formerly `tools/build_s2_pipeline.R`), and the
+  manuscript's reproducibility section describes it.
+* The RUN-ORDER gains a section, "Rebuilding the
   record-level samples", giving the order in which the samples are rebuilt
   from the WoSIS extract of April 2026 starting from an empty cache. It no
   longer presents `restore_records.R` as the source of the published samples:
@@ -20,6 +25,23 @@ pre-submission review.
   say the same.
 
 ## Manuscript
+
+* The methods are stated as mathematics: the predictive-posterior class and
+  every score (PICP, MPIW, CRPS, interval score, NSE, R-squared), the buffered
+  fold definition, each benchmark method's predictive distribution, the
+  backdoor adjustment, cluster bootstrap, robustness value, implied-independence
+  test and 2SLS, and the model of each pillar, each with its reference and
+  checked against the code. Where the code departs from the textbook form the
+  text says so (the hierarchical model fixes its correlation rate at a profile
+  estimate; the graph network puts the distance weight inside the attention
+  logits; the quantile forest's nominal 90% interval is in effect 88%).
+* Every figure is redrawn at print size with one colour per method, and a new
+  Figure 1 summarises the protocol; Figure 13 shows the k = 8 graph the
+  benchmark uses. Every table is set in one flextable style.
+* Figure and table captions are short; what they used to explain is in the
+  text.
+* The Pillar 5 example called `al_query()` with an argument it does not take;
+  it now passes `n`.
 
 * The introduction and discussion no longer say that adjustment demonstrated
   confounding; precipitation and clay are described as associations.

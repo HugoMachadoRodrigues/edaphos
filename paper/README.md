@@ -3,7 +3,8 @@
 Submission-formatted version of the edaphos paper, prepared as a Methods paper
 for *Environmental Data Science* (Cambridge University Press). A condensed,
 executable version ships with the package as the vignette
-`vignettes/edaphos-paper.Rmd` (Supplementary File 1).
+`vignettes/edaphos-paper.Rmd`. The manuscript has no supplementary material:
+the methods, their equations and every result are in the body of the text.
 
 | File | What it is |
 | --- | --- |
@@ -12,7 +13,6 @@ executable version ships with the package as the vignette
 | `cover-letter.md`, `cover-letter.docx` | cover letter to the editor |
 | `references.bib`, `cambridge-a.csl` | bibliography and the journal's author-date style (Cambridge A) |
 | `figures/` | Fig1-Fig15, drawn at print size (174 mm wide), 600 dpi, `.png` for the Word build and `.tiff` for submission |
-| `S2_File_pipeline.zip` | Supplementary File 2: every `data-raw/` script plus a RUN-ORDER |
 | `assets/` | figure scripts (`figures.R`, `style.R`, one file per figure in `figs/`), Word reference style, docx clean-up |
 | `slides.Rmd`, `slides.pdf` | talk slides |
 
@@ -37,15 +37,15 @@ for `data-raw/` scripts that read records; the manuscript text needs neither.
 
 ```sh
 # 1. local record cache: data-raw/build/records/ (gitignored, never shipped).
-#    Rebuild the samples in the order of RUN-ORDER.md in Supplementary File 2
+#    Rebuild the samples in the order of data-raw/RUN-ORDER.md
 #    ("Rebuilding the record-level samples"), then confirm them:
 Rscript data-raw/check_record_totals.R   # expects 1,095 / 1,096 / 281 / 239
 
 # 2. figures (Figures 1, 2, 4, 5, 6, 13 and 15 read records from that cache)
 Rscript paper/assets/figures.R          # EDAPHOS_FIGS_FORCE=1 to redraw all
 
-# 3. Supplementary File 2
-Rscript tools/build_s2_pipeline.R
+# 3. the order of the data-raw scripts (data-raw/RUN-ORDER.md)
+Rscript tools/build_run_order.R
 
 # 4. the manuscript
 cd paper && Rscript -e 'rmarkdown::render("eds-manuscript.Rmd")'

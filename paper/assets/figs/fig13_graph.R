@@ -2,13 +2,13 @@
 if (need("Fig13")) {
 set.seed(11)
 gd <- PROF[sample(nrow(PROF), 320), ]
-G <- gnn_build_graph(gd, k = 6L, feature_cols = c("mat", "map", "clay", "elev"))
+G <- gnn_build_graph(gd, k = 8L, feature_cols = c("mat", "map", "clay", "elev"))
 ei <- G$edge_index
 # The edge index carries one self-loop per node (attention attends to itself)
 # plus k directed neighbour links; plot and count the neighbour links only.
 keep <- ei[, 1] != ei[, 2]
 ei <- ei[keep, , drop = FALSE]
-stopifnot(all(table(ei[, 1]) == 6L))
+stopifnot(all(table(ei[, 1]) == 8L))
 recip <- mean(paste(ei[, 2], ei[, 1]) %in% paste(ei[, 1], ei[, 2]))
 edges <- data.frame(x = gd$lon[ei[, 1]], y = gd$lat[ei[, 1]], xend = gd$lon[ei[, 2]],
                     yend = gd$lat[ei[, 2]], w = G$edge_weight[keep])
@@ -22,7 +22,7 @@ p10a <- ggplot() +
                        name = "Topsoil C\n(g/kg)",
                        guide = guide_colourbar(barheight = unit(22, "mm"), barwidth = unit(2.2, "mm"))) +
   coord_sf(xlim = c(-60, -41), ylim = c(-24, -2), expand = FALSE) +
-  labs(title = ptitle("A", "Each profile is linked to its six nearest"),
+  labs(title = ptitle("A", "Each profile is linked to its eight nearest, as in the benchmark"),
        subtitle = sprintf("%d profiles, %s directed links (%.0f%% reciprocal);\nopacity is the inverse-distance edge weight",
                           nrow(gd), format(nrow(ei), big.mark = ","), 100 * recip)) +
   theme_ed_map() + theme(legend.position = "right")
@@ -33,9 +33,9 @@ hb <- function(v, title, sub, xl) ggplot(data.frame(v = v), aes(v)) +
   geom_histogram(bins = 30, fill = COL, colour = PAPER, linewidth = 0.15) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +
   labs(title = title, subtitle = sub, x = xl, y = "Count") + theme_ed()
-p10b <- hb(deg, ptitle("B", sprintf("Each profile sends six links but receives %d to %d", min(deg), max(deg))),
+p10b <- hb(deg, ptitle("B", sprintf("Each profile sends eight links but receives %d to %d", min(deg), max(deg))),
            "Isolated profiles are few others' nearest neighbour;\nclustered ones are listed by many",
-           "Profiles that list this one among their six nearest")
+           "Profiles that list this one among their eight nearest")
 p10c <- hb(elen, ptitle("C", "Most links are short; a few are long"),
            sprintf("median %.0f km; the longest %.0f km cross\nsparsely surveyed ground", median(elen), max(elen)),
            "Edge length (km, great circle)")
