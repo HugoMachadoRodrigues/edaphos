@@ -42,7 +42,7 @@ pre-submission review, and redraws its figures and tables.
 
 - Every figure is redrawn at print size with one colour per method, and
   a new Figure 1 summarises the protocol; Figure 13 shows the k = 8
-  graph the benchmark uses. Every table is set in one flextable style.
+  graph the benchmark uses. Every table is set in one `flextable` style.
 
 - Figure and table captions are short; what they used to explain is in
   the text.
