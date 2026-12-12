@@ -100,7 +100,7 @@ foundation_fit_regressor() fit."><meta property="og:image" content="https://hugo
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Deep-ensemble fine-tune of a Pillar 4 foundation encoder</h1>
-      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/v2.1.1/R/foundation_posterior.R" class="external-link"><code>R/foundation_posterior.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/R/foundation_posterior.R" class="external-link"><code>R/foundation_posterior.R</code></a></small>
       <div class="d-none name"><code>foundation_finetune_ensemble.Rd</code></div>
     </div>
 
@@ -310,28 +310,28 @@ ensembles. <em>NeurIPS 30</em>.</p>
 <span class="r-in"><span>  <span class="co"># a standard error near 0.1: a smoke test that the plumbing runs,</span></span></span>
 <span class="r-in"><span>  <span class="co"># not a calibration result for this or any encoder.</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7.772 3.906 5.423 4.332 2.750</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7.772 3.906 5.423 4.332 2.749</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    final_infonce all_logits_equal      patch_draws </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            2.750            2.833           40.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            2.749            2.833           40.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> monotone </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    FALSE </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_foundation_ensemble&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   task    : regression</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   K_ens   : 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   final losses : min=0.4932  median=0.5838  max=0.731</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.493 0.584 0.731</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   final losses : min=0.5124  median=0.5998  max=0.7386</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.512 0.600 0.739</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  3 12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       [,1]  [,2]  [,3]  [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mean 21.03 20.40 22.51 20.86</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sd    0.92  0.87  1.65  1.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mean 20.99 20.36 22.43 20.82</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sd    0.93  0.88  1.71  1.08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        member1        member2        member3  ensemble_mean average_member </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1.840          2.400          3.250          1.675          2.497 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1.950          2.482          3.280          1.707          2.570 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     train_mean </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          5.216 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   member1_enc_5ep same_head_enc_1ep     member_spread </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             1.840             1.998             1.410 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             1.950             2.043             1.330 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           picp     mean_width interval_score </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.917          4.268          8.624 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.917          4.367          8.582 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

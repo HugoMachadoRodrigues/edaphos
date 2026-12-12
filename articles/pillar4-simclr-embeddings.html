@@ -122,7 +122,7 @@
 Rodrigues</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/v2.1.1/vignettes/pillar4-simclr-embeddings.Rmd" class="external-link"><code>vignettes/pillar4-simclr-embeddings.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/vignettes/pillar4-simclr-embeddings.Rmd" class="external-link"><code>vignettes/pillar4-simclr-embeddings.Rmd</code></a></small>
       <div class="d-none name"><code>pillar4-simclr-embeddings.Rmd</code></div>
     </div>
 
@@ -257,9 +257,9 @@ global average pooling.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">br_ext</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">covs_base</span>, <span class="st">"soc"</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">emb</span><span class="op">)</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    elev slope    twi map_mm  ndvi   soc     emb01 emb02     emb03</span></span>
 <span><span class="co">#&gt; 1 903.9  2.59 10.324 1197.2 0.719 27.65 0.6837822     0 0.3180628</span></span>
-<span><span class="co">#&gt; 2 927.8  9.90 11.228 1238.8 0.619 20.07 0.6101785     0 0.2850002</span></span>
-<span><span class="co">#&gt; 3 900.4 14.19 11.475 1209.1 0.531 20.18 0.5989199     0 0.2714476</span></span>
-<span><span class="co">#&gt; 4 912.0  6.23 11.284 1159.5 0.586 17.25 0.6434519     0 0.2803031</span></span>
+<span><span class="co">#&gt; 2 927.8  9.90 11.228 1238.8 0.619 20.07 0.6101785     0 0.2850001</span></span>
+<span><span class="co">#&gt; 3 900.4 14.19 11.475 1209.1 0.531 20.18 0.5989199     0 0.2714475</span></span>
+<span><span class="co">#&gt; 4 912.0  6.23 11.284 1159.5 0.586 17.25 0.6434520     0 0.2803031</span></span>
 <span><span class="co">#&gt; 5 934.2 11.89  8.116 1225.3 0.517 15.65 0.6326671     0 0.2645773</span></span>
 <span><span class="co">#&gt; 6 926.6  6.31 11.107 1261.7 0.648 25.42 0.6825563     0 0.3001962</span></span></code></pre></div>
 </div>
@@ -546,9 +546,9 @@ progress.</p>
 <span><span class="co">#&gt; extent      : -50, -46.66667, -15.33333, -12  (xmin, xmax, ymin, ymax)</span></span>
 <span><span class="co">#&gt; coord. ref. : lon/lat WGS 84 (EPSG:4326)</span></span>
 <span><span class="co">#&gt; source(s)   : memory</span></span>
-<span><span class="co">#&gt; names       :  emb_001,  emb_002,  emb_003, emb_004,  emb_005,  emb_006, ...</span></span>
-<span><span class="co">#&gt; min values  : 0.073476,        0,        0, 0.12901,   0.7663, 1.054734, ...</span></span>
-<span><span class="co">#&gt; max values  : 7.942784, 0.540553, 2.538025, 5.46198, 2.881375, 3.550155, ...</span></span></code></pre></div>
+<span><span class="co">#&gt; names       :  emb_001,  emb_002, emb_003,  emb_004,  emb_005,  emb_006, ...</span></span>
+<span><span class="co">#&gt; min values  :  0.04722,        0,       0, 0.122292, 0.752322, 1.061744, ...</span></span>
+<span><span class="co">#&gt; max values  : 7.831246, 0.547609, 2.51419, 5.400657, 2.878756, 3.571635, ...</span></span></code></pre></div>
 <p>The output is a <code><a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a></code> with one band per
 backbone feature (<code>feature_dim = 32</code> here). For visualisation
 we project the embedding onto its top-3 principal components and render

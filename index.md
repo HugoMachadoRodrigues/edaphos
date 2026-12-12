@@ -2460,8 +2460,8 @@ which always resolves to the latest version. None was submitted to CRAN.
 manuscript submitted to Environmental Data Science describes. It changes
 no code and no result of 2.1.0; it brings the manuscript and its
 reproduction guide in line with those results, and `NEWS.md` lists the
-changes. It is archived on Zenodo under the concept DOI
-[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+changes. It is archived on Zenodo under
+[10.5281/zenodo.25114308](https://doi.org/10.5281/zenodo.25114308).
 
 **2.1.0** (2026-12-11,
 [10.5281/zenodo.25079499](https://doi.org/10.5281/zenodo.25079499)). Its
@@ -2513,7 +2513,7 @@ The current release is 2.1.1. To cite it:
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
 > Physics-Informed and Generative Methods* (version 2.1.1) \[Software\].
 > <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.19683708>
+> <https://doi.org/10.5281/zenodo.25114308>
 
 ``` bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2522,15 +2522,15 @@ The current release is 2.1.1. To cite it:
                and Generative Methods},
   year      = {2026},
   version   = {2.1.1},
-  doi       = {10.5281/zenodo.19683708},
+  doi       = {10.5281/zenodo.25114308},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the concept DOI,
+The DOI above is the version DOI of 2.1.1. The concept DOI,
 [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708),
-which covers every version and always resolves to the latest; cite it
-when the version does not matter.
+covers every version and always resolves to the latest; cite it when the
+version does not matter.
 
 An auto-generated citation is also available in R:
 

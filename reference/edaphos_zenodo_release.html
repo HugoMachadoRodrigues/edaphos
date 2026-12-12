@@ -110,7 +110,7 @@ https://zenodo.org/deposit/new, and no Zenodo token is stored."><meta property="
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Build a Zenodo-ready release bundle for the edaphos package</h1>
-      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/v2.1.1/R/edaphos_zenodo_release.R" class="external-link"><code>R/edaphos_zenodo_release.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/R/edaphos_zenodo_release.R" class="external-link"><code>R/edaphos_zenodo_release.R</code></a></small>
       <div class="d-none name"><code>edaphos_zenodo_release.Rd</code></div>
     </div>
 
@@ -212,7 +212,7 @@ author entry for the package maintainer.</p></dd>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"not a release artefact"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">other</span>, <span class="st">"keep_me.txt"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">edaphos_zenodo_release</span><span class="op">(</span><span class="va">other</span>, include_tarball <span class="op">=</span> <span class="cn">FALSE</span>, zip <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                           overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error : `output_dir` (/tmp/RtmpIPeUsm/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : `output_dir` (/tmp/Rtmp3l0Rzb/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">other</span>, <span class="st">"keep_me.txt"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># TRUE</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
