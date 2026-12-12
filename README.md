@@ -2317,7 +2317,7 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.1.1** (2026-12-11), the version the manuscript submitted to Environmental Data Science describes. It changes no code and no result of 2.1.0; it brings the manuscript and its reproduction guide in line with those results, and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+**The current release is 2.1.1** (2026-12-12), the version the manuscript submitted to Environmental Data Science describes. It changes no code and no result of 2.1.0; it brings the manuscript and its reproduction guide in line with those results, and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
 
 **2.1.0** (2026-12-11, [10.5281/zenodo.25079499](https://doi.org/10.5281/zenodo.25079499)). Its result bundles were re-run after the Cerrado profiles were clipped to the IBGE biome boundary.
 

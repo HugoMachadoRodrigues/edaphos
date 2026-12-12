@@ -30,7 +30,7 @@ abstract: >-
   model.
 type: software
 version: "2.1.1"
-date-released: "2026-12-11"
+date-released: "2026-12-12"
 license: MIT
 doi: "10.5281/zenodo.19683708"
 url: "https://github.com/HugoMachadoRodrigues/edaphos"
