@@ -111,8 +111,8 @@ bundle <- file.path(tempdir(), "cerrado_kg_deposit")
 llm_annotation_to_zenodo(gs, bundle,
                          title = "Cerrado gold-standard KG (v1)",
                          version = "1.0.0", zip = FALSE)
-#> === Exported gold standard: /tmp/Rtmpof6K0O/cerrado_kg_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===
-#> === Zenodo bundle ready: /tmp/Rtmpof6K0O/cerrado_kg_deposit ===
+#> === Exported gold standard: /tmp/RtmpdkEAfQ/cerrado_kg_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===
+#> === Zenodo bundle ready: /tmp/RtmpdkEAfQ/cerrado_kg_deposit ===
 sort(list.files(bundle))
 #> [1] "README.md"           "gold_standard.jsonl" "kg.ttl"             
 #> [4] "metadata.json"      
@@ -141,8 +141,8 @@ draft <- system.file("extdata", "cerrado_gold_standard_v1_draft.jsonl",
                      package = "edaphos")
 hollow <- file.path(tempdir(), "hollow_deposit")
 llm_annotation_to_zenodo(draft, hollow, version = "1.0.0", zip = FALSE)
-#> === Exported gold standard: /tmp/Rtmpof6K0O/hollow_deposit/gold_standard.jsonl (30 abstracts, 0 claims) ===
-#> === Zenodo bundle ready: /tmp/Rtmpof6K0O/hollow_deposit ===
+#> === Exported gold standard: /tmp/RtmpdkEAfQ/hollow_deposit/gold_standard.jsonl (30 abstracts, 0 claims) ===
+#> === Zenodo bundle ready: /tmp/RtmpdkEAfQ/hollow_deposit ===
 sum(grepl("a rdf:Statement",
           readLines(file.path(hollow, "kg.ttl"), warn = FALSE), fixed = TRUE))
 #> [1] 0
@@ -158,8 +158,8 @@ who <- data.frame(family_name = c("Silva", "Costa"),
 authored <- file.path(tempdir(), "authored_deposit")
 llm_annotation_to_zenodo(gs, authored, authors = who,
                          version = "1.0.0", zip = FALSE)
-#> === Exported gold standard: /tmp/Rtmpof6K0O/authored_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===
-#> === Zenodo bundle ready: /tmp/Rtmpof6K0O/authored_deposit ===
+#> === Exported gold standard: /tmp/RtmpdkEAfQ/authored_deposit/gold_standard.jsonl (30 abstracts, 72 claims) ===
+#> === Zenodo bundle ready: /tmp/RtmpdkEAfQ/authored_deposit ===
 jsonlite::fromJSON(file.path(authored, "metadata.json"),
                    simplifyVector = FALSE)$metadata$creators
 #> [[1]]
