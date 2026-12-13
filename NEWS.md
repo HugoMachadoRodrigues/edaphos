@@ -1,4 +1,9 @@
-# edaphos (development version)
+# edaphos 2.1.2
+
+This is the version the manuscript submitted to Environmental Data Science
+describes. It changes no package code and no result: it corrects the guide to
+rebuilding the record-level samples and states two results of the manuscript
+more exactly, after a further pre-submission review.
 
 ## Reproduction
 
