@@ -25,14 +25,23 @@
 #                                        # (3,077 causal and 1,105 depth
 #                                        # profiles), so it serves 2.0.0
 #
-# Source this file; it defines records_path() and read_records().
+# After a rebuild, Rscript data-raw/records_manifest.R writes MANIFEST.csv,
+# the hash of every bundle in the cache, which paper_record_aggregates.R
+# records as its provenance.
+#
+# Source this file; it defines records_dir(), records_path() and
+# read_records().
 # ---------------------------------------------------------------------------
 
 records_dir <- function() {
   root <- if (file.exists("DESCRIPTION")) "." else
     if (file.exists("../DESCRIPTION")) ".." else
       stop("run from the package root or from paper/")
-  file.path(root, "data-raw", "build", "records")
+  d <- file.path(root, "data-raw", "build", "records")
+  # created on first use, so the first script of a rebuild from an empty
+  # checkout can write into it
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  d
 }
 
 records_path <- function(name) {
