@@ -216,19 +216,19 @@ if (requireNamespace("torch", quietly = TRUE) &&
 #> <edaphos_foundation_ensemble>
 #>   task    : regression
 #>   K_ens   : 3
-#>   final losses : min=0.5124  median=0.5998  max=0.7386
-#> [1] 0.512 0.600 0.739
+#>   final losses : min=0.4989  median=0.5972  max=0.7343
+#> [1] 0.499 0.597 0.734
 #> [1]  3 12
 #>       [,1]  [,2]  [,3]  [,4]
-#> mean 20.99 20.36 22.43 20.82
-#> sd    0.93  0.88  1.71  1.08
+#> mean 21.00 20.38 22.44 20.82
+#> sd    0.92  0.88  1.68  1.06
 #>        member1        member2        member3  ensemble_mean average_member 
-#>          1.950          2.482          3.280          1.707          2.570 
+#>          1.913          2.490          3.284          1.725          2.562 
 #>     train_mean 
 #>          5.216 
 #>   member1_enc_5ep same_head_enc_1ep     member_spread 
-#>             1.950             2.043             1.330 
+#>             1.913             2.050             1.371 
 #>           picp     mean_width interval_score 
-#>          0.917          4.367          8.582 
+#>          0.917          4.304          8.841 
 # }
 ```

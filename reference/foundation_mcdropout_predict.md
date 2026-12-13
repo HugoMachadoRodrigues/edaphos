@@ -181,11 +181,11 @@ if (requireNamespace("torch", quietly = TRUE) &&
 #>      seeded_same unseeded_differs 
 #>             TRUE             TRUE 
 #>    predict_1    mc_mean_1 mean_abs_gap 
-#>       20.358       20.064        0.109 
+#>       20.377       20.080        0.111 
 #> [1] 0
 #> median_sd_seed301 median_sd_seed302 
-#>             0.702             0.296 
+#>             0.716             0.301 
 #>            picp mean_half_width            rmse  interval_score 
-#>           0.667           1.624           1.396          13.024 
+#>           0.667           1.647           1.383          12.559 
 # }
 ```
