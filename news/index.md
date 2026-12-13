@@ -1,5 +1,42 @@
 # Changelog
 
+## edaphos 2.1.2
+
+This is the version the manuscript submitted to Environmental Data
+Science describes. It changes no package code and no result: it corrects
+the guide to rebuilding the record-level samples and states two results
+of the manuscript more exactly, after a further pre-submission review.
+
+### Reproduction
+
+- The RUN-ORDER section “Rebuilding the record-level samples” now gives
+  the whole sequence from an empty cache: the three samples, a check,
+  the benchmark chain (`causal_cerrado_real.R`,
+  `benchmark_wosis_p4_p5_p7.R`, `benchmark_wosis_6pillar.R`) with where
+  each writes, the depth analyses, the manifest and the aggregates.
+- `records.R` creates the record cache on first use, so the first script
+  of a rebuild can write into it.
+- `check_record_totals.R` counts the four totals from the profiles
+  themselves, with the filter of the script that uses them, instead of
+  reading them from bundles that the rebuild had not yet written. Each
+  line reads `ok`, `missing` or `different sample`, so a changed WoSIS
+  extract is no longer confused with a step that has not run.
+- `records_manifest.R` (new) writes the `MANIFEST.csv` that
+  `paper_record_aggregates.R` records as provenance; until now only
+  `restore_records.R` wrote it.
+
+### Manuscript
+
+- Table 13 is described with one ranking, over the seven configurations
+  it prints; its runtime column is stated as the total over the five
+  folds.
+- The instrumental-variable result is stated as what the tests show: the
+  over-identifying restrictions are rejected for precipitation and clay,
+  not for tree cover, whose instruments are not thereby validated, and a
+  rejection may also reflect a wrongly specified outcome equation. The
+  first-stage F statistics are reported as observed rather than as “in
+  the thousands”.
+
 ## edaphos 2.1.1
 
 This is the version the manuscript submitted to Environmental Data

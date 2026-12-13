@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,25 @@
       <small>Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.2" id="edaphos-212">edaphos 2.1.2<a class="anchor" aria-label="anchor" href="#edaphos-212"></a></h2>
+<p>This is the version the manuscript submitted to Environmental Data Science describes. It changes no package code and no result: it corrects the guide to rebuilding the record-level samples and states two results of the manuscript more exactly, after a further pre-submission review.</p>
+<div class="section level3">
+<h3 id="reproduction-2-1-2">Reproduction<a class="anchor" aria-label="anchor" href="#reproduction-2-1-2"></a></h3>
+<ul><li>The RUN-ORDER section “Rebuilding the record-level samples” now gives the whole sequence from an empty cache: the three samples, a check, the benchmark chain (<code>causal_cerrado_real.R</code>, <code>benchmark_wosis_p4_p5_p7.R</code>, <code>benchmark_wosis_6pillar.R</code>) with where each writes, the depth analyses, the manifest and the aggregates.</li>
+<li>
+<code>records.R</code> creates the record cache on first use, so the first script of a rebuild can write into it.</li>
+<li>
+<code>check_record_totals.R</code> counts the four totals from the profiles themselves, with the filter of the script that uses them, instead of reading them from bundles that the rebuild had not yet written. Each line reads <code>ok</code>, <code>missing</code> or <code>different sample</code>, so a changed WoSIS extract is no longer confused with a step that has not run.</li>
+<li>
+<code>records_manifest.R</code> (new) writes the <code>MANIFEST.csv</code> that <code>paper_record_aggregates.R</code> records as provenance; until now only <code>restore_records.R</code> wrote it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="manuscript-2-1-2">Manuscript<a class="anchor" aria-label="anchor" href="#manuscript-2-1-2"></a></h3>
+<ul><li>Table 13 is described with one ranking, over the seven configurations it prints; its runtime column is stated as the total over the five folds.</li>
+<li>The instrumental-variable result is stated as what the tests show: the over-identifying restrictions are rejected for precipitation and clay, not for tree cover, whose instruments are not thereby validated, and a rejection may also reflect a wrongly specified outcome equation. The first-stage F statistics are reported as observed rather than as “in the thousands”.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.1" id="edaphos-211">edaphos 2.1.1<a class="anchor" aria-label="anchor" href="#edaphos-211"></a></h2>
 <p>This is the version the manuscript submitted to Environmental Data Science describes. It changes no package code and no result: it brings the manuscript in line with the 2.1.0 results after a further pre-submission review, and redraws its figures and tables.</p>

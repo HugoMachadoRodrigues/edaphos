@@ -12,13 +12,13 @@ Source:
 [`DESCRIPTION`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/DESCRIPTION)
 
 Rodrigues H (2026). *edaphos: Digital Soil Mapping with Causal,
-Physics-Informed and Generative Methods*. R package version 2.1.1,
+Physics-Informed and Generative Methods*. R package version 2.1.2,
 <https://github.com/HugoMachadoRodrigues/edaphos>.
 
     @Manual{,
       title = {edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods},
       author = {Hugo Rodrigues},
       year = {2026},
-      note = {R package version 2.1.1},
+      note = {R package version 2.1.2},
       url = {https://github.com/HugoMachadoRodrigues/edaphos},
     }

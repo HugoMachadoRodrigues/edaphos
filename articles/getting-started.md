@@ -384,5 +384,5 @@ Write the map to disk with `terra::writeRaster(soc_map, "soc.tif")`.
 Please cite edaphos as:
 
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
-> Physics-Informed and Generative Methods.* R package version 2.1.1.
+> Physics-Informed and Generative Methods.* R package version 2.1.2.
 > <https://github.com/HugoMachadoRodrigues/edaphos>
