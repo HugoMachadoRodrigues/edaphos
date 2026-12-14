@@ -12,7 +12,7 @@ come back `NA`. Optionally derives `slope` and `aspect` via
 ``` r
 foundation_tile_source_srtm(
   aoi,
-  derive = c("slope"),
+  derive = "slope",
   country = "BRA",
   path = tempdir()
 )

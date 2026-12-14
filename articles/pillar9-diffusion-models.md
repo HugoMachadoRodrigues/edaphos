@@ -63,7 +63,7 @@ wastes most of the trajectory on pure noise.
 
 ``` r
 
-sch <- dm_cosine_schedule(T = 100L)
+sch <- dm_cosine_schedule(n_steps = 100L)
 
 str(sch, max.level = 1)
 #> List of 6
@@ -178,6 +178,7 @@ fit <- dm_fit(
   lr      = 0.02,
   seed    = 1L
 )
+#> Warning: `T` is deprecated; use `n_steps` instead.
 #> [dm_fit] backend = 'r' is a reference sampler whose draws are over-dispersed and spatially incoherent (not calibrated to the field's spatial statistics); use backend = 'torch' (the default when libtorch is present) for coherent samples.
 
 length(fit$history)
@@ -297,7 +298,7 @@ spatial score function:
 
 ``` r
 
-fit_t <- dm_fit(stack, T = 200L, epochs = 1500L, hidden = 128L,
+fit_t <- dm_fit(stack, n_steps = 200L, epochs = 1500L, hidden = 128L,
                 lr = 1e-3, backend = "torch", device = "cpu", seed = 1L)
 gen_t <- dm_sample(fit_t, n_samples = 40L, seed = 99L)
 
@@ -328,7 +329,7 @@ for (i in seq_len(nrow(grid))) {
 }
 cond[, 1L] <- as.vector(scale(cond[, 1L]))
 
-fit_c <- dm_fit(stack, conditioning = cond, backend = "r", T = 100L,
+fit_c <- dm_fit(stack, conditioning = cond, backend = "r", n_steps = 100L,
                 epochs = 250L, hidden = 48L, lr = 0.02, seed = 1L)
 
 low  <- dm_sample(fit_c, n_samples = 12L,

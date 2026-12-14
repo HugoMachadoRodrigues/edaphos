@@ -128,14 +128,15 @@ drop incomplete patches first. Draw new patches from the fit with
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dm_fit</span><span class="op">(</span></span>
 <span>  <span class="va">stack</span>,</span>
 <span>  conditioning <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  T <span class="op">=</span> <span class="fl">50L</span>,</span>
+<span>  n_steps <span class="op">=</span> <span class="fl">50L</span>,</span>
 <span>  epochs <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  hidden <span class="op">=</span> <span class="fl">32L</span>,</span>
 <span>  lr <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"r"</span>, <span class="st">"torch"</span><span class="op">)</span>,</span>
 <span>  device <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cpu"</span>, <span class="st">"mps"</span>, <span class="st">"cuda"</span><span class="op">)</span>,</span>
-<span>  batch_size <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  batch_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  T <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -155,7 +156,7 @@ giving a per-patch covariate summary fed to the denoising
 network as conditioning.  Default <code>NULL</code>.</p></dd>
 
 
-<dt id="arg-t">T<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
+<dt id="arg-n-steps">n_steps<a class="anchor" aria-label="anchor" href="#arg-n-steps"></a></dt>
 <dd><p>Integer; number of diffusion timesteps.</p></dd>
 
 
@@ -200,6 +201,10 @@ With <code>options(edaphos.torch = FALSE)</code>, <code>"auto"</code> always res
 <code>NULL</code> (default) uses every patch at every step, which suits the
 dozens of patches of a demonstration; set it (for example 64) when
 training on thousands. Ignored by the R backend.</p></dd>
+
+
+<dt id="arg-t">T<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
+<dd><p>Deprecated alias of <code>n_steps</code>; see <code><a href="dm_cosine_schedule.html">dm_cosine_schedule()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -261,7 +266,7 @@ the <code>backend = "r"</code> trainer operates in).</p>
 <span class="r-in"><span><span class="co"># example go from 5.4x over-dispersed to 1.1x, and their lag-1</span></span></span>
 <span class="r-in"><span><span class="co"># correlation from -0.06 to +0.61. An example whose narrative depends</span></span></span>
 <span class="r-in"><span><span class="co"># on the machine rendering it is not an example.</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">dm_fit</span><span class="op">(</span><span class="va">stack</span>, T <span class="op">=</span> <span class="fl">50L</span>, epochs <span class="op">=</span> <span class="fl">150L</span>, hidden <span class="op">=</span> <span class="fl">32L</span>,</span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">dm_fit</span><span class="op">(</span><span class="va">stack</span>, n_steps <span class="op">=</span> <span class="fl">50L</span>, epochs <span class="op">=</span> <span class="fl">150L</span>, hidden <span class="op">=</span> <span class="fl">32L</span>,</span></span>
 <span class="r-in"><span>              lr <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">1L</span>, backend <span class="op">=</span> <span class="st">"r"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;edaphos_dm_fit&gt;  (Pillar 9 -- Denoising Diffusion Probabilistic Model)</span>

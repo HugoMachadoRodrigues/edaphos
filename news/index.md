@@ -44,11 +44,6 @@ result:
   environment instead of `<<-`. The vignettes and the scripts in
   `tools/` no longer use `<<-` either, and six vignettes no longer set
   `dpi` twice.
-- The argument `T` of
-  [`dm_cosine_schedule()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_cosine_schedule.md)
-  and
-  [`dm_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_fit.md)
-  keeps its name, because renaming it would break existing calls.
 - Literal patterns are matched with `fixed = TRUE`, and the two
   release-bundle writers share one helper that zips from the parent
   directory and restores the working directory on exit.
@@ -58,6 +53,36 @@ result:
   `expect_equal()`), `expect_length()`, `expect_named()`,
   `expect_type()`, `expect_s3_class()`, `expect_gt()` and its relatives,
   and one condition per expectation.
+
+Further lint fixes:
+
+- The number of diffusion steps in
+  [`dm_cosine_schedule()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_cosine_schedule.md)
+  and
+  [`dm_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_fit.md)
+  is now `n_steps`. `T` still works, with a deprecation warning, so
+  existing calls keep running; a fitted model stores the step count
+  where it did, so saved fits load unchanged.
+- [`switch()`](https://rdrr.io/r/base/switch.html) statements whose
+  default called [`stop()`](https://rdrr.io/r/base/stop.html) now check
+  their input first, and the two internal functions that only the tests
+  used (`.gnn_gat_layer()` and `.piml_dydz()`) moved to a test helper.
+- Fewer anonymous functions where the function can be passed directly,
+  [`toString()`](https://rdrr.io/r/base/toString.html) for
+  `paste(x, collapse = ", ")`,
+  [`file.path()`](https://rdrr.io/r/base/file.path.html) for paths, no
+  [`c()`](https://rdrr.io/r/base/c.html) around a single value, and no
+  `if (!x) a else b`.
+- Consecutive [`stopifnot()`](https://rdrr.io/r/base/stopifnot.html)
+  calls are merged, and [`log()`](https://rdrr.io/r/base/Log.html) and
+  [`sqrt()`](https://rdrr.io/r/base/MathFun.html) are applied once to a
+  vector rather than to each element.
+- The tests compare doubles with `expect_equal()` and an explicit
+  tolerance, and integers with `expect_identical()`. A map predicted in
+  chunks is compared with the whole map within the rounding a BLAS may
+  introduce.
+- Lines are at most 80 characters, except roxygen tables, `@examplesIf`
+  conditions, test titles and long strings.
 
 ## edaphos 2.1.3
 

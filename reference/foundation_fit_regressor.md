@@ -82,7 +82,8 @@ never has to think about the numerical range of the head.
 ``` r
 if (FALSE) { # interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
 moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+                                cache_dir = file.path(tempdir(),
+                                                      "edaphos-cache"))
 n_ch <- moco$n_channels
 
 # SYNTHETIC PATCHES, NOT A SOIL SURVEY -- as in

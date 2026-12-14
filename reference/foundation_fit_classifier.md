@@ -175,7 +175,8 @@ if (FALSE) { # interactive() && requireNamespace("torch", quietly = TRUE) && tor
 # The loaded object carries the shapes the encoder was trained
 # with: 31 standardised channels of 16 x 16 patches for v1.
 moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+                                cache_dir = file.path(tempdir(),
+                                                      "edaphos-cache"))
 n_ch <- moco$n_channels
 
 # SYNTHETIC PATCHES, NOT A SOIL SURVEY. The patches below are

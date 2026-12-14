@@ -178,7 +178,9 @@ backend_desc <- data.frame(
   stringsAsFactors = FALSE
 )
 knitr::kable(backend_desc,
-              caption = "The three backends. The last column is the noise profile the simulator assigns to each, not a measured property of the model.")
+              caption = paste0("The three backends. The last column is the",
+                               " noise profile the simulator assigns to each,",
+                               " not a measured property of the model."))
 ```
 
 | Backend | Provider | Type | Input_price | Output_price | Simulated_profile |
@@ -220,7 +222,8 @@ example_gold <- data.frame(
   stringsAsFactors = FALSE
 )
 m <- llm_benchmark_match(example_predicted, example_gold)
-knitr::kable(m, caption = "Matcher output on a teaching case: 1 TP, 1 FP, 1 FN.")
+knitr::kable(m,
+             caption = "Matcher output on a teaching case: 1 TP, 1 FP, 1 FN.")
 ```
 
 |            | abstract_id | cause                     | effect | status | source    |

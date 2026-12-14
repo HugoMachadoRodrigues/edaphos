@@ -139,8 +139,10 @@ would leak the answer.
 train_id <- sample(n_sites, 120L)
 test_id  <- setdiff(seq_len(n_sites), train_id)
 
-y_tr <- targets[train_id, , drop = FALSE]; x_tr <- cov_mat[train_id, , drop = FALSE]
-y_te <- targets[test_id,  , drop = FALSE]; x_te <- cov_mat[test_id,  , drop = FALSE]
+y_tr <- targets[train_id, , drop = FALSE]; x_tr <- cov_mat[train_id, ,
+                                                           drop = FALSE]
+y_te <- targets[test_id,  , drop = FALSE]; x_te <- cov_mat[test_id,  ,
+                                                           drop = FALSE]
 ```
 
 ## 3. DeepONet
@@ -294,8 +296,8 @@ d_new <- data.frame(
 rf_new <- matrix(predict(rf, d_new)$predictions,
                  nrow = nrow(x_te), ncol = length(z_new))
 
-c(deeponet_offgrid_rmse = sqrt(mean((don_new - truth_new)^2)),
-  ranger_offgrid_rmse   = sqrt(mean((rf_new  - truth_new)^2)))
+sqrt(c(deeponet_offgrid_rmse = mean((don_new - truth_new)^2),
+       ranger_offgrid_rmse   = mean((rf_new  - truth_new)^2)))
 #> deeponet_offgrid_rmse   ranger_offgrid_rmse 
 #>             0.4718407             0.6636600
 ```

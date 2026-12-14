@@ -315,7 +315,7 @@ covariates, with a bootstrap-ensemble posterior.</p>
 <code><a href="../reference/dm_sample.html">dm_sample()</a></code> draws 4 posterior maps.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">patches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">16L</span> <span class="op">*</span> <span class="fl">6L</span> <span class="op">*</span> <span class="fl">6L</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16L</span>, <span class="fl">6L</span>, <span class="fl">6L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dm_fit.html">dm_fit</a></span><span class="op">(</span><span class="va">patches</span>, T <span class="op">=</span> <span class="fl">8L</span>, epochs <span class="op">=</span> <span class="fl">10L</span>,</span>
+<span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dm_fit.html">dm_fit</a></span><span class="op">(</span><span class="va">patches</span>, n_steps <span class="op">=</span> <span class="fl">8L</span>, epochs <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>               hidden <span class="op">=</span> <span class="fl">8L</span>, lr <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">samps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dm_sample.html">dm_sample</a></span><span class="op">(</span><span class="va">dm</span>, n_samples <span class="op">=</span> <span class="fl">4L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">samps</span><span class="op">)</span></span>
@@ -364,7 +364,7 @@ Here we show a representative pair per cluster.</p>
 <span><span class="co">#&gt;   pool_index posterior_var posterior_sd</span></span>
 <span><span class="co">#&gt; 7          7      3.810010     1.951925</span></span>
 <span><span class="co">#&gt; 3          3      3.730268     1.931390</span></span>
-<span><span class="co">#&gt; 1          1      3.224361     1.795651</span></span></code></pre></div>
+<span><span class="co">#&gt; 2          2      3.224361     1.795651</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">

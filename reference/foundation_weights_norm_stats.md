@@ -44,7 +44,8 @@ if (FALSE) { # interactive()
 # Needs network access to Zenodo; cached in the session's temporary
 # directory here.
 ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
-                                    cache_dir = file.path(tempdir(), "edaphos-cache"))
+                                    cache_dir = file.path(tempdir(),
+                                                          "edaphos-cache"))
 head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
 }
 ```

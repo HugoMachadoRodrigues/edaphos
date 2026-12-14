@@ -101,7 +101,8 @@ round(c(lo = y_asym - 0.2 * span, hi = y0 + 0.2 * span), 2)
 
 # The gate reads the PREDICTION only and never looks at the candidate
 # covariates, so `candidates` can be anything at all.
-gate(candidates = NULL, predicted_mean = c(2, 3, 10, 18, 19, 25))  # only 25 fails
+# only 25 fails
+gate(candidates = NULL, predicted_mean = c(2, 3, 10, 18, 19, 25))
 #> [1] FALSE  TRUE  TRUE  TRUE  TRUE FALSE
 
 # Point it at a real pool and COUNT: a gate that returns a mask has

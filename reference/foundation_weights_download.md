@@ -96,7 +96,8 @@ moco <- foundation_weights_load(loc$path,
 # you want the file itself — to stage it on an offline machine, or
 # to pre-warm a shared cache_dir.
 moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+                                cache_dir = file.path(tempdir(),
+                                                      "edaphos-cache"))
 
 # Check what you got before you trust it, and standardise your inputs
 # with the encoder's own training statistics.

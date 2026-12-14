@@ -232,10 +232,11 @@ if (is.null(claims)) {
     caption = paste0(
       "A sample of the ", nrow(claims), " causal edges extracted from the ",
       prov$n_abstracts, " real Cerrado abstracts shipped in ",
-      "`cerrado_abstracts.jsonl`, via `causal_llm_extract(backend = \"ollama\", ",
+      paste0("`cerrado_abstracts.jsonl`, via `causal_llm_extract(backend =",
+             " \"ollama\", "),
       "model = \"", prov$model, "\")`. The model uses only ",
       length(.cf), " distinct confidence values (",
-      paste(format(.cf, digits = 2), collapse = ", "), ") across the ",
+      toString(format(.cf, digits = 2)), ") across the ",
       nrow(claims), " edges, so the confidence gives a coarse ordering and ",
       "does not discriminate between individual edges."
     )
@@ -335,7 +336,8 @@ knitr::kable(
     "Zhang & Wadoux (2026), we report adjusted associations, not identified ",
     "causal effects, each with the Cinelli–Hazlett robustness value (RV): ",
     "the fraction of residual variance that an unobserved confounder would ",
-    "have to explain in both exposure and outcome to bring the estimate to zero."
+    paste0("have to explain in both exposure and outcome to bring the",
+           " estimate to zero.")
   )
 )
 ```
@@ -514,13 +516,15 @@ knitr::kable(
   digits  = 4,
   col.names = unname(.lab[.cols]),
   caption = paste0(
-    "Parameters of the pedogenetic ODE dy/dz = -lambda0 * exp(-mu*z) * (y - y_inf), ",
+    paste0("Parameters of the pedogenetic ODE dy/dz = -lambda0 * exp(-mu*z) *",
+           " (y - y_inf), "),
     "estimated by four-chain MCMC on the pedon's horizons. The ",
     "intervals are true posterior quantiles; R-hat and the effective sample ",
     "size (ESS) are the convergence diagnostics of the fit itself. ",
     "y_inf is NOT the asymptote: because ",
     "the rate decays with depth, the profile covers only 1-exp(-kappa) ",
-    "of the interval y0 -> y_inf and levels off at y_asym. y_inf is negative and ",
+    paste0("of the interval y0 -> y_inf and levels off at y_asym. y_inf is",
+           " negative and "),
     "not identified, whereas y_asym, the value ",
     "the profile actually reaches, is positive and identified."
   )
@@ -918,7 +922,8 @@ grid.
 
 ``` r
 
-qkrr_df <- R$qkrr_df  # lon, lat, mean_pred, epistemic_sd, aleatoric_sd, total_sd
+# lon, lat, mean_pred, epistemic_sd, aleatoric_sd, total_sd
+qkrr_df <- R$qkrr_df
 
 qkrr_long <- tidyr::pivot_longer(
   qkrr_df,

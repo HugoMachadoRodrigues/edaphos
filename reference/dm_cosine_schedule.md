@@ -6,18 +6,24 @@ Cosine schedule of Nichol & Dhariwal (2021). Returns per-step `alphas`,
 ## Usage
 
 ``` r
-dm_cosine_schedule(T = 50L, s = 0.008)
+dm_cosine_schedule(n_steps = 50L, s = 0.008, T = NULL)
 ```
 
 ## Arguments
 
-- T:
+- n_steps:
 
-  Integer; number of diffusion steps.
+  Integer; number of diffusion steps, written T in the DDPM literature.
 
 - s:
 
-  Numeric; small offset to avoid alphabar = 0 at t = T.
+  Numeric; small offset to avoid alphabar = 0 at the last step.
+
+- T:
+
+  Deprecated alias of `n_steps`, kept so that existing calls still run;
+  it gives a warning. A bare `T` is also R's shorthand for `TRUE`, which
+  is why the argument was renamed.
 
 ## Value
 
@@ -32,7 +38,7 @@ on Machine Learning* **139**, 8162-8171.
 ## Examples
 
 ``` r
-sch <- dm_cosine_schedule(T = 100L)
+sch <- dm_cosine_schedule(n_steps = 100L)
 
 # alphabar is the fraction of the original signal surviving to step
 # t: it starts near 1 and decays monotonically to ~0.

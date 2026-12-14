@@ -199,7 +199,7 @@ if (!skip_p4) {
     enc, x = patches, y = y_reg, task = "regression",
     K_ens = 3L, base_seed = 301L,
     epochs = 10L, batch_size = 8L,
-    hidden = c(8L), dropout = 0.3, device = "cpu"
+    hidden = 8L, dropout = 0.3, device = "cpu"
   )
   newx4 <- array(stats::rnorm(10L * C * P * P), dim = c(10L, C, P, P))
   post_p4 <- as_edaphos_posterior(fit4, newx = newx4, units = "y-units")
@@ -261,7 +261,7 @@ Pillar 1 where there is no observable “true” causal effect).
 |:-------------------|:----------|----:|--------:|----------:|----------:|---------:|
 | P1 causal          | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
 | P2 PIML neural-ODE | ensemble  |   5 | 0.42500 |     0.200 |     0.196 | 0.611000 |
-| P4 foundation fit  | ensemble  |  10 | 2.97000 |     1.000 |    13.700 | 0.000000 |
+| P4 foundation fit  | ensemble  |  10 | 3.01000 |     1.000 |    13.900 | 0.000000 |
 | P5 AL / QRF        | ensemble  |  38 | 0.28800 |     0.947 |     2.510 | 0.469000 |
 | P6 quantum KRR     | analytic  |  12 | 0.32500 |     1.000 |     3.630 | 0.502000 |
 

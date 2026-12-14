@@ -203,7 +203,8 @@ rejecting far more of the legitimate pool than it needed to.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The gate reads the PREDICTION only and never looks at the candidate</span></span></span>
 <span class="r-in"><span><span class="co"># covariates, so `candidates` can be anything at all.</span></span></span>
-<span class="r-in"><span><span class="fu">gate</span><span class="op">(</span>candidates <span class="op">=</span> <span class="cn">NULL</span>, predicted_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">10</span>, <span class="fl">18</span>, <span class="fl">19</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span>  <span class="co"># only 25 fails</span></span></span>
+<span class="r-in"><span><span class="co"># only 25 fails</span></span></span>
+<span class="r-in"><span><span class="fu">gate</span><span class="op">(</span>candidates <span class="op">=</span> <span class="cn">NULL</span>, predicted_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">10</span>, <span class="fl">18</span>, <span class="fl">19</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE  TRUE  TRUE  TRUE  TRUE FALSE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Point it at a real pool and COUNT: a gate that returns a mask has</span></span></span>

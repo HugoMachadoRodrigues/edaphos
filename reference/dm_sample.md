@@ -63,7 +63,7 @@ for (i in seq_len(nrow(cells)))
 # torch one. Unpinned, this example printed 5.4x over-dispersion on a
 # machine without libtorch and 1.1x on a machine with it, under prose
 # that only matched the first.
-fit <- dm_fit(stack, T = 50L, epochs = 150L, hidden = 32L,
+fit <- dm_fit(stack, n_steps = 50L, epochs = 150L, hidden = 32L,
               lr = 0.02, seed = 1L, backend = "r")
 gen <- dm_sample(fit, n_samples = 8L, seed = 7L)
 dim(gen)
@@ -111,7 +111,7 @@ round(cor(cond[, 1L], rowMeans(stack)), 3)
 # mean by an eighth of the draw-to-draw spread, in the wrong
 # direction.  Read it as a demonstration of the interface, not of a
 # calibrated conditional simulator.
-fit_c <- dm_fit(stack, conditioning = cond, T = 50L, epochs = 150L,
+fit_c <- dm_fit(stack, conditioning = cond, n_steps = 50L, epochs = 150L,
                 hidden = 32L, lr = 0.02, seed = 1L, backend = "r")
 lo <- dm_sample(fit_c, n_samples = 8L,
                 conditioning = matrix(-1.5, 8L, 1L), seed = 3L)

@@ -359,7 +359,7 @@ the 95 % of the table in Section 4, so it is shown separately.</p>
 <span>    <span class="va">enc</span>, x <span class="op">=</span> <span class="va">patches</span>, y <span class="op">=</span> <span class="va">y_reg</span>, task <span class="op">=</span> <span class="st">"regression"</span>,</span>
 <span>    K_ens <span class="op">=</span> <span class="fl">3L</span>, base_seed <span class="op">=</span> <span class="fl">301L</span>,</span>
 <span>    epochs <span class="op">=</span> <span class="fl">10L</span>, batch_size <span class="op">=</span> <span class="fl">8L</span>,</span>
-<span>    hidden <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8L</span><span class="op">)</span>, dropout <span class="op">=</span> <span class="fl">0.3</span>, device <span class="op">=</span> <span class="st">"cpu"</span></span>
+<span>    hidden <span class="op">=</span> <span class="fl">8L</span>, dropout <span class="op">=</span> <span class="fl">0.3</span>, device <span class="op">=</span> <span class="st">"cpu"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">newx4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">10L</span> <span class="op">*</span> <span class="va">C</span> <span class="op">*</span> <span class="va">P</span> <span class="op">*</span> <span class="va">P</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="va">C</span>, <span class="va">P</span>, <span class="va">P</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">post_p4</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_edaphos_posterior.html">as_edaphos_posterior</a></span><span class="op">(</span><span class="va">fit4</span>, newx <span class="op">=</span> <span class="va">newx4</span>, units <span class="op">=</span> <span class="st">"y-units"</span><span class="op">)</span></span>
@@ -459,9 +459,9 @@ effect).</p>
 <td align="left">P4 foundation fit</td>
 <td align="left">ensemble</td>
 <td align="right">10</td>
-<td align="right">2.97000</td>
+<td align="right">3.01000</td>
 <td align="right">1.000</td>
-<td align="right">13.700</td>
+<td align="right">13.900</td>
 <td align="right">0.000000</td>
 </tr>
 <tr class="even">

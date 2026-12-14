@@ -111,7 +111,7 @@ for (i in 0:4) for (j in 0:4) {
   stack[k, , ] <- soc_grid[(i * 9L + 1L):(i * 9L + 9L),
                            (j * 9L + 1L):(j * 9L + 9L)]
 }
-dm <- dm_fit(stack, T = 40L, epochs = 200L, hidden = 24L,
+dm <- dm_fit(stack, n_steps = 40L, epochs = 200L, hidden = 24L,
              lr = 0.01, seed = 1L, backend = "r")
 q_dm <- al_query_diffusion(dm, n_samples = 16L, n_select = 8L, seed = 1L)
 q_dm
@@ -407,8 +407,10 @@ pq <- piml_qkrr_fit(Xa[tr_p, ], soc[tr_p], z[tr_p], ref,
                     alpha = 0.7, lambda = 0.1)
 rm_p <- c(pi_qkrr    = edaphos_rmse(soc[te_p], predict(pq, Xa[te_p, ],
                                                     newdepths = z[te_p])),
-          ode_only   = edaphos_rmse(soc[te_p], predict(ref, newdepths = z[te_p])),
-          train_mean = edaphos_rmse(soc[te_p], rep(mean(soc[tr_p]), length(te_p))))
+          ode_only   = edaphos_rmse(soc[te_p],
+                                    predict(ref, newdepths = z[te_p])),
+          train_mean = edaphos_rmse(soc[te_p],
+                                    rep(mean(soc[tr_p]), length(te_p))))
 rm_p
 #>    pi_qkrr   ode_only train_mean 
 #>   5.709755   3.476389   4.791895

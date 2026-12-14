@@ -107,19 +107,26 @@ alphas, betas, alphabar, sqrt_alphabar, sqrt_one_minus_alphabar."><meta property
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dm_cosine_schedule</span><span class="op">(</span>T <span class="op">=</span> <span class="fl">50L</span>, s <span class="op">=</span> <span class="fl">0.008</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dm_cosine_schedule</span><span class="op">(</span>n_steps <span class="op">=</span> <span class="fl">50L</span>, s <span class="op">=</span> <span class="fl">0.008</span>, T <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-t">T<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
-<dd><p>Integer; number of diffusion steps.</p></dd>
+<dl><dt id="arg-n-steps">n_steps<a class="anchor" aria-label="anchor" href="#arg-n-steps"></a></dt>
+<dd><p>Integer; number of diffusion steps, written T in the DDPM
+literature.</p></dd>
 
 
 <dt id="arg-s">s<a class="anchor" aria-label="anchor" href="#arg-s"></a></dt>
-<dd><p>Numeric; small offset to avoid alphabar = 0 at t = T.</p></dd>
+<dd><p>Numeric; small offset to avoid alphabar = 0 at the last step.</p></dd>
+
+
+<dt id="arg-t">T<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
+<dd><p>Deprecated alias of <code>n_steps</code>, kept so that existing calls still
+run; it gives a warning. A bare <code>T</code> is also R's shorthand for <code>TRUE</code>, which
+is why the argument was renamed.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -135,7 +142,7 @@ Conference on Machine Learning</em> <strong>139</strong>, 8162-8171.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sch</span> <span class="op">&lt;-</span> <span class="fu">dm_cosine_schedule</span><span class="op">(</span>T <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sch</span> <span class="op">&lt;-</span> <span class="fu">dm_cosine_schedule</span><span class="op">(</span>n_steps <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># alphabar is the fraction of the original signal surviving to step</span></span></span>
 <span class="r-in"><span><span class="co"># t: it starts near 1 and decays monotonically to ~0.</span></span></span>

@@ -439,10 +439,11 @@ bundle) extracts causal claims from abstracts to compare against it.</p>
 <span>    caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>      <span class="st">"A sample of the "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">claims</span><span class="op">)</span>, <span class="st">" causal edges extracted from the "</span>,</span>
 <span>      <span class="va">prov</span><span class="op">$</span><span class="va">n_abstracts</span>, <span class="st">" real Cerrado abstracts shipped in "</span>,</span>
-<span>      <span class="st">"`cerrado_abstracts.jsonl`, via `causal_llm_extract(backend = \"ollama\", "</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"`cerrado_abstracts.jsonl`, via `causal_llm_extract(backend ="</span>,</span>
+<span>             <span class="st">" \"ollama\", "</span><span class="op">)</span>,</span>
 <span>      <span class="st">"model = \""</span>, <span class="va">prov</span><span class="op">$</span><span class="va">model</span>, <span class="st">"\")`. The model uses only "</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">.cf</span><span class="op">)</span>, <span class="st">" distinct confidence values ("</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">.cf</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span>, <span class="st">") across the "</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/toString.html" class="external-link">toString</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">.cf</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="st">") across the "</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">claims</span><span class="op">)</span>, <span class="st">" edges, so the confidence gives a coarse ordering and "</span>,</span>
 <span>      <span class="st">"does not discriminate between individual edges."</span></span>
 <span>    <span class="op">)</span></span>
@@ -603,7 +604,8 @@ criterion and fit a linear estimator with a spatial block bootstrap
 <span>    <span class="st">"Zhang &amp; Wadoux (2026), we report adjusted associations, not identified "</span>,</span>
 <span>    <span class="st">"causal effects, each with the Cinelli–Hazlett robustness value (RV): "</span>,</span>
 <span>    <span class="st">"the fraction of residual variance that an unobserved confounder would "</span>,</span>
-<span>    <span class="st">"have to explain in both exposure and outcome to bring the estimate to zero."</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"have to explain in both exposure and outcome to bring the"</span>,</span>
+<span>           <span class="st">" estimate to zero."</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -826,13 +828,15 @@ are not shipped with the package and so are not drawn.
 <span>  digits  <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">.lab</span><span class="op">[</span><span class="va">.cols</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Parameters of the pedogenetic ODE dy/dz = -lambda0 * exp(-mu*z) * (y - y_inf), "</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Parameters of the pedogenetic ODE dy/dz = -lambda0 * exp(-mu*z) *"</span>,</span>
+<span>           <span class="st">" (y - y_inf), "</span><span class="op">)</span>,</span>
 <span>    <span class="st">"estimated by four-chain MCMC on the pedon's horizons. The "</span>,</span>
 <span>    <span class="st">"intervals are true posterior quantiles; R-hat and the effective sample "</span>,</span>
 <span>    <span class="st">"size (ESS) are the convergence diagnostics of the fit itself. "</span>,</span>
 <span>    <span class="st">"y_inf is NOT the asymptote: because "</span>,</span>
 <span>    <span class="st">"the rate decays with depth, the profile covers only 1-exp(-kappa) "</span>,</span>
-<span>    <span class="st">"of the interval y0 -&gt; y_inf and levels off at y_asym. y_inf is negative and "</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"of the interval y0 -&gt; y_inf and levels off at y_asym. y_inf is"</span>,</span>
+<span>           <span class="st">" negative and "</span><span class="op">)</span>,</span>
 <span>    <span class="st">"not identified, whereas y_asym, the value "</span>,</span>
 <span>    <span class="st">"the profile actually reaches, is positive and identified."</span></span>
 <span>  <span class="op">)</span></span>
@@ -1364,7 +1368,8 @@ used for the point prediction, with no extra Monte Carlo. Here the model
 is fitted to a subset of the WoSIS profiles and evaluated on the
 simulated candidate grid.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">qkrr_df</span> <span class="op">&lt;-</span> <span class="va">R</span><span class="op">$</span><span class="va">qkrr_df</span>  <span class="co"># lon, lat, mean_pred, epistemic_sd, aleatoric_sd, total_sd</span></span>
+<code class="sourceCode R"><span><span class="co"># lon, lat, mean_pred, epistemic_sd, aleatoric_sd, total_sd</span></span>
+<span><span class="va">qkrr_df</span> <span class="op">&lt;-</span> <span class="va">R</span><span class="op">$</span><span class="va">qkrr_df</span></span>
 <span></span>
 <span><span class="va">qkrr_long</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
 <span>  <span class="va">qkrr_df</span>,</span>

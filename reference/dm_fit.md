@@ -17,14 +17,15 @@ Draw new patches from the fit with
 dm_fit(
   stack,
   conditioning = NULL,
-  T = 50L,
+  n_steps = 50L,
   epochs = 100L,
   hidden = 32L,
   lr = 0.01,
   seed = NULL,
   backend = c("auto", "r", "torch"),
   device = c("cpu", "mps", "cuda"),
-  batch_size = NULL
+  batch_size = NULL,
+  T = NULL
 )
 ```
 
@@ -42,7 +43,7 @@ dm_fit(
   covariate summary fed to the denoising network as conditioning.
   Default `NULL`.
 
-- T:
+- n_steps:
 
   Integer; number of diffusion timesteps.
 
@@ -86,6 +87,11 @@ dm_fit(
   uses every patch at every step, which suits the dozens of patches of a
   demonstration; set it (for example 64) when training on thousands.
   Ignored by the R backend.
+
+- T:
+
+  Deprecated alias of `n_steps`; see
+  [`dm_cosine_schedule()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_cosine_schedule.md).
 
 ## Value
 
@@ -148,7 +154,7 @@ for (i in seq_len(nrow(cells)))
 # example go from 5.4x over-dispersed to 1.1x, and their lag-1
 # correlation from -0.06 to +0.61. An example whose narrative depends
 # on the machine rendering it is not an example.
-fit <- dm_fit(stack, T = 50L, epochs = 150L, hidden = 32L,
+fit <- dm_fit(stack, n_steps = 50L, epochs = 150L, hidden = 32L,
               lr = 0.02, seed = 1L, backend = "r")
 fit
 #> <edaphos_dm_fit>  (Pillar 9 -- Denoising Diffusion Probabilistic Model)

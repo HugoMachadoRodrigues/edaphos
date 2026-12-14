@@ -439,7 +439,8 @@ post <- causal_iv_posterior(
                    "trees","cropland","grass","clay"),
   B = 500, cluster = "kmeans_cluster", seed = 1
 )
-uncertainty_calibrate(post, truth = ...)   # same API as the other pillars with an adapter
+# same API as the other pillars with an adapter
+uncertainty_calibrate(post, truth = ...)
 autoplot(post)
 ```
 
@@ -540,7 +541,8 @@ knitr::kable(
              effect    = signif(sens$effect, 3),
              RV        = sprintf("%.1f%%", 100 * sens$rv),
              RV_alpha  = sprintf("%.1f%%", 100 * sens$rv_alpha)),
-  caption = "Robustness values by exposure and estimator (1,095-profile analysis).")
+  caption = paste0("Robustness values by exposure and estimator",
+                   " (1,095-profile analysis)."))
 ```
 
 | exposure              | estimator       |   effect | RV    | RV_alpha |
@@ -563,7 +565,8 @@ Robustness values by exposure and estimator (1,095-profile analysis).
 IVR <- readRDS(system.file("extdata", "causal_iv_cerrado_real.rds",
                            package = "edaphos"))$benchmark_table
 IVR <- IVR[IVR$estimator == "2SLS (real MoCo v1)", ]
-rv  <- function(e, est) 100 * sens$rv[sens$exposure == e & sens$estimator == est]
+rv  <- function(e, est)
+  100 * sens$rv[sens$exposure == e & sens$estimator == est]
 ivf <- function(e, col) IVR[[col]][IVR$exposure == e]
 pc  <- function(x) sprintf("%.0f%%", x)
 # the reading below names tree cover as the exposure Sargan does not reject

@@ -170,11 +170,14 @@ redundant.</p>
 <li><p><code>W</code> the matrix of exogenous controls (included in both stages).</p></li>
 </ul><p>Define the augmented matrices <code>X_all = [W, X]</code> and
 <code>Z_all = [W, Z]</code> and the projection <code>P = Z_all (Z_all' Z_all)^-1 Z_all'</code>.  The 2SLS estimator is</p>
-<p>$$\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1} X_{\text{all}}^\top P Y$$</p>
+<p>$$\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1}
+X_{\text{all}}^\top P Y$$</p>
 <p>with residuals computed using the ORIGINAL <code>X_all</code>, not the
 first-stage fitted values, so that</p>
-<p>$$\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y - X_{\text{all}} \hat{\beta}) / (n - k)$$
-$$\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2 (X_{\text{all}}^\top P X_{\text{all}})^{-1}$$</p>
+<p>$$\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y -
+X_{\text{all}} \hat{\beta}) / (n - k)$$
+$$\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2
+(X_{\text{all}}^\top P X_{\text{all}})^{-1}$$</p>
 <p>Identification conditions (Wooldridge 2010, section 5.1):</p><ul><li><p>Relevance: \(\mathrm{rank}(Z' X) = \dim(X)\); the first-stage
 F-statistic should exceed 10 (Stock &amp; Yogo 2005).</p></li>
 <li><p>Exclusion: \(Z\) affects \(Y\) only through \(X\).</p></li>

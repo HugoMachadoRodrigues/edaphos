@@ -211,7 +211,7 @@ draws 4 posterior maps.
 ``` r
 
 patches <- array(rnorm(16L * 6L * 6L), dim = c(16L, 6L, 6L))
-dm <- dm_fit(patches, T = 8L, epochs = 10L,
+dm <- dm_fit(patches, n_steps = 8L, epochs = 10L,
                hidden = 8L, lr = 0.05, seed = 1L)
 samps <- dm_sample(dm, n_samples = 4L, seed = 1L)
 dim(samps)
@@ -266,7 +266,7 @@ q
 #>   pool_index posterior_var posterior_sd
 #> 7          7      3.810010     1.951925
 #> 3          3      3.730268     1.931390
-#> 1          1      3.224361     1.795651
+#> 2          2      3.224361     1.795651
 ```
 
 ## Head-to-head: unified uncertainty scoring

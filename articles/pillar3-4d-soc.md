@@ -165,8 +165,8 @@ dim(forecast)
 
 tgt_norm  <- future_tensor$target[1L, , , ]
 pred_norm <- forecast[1L, , , ]
-rmse_month <- sapply(seq_len(6), function(t)
-  sqrt(mean((pred_norm[t, , ] - tgt_norm[t, , ])^2)))
+rmse_month <- vapply(seq_len(6), function(t)
+  sqrt(mean((pred_norm[t, , ] - tgt_norm[t, , ])^2)), numeric(1))
 data.frame(forecast_month = 13:18, rmse_norm = signif(rmse_month, 3))
 #>   forecast_month rmse_norm
 #> 1             13     0.105
