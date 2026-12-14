@@ -1,4 +1,9 @@
-# edaphos (development version)
+# edaphos 2.1.3
+
+This is the version the manuscript submitted to Environmental Data Science
+describes. It changes no package code and no result: it completes the guide to
+rebuilding the benchmark and states the regression's advantage and the
+tree-cover test more exactly, after a further pre-submission review.
 
 ## Reproduction
 

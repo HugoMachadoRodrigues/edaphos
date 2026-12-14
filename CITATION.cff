@@ -29,8 +29,8 @@ abstract: >-
   several frontier pillars do not outperform a DAG-informed linear
   model.
 type: software
-version: "2.1.2"
-date-released: "2026-12-12"
+version: "2.1.3"
+date-released: "2026-12-14"
 license: MIT
 doi: "10.5281/zenodo.19683708"
 url: "https://github.com/HugoMachadoRodrigues/edaphos"
@@ -39,14 +39,11 @@ identifiers:
   - description: "Concept DOI (all versions; resolves to the latest)"
     type: doi
     value: "10.5281/zenodo.19683708"
-  - description: "Version DOI of this release, 2.1.2 (Zenodo record 25143050)"
-    type: doi
-    value: "10.5281/zenodo.25143050"
   # Version DOIs of earlier releases are not identifiers of this one. They
   # were listed here unattributed or mislabelled; measured on Zenodo
   # 2026-11-04, 10.5281/zenodo.19709560 is v1.5.0 and 10.5281/zenodo.19710162
   # is v1.6.0; 10.5281/zenodo.24017391 is v2.0.0; 10.5281/zenodo.25079499 is v2.1.0;
-  # 10.5281/zenodo.25114308 is v2.1.1.
+  # 10.5281/zenodo.25114308 is v2.1.1; 10.5281/zenodo.25143050 is v2.1.2.
 authors:
   - family-names: "Rodrigues"
     given-names: "Hugo"
@@ -73,7 +70,7 @@ preferred-citation:
       email: "rodrigues.machado.hugo@gmail.com"
       orcid: "https://orcid.org/0000-0002-8070-8126"
   year: 2026
-  version: "2.1.2"
+  version: "2.1.3"
   doi: "10.5281/zenodo.19683708"
   url: "https://github.com/HugoMachadoRodrigues/edaphos"
 references:
