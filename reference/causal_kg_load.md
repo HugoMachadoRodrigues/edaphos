@@ -66,5 +66,5 @@ if (requireNamespace("igraph", quietly = TRUE)) {
 }
 #> [1] TRUE
 #> [1] FALSE
-#> Error : File '/tmp/RtmpX0aX23/file235725f28d0f.rds' does not look like a saved edaphos KG (format_version mismatch).
+#> Error : File '/tmp/RtmpjhHCu9/file23b77520c502.rds' does not look like a saved edaphos KG (format_version mismatch).
 ```
