@@ -226,13 +226,12 @@ information criteria &lt;span class=&quot;citation&quot;&gt;(&lt;a href=&quot;#r
 <h2 id="data-and-seed-design">2. Data and seed design<a class="anchor" aria-label="anchor" href="#data-and-seed-design"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">meuse</span>, package <span class="op">=</span> <span class="st">"sp"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">meuse</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"dist"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>,</span>
-<span>                              <span class="st">"soil"</span>, <span class="st">"lime"</span>, <span class="st">"lead"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">ffreq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">ffreq</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">soil</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">soil</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">lime</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">lime</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># gstat's meuse.all holds the 155 samples of the classic meuse set</span></span>
+<span><span class="co"># (flag in.meuse155) and 9 more; the distance to the river is in metres.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">meuse.all</span>, package <span class="op">=</span> <span class="st">"gstat"</span><span class="op">)</span></span>
+<span><span class="va">meuse</span> <span class="op">&lt;-</span> <span class="va">meuse.all</span><span class="op">[</span><span class="va">meuse.all</span><span class="op">$</span><span class="va">in.meuse155</span>, <span class="op">]</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">meuse</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"dist.m"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>,</span>
+<span>                              <span class="st">"soil"</span>, <span class="st">"lime"</span>, <span class="st">"lead"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>meuse</code> dataset <span class="citation">(<a href="#ref-Heuvelink2001">Heuvelink and Webster 2001</a>)</span> holds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>155</mn></mrow><annotation encoding="application/x-tex">n = 155</annotation></semantics></math>
 topsoil samples from a Dutch floodplain; we use lead concentration (mg
@@ -243,7 +242,7 @@ drawn by <strong>conditioned Latin Hypercube Sampling (cLHS)</strong>
 McBratney 2006</a>)</span>, which spreads samples across the joint
 covariate distribution and is a strong baseline for DSM <span class="citation">(<a href="#ref-Brus2019">Brus 2019</a>)</span>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">covs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dist"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>, <span class="st">"soil"</span>, <span class="st">"lime"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">covs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dist.m"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>, <span class="st">"soil"</span>, <span class="st">"lime"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">seed_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/al_initial_design.html">al_initial_design</a></span><span class="op">(</span><span class="va">d</span>, covariates <span class="op">=</span> <span class="va">covs</span>,</span>
 <span>                              n <span class="op">=</span> <span class="fl">15</span>, iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
@@ -271,22 +270,22 @@ covariate distribution and is a strong baseline for DSM <span class="citation">(
 <span><span class="va">model_hybrid</span></span>
 <span><span class="co">#&gt; &lt;edaphos_al_model&gt;</span></span>
 <span><span class="co">#&gt;   target     : lead </span></span>
-<span><span class="co">#&gt;   covariates : dist, elev, ffreq, soil, lime </span></span>
+<span><span class="co">#&gt;   covariates : dist.m, elev, ffreq, soil, lime </span></span>
 <span><span class="co">#&gt;   coords     : x, y </span></span>
 <span><span class="co">#&gt;   n labeled  : 45 </span></span>
 <span><span class="co">#&gt;   iterations : 6 </span></span>
-<span><span class="co">#&gt;   last RMSE  : 86.96</span></span></code></pre></div>
+<span><span class="co">#&gt;   last RMSE  : 60.77</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h_hyb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/al_history.html">al_history</a></span><span class="op">(</span><span class="va">model_hybrid</span><span class="op">)</span></span>
 <span><span class="va">h_hyb</span></span>
-<span><span class="co">#&gt;   iter n_labeled  rmse_oob mean_uncertainty</span></span>
-<span><span class="co">#&gt; 1    0        15 133.94005               NA</span></span>
-<span><span class="co">#&gt; 2    1        20 115.25940           490.60</span></span>
-<span><span class="co">#&gt; 3    2        25 105.70449           451.92</span></span>
-<span><span class="co">#&gt; 4    3        30  95.41820           382.00</span></span>
-<span><span class="co">#&gt; 5    4        35  91.23926           341.60</span></span>
-<span><span class="co">#&gt; 6    5        40  90.24021           260.00</span></span>
-<span><span class="co">#&gt; 7    6        45  86.95717           215.00</span></span></code></pre></div>
+<span><span class="co">#&gt;   iter n_labeled rmse_oob mean_uncertainty</span></span>
+<span><span class="co">#&gt; 1    0        15 65.11312               NA</span></span>
+<span><span class="co">#&gt; 2    1        20 73.40442            198.8</span></span>
+<span><span class="co">#&gt; 3    2        25 67.58658            264.4</span></span>
+<span><span class="co">#&gt; 4    3        30 66.05053            258.6</span></span>
+<span><span class="co">#&gt; 5    4        35 61.81289            216.0</span></span>
+<span><span class="co">#&gt; 6    5        40 59.23470            180.6</span></span>
+<span><span class="co">#&gt; 7    6        45 60.76984            178.8</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">h_hyb</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">n_labeled</span>, <span class="va">rmse_oob</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -356,10 +355,10 @@ adds a logistical penalty proportional to the distance from a base
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/headtail.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="../reference/al_history.html">al_history</a></span><span class="op">(</span><span class="va">model_cost</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   iter n_labeled rmse_oob mean_uncertainty</span></span>
-<span><span class="co">#&gt; 4    3        30 106.8514           380.78</span></span>
-<span><span class="co">#&gt; 5    4        35 120.4915           383.80</span></span>
-<span><span class="co">#&gt; 6    5        40 125.0449           428.20</span></span>
-<span><span class="co">#&gt; 7    6        45 119.7533           216.86</span></span></code></pre></div>
+<span><span class="co">#&gt; 4    3        30 62.56656           180.20</span></span>
+<span><span class="co">#&gt; 5    4        35 60.63689           172.00</span></span>
+<span><span class="co">#&gt; 6    5        40 57.72318           178.64</span></span>
+<span><span class="co">#&gt; 7    6        45 58.80678           168.22</span></span></code></pre></div>
 <p>The same decision primitive generalises to on-board <em>Edge-AI</em>
 pipelines where the oracle is a fielded NIR spectrometer running on the
 sampler and the loop closes in seconds rather than weeks.</p>

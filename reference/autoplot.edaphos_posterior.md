@@ -36,3 +36,18 @@ A `ggplot` object.
 ## Details
 
 Requires the `ggplot2` package.
+
+## Examples
+
+``` r
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  # Synthetic draws over a two-cell query, not a fitted model.
+  set.seed(1)
+  post <- edaphos_posterior(
+    samples    = matrix(stats::rnorm(400), nrow = 200, ncol = 2),
+    method     = "bootstrap",
+    query_type = "effect"
+  )
+  ggplot2::autoplot(post)
+}
+```

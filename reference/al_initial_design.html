@@ -164,26 +164,17 @@ Geosciences</em> 32, 1378-1388.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"sp"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">meuse</span>, package <span class="op">=</span> <span class="st">"sp"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu">al_initial_design</span><span class="op">(</span><span class="va">meuse</span>, covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dist"</span>, <span class="st">"elev"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                             n <span class="op">=</span> <span class="fl">15</span>, seed <span class="op">=</span> <span class="fl">1</span>, iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">meuse</span><span class="op">[</span><span class="va">idx</span>, <span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          x      y cadmium copper lead zinc  elev     dist   om ffreq soil lime</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 119 179717 331441     0.2     21   56  166 9.206 0.249852  4.1     2    2    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 88  178912 330779     5.6     68  429 1136 6.420 0.070355  8.2     1    1    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16  180830 333246     9.5     86  240 1032 7.702 0.000000 16.2     1    1    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34  180954 332399     1.2     26   80  192 7.971 0.385807  1.9     1    2    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42  180494 332330     2.4     32  102  298 7.516 0.135709  1.4     1    2    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49  180282 331861     1.7     26  135  365 8.180 0.423826  4.9     1    2    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     landuse dist.m</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 119      Ah    310</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 88        W    100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16        W     10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34        B    500</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42       Am    170</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49       Ah    480</span>
+<span class="r-in"><span>  <span class="co"># br_cerrado is a synthetic grid shipped with the package.</span></span></span>
+<span class="r-in"><span>  <span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu">al_initial_design</span><span class="op">(</span><span class="va">br_cerrado</span>, covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"elev"</span>, <span class="st">"ndvi"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                           n <span class="op">=</span> <span class="fl">15</span>, seed <span class="op">=</span> <span class="fl">1</span>, iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">[</span><span class="va">idx</span>, <span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              x         y   elev slope    twi map_mm  ndvi   soc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 652  -47.78295 -15.90455  921.3 20.00 11.047 1469.9 0.424 17.44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 287  -47.82273 -15.95909  749.9 20.00 14.613 1414.2 0.559 21.70</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 167  -47.70341 -15.97955 1061.1 20.00  6.665 1655.4 0.456 19.92</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 389  -47.72727 -15.94545 1029.9 20.00  6.297 1614.8 0.474 12.61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 836  -47.75114 -15.87727 1097.9 16.37  4.693 1550.4 0.496 12.37</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1714 -47.92614 -15.74091  910.2 19.68  8.063 1196.8 0.509 13.09</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

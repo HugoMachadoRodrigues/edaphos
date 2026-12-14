@@ -119,31 +119,27 @@ making on a drone/rover (the Pillar-5 endgame).
 
 ``` r
 # \donttest{
-  if (requireNamespace("sp", quietly = TRUE)) {
-    data(meuse, package = "sp")
-    d <- stats::na.omit(meuse[, c("x", "y", "dist", "elev",
-                                  "ffreq", "soil", "lead")])
-    d$ffreq <- as.numeric(d$ffreq)
-    d$soil  <- as.numeric(d$soil)
-    set.seed(1)
-    seed_idx  <- al_initial_design(d, c("dist", "elev", "ffreq", "soil"),
-                                   n = 15, iter = 500)
-    m <- al_loop(
-      labeled    = d[seed_idx, ],
-      candidates = d[-seed_idx, ],
-      target     = "lead",
-      covariates = c("dist", "elev", "ffreq", "soil"),
-      coords     = c("x", "y"),
-      budget     = 20, batch = 5,
-      strategy   = "hybrid", verbose = FALSE
-    )
-    al_history(m)
-  }
+  # br_cerrado is a synthetic grid shipped with the package; a pool
+  # of 200 of its cells stands in for unsampled candidate sites.
+  set.seed(1)
+  d <- br_cerrado[sample(nrow(br_cerrado), 200), ]
+  cov <- c("elev", "slope", "twi", "ndvi")
+  seed_idx <- al_initial_design(d, cov, n = 15, iter = 500)
+  m <- al_loop(
+    labeled    = d[seed_idx, ],
+    candidates = d[-seed_idx, ],
+    target     = "soc",
+    covariates = cov,
+    coords     = c("x", "y"),
+    budget     = 20, batch = 5,
+    strategy   = "hybrid", verbose = FALSE
+  )
+  al_history(m)
 #>   iter n_labeled rmse_oob mean_uncertainty
-#> 1    0        15 53.49527               NA
-#> 2    1        20 63.21191            242.6
-#> 3    2        25 63.28423            227.0
-#> 4    3        30 62.15733            234.4
-#> 5    4        35 67.83500            198.2
+#> 1    0        15 6.117326               NA
+#> 2    1        20 5.503979          19.8000
+#> 3    2        25 5.475527          18.3440
+#> 4    3        30 5.695977          18.8688
+#> 5    4        35 5.527363          17.0400
 # }
 ```

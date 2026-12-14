@@ -229,32 +229,28 @@ decision making on a drone/rover (the Pillar-5 endgame).</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"sp"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">meuse</span>, package <span class="op">=</span> <span class="st">"sp"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">meuse</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"dist"</span>, <span class="st">"elev"</span>,</span></span>
-<span class="r-in"><span>                                  <span class="st">"ffreq"</span>, <span class="st">"soil"</span>, <span class="st">"lead"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">d</span><span class="op">$</span><span class="va">ffreq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">ffreq</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">d</span><span class="op">$</span><span class="va">soil</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">soil</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">seed_idx</span>  <span class="op">&lt;-</span> <span class="fu"><a href="al_initial_design.html">al_initial_design</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dist"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>, <span class="st">"soil"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                                   n <span class="op">=</span> <span class="fl">15</span>, iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">al_loop</span><span class="op">(</span></span></span>
-<span class="r-in"><span>      labeled    <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="va">seed_idx</span>, <span class="op">]</span>,</span></span>
-<span class="r-in"><span>      candidates <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="op">-</span><span class="va">seed_idx</span>, <span class="op">]</span>,</span></span>
-<span class="r-in"><span>      target     <span class="op">=</span> <span class="st">"lead"</span>,</span></span>
-<span class="r-in"><span>      covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dist"</span>, <span class="st">"elev"</span>, <span class="st">"ffreq"</span>, <span class="st">"soil"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>      coords     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>      budget     <span class="op">=</span> <span class="fl">20</span>, batch <span class="op">=</span> <span class="fl">5</span>,</span></span>
-<span class="r-in"><span>      strategy   <span class="op">=</span> <span class="st">"hybrid"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="fu"><a href="al_history.html">al_history</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span>  <span class="co"># br_cerrado is a synthetic grid shipped with the package; a pool</span></span></span>
+<span class="r-in"><span>  <span class="co"># of 200 of its cells stands in for unsampled candidate sites.</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">br_cerrado</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">br_cerrado</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"elev"</span>, <span class="st">"slope"</span>, <span class="st">"twi"</span>, <span class="st">"ndvi"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">seed_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="al_initial_design.html">al_initial_design</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">cov</span>, n <span class="op">=</span> <span class="fl">15</span>, iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">al_loop</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    labeled    <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="va">seed_idx</span>, <span class="op">]</span>,</span></span>
+<span class="r-in"><span>    candidates <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="op">-</span><span class="va">seed_idx</span>, <span class="op">]</span>,</span></span>
+<span class="r-in"><span>    target     <span class="op">=</span> <span class="st">"soc"</span>,</span></span>
+<span class="r-in"><span>    covariates <span class="op">=</span> <span class="va">cov</span>,</span></span>
+<span class="r-in"><span>    coords     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    budget     <span class="op">=</span> <span class="fl">20</span>, batch <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>    strategy   <span class="op">=</span> <span class="st">"hybrid"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="al_history.html">al_history</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   iter n_labeled rmse_oob mean_uncertainty</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0        15 53.49527               NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1        20 63.21191            242.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    2        25 63.28423            227.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3        30 62.15733            234.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    4        35 67.83500            198.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0        15 6.117326               NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1        20 5.503979          19.8000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    2        25 5.475527          18.3440</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3        30 5.695977          18.8688</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    4        35 5.527363          17.0400</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

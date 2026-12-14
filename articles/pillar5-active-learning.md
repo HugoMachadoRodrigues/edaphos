@@ -84,13 +84,12 @@ and
 
 ``` r
 
-data(meuse, package = "sp")
-
-d <- stats::na.omit(meuse[, c("x", "y", "dist", "elev", "ffreq",
+# gstat's meuse.all holds the 155 samples of the classic meuse set
+# (flag in.meuse155) and 9 more; the distance to the river is in metres.
+data(meuse.all, package = "gstat")
+meuse <- meuse.all[meuse.all$in.meuse155, ]
+d <- stats::na.omit(meuse[, c("x", "y", "dist.m", "elev", "ffreq",
                               "soil", "lime", "lead")])
-d$ffreq <- as.numeric(as.character(d$ffreq))
-d$soil  <- as.numeric(as.character(d$soil))
-d$lime  <- as.numeric(as.character(d$lime))
 ```
 
 The `meuse` dataset ([Heuvelink and Webster 2001](#ref-Heuvelink2001))
@@ -103,7 +102,7 @@ strong baseline for DSM ([Brus 2019](#ref-Brus2019)).
 
 ``` r
 
-covs <- c("dist", "elev", "ffreq", "soil", "lime")
+covs <- c("dist.m", "elev", "ffreq", "soil", "lime")
 set.seed(42)
 seed_idx <- al_initial_design(d, covariates = covs,
                               n = 15, iter = 1000)
@@ -132,25 +131,25 @@ model_hybrid <- al_loop(
 model_hybrid
 #> <edaphos_al_model>
 #>   target     : lead 
-#>   covariates : dist, elev, ffreq, soil, lime 
+#>   covariates : dist.m, elev, ffreq, soil, lime 
 #>   coords     : x, y 
 #>   n labeled  : 45 
 #>   iterations : 6 
-#>   last RMSE  : 86.96
+#>   last RMSE  : 60.77
 ```
 
 ``` r
 
 h_hyb <- al_history(model_hybrid)
 h_hyb
-#>   iter n_labeled  rmse_oob mean_uncertainty
-#> 1    0        15 133.94005               NA
-#> 2    1        20 115.25940           490.60
-#> 3    2        25 105.70449           451.92
-#> 4    3        30  95.41820           382.00
-#> 5    4        35  91.23926           341.60
-#> 6    5        40  90.24021           260.00
-#> 7    6        45  86.95717           215.00
+#>   iter n_labeled rmse_oob mean_uncertainty
+#> 1    0        15 65.11312               NA
+#> 2    1        20 73.40442            198.8
+#> 3    2        25 67.58658            264.4
+#> 4    3        30 66.05053            258.6
+#> 5    4        35 61.81289            216.0
+#> 6    5        40 59.23470            180.6
+#> 7    6        45 60.76984            178.8
 ```
 
 ``` r
@@ -233,10 +232,10 @@ model_cost <- al_loop(
 )
 tail(al_history(model_cost), 4)
 #>   iter n_labeled rmse_oob mean_uncertainty
-#> 4    3        30 106.8514           380.78
-#> 5    4        35 120.4915           383.80
-#> 6    5        40 125.0449           428.20
-#> 7    6        45 119.7533           216.86
+#> 4    3        30 62.56656           180.20
+#> 5    4        35 60.63689           172.00
+#> 6    5        40 57.72318           178.64
+#> 7    6        45 58.80678           168.22
 ```
 
 The same decision primitive generalises to on-board *Edge-AI* pipelines
