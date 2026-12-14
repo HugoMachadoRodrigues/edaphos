@@ -50,8 +50,8 @@ test_that("piml_profile_fit_bayesian recovers the MAP of piml_profile_fit", {
   expect_lt(abs(log(bay_fit$map$y0 / nls_fit$params$y0)), log(1.05))
   # Attainable deep value: within 25% (it is the least-constrained of the
   # identified quantities, being an extrapolation past the deepest horizon).
-  expect_lt(abs(log(edaphos:::.piml_asymptote(bay_fit$map) /
-                      edaphos:::.piml_asymptote(nls_fit$params))), log(1.25))
+  expect_lt(abs(log(.piml_asymptote(bay_fit$map) /
+                      .piml_asymptote(nls_fit$params))), log(1.25))
   # Both parameterisations stay inside the physically admissible region.
   expect_gt(bay_fit$map$lambda0, 0)
   expect_gt(bay_fit$map$mu, 0)

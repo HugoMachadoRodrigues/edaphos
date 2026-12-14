@@ -19,16 +19,16 @@ make_patches <- function(N = 24L, C = 3L, H = 8L, W = 8L, seed = 1L) {
 test_that("flip + rot90 augmentations preserve shape", {
   skip_if_no_torch()
   x <- torch::torch_randn(2L, 3L, 8L, 8L)
-  expect_equal(as.integer(edaphos:::.moco_aug_flip(x, 1)$size()),
+  expect_equal(as.integer(.moco_aug_flip(x, 1)$size()),
                c(2L, 3L, 8L, 8L))
-  expect_equal(as.integer(edaphos:::.moco_aug_rot90(x, 1)$size()),
+  expect_equal(as.integer(.moco_aug_rot90(x, 1)$size()),
                c(2L, 3L, 8L, 8L))
 })
 
 test_that("crop-resize augmentation returns a same-shape tensor", {
   skip_if_no_torch()
   x <- torch::torch_randn(4L, 2L, 10L, 10L)
-  out <- edaphos:::.moco_aug_crop_resize(x, crop_ratio = c(0.5, 0.9))
+  out <- .moco_aug_crop_resize(x, crop_ratio = c(0.5, 0.9))
   expect_equal(as.integer(out$size()), c(4L, 2L, 10L, 10L))
 })
 
@@ -36,7 +36,7 @@ test_that("channel-dropout actually zeros whole channels", {
   skip_if_no_torch()
   x <- torch::torch_ones(8L, 5L, 6L, 6L)
   set.seed(1)
-  out <- edaphos:::.moco_aug_channel_drop(x, drop_prob = 1)  # drop all
+  out <- .moco_aug_channel_drop(x, drop_prob = 1)  # drop all
   expect_lt(as.numeric(out$sum()$item()), 1e-6)
 })
 
@@ -44,7 +44,7 @@ test_that("spatial cutout creates zero regions", {
   skip_if_no_torch()
   x <- torch::torch_ones(4L, 2L, 10L, 10L)
   set.seed(1)
-  out <- edaphos:::.moco_aug_cutout(x, prob = 1, size_ratio = 0.5)
+  out <- .moco_aug_cutout(x, prob = 1, size_ratio = 0.5)
   # Total sum < original (zeros introduced)
   expect_lt(as.numeric(out$sum()$item()),
             as.numeric(x$sum()$item()))
@@ -54,7 +54,7 @@ test_that("additive noise shifts the tensor stochastically", {
   skip_if_no_torch()
   x <- torch::torch_zeros(3L, 2L, 6L, 6L)
   set.seed(1)
-  out <- edaphos:::.moco_aug_noise(x, sd = 1)
+  out <- .moco_aug_noise(x, sd = 1)
   expect_gt(as.numeric(out$abs()$sum()$item()), 0)
 })
 
@@ -114,7 +114,7 @@ test_that("key encoder gradients are disabled (momentum-only update)", {
   # Every parameter of the key encoder has requires_grad = FALSE.
   rg <- vapply(fit$encoder_k$parameters,
                function(p) as.logical(p$requires_grad), logical(1L))
-  expect_true(all(!rg))
+  expect_true(!any(rg))
 })
 
 test_that("print.edaphos_foundation_moco does not error", {

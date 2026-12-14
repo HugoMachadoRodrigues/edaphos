@@ -64,7 +64,7 @@ test_that("print.edaphos_causal_effect states the naive-adjusted difference, not
                  class = "edaphos_causal_effect")
   out <- paste(utils::capture.output(print(x)), collapse = "\n")
   expect_false(grepl("confounded", out, fixed = TRUE))
-  expect_match(out, sprintf("adjusted - naive = %.4g", -0.07328 - -0.07384),
+  expect_match(out, sprintf("adjusted - naive = %.4g", -0.07328 - (-0.07384)),
                fixed = TRUE)
 })
 

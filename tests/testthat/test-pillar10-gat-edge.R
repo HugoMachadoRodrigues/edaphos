@@ -65,7 +65,7 @@ test_that("gnn_fit: NA feature rows propagated as 0 via standardisation fallback
   g <- gnn_build_graph(d, k = 3L,
                          feature_cols = c("x1", "x2", "x3"))
   # The standardiser replaces NAs with 0 after scaling
-  expect_false(any(is.na(g$features)))
+  expect_false(anyNA(g$features))
 })
 
 test_that("gnn_fit: n_heads = 1 still produces coherent embedding dim", {

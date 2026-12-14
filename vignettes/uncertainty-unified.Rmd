@@ -25,7 +25,7 @@ knitr::opts_chunk$set(
   dpi        = 60,
   collapse = TRUE, comment = "#>",
   fig.width = 7.5, fig.height = 4.5,
-  fig.align = "center", out.width = "92%", dpi        = 60
+  fig.align = "center", out.width = "92%"
 )
 # CRAN's incoming check rebuilds every vignette inside a 10-minute budget for
 # the whole check.  This vignette's code runs in full everywhere else: when
@@ -260,9 +260,8 @@ exists — typical for Pillar 1 where there is no observable
 "true" causal effect).
 
 ```{r calibration-table, echo = FALSE}
-rows <- list()
-add_row <- function(label, method, n, calib) {
-  rows[[length(rows) + 1L]] <<- data.frame(
+calib_row <- function(label, method, n, calib) {
+  data.frame(
     pillar    = label,
     method    = method,
     n         = n,
@@ -273,30 +272,36 @@ add_row <- function(label, method, n, calib) {
     check.names = FALSE, stringsAsFactors = FALSE
   )
 }
-if (!skip_p1) add_row("P1 causal",          "bootstrap", 1L,  calib_p1)
-if (!skip_p2) add_row("P2 PIML neural-ODE", "ensemble",  length(values), calib_p2)
-if (!skip_p4) add_row("P4 foundation fit",  "ensemble",  10L, calib_p4)
-if (!skip_p5) add_row("P5 AL / QRF",        "ensemble",  sum(!split), calib_p5)
-add_row("P6 quantum KRR",   "analytic",  12L, calib_p6)
+rows <- list(
+  if (!skip_p1) calib_row("P1 causal",          "bootstrap", 1L,  calib_p1),
+  if (!skip_p2) calib_row("P2 PIML neural-ODE", "ensemble",  length(values), calib_p2),
+  if (!skip_p4) calib_row("P4 foundation fit",  "ensemble",  10L, calib_p4),
+  if (!skip_p5) calib_row("P5 AL / QRF",        "ensemble",  sum(!split), calib_p5),
+  calib_row("P6 quantum KRR",   "analytic",  12L, calib_p6)
+)
 
 tbl <- do.call(rbind, rows)
 knitr::kable(tbl, row.names = FALSE, caption = "Unified calibration of the pillars fitted in this vignette (Pillar 3 is reported in Section 3.3).")
 ```
 
 ```{r reliability-panel, eval = .full_run && requireNamespace("ggplot2", quietly = TRUE), fig.height = 5.2}
-panels <- list()
-add_panel <- function(label, calib) {
-  if (is.null(calib)) return(invisible())
+reliability_panel <- function(label, calib) {
+  if (is.null(calib)) return(NULL)
   df <- calib$reliability_df
   df$pillar <- label
-  panels[[length(panels) + 1L]] <<- df
+  df
 }
-if (!skip_p2) add_panel("P2 PIML",           calib_p2)
-if (!skip_p3) add_panel("P3 4D NDVI",
-                        list(reliability_df = N3$reliability_list[["P3 4D"]]))
-if (!skip_p4) add_panel("P4 foundation",     calib_p4)
-if (!skip_p5) add_panel("P5 AL / QRF",       calib_p5)
-add_panel("P6 quantum KRR",  calib_p6)
+panels <- list(
+  if (!skip_p2) reliability_panel("P2 PIML",           calib_p2),
+  if (!skip_p3) reliability_panel("P3 4D NDVI",
+                  list(reliability_df = N3$reliability_list[["P3 4D"]])),
+  if (!skip_p4) reliability_panel("P4 foundation",     calib_p4),
+  if (!skip_p5) reliability_panel("P5 AL / QRF",       calib_p5),
+  reliability_panel("P6 quantum KRR",  calib_p6)
+)
+# a skipped pillar leaves NULL, which do.call(rbind, ...) ignores but
+# length() would count
+panels <- Filter(Negate(is.null), panels)
 if (length(panels) > 0L) {
   big <- do.call(rbind, panels)
   ggplot(big, aes(x = nominal, y = empirical)) +

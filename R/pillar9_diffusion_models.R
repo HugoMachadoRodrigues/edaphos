@@ -329,7 +329,7 @@ dm_fit <- function(stack, conditioning = NULL,
   n_patches <- dim(stack)[1L]; H <- dim(stack)[2L]; W <- dim(stack)[3L]
   # A missing cell used to reach mean() and sd() and stop inside
   # `if (sd_ < 1e-6)` with "missing value where TRUE/FALSE needed".
-  if (!is.numeric(stack) || any(!is.finite(stack))) {
+  if (!is.numeric(stack) || !all(is.finite(stack))) {
     .stopf("`stack` has %d missing or non-finite cells.",
            sum(!is.finite(stack)),
            hint = paste("A diffusion model has no notion of a missing pixel:",
@@ -346,7 +346,7 @@ dm_fit <- function(stack, conditioning = NULL,
               n_patches, nrow(conditioning),
               hint = "The order of `conditioning` rows must match the first dim of `stack`.")
     }
-    if (any(!is.finite(conditioning))) {
+    if (!all(is.finite(conditioning))) {
       .stopf("`conditioning` has %d missing or non-finite values.",
              sum(!is.finite(conditioning)),
              hint = "Every patch needs a complete conditioning vector.")
@@ -497,7 +497,7 @@ dm_fit <- function(stack, conditioning = NULL,
 #'   cond[i, 1L] <- mean(elev[cells$r[i]:(cells$r[i] + 7L),
 #'                            cells$c[i]:(cells$c[i] + 7L)])
 #' cond[, 1L] <- as.vector(scale(cond[, 1L]))
-#' round(cor(cond[, 1L], apply(stack, 1L, mean)), 3)
+#' round(cor(cond[, 1L], rowMeans(stack)), 3)
 #'
 #' # ... and yet swinging the conditioner across 3 sd moves the sample
 #' # mean by an eighth of the draw-to-draw spread, in the wrong
@@ -511,7 +511,7 @@ dm_fit <- function(stack, conditioning = NULL,
 #'                 conditioning = matrix(1.5, 8L, 1L), seed = 3L)
 #' round(c(mean_low = mean(lo), mean_high = mean(hi),
 #'         response = mean(hi) - mean(lo),
-#'         draw_sd  = sd(apply(lo, 1L, mean))), 3)
+#'         draw_sd  = sd(rowMeans(lo))), 3)
 #' }
 #' @export
 dm_sample <- function(fit, n_samples = 4L,

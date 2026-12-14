@@ -4,16 +4,16 @@
 ## produces the same loss trajectory as the old per-patch loop.
 
 # Reference implementation: old per-row forward + gradient accumulation.
-.old_dm_epoch_loss <- function(net, x_t, conditioning, eps, t_ix, T) {
+.old_dm_epoch_loss <- function(net, x_t, conditioning, eps, t_ix, n_steps) {
   loss_acc <- 0
   H_W <- dim(x_t)[2L]
   grad_W3 <- matrix(0, net$hidden, H_W)
   grad_b3 <- rep(0, H_W)
   for (i in seq_len(nrow(x_t))) {
-    fwd <- edaphos:::.dm_forward(net,
+    fwd <- .dm_forward(net,
                                     x_flat    = x_t[i, ],
                                     cond_flat = conditioning[i, ],
-                                    t_norm    = t_ix[i] / T)
+                                    t_norm    = t_ix[i] / n_steps)
     resid <- fwd$eps_hat - eps[i, ]
     loss_acc <- loss_acc + mean(resid^2)
     grad_W3  <- grad_W3 + outer(as.numeric(fwd$h2), resid) *
@@ -24,12 +24,12 @@
        grad_W3 = grad_W3, grad_b3 = grad_b3)
 }
 
-.new_dm_epoch_loss <- function(net, x_t, conditioning, eps, t_ix, T) {
+.new_dm_epoch_loss <- function(net, x_t, conditioning, eps, t_ix, n_steps) {
   n_patches <- nrow(x_t); H_W <- dim(x_t)[2L]
-  fwd <- edaphos:::.dm_forward_batch(net,
+  fwd <- .dm_forward_batch(net,
                                         X_flat = x_t,
                                         Cond_flat = conditioning,
-                                        t_norms = t_ix / T)
+                                        t_norms = t_ix / n_steps)
   resid <- fwd$eps_hat - eps
   loss  <- (sum(resid * resid) / H_W) / n_patches
   grad_W3 <- (2 / n_patches) * crossprod(fwd$h2, resid)
@@ -40,13 +40,13 @@
 test_that(".dm_forward_batch: matches .dm_forward row-by-row (cond_dim=0)", {
   set.seed(1L)
   H <- 4L; W <- 4L; hidden <- 8L; n <- 5L
-  net <- edaphos:::.dm_init_net(H, W, cond_dim = 0L, hidden = hidden)
+  net <- .dm_init_net(H, W, cond_dim = 0L, hidden = hidden)
   X   <- matrix(stats::rnorm(n * H * W), n, H * W)
   Cnd <- matrix(0, n, 0L)
   t_norms <- stats::runif(n)
-  B <- edaphos:::.dm_forward_batch(net, X, Cnd, t_norms)
+  B <- .dm_forward_batch(net, X, Cnd, t_norms)
   for (i in seq_len(n)) {
-    r <- edaphos:::.dm_forward(net, X[i, ], Cnd[i, ], t_norms[i])
+    r <- .dm_forward(net, X[i, ], Cnd[i, ], t_norms[i])
     expect_equal(as.numeric(B$eps_hat[i, ]), r$eps_hat,
                    tolerance = 1e-10)
     expect_equal(as.numeric(B$h2[i, ]),      as.numeric(r$h2),
@@ -57,13 +57,13 @@ test_that(".dm_forward_batch: matches .dm_forward row-by-row (cond_dim=0)", {
 test_that(".dm_forward_batch: matches row-by-row with non-zero cond_dim", {
   set.seed(2L)
   H <- 4L; W <- 4L; hidden <- 6L; n <- 4L; cd <- 3L
-  net <- edaphos:::.dm_init_net(H, W, cond_dim = cd, hidden = hidden)
+  net <- .dm_init_net(H, W, cond_dim = cd, hidden = hidden)
   X   <- matrix(stats::rnorm(n * H * W), n, H * W)
   Cnd <- matrix(stats::rnorm(n * cd),   n, cd)
   t_norms <- stats::runif(n)
-  B <- edaphos:::.dm_forward_batch(net, X, Cnd, t_norms)
+  B <- .dm_forward_batch(net, X, Cnd, t_norms)
   for (i in seq_len(n)) {
-    r <- edaphos:::.dm_forward(net, X[i, ], Cnd[i, ], t_norms[i])
+    r <- .dm_forward(net, X[i, ], Cnd[i, ], t_norms[i])
     expect_equal(as.numeric(B$eps_hat[i, ]), r$eps_hat,
                    tolerance = 1e-10)
   }
@@ -72,14 +72,14 @@ test_that(".dm_forward_batch: matches row-by-row with non-zero cond_dim", {
 test_that("batched epoch loss / gradients equal per-row accumulation", {
   set.seed(3L)
   H <- 4L; W <- 4L; hidden <- 8L; n <- 6L
-  net <- edaphos:::.dm_init_net(H, W, cond_dim = 0L, hidden = hidden)
-  T  <- 10L
+  net <- .dm_init_net(H, W, cond_dim = 0L, hidden = hidden)
+  n_steps <- 10L
   x_t <- matrix(stats::rnorm(n * H * W), n, H * W)
   eps <- matrix(stats::rnorm(n * H * W), n, H * W)
-  t_ix <- sample.int(T, n, replace = TRUE)
+  t_ix <- sample.int(n_steps, n, replace = TRUE)
   Cnd <- matrix(0, n, 0L)
-  a <- .old_dm_epoch_loss(net, x_t, Cnd, eps, t_ix, T)
-  b <- .new_dm_epoch_loss(net, x_t, Cnd, eps, t_ix, T)
+  a <- .old_dm_epoch_loss(net, x_t, Cnd, eps, t_ix, n_steps)
+  b <- .new_dm_epoch_loss(net, x_t, Cnd, eps, t_ix, n_steps)
   expect_equal(a$loss,    b$loss,    tolerance = 1e-10)
   expect_equal(a$grad_W3, b$grad_W3, tolerance = 1e-10)
   expect_equal(a$grad_b3, b$grad_b3, tolerance = 1e-10)

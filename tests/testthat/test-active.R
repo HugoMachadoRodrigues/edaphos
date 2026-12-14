@@ -111,8 +111,9 @@ test_that("al_loop supports a user-supplied oracle", {
   true_vals <- cand$lead
   cand$lead <- NA_real_       # drop labels from candidates
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   oracle <- function(samples) {
-    calls <<- calls + 1L
+    here$calls <- calls + 1L
     true_vals[as.integer(rownames(samples))]
   }
   rownames(cand) <- seq_len(nrow(cand))
@@ -181,8 +182,9 @@ test_that("al_loop history records indices into the original candidates", {
   cand <- d[11:70, ]
   cand$id <- seq_len(nrow(cand))
   seen <- list()
+  here <- environment()  # the mock below updates this test's variables
   oracle <- function(samples) {
-    seen[[length(seen) + 1L]] <<- samples$id
+    here$seen[[length(seen) + 1L]] <- samples$id
     samples$lead
   }
   m <- al_loop(d[1:10, ], cand, "lead", c("dist", "elev"),

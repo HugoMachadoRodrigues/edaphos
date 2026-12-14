@@ -58,7 +58,7 @@ llm_evidence_span <- function(evidence, text) {
     c0 <- r$claims
     if (!NROW(c0) || !is.data.frame(c0)) return(NULL)
     st <- if ("status" %in% names(c0)) c0$status else rep(NA_character_, nrow(c0))
-    c0 <- c0[st %in% keep_status | (is.na(st) & NA %in% keep_status), ,
+    c0 <- c0[st %in% keep_status | (is.na(st) & anyNA(keep_status)), ,
              drop = FALSE]
     if (!nrow(c0)) return(NULL)
     data.frame(abstract_id = as.character(r$abstract_id),

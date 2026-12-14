@@ -89,7 +89,7 @@
     if (is.null(top) || is.null(bottom)) .piml_solution(depths, params)
     else .piml_layer_mean(top, bottom, params),
     error = function(e) NULL)
-  if (is.null(pred) || any(!is.finite(pred))) return(1e9)
+  if (is.null(pred) || !all(is.finite(pred))) return(1e9)
 
   # Observation likelihood. For "gaussian" sigma is an SD in the property's
   # units; for "lognormal" and "gamma" it is a coefficient of variation, and
@@ -835,7 +835,7 @@ piml_profile_fit_bayesian <- function(depths, values, y_surface = NULL,
               "the wrong units.", call. = FALSE)
     unknown <- setdiff(names(prior), names(default_prior))
     if (length(unknown) || is.null(names(prior)) ||
-        any(!nzchar(names(prior)))) {
+        !all(nzchar(names(prior)))) {
       stop("`prior` must be a named list with fields among: ",
            paste(names(default_prior), collapse = ", "),
            if (length(unknown)) paste0("; unknown: ",
@@ -911,7 +911,7 @@ piml_profile_fit_bayesian <- function(depths, values, y_surface = NULL,
   }))
   summ <- data.frame(
     parameter = colnames(nat),
-    mean      = apply(nat, 2L, mean),
+    mean      = colMeans(nat),
     sd        = apply(nat, 2L, stats::sd),
     q2.5      = apply(nat, 2L, stats::quantile, probs = 0.025),
     q50       = apply(nat, 2L, stats::quantile, probs = 0.5),
@@ -1196,7 +1196,7 @@ predict.edaphos_piml_bayes <- function(object, newdepths,
   alpha <- (1 - interval) / 2
   out <- data.frame(
     depth = newdepths,
-    mean  = apply(pred, 2L, mean, na.rm = TRUE),
+    mean  = colMeans(pred, na.rm = TRUE),
     sd    = apply(pred, 2L, stats::sd, na.rm = TRUE),
     lower = apply(pred, 2L, stats::quantile, probs = alpha,
                    na.rm = TRUE),

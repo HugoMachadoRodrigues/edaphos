@@ -126,10 +126,10 @@ test_that("causal_structure_learn runs method = 'mmhc'", {
 })
 
 test_that("causal_structure_learn forwards `verbose` to bnlearn's debug", {
-  args <- edaphos:::.causal_structure_args("hc", NULL, NULL, "bic-g", 0.05,
+  args <- .causal_structure_args("hc", NULL, NULL, "bic-g", 0.05,
                                            verbose = TRUE)
   expect_true(args$debug)
-  mm <- edaphos:::.causal_structure_args("mmhc", NULL, NULL, "bic-g", 0.01,
+  mm <- .causal_structure_args("mmhc", NULL, NULL, "bic-g", 0.01,
                                          verbose = FALSE)
   expect_null(mm$score); expect_null(mm$alpha)
   expect_equal(mm$restrict.args$alpha, 0.01)

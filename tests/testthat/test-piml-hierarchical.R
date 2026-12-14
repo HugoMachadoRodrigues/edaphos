@@ -66,7 +66,7 @@ test_that("al_physics_gate_piml_hierarchical builds per-location envelopes", {
   expect_true(any(mask))
   # Extreme predictions must be rejected
   mask_out <- gate(candidates, predicted_mean = c(-100, -100, -100, -100, -100))
-  expect_true(all(!mask_out))
+  expect_false(any(mask_out))
 })
 
 test_that("print.edaphos_piml_hierarchical works", {

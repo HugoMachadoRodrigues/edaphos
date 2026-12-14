@@ -276,7 +276,7 @@ piml_profile_predict <- function(params, depths) {
 .piml_nll <- function(obs, pred, sigma, family = "gaussian") {
   n <- length(obs)
   if (!is.finite(sigma) || sigma <= 0) return(Inf)
-  if (any(!is.finite(pred))) return(Inf)
+  if (!all(is.finite(pred))) return(Inf)
   switch(family,
     gaussian = 0.5 * n * log(2 * pi * sigma^2) +
                sum((obs - pred)^2) / (2 * sigma^2),
@@ -299,7 +299,7 @@ piml_profile_predict <- function(params, depths) {
 # The discrepancy a point fit minimises: the family's deviance, which is the
 # negative log-likelihood with the scale profiled out.
 .piml_deviance <- function(obs, pred, family = "gaussian") {
-  if (any(!is.finite(pred))) return(Inf)
+  if (!all(is.finite(pred))) return(Inf)
   switch(family,
     gaussian  = sum((obs - pred)^2),
     lognormal = {
@@ -336,7 +336,7 @@ piml_profile_predict <- function(params, depths) {
     },
     error = function(e) rep(NA_real_, length(obs))
   )
-  if (any(!is.finite(pred))) return(1e12)
+  if (!all(is.finite(pred))) return(1e12)
   sse <- .piml_deviance(obs, pred, family)
   if (!is.finite(sse)) return(1e12)
   # Ridge toward the data-driven start, not toward the origin.

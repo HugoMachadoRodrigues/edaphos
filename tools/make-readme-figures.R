@@ -33,10 +33,14 @@ theme_edaphos <- function(base_size = 12) {
     )
 }
 
-captured <- list()
+# Captured outputs live in an environment so cap() can record them without
+# assigning into the calling frame; `order` keeps the order they were made in.
+captured <- new.env()
+captured$order <- character()
 cap <- function(label, expr) {
   txt <- capture.output(print(expr))
-  captured[[label]] <<- txt
+  assign(label, txt, envir = captured)
+  captured$order <- c(captured$order, label)
   cat("\n===== ", label, " =====\n", sep = "")
   cat(txt, sep = "\n"); cat("\n")
   invisible(expr)
@@ -50,7 +54,8 @@ cat("\n[Pillar 1] Causal AI -- building Cerrado DAG and backdoor estimator\n")
 data(br_cerrado, package = "edaphos")
 g <- causal_cerrado_dag()
 adj <- causal_adjustment_set(g, exposure = "ndvi", outcome = "soc")
-captured$pillar1_adjset <- paste(adj, collapse = ", ")
+assign("pillar1_adjset", paste(adj, collapse = ", "), envir = captured)
+captured$order <- c(captured$order, "pillar1_adjset")
 
 fit_causal <- causal_estimate_effect(
   br_cerrado, g,
@@ -340,8 +345,9 @@ fit_q <- quantum_krr_fit(Xq[tr, ], yq[tr], reps = 2L, lambda = 0.1)
 cap("pillar6_fit", fit_q)
 
 acc_test <- mean(predict(fit_q, Xq[te, ], type = "class") == yq[te])
-captured$pillar6_acc <- sprintf("test accuracy: %.2f  (%d test samples)",
-                                 acc_test, length(te))
+assign("pillar6_acc", sprintf("test accuracy: %.2f  (%d test samples)",
+                              acc_test, length(te)), envir = captured)
+captured$order <- c(captured$order, "pillar6_acc")
 
 # Kernel heatmap sorted by predicted score for interpretability
 order_by_score <- order(fit_q$fitted)
@@ -375,7 +381,7 @@ ggsave(file.path(out_dir, "pillar6-quantum.png"), p6,
 out_file <- file.path("tools", "readme-outputs.txt")
 dir.create("tools", showWarnings = FALSE, recursive = TRUE)
 con <- file(out_file, "w")
-for (nm in names(captured)) {
+for (nm in captured$order) {
   writeLines(paste0("===== ", nm, " ====="), con)
   writeLines(captured[[nm]], con)
   writeLines("", con)

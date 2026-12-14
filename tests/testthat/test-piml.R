@@ -53,8 +53,8 @@ test_that("piml_profile_fit_group fits multiple pedons", {
   # makes must exceed pedon B's (which is flat). Measure that against the
   # attained deep value, not y_inf: y_inf is an ODE coordinate the profile
   # never reaches, so `y0 - y_inf` can order the pedons backwards.
-  drop_C <- fits$C$params$y0 - edaphos:::.piml_asymptote(fits$C$params)
-  drop_B <- fits$B$params$y0 - edaphos:::.piml_asymptote(fits$B$params)
+  drop_C <- fits$C$params$y0 - .piml_asymptote(fits$C$params)
+  drop_B <- fits$B$params$y0 - .piml_asymptote(fits$B$params)
   expect_gt(drop_C, drop_B)
 })
 

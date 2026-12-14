@@ -115,7 +115,7 @@
     stop("`x` contains NA / NaN values; drop or impute those patches ",
          "before fine-tuning.", call. = FALSE)
   }
-  if (anyNA(y) || (is.numeric(y) && any(!is.finite(y)))) {
+  if (anyNA(y) || (is.numeric(y) && !all(is.finite(y)))) {
     stop("`y` contains missing or non-finite values; drop those ",
          "patches before fine-tuning.", call. = FALSE)
   }
@@ -480,7 +480,7 @@ print.edaphos_foundation_classifier <- function(x, ...) {
   cat(sprintf("  device        : %s\n", x$device))
   cat(sprintf("  final loss    : %.4g\n",
               utils::tail(x$loss_history, 1L)))
-  if (any(!is.na(x$val_accuracy_history))) {
+  if (!all(is.na(x$val_accuracy_history))) {
     cat(sprintf("  best val_acc  : %.3f\n",
                 max(x$val_accuracy_history, na.rm = TRUE)))
   }
@@ -763,7 +763,7 @@ print.edaphos_foundation_regressor <- function(x, ...) {
   cat(sprintf("  y_mean / y_sd : %.4g  /  %.4g\n", x$y_mean, x$y_sd))
   cat(sprintf("  final loss    : %.4g\n",
               utils::tail(x$loss_history, 1L)))
-  if (any(!is.na(x$val_rmse_history))) {
+  if (!all(is.na(x$val_rmse_history))) {
     cat(sprintf("  best val_rmse : %.4g\n",
                 min(x$val_rmse_history, na.rm = TRUE)))
   }

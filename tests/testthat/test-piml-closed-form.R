@@ -27,9 +27,9 @@ test_that("the closed form agrees with numerical integration of the ODE", {
   )
   z <- c(0, 5, 15, 25, 40, 60, 80, 100, 150, 200)
   for (p in cases) {
-    cf <- edaphos:::.piml_solution(z, p)
+    cf <- .piml_solution(z, p)
     nu <- as.numeric(deSolve::ode(y = c(y = p$y0), times = z,
-                                  func = edaphos:::.piml_dydz, parms = p,
+                                  func = .piml_dydz, parms = p,
                                   method = "lsoda")[, 2])
     expect_equal(cf, nu, tolerance = 1e-4)
   }
@@ -38,19 +38,19 @@ test_that("the closed form agrees with numerical integration of the ODE", {
 test_that("the mu -> 0 limit is the plain exponential, not a division by zero", {
   p <- list(lambda0 = 0.02, mu = 0, y_inf = 4, y0 = 30)
   z <- c(0, 10, 50, 100)
-  expect_equal(edaphos:::.piml_solution(z, p),
+  expect_equal(.piml_solution(z, p),
                p$y_inf + (p$y0 - p$y_inf) * exp(-p$lambda0 * z))
   # and it is continuous across the branch cut
   p_eps <- p; p_eps$mu <- 1e-9
-  expect_equal(edaphos:::.piml_solution(z, p_eps),
-               edaphos:::.piml_solution(z, p), tolerance = 1e-7)
+  expect_equal(.piml_solution(z, p_eps),
+               .piml_solution(z, p), tolerance = 1e-7)
 })
 
 test_that("y_inf is not the asymptote, and .piml_asymptote is", {
   p <- list(lambda0 = 0.02915, mu = 0.01171, y_inf = -2.863, y0 = 37.16)
-  a <- edaphos:::.piml_asymptote(p)
+  a <- .piml_asymptote(p)
   # the limit of the solution, approached from very deep
-  expect_equal(a, unname(edaphos:::.piml_solution(1e6, p)), tolerance = 1e-6)
+  expect_equal(a, unname(.piml_solution(1e6, p)), tolerance = 1e-6)
   # and it is emphatically NOT y_inf: opposite sign on this pedon
   expect_gt(a, 0)
   expect_lt(p$y_inf, 0)
@@ -59,12 +59,12 @@ test_that("y_inf is not the asymptote, and .piml_asymptote is", {
   kappa <- p$lambda0 / p$mu
   expect_equal(a, p$y_inf + (p$y0 - p$y_inf) * exp(-kappa))
   # when the rate does NOT decay (mu <= 0) the profile does reach y_inf
-  expect_equal(edaphos:::.piml_asymptote(list(lambda0 = 0.02, mu = 0,
+  expect_equal(.piml_asymptote(list(lambda0 = 0.02, mu = 0,
                                               y_inf = 4, y0 = 30)), 4)
 })
 
 test_that("the Gauss-Legendre rule is exact on polynomials up to degree 2n-1", {
-  gl <- edaphos:::.piml_gauss_legendre(8L)
+  gl <- .piml_gauss_legendre(8L)
   expect_equal(sum(gl$w), 2)                       # integral of 1 over [-1,1]
   expect_equal(sum(gl$w * gl$x), 0, tolerance = 1e-12)
   expect_equal(sum(gl$w * gl$x^2), 2 / 3)          # exact
@@ -74,34 +74,34 @@ test_that("the Gauss-Legendre rule is exact on polynomials up to degree 2n-1", {
 test_that("the layer operator returns the depth-average, not the mid-point", {
   p <- list(lambda0 = 0.02915, mu = 0.01171, y_inf = -2.863, y0 = 37.16)
   zu <- c(0, 20, 50); zl <- c(20, 50, 100)
-  lay <- edaphos:::.piml_layer_mean(zu, zl, p)
+  lay <- .piml_layer_mean(zu, zl, p)
   # brute-force average on a fine grid
   brute <- vapply(seq_along(zu), function(i) {
     g <- seq(zu[i], zl[i], length.out = 20001)
-    mean(edaphos:::.piml_solution(g, p))
+    mean(.piml_solution(g, p))
   }, numeric(1))
   # the grid average is the cruder of the two; 1e-5 is its own accuracy
   expect_equal(lay, brute, tolerance = 1e-5)
   # The profile is convex, so the layer average sits ABOVE the mid-point value.
-  mid <- edaphos:::.piml_solution((zu + zl) / 2, p)
+  mid <- .piml_solution((zu + zl) / 2, p)
   expect_true(all(lay > mid))
   # The bias follows the mid-point rule, f''(z_mid) * h^2 / 24: quadratic in
   # thickness at a FIXED depth, but governed by curvature, which collapses with
   # depth. So the correction is concentrated in the surface horizons, not the
   # deep ones -- it moves y0, not the asymptote.
   hh <- 1e-3
-  curv <- (edaphos:::.piml_solution((zu + zl) / 2 + hh, p) -
+  curv <- (.piml_solution((zu + zl) / 2 + hh, p) -
              2 * mid +
-             edaphos:::.piml_solution((zu + zl) / 2 - hh, p)) / hh^2
+             .piml_solution((zu + zl) / 2 - hh, p)) / hh^2
   # leading order only, so a few percent off on the thickest horizon
   expect_equal(lay - mid, curv * (zl - zu)^2 / 24, tolerance = 0.05)
   # thicker at the same depth => larger bias
-  thick <- edaphos:::.piml_layer_mean(0, 50, p) - edaphos:::.piml_solution(25, p)
-  thin  <- edaphos:::.piml_layer_mean(0, 10, p) - edaphos:::.piml_solution(5, p)
+  thick <- .piml_layer_mean(0, 50, p) - .piml_solution(25, p)
+  thin  <- .piml_layer_mean(0, 10, p) - .piml_solution(5, p)
   expect_gt(thick, thin)
   # but a deep thick horizon is biased LESS than a shallow thin one
-  deep_thick <- edaphos:::.piml_layer_mean(150, 200, p) -
-    edaphos:::.piml_solution(175, p)
+  deep_thick <- .piml_layer_mean(150, 200, p) -
+    .piml_solution(175, p)
   expect_lt(deep_thick, thin)
 })
 
@@ -121,7 +121,7 @@ test_that("fits stay in the physically admissible region", {
     expect_gt(f$params$lambda0, 0)
     expect_gt(f$params$mu, 0)
     expect_gt(f$params$y0, 0)
-    expect_gt(edaphos:::.piml_asymptote(f$params), 0)
+    expect_gt(.piml_asymptote(f$params), 0)
     expect_lt(f$rmse, 0.1 * diff(range(cs$y)))
   }
 })
@@ -141,7 +141,7 @@ test_that("horizon boundaries change the fit and are echoed back", {
   expect_equal(f_lay$top, zu)
   expect_equal(f_lay$bottom, zl)
   # the layer fit's residuals are against layer averages
-  expect_equal(f_lay$fitted, edaphos:::.piml_layer_mean(zu, zl, f_lay$params))
+  expect_equal(f_lay$fitted, .piml_layer_mean(zu, zl, f_lay$params))
   # and it is a genuinely different estimate
   expect_false(isTRUE(all.equal(f_pt$params$y0, f_lay$params$y0,
                                 tolerance = 1e-3)))
@@ -235,7 +235,7 @@ test_that("piml_prior_literature is independent of the data it is used on", {
   expect_true(all(vapply(a, is.numeric, TRUE)))
   expect_true(all(is.finite(unlist(a))))
   # It has the same shape the sampler expects.
-  d <- edaphos:::.piml_bayes_default_prior(c(5, 20, 50), c(25, 14, 7), NULL)
+  d <- .piml_bayes_default_prior(c(5, 20, 50), c(25, 14, 7), NULL)
   expect_setequal(names(a), names(d))
 })
 
@@ -276,17 +276,17 @@ test_that("the observation families are correct densities", {
   obs  <- c(30, 18, 9, 4, 2)
   pred <- c(28, 19, 10, 3.6, 2.2)
   # Gaussian: matches dnorm exactly.
-  expect_equal(edaphos:::.piml_nll(obs, pred, 1.5, "gaussian"),
+  expect_equal(.piml_nll(obs, pred, 1.5, "gaussian"),
                -sum(stats::dnorm(obs, pred, 1.5, log = TRUE)))
   # Gamma: matches dgamma with shape = 1/cv^2, mean = pred.
   cv <- 0.2; sh <- 1 / cv^2
-  expect_equal(edaphos:::.piml_nll(obs, pred, cv, "gamma"),
+  expect_equal(.piml_nll(obs, pred, cv, "gamma"),
                -sum(stats::dgamma(obs, shape = sh, rate = sh / pred, log = TRUE)))
   # Lognormal: matches dlnorm, and is MEAN-preserving -- E[y] = pred, not
   # median = pred. A median-preserving parameterisation would bias every
   # horizon average downward by exp(sigma^2/2).
   s2 <- log1p(cv^2)
-  expect_equal(edaphos:::.piml_nll(obs, pred, cv, "lognormal"),
+  expect_equal(.piml_nll(obs, pred, cv, "lognormal"),
                -sum(stats::dlnorm(obs, meanlog = log(pred) - s2 / 2,
                                   sdlog = sqrt(s2), log = TRUE)))
   m <- exp(log(pred) - s2 / 2 + s2 / 2)
@@ -294,8 +294,8 @@ test_that("the observation families are correct densities", {
   # and the gamma's mean is the prediction too
   expect_equal(sh / (sh / pred), pred)
   # A non-positive observation is impossible under the positive families.
-  expect_true(is.infinite(edaphos:::.piml_nll(c(1, -1), c(1, 1), 0.2, "gamma")))
-  expect_true(is.infinite(edaphos:::.piml_nll(c(1, -1), c(1, 1), 0.2, "lognormal")))
+  expect_true(is.infinite(.piml_nll(c(1, -1), c(1, 1), 0.2, "gamma")))
+  expect_true(is.infinite(.piml_nll(c(1, -1), c(1, 1), 0.2, "lognormal")))
 })
 
 test_that("the family changes how horizons are weighted, not just the scale", {
@@ -385,7 +385,7 @@ test_that("spatial_block_folds actually enforces its buffer", {
   # Buffered blocking does not, and says what it cost.
   expect_gte(min(f1$min_dist_km), 10)
   expect_gt(sum(f1$n_buffered), 0)
-  expect_true(all(vapply(f1$train, length, 0L) <= vapply(f0$train, length, 0L)))
+  expect_true(all(lengths(f1$train) <= lengths(f0$train)))
   # Test rows are never in their own training set, buffered or not.
   for (i in seq_len(5)) expect_length(intersect(f1$train[[i]], f1$test[[i]]), 0L)
   # An impossible buffer is an error, not a silently empty fold.

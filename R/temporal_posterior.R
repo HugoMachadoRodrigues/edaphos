@@ -250,8 +250,8 @@ print.edaphos_temporal_convlstm_ensemble <- function(x, ...) {
 #'   # forecast lands 14.7 g/kg low, back at the month-5/6 level of the
 #'   # cube, instead of continuing the 20 -> 43 g/kg accumulation. A
 #'   # confounded driver, not a flaw in the ensembling.
-#'   print(round(rbind(precip = apply(cube$precip, 1L, mean),
-#'                     soc    = apply(cube$soc,    1L, mean)), 1))
+#'   print(round(rbind(precip = rowMeans(cube$precip),
+#'                     soc    = rowMeans(cube$soc)), 1))
 #'
 #'   mu <- apply(gkg[, 3L, , ], c(2, 3), mean)
 #'   sm <- apply(gkg[, 3L, , ], c(2, 3), stats::sd)

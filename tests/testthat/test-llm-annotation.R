@@ -147,9 +147,10 @@ test_that("llm_preannotate does not cache a failed extraction", {
 test_that("llm_preannotate cache keys on backend and model", {
   cache <- withr::local_tempdir()
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   testthat::local_mocked_bindings(
     causal_llm_extract = function(...) {
-      calls <<- calls + 1L
+      here$calls <- calls + 1L
       data.frame(cause = "precipitation", effect = "soc", polarity = "+",
                  evidence = "q", confidence = 0.9, stringsAsFactors = FALSE)
     }
@@ -163,9 +164,9 @@ test_that("llm_preannotate cache keys on backend and model", {
 })
 
 test_that("the cache key does not collide on ids sharing a prefix", {
-  h1 <- edaphos:::.record_hash(list(abstract_id = "CER_GOLD_001",
+  h1 <- .record_hash(list(abstract_id = "CER_GOLD_001",
                                     abstract_text = "a"))
-  h2 <- edaphos:::.record_hash(list(abstract_id = "CER_GOLD_002",
+  h2 <- .record_hash(list(abstract_id = "CER_GOLD_002",
                                     abstract_text = "a"))
   expect_false(identical(h1, h2))
 })
@@ -178,8 +179,8 @@ test_that("the simulator restores the caller's random-number stream", {
                             output_path = tempfile(fileext = ".jsonl")))
   expect_identical(runif(1), before)
   # ... and its own draws are unchanged by the caller's state.
-  set.seed(1); a <- edaphos:::.llm_simulator_on_abstract(.one_record()[[1]])
-  set.seed(2); b <- edaphos:::.llm_simulator_on_abstract(.one_record()[[1]])
+  set.seed(1); a <- .llm_simulator_on_abstract(.one_record()[[1]])
+  set.seed(2); b <- .llm_simulator_on_abstract(.one_record()[[1]])
   expect_identical(a, b)
 })
 
@@ -204,7 +205,7 @@ test_that("the gold-standard Turtle escapes quotes, backslashes and newlines", {
                         rationale = 'line one\nsays "x" \\ y',
                         stringsAsFactors = FALSE)))
   f <- tempfile(fileext = ".ttl")
-  edaphos:::.write_kg_ttl(recs, f, title = 'Deposit "v1"')
+  .write_kg_ttl(recs, f, title = 'Deposit "v1"')
   ttl <- paste(readLines(f), collapse = "\n")
   expect_false(grepl('"A "quoted"', ttl, fixed = TRUE))
   expect_true(grepl('\\"quoted\\"', ttl, fixed = TRUE))

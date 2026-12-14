@@ -526,7 +526,7 @@ test_that("print.edaphos_quantum_vqe (fields: quantum_vqe_fit)", {
                       optimizer = "COBYLA", backend = "aer_statevector",
                       shots = NULL, mitigation = NULL, ibmq_backend = NULL,
                       energy = -1.137270, exact = -1.137306,
-                      gap = abs(-1.137270 - -1.137306),
+                      gap = abs(-1.137270 - (-1.137306)),
                       parameters = rep(0.1, 16L), n_iter = 214L),
                  class = "edaphos_quantum_vqe")
   expect_snapshot(print(x))

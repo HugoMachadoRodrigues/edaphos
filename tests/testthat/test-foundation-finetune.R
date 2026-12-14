@@ -55,7 +55,7 @@ test_that("foundation_fit_classifier linear probe converges on a toy task", {
   expect_lt(mean(utils::tail(fit$loss_history, 3L)),
              mean(utils::head(fit$loss_history, 3L)))
   # Val accuracy must be present and in [0, 1].
-  expect_true(any(!is.na(fit$val_accuracy_history)))
+  expect_true(!all(is.na(fit$val_accuracy_history)))
   expect_true(max(fit$val_accuracy_history, na.rm = TRUE) <= 1)
   expect_true(max(fit$val_accuracy_history, na.rm = TRUE) >= 0)
 })

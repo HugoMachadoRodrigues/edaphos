@@ -762,7 +762,8 @@ foundation_build_cerrado_stack <- function(
   # reused for good.  A schema is a contract about channel count: assert
   # it before anything is cached.
   expected <- .stack_expected_layers(schema)
-  if (terra::nlyr(stk_n <- terra::rast(layers)) != expected) {
+  stk_n <- terra::rast(layers)
+  if (terra::nlyr(stk_n) != expected) {
     got <- names(layers)
     stop(sprintf(paste0(
       "schema '%s' requires %d layers but only %d could be built (%s).\n",

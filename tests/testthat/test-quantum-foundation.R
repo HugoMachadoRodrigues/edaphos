@@ -57,7 +57,7 @@ test_that("qf_krr_fit + predict round-trips without error", {
   pred <- predict(fit, emb[test, ])
   expect_equal(length(pred), length(test))
   expect_true(is.numeric(pred))
-  expect_false(any(is.na(pred)))
+  expect_false(anyNA(pred))
 })
 
 test_that("qf_krr_fit: print method emits the expected header", {

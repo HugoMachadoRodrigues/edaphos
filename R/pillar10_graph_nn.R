@@ -313,15 +313,6 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
 .gat_leaky <- function(x, slope = 0.2) pmax(x, slope * x)
 .gat_dleaky <- function(x, slope = 0.2) ifelse(x > 0, 1, slope)
 
-# grouped sum: for each edge, the sum of `v` over edges sharing the same src
-.gat_group_sum <- function(v, src, n) {
-  tot <- numeric(n)
-  tot[] <- 0
-  tot <- as.numeric(rowsum(v, group = src, reorder = FALSE))
-  idx <- match(src, unique(src))
-  tot[idx]
-}
-
 .gat_layer_forward <- function(h_in, edge_idx, edge_w, W, a_l, a_r,
                                 slope = 0.2) {
   n   <- nrow(h_in)

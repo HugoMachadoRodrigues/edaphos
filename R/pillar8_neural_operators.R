@@ -296,7 +296,7 @@ no_fno_fit <- function(depths, targets, covariates,
   # requires a complete, regularly spaced grid; a hole is not a value the
   # transform can skip. The DeepONet, whose trunk queries depths one at a
   # time, accepts NA as a mask -- use it for ragged pedons.
-  if (any(!is.finite(targets)))
+  if (!all(is.finite(targets)))
     .stopf("`targets` has %d missing values, and no_fno_fit() cannot mask them.",
            sum(!is.finite(targets)),
            hint = paste("The FFT along the depth axis needs a complete regular",

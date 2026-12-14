@@ -243,9 +243,10 @@ test_that("llm_kg_pipeline_run: an unparseable reply is retried and logged, not 
   on.exit(unlink(c(corpus, out_path, paste0(out_path, c(".done", ".errors")))),
           add = TRUE)
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   garbled <- function(text, ...) {
-    calls <<- calls + 1L
-    out <- edaphos:::.causal_llm_parse_claims("Sorry, I cannot help")
+    here$calls <- calls + 1L
+    out <- .causal_llm_parse_claims("Sorry, I cannot help")
     attr(out, "raw_response") <- "Sorry, I cannot help"
     out
   }
@@ -264,7 +265,7 @@ test_that("llm_kg_pipeline_run: an unparseable reply is retried and logged, not 
 })
 
 test_that("a valid but empty claims reply is a success", {
-  expect_true(edaphos:::.causal_llm_reply_parses('{"claims": []}'))
-  expect_false(edaphos:::.causal_llm_reply_parses("no json here"))
-  expect_false(edaphos:::.causal_llm_reply_parses('{"claims": [ '))
+  expect_true(.causal_llm_reply_parses('{"claims": []}'))
+  expect_false(.causal_llm_reply_parses("no json here"))
+  expect_false(.causal_llm_reply_parses('{"claims": [ '))
 })

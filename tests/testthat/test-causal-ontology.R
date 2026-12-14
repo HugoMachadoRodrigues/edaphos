@@ -62,9 +62,10 @@ test_that("AGROVOC align does not cache a failed request and folds case first", 
   cache <- tempfile(fileext = ".rds")
   on.exit(unlink(cache), add = TRUE)
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   testthat::local_mocked_bindings(
     causal_ontology_agrovoc = function(query, ...) {
-      calls <<- calls + 1L
+      here$calls <- calls + 1L
       if (query == "gibbsite") stop("endpoint down")
       data.frame(uri = "http://x/1", term = "kaolinite", label = "kaolinite",
                  stringsAsFactors = FALSE)

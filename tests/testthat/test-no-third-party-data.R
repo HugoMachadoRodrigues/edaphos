@@ -81,10 +81,11 @@ scan_object <- function(x, path = "$", depth = 0L, seen = 0L) {
 
   # -- model objects re-serialise the data their author thought they dropped
   if (inherits(x, c("lm", "glm", "nls"))) {
-    for (slot in c("model", "residuals", "fitted.values", "effects", "qr", "y"))
+    for (slot in c("model", "residuals", "fitted.values", "effects", "qr", "y")) {
       if (!is.null(x[[slot]]))
         out <- c(out, scan_object(x[[slot]], paste0(path, "$", slot),
                                   depth + 1L))
+    }
     return(out)
   }
 

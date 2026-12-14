@@ -106,14 +106,14 @@ test_that("quantum_kernel refuses a reps that is not a whole number >= 1", {
 
 test_that("the C++ entry point refuses reps < 1 if called directly", {
   X <- matrix(c(0.1, 0.5, 0.9, 1.3), ncol = 2L)
-  expect_error(edaphos:::quantum_kernel_rcpp(X, NULL, 0L), "reps must be >= 1")
+  expect_error(quantum_kernel_rcpp(X, NULL, 0L), "reps must be >= 1")
 })
 
 test_that("the memory guard counts bytes correctly", {
   # Pure arithmetic: 2 rows x 2^29 complex doubles x 16 bytes = 16 GB.
-  expect_error(edaphos:::.qk_check_memory(29L, 2L, 0L),
+  expect_error(.qk_check_memory(29L, 2L, 0L),
                "would allocate 16.0 GB of state vectors")
-  expect_silent(edaphos:::.qk_check_memory(8L, 1000L, 1000L))   # ~7.8 MB
+  expect_silent(.qk_check_memory(8L, 1000L, 1000L))   # ~7.8 MB
 })
 
 test_that("both backends pass through the memory guard before allocating", {
@@ -122,7 +122,7 @@ test_that("both backends pass through the memory guard before allocating", {
   # would be safe only while the guard exists: on a build without it, the
   # test itself would try to allocate 16 GB -- which is what happened when
   # this was first checked against the unguarded code.
-  real_guard <- edaphos:::.qk_check_memory
+  real_guard <- .qk_check_memory
   testthat::local_mocked_bindings(
     .qk_check_memory = function(n, n_x, n_y, limit_gb = 8)
       real_guard(n, n_x, n_y, limit_gb = 1e-12),

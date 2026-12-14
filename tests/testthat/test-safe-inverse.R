@@ -14,7 +14,7 @@
 test_that(".safe_inverse matches solve() where solve() works", {
   set.seed(3)
   M <- crossprod(matrix(stats::rnorm(60), 20L, 3L))
-  expect_equal(edaphos:::.safe_inverse(M), solve(M))
+  expect_equal(.safe_inverse(M), solve(M))
 })
 
 test_that(".safe_inverse falls back to a pseudo-inverse on a singular matrix", {
@@ -24,7 +24,7 @@ test_that(".safe_inverse falls back to a pseudo-inverse on a singular matrix", {
   X <- cbind(1:8, 2 * (1:8), stats::rnorm(8))
   M <- crossprod(X)
   expect_error(solve(M))
-  inv <- edaphos:::.safe_inverse(M)
+  inv <- .safe_inverse(M)
   expect_equal(inv, MASS::ginv(M))
   # A pseudo-inverse satisfies M %*% M+ %*% M == M, which is the property
   # that makes it usable here; asserting only its dimensions would pass
@@ -44,7 +44,7 @@ test_that("a singular matrix without MASS gives an actionable error", {
     },
     .package = "base"
   )
-  err <- tryCatch(edaphos:::.safe_inverse(M, "test design"), error = function(e) e)
+  err <- tryCatch(.safe_inverse(M, "test design"), error = function(e) e)
   expect_s3_class(err, "error")
   expect_match(conditionMessage(err), "singular")
   expect_match(conditionMessage(err), "MASS")

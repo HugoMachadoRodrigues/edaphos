@@ -88,7 +88,7 @@ for (i in seq_len(nrow(cells)))
   cond[i, 1L] <- mean(elev[cells$r[i]:(cells$r[i] + 7L),
                            cells$c[i]:(cells$c[i] + 7L)])
 cond[, 1L] <- as.vector(scale(cond[, 1L]))
-round(cor(cond[, 1L], apply(stack, 1L, mean)), 3)
+round(cor(cond[, 1L], rowMeans(stack)), 3)
 
 # ... and yet swinging the conditioner across 3 sd moves the sample
 # mean by an eighth of the draw-to-draw spread, in the wrong
@@ -102,6 +102,6 @@ hi <- dm_sample(fit_c, n_samples = 8L,
                 conditioning = matrix(1.5, 8L, 1L), seed = 3L)
 round(c(mean_low = mean(lo), mean_high = mean(hi),
         response = mean(hi) - mean(lo),
-        draw_sd  = sd(apply(lo, 1L, mean))), 3)
+        draw_sd  = sd(rowMeans(lo))), 3)
 }
 }

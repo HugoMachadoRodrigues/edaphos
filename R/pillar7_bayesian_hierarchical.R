@@ -1016,7 +1016,7 @@ print.edaphos_bhs <- function(x, ...) {
   # Posterior summaries
   beta_mean <- colMeans(x$beta_draws)
   beta_sd   <- apply(x$beta_draws, 2L, stats::sd)
-  cat(sprintf("  beta posterior means:\n"))
+  cat("  beta posterior means:\n")
   for (i in seq_along(beta_mean)) {
     cat(sprintf("    %-20s %.4f (sd %.4f)\n",
                  names(beta_mean)[i] %||% paste0("beta", i - 1L),

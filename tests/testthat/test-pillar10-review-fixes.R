@@ -14,7 +14,7 @@ test_that("hybrid edges keep one edge per (src, dst) pair", {
   fc <- c("elev", "slope", "twi", "map_mm")
   g <- gnn_build_graph(sub, k = 8L, feature_cols = fc, edges = "hybrid")
   e <- as.data.frame(g$edge_index)
-  expect_false(any(duplicated(e)))
+  expect_false(anyDuplicated(e) > 0L)
   # the union of the two neighbour sets, plus one self-loop per node
   gs <- gnn_build_graph(sub, k = 8L, feature_cols = fc, edges = "spatial",
                         self_loops = FALSE)

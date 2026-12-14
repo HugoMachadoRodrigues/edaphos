@@ -110,7 +110,7 @@ spatial_block_folds <- function(coords, k = 5L, buffer_km = 68, seed = NULL) {
     # reader needs and the one a caption otherwise has to hard-code.
     min_d0[i]  <- min(nearest)
   }
-  if (any(vapply(train, length, 0L) < 2L)) {
+  if (any(lengths(train) < 2L)) {
     stop("buffer_km = ", buffer_km, " leaves fewer than two training rows in ",
          "at least one fold. Reduce the buffer or the number of folds.",
          call. = FALSE)
@@ -128,13 +128,13 @@ print.edaphos_spatial_folds <- function(x, ...) {
   cat("<edaphos_spatial_folds>\n")
   cat(sprintf("  %d rows, %d blocks, buffer %.0f km\n", x$n, x$k, x$buffer_km))
   cat(sprintf("  test rows per fold : %s\n",
-              paste(vapply(x$test, length, 0L), collapse = ", ")))
+              paste(lengths(x$test), collapse = ", ")))
   cat(sprintf("  training rows kept : %s\n",
-              paste(vapply(x$train, length, 0L), collapse = ", ")))
+              paste(lengths(x$train), collapse = ", ")))
   # A row is a candidate training row in every fold but its own, so the
   # denominator is sum(n - n_test) = (k - 1) * n, not n * k (which counted each
   # fold's test rows as if they could have been discarded).
-  n_cand <- sum(x$n - vapply(x$test, length, 0L))
+  n_cand <- sum(x$n - lengths(x$test))
   cat(sprintf("  discarded to buffer: %s (%.1f%% of %d candidate training rows)\n",
               paste(x$n_buffered, collapse = ", "),
               100 * sum(x$n_buffered) / n_cand, n_cand))

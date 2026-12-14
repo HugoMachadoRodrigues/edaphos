@@ -5,11 +5,11 @@
 
 test_that("edaphos.torch = FALSE resolves auto to the R path", {
   withr::local_options(edaphos.torch = FALSE)
-  expect_false(edaphos:::.torch_usable())
-  expect_identical(edaphos:::.resolve_backend("auto", fn = "t"), "r")
-  expect_error(edaphos:::.resolve_backend("torch", fn = "t"),
+  expect_false(.torch_usable())
+  expect_identical(.resolve_backend("auto", fn = "t"), "r")
+  expect_error(.resolve_backend("torch", fn = "t"),
                "needs the 'torch' package")
-  expect_error(edaphos:::.require_torch("x"), "needs the `torch` package")
+  expect_error(.require_torch("x"), "needs the `torch` package")
 })
 
 test_that("the tests themselves run with torch off on CRAN", {

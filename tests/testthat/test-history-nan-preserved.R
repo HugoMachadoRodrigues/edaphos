@@ -27,7 +27,7 @@ test_that("trimming a loss history preserves NaN rather than flattening it to NA
   # would pass against the defect.
   expect_true(any(is.nan(corrigida)))
   expect_false(any(is.nan(antiga)))
-  expect_true(any(is.na(antiga)))     # it became a plain NA
+  expect_true(anyNA(antiga))     # it became a plain NA
 })
 
 test_that("no fit path trims its history without the is.na guard", {

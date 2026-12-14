@@ -17,7 +17,7 @@ test_that(".causal_llm_parse_claims parses a canonical Gemma-style response", {
     " \"confidence\":0.85}",
     "]}"
   )
-  out <- edaphos:::.causal_llm_parse_claims(raw)
+  out <- .causal_llm_parse_claims(raw)
   expect_equal(nrow(out), 2L)
   expect_equal(out$cause, c("precipitation", "slope"))
   expect_equal(out$effect, c("soc", "erosion"))
@@ -25,7 +25,7 @@ test_that(".causal_llm_parse_claims parses a canonical Gemma-style response", {
 })
 
 test_that(".causal_llm_parse_claims handles an empty claims array", {
-  out <- edaphos:::.causal_llm_parse_claims("{\"claims\": []}")
+  out <- .causal_llm_parse_claims("{\"claims\": []}")
   expect_s3_class(out, "data.frame")
   expect_equal(nrow(out), 0L)
   expect_equal(names(out),
@@ -34,7 +34,7 @@ test_that(".causal_llm_parse_claims handles an empty claims array", {
 
 test_that(".causal_llm_parse_claims survives markdown fences and prose", {
   raw <- "Here is the JSON:\n```json\n{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"x\",\"confidence\":0.7}]}\n```"
-  out <- edaphos:::.causal_llm_parse_claims(raw)
+  out <- .causal_llm_parse_claims(raw)
   expect_equal(nrow(out), 1L)
   expect_equal(out$cause, "a")
 })
@@ -47,7 +47,7 @@ test_that(".causal_llm_parse_claims drops self-loops and empty rows", {
     "{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"e\",\"confidence\":0.9}",
     "]}"
   )
-  out <- edaphos:::.causal_llm_parse_claims(raw)
+  out <- .causal_llm_parse_claims(raw)
   expect_equal(nrow(out), 1L)
   expect_equal(out$cause, "a")
 })
@@ -123,6 +123,7 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
       "{\"claims\":[{\"cause\":\"b\",\"effect\":\"c\",\"evidence\":\"t\",\"confidence\":0.9}]}"))
   )
   idx <- 0L
+  here <- environment()  # the mock below updates this test's variables
   kg <- causal_kg_new()
   corpus <- data.frame(
     source   = c("S1", "S2"),
@@ -131,7 +132,7 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
   )
   kg <- httr2::with_mocked_responses(
     mock = function(req) {
-      idx <<- idx + 1L
+      here$idx <- idx + 1L
       httr2::response_json(body = responses[[idx]])
     },
     {
@@ -148,7 +149,7 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
 })
 
 test_that(".causal_llm_parse_claims keeps polarity and never invents one", {
-  out <- edaphos:::.causal_llm_parse_claims(paste0(
+  out <- .causal_llm_parse_claims(paste0(
     '{"claims":[{"cause":"no_tillage","effect":"soc","polarity":"+",',
     '"evidence":"x","confidence":0.8},',
     '{"cause":"clay","effect":"soc","polarity":"up"},',
@@ -157,7 +158,7 @@ test_that(".causal_llm_parse_claims keeps polarity and never invents one", {
 })
 
 test_that("the extraction prompt lists every vocabulary term", {
-  p <- edaphos:::.causal_llm_prompt()
+  p <- .causal_llm_prompt()
   for (t in llm_annotation_vocabulary()) expect_match(p, paste0("  ", t, ": "), fixed = TRUE)
 })
 
@@ -171,7 +172,7 @@ test_that("causal_llm_ingest_corpus replays an empty cached row instead of crash
   cache <- withr::local_tempdir()
   corpus <- data.frame(source = "S1", abstract = "text1",
                        stringsAsFactors = FALSE)
-  key <- edaphos:::.cache_fallback_key("S1", "text1")
+  key <- .cache_fallback_key("S1", "text1")
   # What the function itself writes for a row that produced no claims.
   writeLines("[]", file.path(cache, paste0(key, ".json")))
   testthat::local_mocked_bindings(
@@ -184,9 +185,10 @@ test_that("causal_llm_ingest_corpus replays an empty cached row instead of crash
 test_that("causal_llm_ingest_corpus makes max_retries + 1 attempts", {
   skip_if_not_installed("igraph")
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   testthat::local_mocked_bindings(
     causal_llm_extract = function(text, ...) {
-      calls <<- calls + 1L
+      here$calls <- calls + 1L
       stop("transient")
     }
   )

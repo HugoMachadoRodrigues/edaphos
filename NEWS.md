@@ -14,6 +14,20 @@ Changes from the rOpenSci pre-submission check (`pkgcheck`):
   samples from `gstat::meuse.all`, and the great-circle test measures
   against `sf` on the WGS84 ellipsoid (through `lwgeom`, now suggested).
 
+Changes from the `jarl` and `goodpractice` lints, none of which alters a
+result:
+
+* Idioms: `!all(x)` for `any(!x)`, `lengths()` for `vapply(x, length, 0L)`,
+  `colMeans()` and `rowMeans()` for `apply(x, k, mean)`, `anyNA()` for
+  `any(is.na(x))`, and no `sprintf()` around constant strings.
+* The unused internal `.gat_group_sum()` is removed.
+* The tests call internal functions directly instead of through
+  `edaphos:::`, and their mocks update a counter through an explicit
+  environment instead of `<<-`. The vignettes and the scripts in `tools/` no
+  longer use `<<-` either, and six vignettes no longer set `dpi` twice.
+* The argument `T` of `dm_cosine_schedule()` and `dm_fit()` keeps its name,
+  because renaming it would break existing calls.
+
 # edaphos 2.1.3
 
 This is the version the manuscript submitted to Environmental Data Science

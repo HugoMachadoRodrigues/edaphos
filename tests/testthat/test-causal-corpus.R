@@ -6,13 +6,13 @@ test_that("OpenAlex abstract reconstruction inverts the index correctly", {
               "rainfall" = list(1L),
               "increases" = list(2L),
               "SOC." = list(3L))
-  txt <- edaphos:::.openalex_abstract_from_inverted_index(inv)
+  txt <- .openalex_abstract_from_inverted_index(inv)
   expect_equal(txt, "Higher rainfall increases SOC.")
 })
 
 test_that("OpenAlex abstract reconstruction handles gaps safely", {
   inv <- list("A" = list(0L), "B" = list(2L), "C" = list(4L))
-  txt <- edaphos:::.openalex_abstract_from_inverted_index(inv)
+  txt <- .openalex_abstract_from_inverted_index(inv)
   expect_equal(txt, "A B C")   # missing positions dropped, words kept in order
 })
 
@@ -70,8 +70,9 @@ test_that("causal_corpus_scielo mocks end-to-end into a tidy frame", {
     )
   )
   seen <- NULL
+  here <- environment()  # the mock below updates this test's variables
   out <- httr2::with_mocked_responses(
-    mock = function(req) { seen <<- req$url; httr2::response_json(body = mock_body) },
+    mock = function(req) { here$seen <- req$url; httr2::response_json(body = mock_body) },
     causal_corpus_scielo("cerrado pedogenesis", max_results = 5L)
   )
   expect_equal(nrow(out), 1L)

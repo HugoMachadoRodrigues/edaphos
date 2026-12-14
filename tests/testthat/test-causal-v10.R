@@ -260,7 +260,7 @@ test_that("agrovoc_align_batch dispatches each term and merges responses", {
     )
   })
   expect_equal(nrow(out), 3L)
-  expect_true(all(!is.na(out$uri)))
+  expect_true(!anyNA(out$uri))
   expect_true(all(grepl("mock label$", out$label)))
 })
 

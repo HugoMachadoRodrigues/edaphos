@@ -11,21 +11,21 @@
 # ---------------------------------------------------------------------------
 
 test_that(".stopf: prepends caller name and appends hint", {
-  caller <- function() edaphos:::.stopf("bad %s", "value", hint = "do X")
+  caller <- function() .stopf("bad %s", "value", hint = "do X")
   e <- tryCatch(caller(), error = function(e) e)
   expect_match(conditionMessage(e), "\\[caller\\] bad value")
   expect_match(conditionMessage(e), "Hint: do X")
 })
 
 test_that(".stopf: works without hint", {
-  caller <- function() edaphos:::.stopf("nope")
+  caller <- function() .stopf("nope")
   e <- tryCatch(caller(), error = function(e) e)
   expect_match(conditionMessage(e), "\\[caller\\] nope")
   expect_false(grepl("Hint:", conditionMessage(e)))
 })
 
 test_that(".assert_type: emits expected/got message on failure", {
-  caller <- function() edaphos:::.assert_type(FALSE, "x",
+  caller <- function() .assert_type(FALSE, "x",
                                                   "a number", "letters")
   e <- tryCatch(caller(), error = function(e) e)
   expect_match(conditionMessage(e),
@@ -33,7 +33,7 @@ test_that(".assert_type: emits expected/got message on failure", {
 })
 
 test_that(".assert_type: invisible TRUE on success", {
-  expect_silent(edaphos:::.assert_type(TRUE, "x", "a number", "5"))
+  expect_silent(.assert_type(TRUE, "x", "a number", "5"))
 })
 
 # ---------------------------------------------------------------------------

@@ -111,7 +111,7 @@
     if (is.null(top) || is.null(bottom)) .pmech_solution(depths, p)
     else .pmech_layer_mean(top, bottom, p),
     error = function(e) NULL)
-  if (is.null(pred) || any(!is.finite(pred))) return(1e12)
+  if (is.null(pred) || !all(is.finite(pred))) return(1e12)
   dev <- .piml_deviance(obs, pred, family)
   if (!is.finite(dev)) return(1e12)
   dev + lambda_reg * sum((theta - center)^2)

@@ -94,8 +94,8 @@ if (requireNamespace("terra", quietly = TRUE)) {
   raw <- foundation_tile_dataset(cerr, patch_size = 8L,
                                    n_patches = 200L, normalise = FALSE,
                                    seed = 1L)
-  set.seed(7); print(round(apply(raw$sample(8L), 2, mean), 2))
-  set.seed(7); print(round(apply(ds$sample(8L),  2, mean), 2))
+  set.seed(7); print(round(colMeans(raw$sample(8L)), 2))
+  set.seed(7); print(round(colMeans(ds$sample(8L)),  2))
 
   # Patch CENTRES must sit at least patch_size \%/\% 2 cells from every
   # edge, so a large patch on a small grid leaves very few of them.

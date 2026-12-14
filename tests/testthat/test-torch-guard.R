@@ -14,11 +14,11 @@ test_that("torch entry points refuse cleanly when libtorch is missing", {
   expect_error(temporal_convlstm_fit(array(0, c(1, 2, 1, 4, 4)),
                                      array(0, c(1, 4, 4))), msg)
   expect_error(foundation_simclr_pretrain(array(0, c(4, 1, 8, 8))), msg)
-  expect_error(edaphos:::.moco_require_torch(), msg)
-  expect_error(edaphos:::.ft_require_torch(), msg)
+  expect_error(.moco_require_torch(), msg)
+  expect_error(.ft_require_torch(), msg)
 })
 
 test_that("the guard passes when torch works", {
   skip_if_no_torch()
-  expect_true(edaphos:::.require_torch("x"))
+  expect_true(.require_torch("x"))
 })

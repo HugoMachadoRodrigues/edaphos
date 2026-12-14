@@ -87,7 +87,7 @@ test_that("foundation_embed_at_coords: out-of-extent coords produce NA rows", {
                                        patch_size = 16L, batch_size = 2L)
   expect_equal(nrow(emb), 2L)
   # First row valid, second row all-NA
-  expect_false(any(is.na(emb[1, ])))
+  expect_false(anyNA(emb[1, ]))
   expect_true(all(is.na(emb[2, ])))
 })
 
@@ -166,16 +166,16 @@ test_that("foundation_embed_at_coords: errors on NULL patch_size without dataset
 ## ---------------------------------------------------------------------------
 
 test_that("stack schemas declare an exact channel count", {
-  expect_equal(edaphos:::.stack_expected_layers("v1_encoder"), 31L)
-  expect_equal(edaphos:::.stack_expected_layers("minimal"), 10L)
-  expect_length(edaphos:::.stack_layer_names("v1_encoder"), 31L)
-  expect_length(edaphos:::.stack_layer_names("minimal"), 10L)
+  expect_equal(.stack_expected_layers("v1_encoder"), 31L)
+  expect_equal(.stack_expected_layers("minimal"), 10L)
+  expect_length(.stack_layer_names("v1_encoder"), 31L)
+  expect_length(.stack_layer_names("minimal"), 10L)
   # the v1 encoder registry row must agree with the schema it is fed
   reg <- foundation_weights_list()
   v1  <- reg[reg$name == "edaphos-cerrado-moco-v1", ]
-  expect_equal(v1$n_channels, edaphos:::.stack_expected_layers("v1_encoder"))
+  expect_equal(v1$n_channels, .stack_expected_layers("v1_encoder"))
   # names are unique, so a duplicated layer cannot pad the count
-  expect_false(anyDuplicated(edaphos:::.stack_layer_names("v1_encoder")) > 0L)
+  expect_false(anyDuplicated(.stack_layer_names("v1_encoder")) > 0L)
 })
 
 test_that("the weights registry records whether normalisation stats exist", {
@@ -190,7 +190,7 @@ test_that("the weights registry records whether normalisation stats exist", {
   expect_match(v1$norm_stats_url, "19701276/files/metadata.json", fixed = TRUE)
   # a row claiming "published" must carry a URL
   pub <- reg[reg$norm_stats_status == "published", ]
-  if (nrow(pub)) expect_true(all(!is.na(pub$norm_stats_url)))
+  if (nrow(pub)) expect_true(!anyNA(pub$norm_stats_url))
 })
 
 # ---------------------------------------------------------------------------
@@ -225,32 +225,32 @@ test_that("a truncated or mislabelled cache entry is rejected", {
     terra::writeRaster(r, p, overwrite = TRUE)
     p
   }
-  want <- edaphos:::.stack_layer_names("v1_encoder")
+  want <- .stack_layer_names("v1_encoder")
   expect_gt(length(want), 2L)
 
   # The defect: a short stack at a path a 31-layer schema will consult.
   short <- mk(want[1:2], "short.tif")
-  v <- edaphos:::.cached_stack_ok(short, "v1_encoder")
+  v <- .cached_stack_ok(short, "v1_encoder")
   expect_false(isTRUE(v))
   expect_match(v, "2 layers, expected")
 
   # Right count, wrong identities -- equally unusable, and a count-only
   # check would pass it.
   wrong <- mk(c(want[-length(want)], "not_a_layer"), "wrong.tif")
-  expect_false(isTRUE(edaphos:::.cached_stack_ok(wrong, "v1_encoder")))
+  expect_false(isTRUE(.cached_stack_ok(wrong, "v1_encoder")))
 
   # A file that is not a raster at all.
   bad <- file.path(dir, "junk.tif")
   writeLines("not a raster", bad)
-  expect_identical(edaphos:::.cached_stack_ok(bad, "v1_encoder"), "unreadable")
+  expect_identical(.cached_stack_ok(bad, "v1_encoder"), "unreadable")
 
   # And the honest positive: a stack that does satisfy the schema.
   good <- mk(want, "good.tif")
-  expect_true(isTRUE(edaphos:::.cached_stack_ok(good, "v1_encoder")))
+  expect_true(isTRUE(.cached_stack_ok(good, "v1_encoder")))
 
   # The minimal schema is a different contract, and the 31-layer stack
   # must not satisfy it either.
-  expect_false(isTRUE(edaphos:::.cached_stack_ok(good, "minimal")))
+  expect_false(isTRUE(.cached_stack_ok(good, "minimal")))
 })
 
 
@@ -301,7 +301,9 @@ test_that("foundation_build_cerrado_stack() checks for digest before touching di
 # ---------------------------------------------------------------------------
 .embed_fixture <- function(C = 5L, patch = 8L) {
   blk <- torch::nn_module(
-    initialize = function() self$lin <- torch::nn_linear(C * patch * patch, 4L),
+    initialize = function() {
+      self$lin <- torch::nn_linear(C * patch * patch, 4L)
+    },
     forward = function(x) self$lin(torch::torch_flatten(x, start_dim = 2L)),
     backbone_features = function(x) self$lin(torch::torch_flatten(x, start_dim = 2L))
   )

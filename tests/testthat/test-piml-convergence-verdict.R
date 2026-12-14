@@ -31,7 +31,7 @@ frozen_chains <- function(m = 4L, n = 200L, d = 3L, distinct = TRUE) {
 
 test_that("a frozen chain is encoded so that every reduction fails on it", {
   set.seed(1L)
-  dg <- edaphos:::.piml_rhat_ess(frozen_chains())
+  dg <- .piml_rhat_ess(frozen_chains())
 
   # NOT NA. NA is honest and unsafe; these values are honest AND survive the
   # reductions in the direction a diagnostic needs.
@@ -52,7 +52,7 @@ test_that("a frozen chain is encoded so that every reduction fails on it", {
 
 test_that("the all-identical chain fails too, by the same encoding", {
   set.seed(2L)
-  dg <- edaphos:::.piml_rhat_ess(frozen_chains(distinct = FALSE))
+  dg <- .piml_rhat_ess(frozen_chains(distinct = FALSE))
   expect_true(all(dg$rhat == Inf))
   expect_true(all(dg$ess == 0))
   expect_gt(max(dg$rhat, na.rm = TRUE), 1.01)
@@ -62,7 +62,7 @@ test_that("a chain too short to split fails rather than passing vacuously", {
   # The h < 2 early return was a second, independent route into the same
   # inversion: it also emitted all-NA.
   short <- lapply(1:4, function(k) matrix(rnorm(6), 3, 2))
-  dg <- edaphos:::.piml_rhat_ess(short)
+  dg <- .piml_rhat_ess(short)
   expect_true(all(dg$rhat == Inf))
   expect_gt(max(dg$rhat, na.rm = TRUE), 1.01)
 })
@@ -75,7 +75,7 @@ test_that("a PARTIALLY frozen chain is not laundered by the healthy coordinates"
   chains <- lapply(seq_len(m), function(k)
     cbind(rep(k, n),              # frozen
           rnorm(n)))              # healthy
-  dg <- edaphos:::.piml_rhat_ess(chains)
+  dg <- .piml_rhat_ess(chains)
 
   expect_equal(dg$rhat[1L], Inf)
   expect_true(is.finite(dg$rhat[2L]))
@@ -87,7 +87,7 @@ test_that("a PARTIALLY frozen chain is not laundered by the healthy coordinates"
 test_that("a healthy chain still passes, so the encoding is not just strict", {
   set.seed(4L)
   chains <- lapply(1:4, function(k) matrix(rnorm(4000 * 2), 4000, 2))
-  dg <- edaphos:::.piml_rhat_ess(chains)
+  dg <- .piml_rhat_ess(chains)
   expect_true(all(is.finite(dg$rhat)))
   expect_lt(max(dg$rhat), 1.01)
   expect_gt(min(dg$ess), 400)
@@ -153,7 +153,7 @@ test_that("the diagnostic does not cost more than the sampler it diagnoses", {
     cbind(x, x + rnorm(n, sd = 1e-3))
   })
   t0 <- Sys.time()
-  dg <- edaphos:::.piml_rhat_ess(slow)
+  dg <- .piml_rhat_ess(slow)
   el <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   expect_lt(el, 20)
   # and it must still call the failure

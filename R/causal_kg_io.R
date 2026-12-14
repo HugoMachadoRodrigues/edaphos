@@ -376,7 +376,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
       stmt <- c(
         sprintf("%s a rdf:Statement ;", edge_iri),
         sprintf("  rdf:subject   %s ;", cause_iri),
-        sprintf("  rdf:predicate eds:Causes ;"),
+        "  rdf:predicate eds:Causes ;",
         sprintf("  rdf:object    %s ;", effect_iri)
       )
       if (!is.na(edges$confidence[i])) {
@@ -425,7 +425,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
     )
     c(
       "# --- document metadata --------------------------------------",
-      sprintf("<> a prov:Entity ;"),
+      "<> a prov:Entity ;",
       sprintf("  prov:generatedAtTime \"%s\"^^xsd:dateTime ;",
                format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
       sprintf("  dct:creator \"edaphos %s\" .", pkg_ver),

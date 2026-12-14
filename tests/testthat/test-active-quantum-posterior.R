@@ -43,7 +43,7 @@ test_that("al_fit rejects a num.trees too small for OOB quantile regression", {
   skip_if_not_installed("ranger")
   set.seed(12L)
   df <- data.frame(x = stats::rnorm(40L), y = stats::rnorm(40L))
-  need <- edaphos:::.al_min_trees_for_quantreg(nrow(df))
+  need <- .al_min_trees_for_quantreg(nrow(df))
   expect_gt(need, 50L)
   expect_error(
     al_fit(df, target = "y", covariates = "x", num.trees = need - 1L),

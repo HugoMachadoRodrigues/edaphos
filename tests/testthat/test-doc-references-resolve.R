@@ -104,7 +104,7 @@ test_that("the ten-pillar claim is consistent across DESCRIPTION and docs", {
     hits <- grep("six pillars|six research pillars",
                  readLines(f, warn = FALSE), value = TRUE,
                  ignore.case = TRUE)
-    any(!grepl(historical, hits, ignore.case = TRUE))
+    !all(grepl(historical, hits, ignore.case = TRUE))
   }, docs)
 
   expect_equal(basename(offenders), character(0),

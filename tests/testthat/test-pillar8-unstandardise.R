@@ -28,9 +28,9 @@
 
 test_that(".no_unstandardise_targets inverts .no_standardise exactly", {
   d <- .mk_profiles()
-  st <- edaphos:::.no_standardise(d$y)
+  st <- .no_standardise(d$y)
 
-  back <- edaphos:::.no_unstandardise_targets(st$X, st, d$depths)
+  back <- .no_unstandardise_targets(st$X, st, d$depths)
   expect_equal(back, d$y, tolerance = 1e-10)
 
   # The per-depth constants must genuinely differ -- otherwise this
@@ -42,11 +42,11 @@ test_that(".no_unstandardise_targets inverts .no_standardise exactly", {
 
 test_that(".no_unstandardise_targets interpolates constants off-grid", {
   d  <- .mk_profiles()
-  st <- edaphos:::.no_standardise(d$y)
+  st <- .no_standardise(d$y)
 
   z_new <- c(10, 45, 90, 140)
   Z <- matrix(0, 3L, length(z_new))     # standardised zeros -> the mean
-  out <- edaphos:::.no_unstandardise_targets(Z, st, d$depths, z_new)
+  out <- .no_unstandardise_targets(Z, st, d$depths, z_new)
 
   # A standardised zero must map onto the (interpolated) profile mean
   # at that depth, which decreases monotonically down the profile.
@@ -59,9 +59,9 @@ test_that(".no_unstandardise_targets interpolates constants off-grid", {
 
 test_that(".no_unstandardise_targets rejects a grid/constant mismatch", {
   d  <- .mk_profiles()
-  st <- edaphos:::.no_standardise(d$y)
+  st <- .no_standardise(d$y)
   expect_error(
-    edaphos:::.no_unstandardise_targets(matrix(0, 2L, 3L), st, d$depths),
+    .no_unstandardise_targets(matrix(0, 2L, 3L), st, d$depths),
     "un-standardisation expects"
   )
 })

@@ -52,9 +52,11 @@ test_that("an element a fixture lacks is an error that names what exists", {
 })
 
 test_that("the simulated-data notice is printed once per session, not per call", {
-  env <- edaphos:::.edaphos_fixture_env
+  env <- .edaphos_fixture_env
   old <- env$announced
-  on.exit(env$announced <- old, add = TRUE)
+  on.exit({
+    env$announced <- old
+  }, add = TRUE)
   env$announced <- FALSE
   expect_message(edaphos_example_profiles(n = 1L), "SIMULATED")
   expect_silent(edaphos_example_profiles(n = 1L))

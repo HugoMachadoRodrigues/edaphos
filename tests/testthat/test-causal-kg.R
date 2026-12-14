@@ -114,7 +114,7 @@ test_that("causal_augment_dag rejects KG edges that would create a cycle", {
 test_that("node normalisation transliterates accented letters instead of dropping them", {
   x <- c("Matéria Orgânica", "saturação por bases",
          "soil-organic carbon")
-  expect_identical(edaphos:::.normalise_node(x),
+  expect_identical(.normalise_node(x),
                    c("materia_organica", "saturacao_por_bases",
                      "soil_organic_carbon"))
 })

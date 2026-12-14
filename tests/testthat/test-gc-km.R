@@ -16,16 +16,16 @@ test_that(".gc_km gets the anisotropy of a degree right", {
   # A degree of longitude shrinks as cos(latitude); a degree of latitude does
   # not. This is the entire content of the Pillar-10 fix, so it is asserted
   # directly rather than inferred from a distance matrix.
-  lat_deg <- edaphos:::.gc_km(cbind(-47, -15), cbind(-47, -14))[1, 1]
-  lon_deg <- edaphos:::.gc_km(cbind(-47, -15), cbind(-46, -15))[1, 1]
+  lat_deg <- .gc_km(cbind(-47, -15), cbind(-47, -14))[1, 1]
+  lon_deg <- .gc_km(cbind(-47, -15), cbind(-46, -15))[1, 1]
 
   expect_equal(lat_deg, 111.19, tolerance = 0.01)
   expect_lt(lon_deg, lat_deg)
   expect_equal(lon_deg / lat_deg, cos(15 * pi / 180), tolerance = 1e-3)
 
   # and the shrinkage must track latitude, not be a constant fudge
-  lon_2 <- edaphos:::.gc_km(cbind(-47, -2), cbind(-46, -2))[1, 1]
-  lon_24 <- edaphos:::.gc_km(cbind(-47, -24), cbind(-46, -24))[1, 1]
+  lon_2 <- .gc_km(cbind(-47, -2), cbind(-46, -2))[1, 1]
+  lon_24 <- .gc_km(cbind(-47, -24), cbind(-46, -24))[1, 1]
   expect_gt(lon_2, lon_24)
   expect_equal(lon_24 / lon_2, cos(24 * pi / 180) / cos(2 * pi / 180),
                tolerance = 1e-3)
@@ -34,7 +34,7 @@ test_that(".gc_km gets the anisotropy of a degree right", {
 test_that(".gc_km is a metric: symmetric, zero on the diagonal, triangular", {
   set.seed(4L)
   M <- cbind(stats::runif(30, -60, -41), stats::runif(30, -24, -2))
-  D <- edaphos:::.gc_km(M)
+  D <- .gc_km(M)
 
   expect_equal(dim(D), c(30L, 30L))
   expect_equal(D, t(D))
@@ -47,7 +47,7 @@ test_that(".gc_km is a metric: symmetric, zero on the diagonal, triangular", {
   expect_lte(worst, 1e-8)
 
   # the two-matrix form must agree with the one-matrix form
-  expect_equal(edaphos:::.gc_km(M[1:5, ], M[6:10, ]), D[1:5, 6:10])
+  expect_equal(.gc_km(M[1:5, ], M[6:10, ]), D[1:5, 6:10])
 })
 
 test_that("the spherical approximation stays inside its stated budget", {
@@ -58,7 +58,7 @@ test_that("the spherical approximation stays inside its stated budget", {
   skip_if_not_installed("lwgeom")
   set.seed(7L)
   M <- cbind(stats::runif(200, -60, -41), stats::runif(200, -24, -2))
-  S <- edaphos:::.gc_km(M)
+  S <- .gc_km(M)
   # Geodesic distance on the WGS84 ellipsoid, in km. With s2 switched on, sf
   # measures on a sphere, which would make this a comparison of two spheres;
   # switched off, it uses the ellipsoid through lwgeom.
@@ -100,7 +100,7 @@ test_that("the great-circle graph differs from the Euclidean-degree one", {
   # pinning it here stops a future refactor from quietly reverting to degrees.
   set.seed(9L)
   M <- cbind(stats::runif(300, -60, -41), stats::runif(300, -24, -2))
-  K <- edaphos:::.gc_km(M)
+  K <- .gc_km(M)
   G <- as.matrix(stats::dist(M))
   diag(K) <- Inf; diag(G) <- Inf
 

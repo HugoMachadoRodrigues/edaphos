@@ -200,7 +200,7 @@ llm_benchmark_match <- function(predicted, gold,
         stringsAsFactors = FALSE
       )
     }
-    if (any(!matched_g) && nrow(g) > 0L) {
+    if (!all(matched_g) && nrow(g) > 0L) {
       fn_rows <- g[!matched_g, , drop = FALSE]
       rows[[paste0(id, "_g")]] <- data.frame(
         abstract_id = id,

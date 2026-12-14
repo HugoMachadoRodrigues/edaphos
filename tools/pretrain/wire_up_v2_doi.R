@@ -80,7 +80,7 @@ new <- txt
   if (length(open) != 1L)
     stop(sprintf("expected exactly one '%s = c(' opener, found %d",
                  field, length(open)), call. = FALSE)
-  close <- open + which(grepl("^\\s*\\)", x[(open + 1L):length(x)]))[1L]
+  close <- open + grep("^\\s*\\)", x[(open + 1L):length(x)])[1L]
   c(open, close)
 }
 

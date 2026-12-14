@@ -30,21 +30,26 @@ readme <- readLines("README.md", warn = FALSE, encoding = "UTF-8")
 Encoding(readme) <- "UTF-8"
 changed <- character()
 
-replace_one <- function(pattern, value, what) {
+# Returns the line index and its new text; the caller applies it, so the
+# function does not assign into the calling environment.
+replace_one <- function(readme, pattern, value, what) {
   i <- grep(pattern, readme, perl = TRUE)
   if (length(i) != 1L)
     stop(sprintf("expected exactly 1 match for %s, found %d", what, length(i)),
          call. = FALSE)
-  old <- readme[i]
-  readme[i] <<- sub(pattern, value, readme[i], perl = TRUE)
-  if (!identical(old, readme[i]))
-    changed <<- c(changed, sprintf("README.md:%d  %s", i, what))
-  invisible(TRUE)
+  new <- sub(pattern, value, readme[i], perl = TRUE)
+  list(i = i, new = new,
+       note = if (!identical(readme[i], new)) sprintf("README.md:%d  %s", i, what))
+}
+apply_one <- function(r) {
+  readme[r$i] <- r$new
+  readme
 }
 
 # --- badges ----------------------------------------------------------------
-replace_one("(?<=badge/tests-)[0-9]+(?=%20pass)",
-            format(tr$passed, scientific = FALSE), "tests badge")
+r <- replace_one(readme, "(?<=badge/tests-)[0-9]+(?=%20pass)",
+                 format(tr$passed, scientific = FALSE), "tests badge")
+readme <- apply_one(r); changed <- c(changed, r$note)
 # The version badge read 3.10.0 -- ten minor versions behind DESCRIPTION -- and
 # linked to releases/tag/v3.10.0. Take the number from DESCRIPTION, and note
 # that the LINK must stay on /releases rather than /releases/tag/vX: the
@@ -53,11 +58,14 @@ replace_one("(?<=badge/tests-)[0-9]+(?=%20pass)",
 # The badge may carry a status suffix -- "0.9.0--dev" -- which says more than
 # the bare version and should not be erased to satisfy a regex. Match the
 # numeric part wherever it sits and leave any suffix alone.
-replace_one("(?<=badge/version-)[0-9]+[.][0-9]+[.][0-9]+(?=(--[a-z]+)?-informational)",
-            facts$description$version, "version badge")
-replace_one("(?<=badge/vignettes-)[0-9]+(?=-)",
-            format(facts$docs$vignette_count, scientific = FALSE),
-            "vignettes badge")
+r <- replace_one(readme,
+                 "(?<=badge/version-)[0-9]+[.][0-9]+[.][0-9]+(?=(--[a-z]+)?-informational)",
+                 facts$description$version, "version badge")
+readme <- apply_one(r); changed <- c(changed, r$note)
+r <- replace_one(readme, "(?<=badge/vignettes-)[0-9]+(?=-)",
+                 format(facts$docs$vignette_count, scientific = FALSE),
+                 "vignettes badge")
+readme <- apply_one(r); changed <- c(changed, r$note)
 
 # --- the Testing and CI section --------------------------------------------
 start <- grep("^## Testing and continuous integration\\s*$", readme)

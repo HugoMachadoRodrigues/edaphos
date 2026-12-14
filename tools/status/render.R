@@ -23,7 +23,7 @@ facts <- jsonlite::fromJSON("tools/status/facts.json", simplifyVector = TRUE)
 reg   <- jsonlite::fromJSON("tools/status/findings.json", simplifyVector = TRUE)
 cls   <- if (file.exists("tools/status/check-classification.json"))
   jsonlite::fromJSON("tools/status/check-classification.json", simplifyVector = TRUE) else NULL
-F     <- reg$findings
+fnd     <- reg$findings
 
 # -- formatting helpers -----------------------------------------------------
 
@@ -81,8 +81,8 @@ verbatim <- function(x, lang = "") {
 
 SEV_ORDER <- c("blocker", "high", "medium", "low", "non-issue")
 sev <- function(f) f$severity_verified %||% f$severity_reported
-sevv <- ifelse(is.na(F$severity_verified), F$severity_reported, F$severity_verified)
-F$sev <- factor(sevv, levels = SEV_ORDER)
+sevv <- ifelse(is.na(fnd$severity_verified), fnd$severity_reported, fnd$severity_verified)
+fnd$sev <- factor(sevv, levels = SEV_ORDER)
 
 # A finding leaves the plan by one of two doors, and they are not the same
 # door.  REFUTED means verification showed it was never true.  `resolved` means
@@ -90,9 +90,9 @@ F$sev <- factor(sevv, levels = SEV_ORDER)
 # reproduce it -- the `resolution` field carries that measurement, and
 # `resolved_in` the commit.  Both are kept in the register; neither reaches the
 # work order, and the headline counts only what is still open.
-F$fixed <- if (is.null(F$resolved)) rep(FALSE, NROW(F)) else
-             !is.na(F$resolved) & as.logical(F$resolved)
-F$still_open <- F$verdict != "REFUTED" & F$sev != "non-issue" & !F$fixed
+fnd$fixed <- if (is.null(fnd$resolved)) rep(FALSE, NROW(fnd)) else
+             !is.na(fnd$resolved) & as.logical(fnd$resolved)
+fnd$still_open <- fnd$verdict != "REFUTED" & fnd$sev != "non-issue" & !fnd$fixed
 AREA <- c(science = "Scientific reproducibility", release = "Release consistency",
           cran = "CRAN readiness", tests = "Test coverage", ci = "CI & infra",
           stubs = "Incomplete implementations", code = "Code quality",
@@ -106,7 +106,7 @@ PHASES <- list(
        why = paste("Nothing else can be verified while the check is red and the",
                    "release paperwork asserts it is green. Every item here is",
                    "minutes-to-hours and needed before any claim can be re-stated."),
-       pick = function(F) intersect(
+       pick = function(fnd) intersect(
          c("FF20A54",   # "0 errors / 0 notes" is false
            "FC68E1D",   # foundation_weights_load gates on torch before validating
            "FAEC54C",   # al_fit num.trees has no guard; test unseeded
@@ -115,31 +115,34 @@ PHASES <- list(
            "F2F16E8",   # cran-comments.md sizes wrong
            "F5F7D9A",   # the "1 345 tests" figure
            "F64B0F0"),  # reticulate required but never used
-         F$id)),
+         fnd$id)),
   list(id = "1", name = "Scientific integrity",
        why = "In a research package the empirical claims are the product.",
-       pick = function(F) F$id[F$area == "science" &
-                               F$sev %in% c("blocker", "high", "medium")]),
+       pick = function(fnd) fnd$id[fnd$area == "science" &
+                               fnd$sev %in% c("blocker", "high", "medium")]),
   list(id = "2", name = "Version coherence",
        why = "One version number, asserted in one place, tagged once.",
-       pick = function(F) F$id[F$area == "release" &
-                               F$sev %in% c("blocker", "high", "medium")]),
+       pick = function(fnd) fnd$id[fnd$area == "release" &
+                               fnd$sev %in% c("blocker", "high", "medium")]),
   list(id = "3", name = "Close the ten-pillar promise",
        why = "DESCRIPTION claims ten pillars; the shipped docs document six.",
-       pick = function(F) F$id[F$area %in% c("roadmap", "stubs") &
-                               F$sev %in% c("blocker", "high", "medium")]),
+       pick = function(fnd) fnd$id[fnd$area %in% c("roadmap", "stubs") &
+                               fnd$sev %in% c("blocker", "high", "medium")]),
   list(id = "4", name = "CRAN submission",
        why = "Only meaningful once phases 0-3 hold.",
-       pick = function(F) F$id[F$area %in% c("cran", "ci") &
-                               F$sev %in% c("high", "medium")]),
+       pick = function(fnd) fnd$id[fnd$area %in% c("cran", "ci") &
+                               fnd$sev %in% c("high", "medium")]),
   list(id = "5", name = "Code quality and tech debt",
        why = "Non-blocking, but cheaper to fix before the API is frozen by CRAN.",
-       pick = function(F) F$id[F$area %in% c("code", "tests") &
-                               F$sev %in% c("high", "medium")])
+       pick = function(fnd) fnd$id[fnd$area %in% c("code", "tests") &
+                               fnd$sev %in% c("high", "medium")])
 )
 
-out <- character()
-add <- function(...) out <<- c(out, ...)
+# The document is accumulated in an environment, so add() can extend it
+# without assigning into the calling frame.
+buf <- new.env()
+buf$out <- character()
+add <- function(...) buf$out <- c(buf$out, ...)
 
 # ===========================================================================
 # Header
@@ -203,8 +206,8 @@ add("## 1. Headline", "",
       if (has_check) paste(ck$status_line, collapse = "; ") else
         paste0("_", ck$status %||% "not measured", "_"),
       mb(facts$size$tarball_bytes),
-      num(sum(F$still_open & F$sev %in% c("blocker", "high"))),
-      num(sum(F$fixed))
+      num(sum(fnd$still_open & fnd$sev %in% c("blocker", "high"))),
+      num(sum(fnd$fixed))
     ), stringsAsFactors = FALSE),
     align = c("---", "---")),
   "")
@@ -733,10 +736,10 @@ vc <- reg$counts$verdicts
 add(mdtable(data.frame(Verdict = names(unlist(vc)),
                        Count = as.integer(unlist(vc)),
                        stringsAsFactors = FALSE), c("---", "--:")), "")
-add(mdtable(as.data.frame(table(Severity = F$sev), stringsAsFactors = FALSE),
+add(mdtable(as.data.frame(table(Severity = fnd$sev), stringsAsFactors = FALSE),
             c("---", "--:")), "")
 
-refuted <- F[F$verdict == "REFUTED", , drop = FALSE]
+refuted <- fnd[fnd$verdict == "REFUTED", , drop = FALSE]
 if (NROW(refuted)) {
   add("### Refuted by verification (retained for the record, excluded from the plan)", "")
   for (i in seq_len(NROW(refuted)))
@@ -744,7 +747,7 @@ if (NROW(refuted)) {
         sprintf("  - Why it does not hold: %s", refuted$correction[i]), "")
 }
 
-fixed <- F[F$fixed, , drop = FALSE]
+fixed <- fnd[fnd$fixed, , drop = FALSE]
 if (NROW(fixed)) {
   fixed <- fixed[order(fixed$sev, fixed$area, fixed$id), , drop = FALSE]
   add("### Closed since the audit (measured, not asserted)", "",
@@ -760,7 +763,7 @@ if (NROW(fixed)) {
         check.names = FALSE, stringsAsFactors = FALSE)), "")
 }
 
-open <- F[F$still_open, , drop = FALSE]
+open <- fnd[fnd$still_open, , drop = FALSE]
 open <- open[order(open$sev, open$area, open$id), , drop = FALSE]
 
 add("### All open findings", "",
@@ -864,7 +867,7 @@ add("## 14. Regenerating this document", "",
     "the register keeps saying what was true then as well as what is true now.", "")
 
 con <- file(file.path(root, "STATUS.md"), open = "w", encoding = "UTF-8")
-writeLines(out, con, useBytes = FALSE)
+writeLines(buf$out, con, useBytes = FALSE)
 close(con)
-cat("wrote STATUS.md —", length(out), "lines,",
+cat("wrote STATUS.md —", length(buf$out), "lines,",
     NROW(open), "open findings,", NROW(refuted), "refuted\n")

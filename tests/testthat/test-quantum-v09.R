@@ -215,10 +215,10 @@ test_that("quantum_ibmq_least_busy returns NA without IBMQ_TOKEN", {
 
 test_that(".ibmq_resilience_level maps the three mitigation policies", {
   # Direct unit test of the internal mapper; no network calls.
-  expect_identical(edaphos:::.ibmq_resilience_level("none"), 0L)
-  expect_identical(edaphos:::.ibmq_resilience_level("m3"),   1L)
-  expect_identical(edaphos:::.ibmq_resilience_level("zne"),  2L)
-  expect_error(edaphos:::.ibmq_resilience_level("bogus"),
+  expect_identical(.ibmq_resilience_level("none"), 0L)
+  expect_identical(.ibmq_resilience_level("m3"),   1L)
+  expect_identical(.ibmq_resilience_level("zne"),  2L)
+  expect_error(.ibmq_resilience_level("bogus"),
                 regexp = "Unknown")
 })
 

@@ -202,7 +202,7 @@ piml_hierarchical_fit <- function(pedons,
   bad <- vapply(c(id_col, depth_col, value_col, covariate_cols),
                 function(cl) anyNA(pedons[[cl]]) ||
                   (is.numeric(pedons[[cl]]) &&
-                     any(!is.finite(pedons[[cl]][!is.na(pedons[[cl]])]))),
+                     !all(is.finite(pedons[[cl]][!is.na(pedons[[cl]])]))),
                 logical(1L))
   if (any(bad)) {
     stop("piml_hierarchical_fit(): missing or non-finite values in ",

@@ -37,8 +37,11 @@ sz <- facts$size
 
 `%||%` <- function(a, b) if (is.null(a) || !length(a) ||
                             (length(a) == 1L && is.na(a))) b else a
-out <- character()
-add <- function(...) out <<- c(out, ...)
+# The document is accumulated in an environment, so add() can extend it
+# without assigning into the calling frame.
+buf <- new.env()
+buf$out <- character()
+add <- function(...) buf$out <- c(buf$out, ...)
 mb  <- function(b) {
   if (is.null(b) || !length(b)) return("unknown")
   vapply(as.numeric(b), function(x)
@@ -207,7 +210,7 @@ add("---", "",
             facts$git$head_sha_short %||% "?"))
 
 con <- file(file.path(root, "cran-comments.md"), open = "w", encoding = "UTF-8")
-writeLines(out, con)
+writeLines(buf$out, con)
 close(con)
-cat("wrote cran-comments.md —", length(out), "lines from",
+cat("wrote cran-comments.md —", length(buf$out), "lines from",
     basename(ck$log_path), "\n")

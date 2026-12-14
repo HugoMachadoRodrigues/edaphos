@@ -64,9 +64,10 @@ test_that("causal_corpus_openalex merges two cursor-paged responses", {
     httr2::response_json(body = page2)
   )
   idx <- 0L
+  here <- environment()  # the mock below updates this test's variables
   out <- httr2::with_mocked_responses(
     mock = function(req) {
-      idx <<- idx + 1L
+      here$idx <- idx + 1L
       responses[[idx]]
     },
     causal_corpus_openalex("anything", max_results = 10L)
@@ -85,7 +86,7 @@ test_that("causal_llm_ingest_corpus honours cache_dir (no LLM call on hit)", {
 
   src <- "MockSource1"
   abs <- "In Cerrado soils, precipitation drives SOC."
-  key <- edaphos:::.cache_fallback_key(src, abs)
+  key <- .cache_fallback_key(src, abs)
   cached_path <- file.path(cache_dir, paste0(key, ".json"))
 
   # Pre-populate the cache with a one-edge claim table.
@@ -104,9 +105,10 @@ test_that("causal_llm_ingest_corpus honours cache_dir (no LLM call on hit)", {
   # The mock must *never* be invoked thanks to the cache hit --
   # enforce it by returning a sentinel mocked response.
   calls <- 0L
+  here <- environment()  # the mock below updates this test's variables
   kg <- httr2::with_mocked_responses(
     mock = function(req) {
-      calls <<- calls + 1L
+      here$calls <- calls + 1L
       httr2::response_json(body = list(
         message = list(content = "{\"claims\": []}")
       ))
@@ -141,11 +143,12 @@ test_that("causal_llm_ingest_corpus retries on malformed responses", {
     ))
   )
   idx <- 0L
+  here <- environment()  # the mock below updates this test's variables
   corpus <- data.frame(source = "S1", abstract = "txt",
                         stringsAsFactors = FALSE)
   kg <- httr2::with_mocked_responses(
     mock = function(req) {
-      idx <<- idx + 1L
+      here$idx <- idx + 1L
       responses[[idx]]
     },
     causal_llm_ingest_corpus(

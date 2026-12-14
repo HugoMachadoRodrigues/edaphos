@@ -471,7 +471,7 @@ foundation_tile_align <- function(sources, target_res = 0.005,
   lyr <- names(out)
   if (anyDuplicated(lyr)) {
     src <- names(sources)
-    if (is.null(src) || any(!nzchar(src)) || anyDuplicated(src)) {
+    if (is.null(src) || !all(nzchar(src)) || anyDuplicated(src)) {
       src <- paste0("source", seq_along(aligned))
     }
     new <- unlist(Map(function(p, a) paste0(p, "_", names(a)),
@@ -560,8 +560,8 @@ foundation_tile_align <- function(sources, target_res = 0.005,
 #'   raw <- foundation_tile_dataset(cerr, patch_size = 8L,
 #'                                    n_patches = 200L, normalise = FALSE,
 #'                                    seed = 1L)
-#'   set.seed(7); print(round(apply(raw$sample(8L), 2, mean), 2))
-#'   set.seed(7); print(round(apply(ds$sample(8L),  2, mean), 2))
+#'   set.seed(7); print(round(colMeans(raw$sample(8L)), 2))
+#'   set.seed(7); print(round(colMeans(ds$sample(8L)),  2))
 #'
 #'   # Patch CENTRES must sit at least patch_size %/% 2 cells from every
 #'   # edge, so a large patch on a small grid leaves very few of them.

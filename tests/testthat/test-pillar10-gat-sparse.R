@@ -58,7 +58,7 @@
 
 test_that(".gnn_gat_layer (sparse) matches the per-node reference", {
   inp <- .mk_gat_inputs(n = 25L, d_in = 4L, d_out = 6L, k = 4L)
-  a <- edaphos:::.gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
+  a <- .gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
                                    inp$W, inp$a_l, inp$a_r)
   b <- .gnn_gat_layer_ref(inp$h_in, inp$edge_idx, inp$edge_w,
                             inp$W, inp$a_l, inp$a_r)
@@ -72,7 +72,7 @@ test_that(".gnn_gat_layer (sparse) preserves isolated-node Wh", {
   keep <- inp$edge_idx[, 1L] != 5L
   inp$edge_idx <- inp$edge_idx[keep, , drop = FALSE]
   inp$edge_w   <- inp$edge_w[keep]
-  out <- edaphos:::.gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
+  out <- .gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
                                      inp$W, inp$a_l, inp$a_r)
   Wh <- inp$h_in %*% inp$W
   expect_equal(out[5L, ], as.numeric(Wh[5L, ]), tolerance = 1e-12)
@@ -82,7 +82,7 @@ test_that(".gnn_gat_layer: sparse matches dense fallback (Matrix-less path)", {
   # Force dense fallback by stubbing requireNamespace temporarily.
   inp <- .mk_gat_inputs(n = 18L, d_in = 4L, d_out = 5L, k = 3L,
                           seed = 3L)
-  a_sparse <- edaphos:::.gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
+  a_sparse <- .gnn_gat_layer(inp$h_in, inp$edge_idx, inp$edge_w,
                                           inp$W, inp$a_l, inp$a_r)
   # Direct dense reference (built independently)
   Wh   <- inp$h_in %*% inp$W
@@ -119,7 +119,7 @@ test_that(".gnn_gat_layer: sparse path is faster than per-node reference at n = 
   inp <- .mk_gat_inputs(n = 500L, d_in = 6L, d_out = 8L, k = 8L,
                           seed = 4L)
   t_sparse <- system.time(
-    for (i in 1:3) edaphos:::.gnn_gat_layer(inp$h_in, inp$edge_idx,
+    for (i in 1:3) .gnn_gat_layer(inp$h_in, inp$edge_idx,
                                                 inp$edge_w, inp$W,
                                                 inp$a_l, inp$a_r)
   )["elapsed"] / 3

@@ -52,19 +52,19 @@ check_config <- function(residual, average_heads, cs = make_case()) {
   w_head <- stats::rnorm(emb_dim, sd = 0.3); b_head <- 0.1
 
   loss_of <- function(Wl, al) {
-    e <- edaphos:::.gat_forward_all(cs$g$features, cs$g, Wl, al,
+    e <- .gat_forward_all(cs$g$features, cs$g, Wl, al,
                                     cs$n_layers, cs$n_heads,
                                     residual, average_heads)$emb
     mean((as.numeric(e[cs$mask, , drop = FALSE] %*% w_head + b_head) - cs$y)^2)
   }
-  fw <- edaphos:::.gat_forward_all(cs$g$features, cs$g, cs$Wl, cs$al,
+  fw <- .gat_forward_all(cs$g$features, cs$g, cs$Wl, cs$al,
                                    cs$n_layers, cs$n_heads,
                                    residual, average_heads)
   gy <- 2 * (as.numeric(fw$emb[cs$mask, , drop = FALSE] %*% w_head + b_head) -
                cs$y) / sum(cs$mask)
   g_emb <- matrix(0, cs$g$n, emb_dim)
   g_emb[cs$mask, ] <- outer(gy, w_head)
-  bw <- edaphos:::.gat_backward_all(fw$caches, g_emb, cs$n_layers,
+  bw <- .gat_backward_all(fw$caches, g_emb, cs$n_layers,
                                     cs$n_heads, cs$hidden)
 
   h <- 1e-5
