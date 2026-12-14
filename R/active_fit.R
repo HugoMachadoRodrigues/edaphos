@@ -86,30 +86,29 @@
 #'
 #' @examples
 #' \donttest{
-#'   if (requireNamespace("sp", quietly = TRUE)) {
-#'     data(meuse, package = "sp")
-#'     d <- stats::na.omit(meuse[1:30, ])   # 29 rows survive na.omit()
+#'   # 30 cells of the synthetic br_cerrado grid shipped with the package.
+#'   set.seed(1)
+#'   d <- br_cerrado[sample(nrow(br_cerrado), 30), ]
 #'
-#'     # `seed` is forwarded to ranger::ranger(). Without it the 500-tree
-#'     # forest -- and the "last RMSE" printed below -- differs on every
-#'     # run; with it, repeated calls print the same number.
-#'     m <- al_fit(
-#'       labeled    = d,
-#'       target     = "lead",
-#'       covariates = c("dist", "elev"),
-#'       coords     = c("x", "y"),
-#'       seed       = 42
-#'     )
-#'     print(m)
+#'   # `seed` is forwarded to ranger::ranger(). Without it the 500-tree
+#'   # forest -- and the "last RMSE" printed below -- differs on every
+#'   # run; with it, repeated calls print the same number.
+#'   m <- al_fit(
+#'     labeled    = d,
+#'     target     = "soc",
+#'     covariates = c("elev", "ndvi"),
+#'     coords     = c("x", "y"),
+#'     seed       = 42
+#'   )
+#'   print(m)
 #'
-#'     # That RMSE is not evidence of a useful model: it is an out-of-bag
-#'     # estimate from 29 points and 2 covariates. Compare it with the RMSE
-#'     # of simply predicting the mean of the 29 labeled values.
-#'     print(c(oob       = m$history[[1]]$rmse_oob,
-#'             mean_only = sqrt(mean((d$lead - mean(d$lead))^2))))
-#'     # A model worth acting on needs hundreds of labeled sites and
-#'     # spatially blocked validation -- run al_loop() to add points.
-#'   }
+#'   # That RMSE is not evidence of a useful model: it is an out-of-bag
+#'   # estimate from 30 points and 2 covariates. Compare it with the RMSE
+#'   # of simply predicting the mean of the 30 labeled values.
+#'   print(c(oob       = m$history[[1]]$rmse_oob,
+#'           mean_only = sqrt(mean((d$soc - mean(d$soc))^2))))
+#'   # A model worth acting on needs hundreds of labeled sites and
+#'   # spatially blocked validation -- run al_loop() to add points.
 #' }
 #' @export
 al_fit <- function(labeled, target, covariates, coords = NULL,

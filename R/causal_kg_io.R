@@ -462,6 +462,16 @@ causal_kg_to_turtle <- function(kg, path = NULL,
 #' @param ... Unused; present for S3 dispatch.
 #' @return An `edaphos_causal_kg_summary` list (printed with a
 #'   custom method) carrying the raw numbers.
+#' @examples
+#' if (requireNamespace("igraph", quietly = TRUE)) {
+#'   kg <- causal_kg_new()
+#'   kg <- causal_kg_add_edge(kg, "precipitation", "ndvi",
+#'                            source = "Jenny 1941", confidence = 0.9)
+#'   kg <- causal_kg_add_edge(kg, "ndvi", "soc",
+#'                            source = "Minasny et al. 2017",
+#'                            confidence = 0.8)
+#'   summary(kg)
+#' }
 #' @export
 summary.edaphos_causal_kg <- function(object, ...) {
   .causal_kg_require_igraph()

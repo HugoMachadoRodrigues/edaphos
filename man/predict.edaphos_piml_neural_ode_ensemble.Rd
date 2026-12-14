@@ -51,3 +51,16 @@ predictions or a tidy \verb{(mean, sd, lower, upper)} summary
 corresponding to a symmetric central credible interval computed
 directly from the empirical ensemble distribution.
 }
+\examples{
+\donttest{
+if (requireNamespace("torch", quietly = TRUE) &&
+    torch::torch_is_installed()) {
+  depths <- c(5, 15, 30, 60, 100)
+  values <- c(25, 18, 12, 8, 6.5)
+  ens <- piml_neural_ode_fit_ensemble(depths, values, K = 2L,
+                                      epochs = 10L, seed = 1L)
+  predict(ens, newdepths = c(10, 40))                  # K x 2 matrix
+  predict(ens, newdepths = c(10, 40), interval = 0.9)  # summary table
+}
+}
+}

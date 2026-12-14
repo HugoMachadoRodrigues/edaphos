@@ -601,6 +601,17 @@ uncertainty_calibrate <- function(post, truth,
 #' @param object An `edaphos_posterior`.
 #' @param ... Ignored (for S3 compatibility).
 #' @return A `ggplot` object.
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   # Synthetic draws over a two-cell query, not a fitted model.
+#'   set.seed(1)
+#'   post <- edaphos_posterior(
+#'     samples    = matrix(stats::rnorm(400), nrow = 200, ncol = 2),
+#'     method     = "bootstrap",
+#'     query_type = "effect"
+#'   )
+#'   ggplot2::autoplot(post)
+#' }
 #' @exportS3Method ggplot2::autoplot edaphos_posterior
 autoplot.edaphos_posterior <- function(object, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {

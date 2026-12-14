@@ -172,6 +172,18 @@ print.edaphos_piml_neural_ode_ensemble <- function(x, ...) {
 #'   the same nominal level. Drawing the pointwise pair as a ribbon over a
 #'   profile and calling it the band for that profile overstates its
 #'   coverage; see [predict.edaphos_piml_bayes()].
+#' @examples
+#' \donttest{
+#' if (requireNamespace("torch", quietly = TRUE) &&
+#'     torch::torch_is_installed()) {
+#'   depths <- c(5, 15, 30, 60, 100)
+#'   values <- c(25, 18, 12, 8, 6.5)
+#'   ens <- piml_neural_ode_fit_ensemble(depths, values, K = 2L,
+#'                                       epochs = 10L, seed = 1L)
+#'   predict(ens, newdepths = c(10, 40))                  # K x 2 matrix
+#'   predict(ens, newdepths = c(10, 40), interval = 0.9)  # summary table
+#' }
+#' }
 #' @export
 predict.edaphos_piml_neural_ode_ensemble <- function(object, newdepths,
                                                        interval = NULL,

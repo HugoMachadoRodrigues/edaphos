@@ -299,12 +299,12 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
       blk <- tryCatch(
         terra::values(stack, row = r0, nrows = patch_size,
                        col = c0, ncols = patch_size, mat = TRUE),
-        error = function(e) {
-          read_error <<- c(read_error, conditionMessage(e))
-          NULL
-        }
+        error = function(e) e
       )
-      if (is.null(blk)) next
+      if (inherits(blk, "error")) {
+        read_error <- c(read_error, conditionMessage(blk))
+        next
+      }
       na_share[i] <- mean(is.na(blk))
       if (na_share[i] > max_na_share) {
         n_too_sparse <- n_too_sparse + 1L

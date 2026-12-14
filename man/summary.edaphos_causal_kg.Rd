@@ -21,3 +21,14 @@ node / edge / source counts, confidence quantiles, DAG-ness and
 the most prolific source. Useful as the first thing to print after
 a large \code{\link[=causal_llm_ingest_corpus]{causal_llm_ingest_corpus()}} run.
 }
+\examples{
+if (requireNamespace("igraph", quietly = TRUE)) {
+  kg <- causal_kg_new()
+  kg <- causal_kg_add_edge(kg, "precipitation", "ndvi",
+                           source = "Jenny 1941", confidence = 0.9)
+  kg <- causal_kg_add_edge(kg, "ndvi", "soc",
+                           source = "Minasny et al. 2017",
+                           confidence = 0.8)
+  summary(kg)
+}
+}

@@ -37,12 +37,10 @@ uncertainty-guided exploitation (see \code{\link[=al_query]{al_query()}} / \code
 }
 \examples{
 \donttest{
-  if (requireNamespace("sp", quietly = TRUE)) {
-    data(meuse, package = "sp")
-    idx <- al_initial_design(meuse, covariates = c("dist", "elev"),
-                             n = 15, seed = 1, iter = 500)
-    head(meuse[idx, ])
-  }
+  # br_cerrado is a synthetic grid shipped with the package.
+  idx <- al_initial_design(br_cerrado, covariates = c("elev", "ndvi"),
+                           n = 15, seed = 1, iter = 500)
+  head(br_cerrado[idx, ])
 }
 }
 \references{

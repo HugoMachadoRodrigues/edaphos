@@ -123,22 +123,21 @@ information criteria [@Settles2009].
 # must be the last thing in a chunk of its own -- otherwise the code
 # it protects still runs.
 library(edaphos)
-if (!requireNamespace("sp", quietly = TRUE)) {
-  knitr::knit_exit(paste("This vignette needs the `sp` package and stops here without",
+if (!requireNamespace("gstat", quietly = TRUE)) {
+  knitr::knit_exit(paste("This vignette needs the `gstat` package and stops here without",
           "it. The acquisition-policy comparison below is missing, not",
-          "empty. To read it in full: install.packages(\"sp\"), then",
+          "empty. To read it in full: install.packages(\"gstat\"), then",
           "rebuild."))
 }
 ```
 
 ```{r setup, message=FALSE}
-data(meuse, package = "sp")
-
-d <- stats::na.omit(meuse[, c("x", "y", "dist", "elev", "ffreq",
+# gstat's meuse.all holds the 155 samples of the classic meuse set
+# (flag in.meuse155) and 9 more; the distance to the river is in metres.
+data(meuse.all, package = "gstat")
+meuse <- meuse.all[meuse.all$in.meuse155, ]
+d <- stats::na.omit(meuse[, c("x", "y", "dist.m", "elev", "ffreq",
                               "soil", "lime", "lead")])
-d$ffreq <- as.numeric(as.character(d$ffreq))
-d$soil  <- as.numeric(as.character(d$soil))
-d$lime  <- as.numeric(as.character(d$lime))
 ```
 
 The `meuse` dataset [@Heuvelink2001] holds \(n = 155\) topsoil samples
@@ -149,7 +148,7 @@ drawn by **conditioned Latin Hypercube Sampling (cLHS)**
 distribution and is a strong baseline for DSM [@Brus2019].
 
 ```{r seed}
-covs <- c("dist", "elev", "ffreq", "soil", "lime")
+covs <- c("dist.m", "elev", "ffreq", "soil", "lime")
 set.seed(42)
 seed_idx <- al_initial_design(d, covariates = covs,
                               n = 15, iter = 1000)

@@ -1,7 +1,3 @@
-skip_if_no_meuse <- function() {
-  skip_if_not_installed("sp")
-}
-
 # Build a small, reproducible soil-like dataset for fast unit tests.
 make_fake_soil <- function(n = 60L, seed = 1L) {
   set.seed(seed)

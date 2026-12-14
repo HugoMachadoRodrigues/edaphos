@@ -354,8 +354,15 @@ causal_ontology_agrovoc_align <- function(terms,
     cache <- tryCatch(readRDS(cache_path), error = function(e) list())
   }
 
-  rows <- lapply(terms, function(tm) {
-    if (!is.null(cache[[tm]])) return(cache[[tm]])
+  # A loop rather than lapply(): each fresh answer is written back to
+  # `cache`, which a closure could only do by assigning to its parent frame.
+  rows <- vector("list", length(terms))
+  for (j in seq_along(terms)) {
+    tm <- terms[j]
+    if (!is.null(cache[[tm]])) {
+      rows[[j]] <- cache[[tm]]
+      next
+    }
     # AGROVOC labels use spaces, not underscores; normalise the query.
     tm_query <- gsub("_+", " ", tm)
     q <- tryCatch(
@@ -387,14 +394,14 @@ causal_ontology_agrovoc_align <- function(terms,
     }
     # A failed request is not a "no match": caching it would make an
     # outage permanent.
-    if (!failed) cache[[tm]] <<- hit
+    if (!failed) cache[[tm]] <- hit
     if (verbose) message(sprintf("[agrovoc] %-30s -> %s  (d=%s)",
                                    tm,
                                    if (is.na(hit$uri)) "<none>"
                                    else hit$label,
                                    format(hit$distance)))
-    hit
-  })
+    rows[[j]] <- hit
+  }
   out <- do.call(rbind, rows)
   if (!is.null(cache_path)) {
     try(saveRDS(cache, cache_path), silent = TRUE)

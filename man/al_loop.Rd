@@ -83,25 +83,21 @@ decision making on a drone/rover (the Pillar-5 endgame).
 }
 \examples{
 \donttest{
-  if (requireNamespace("sp", quietly = TRUE)) {
-    data(meuse, package = "sp")
-    d <- stats::na.omit(meuse[, c("x", "y", "dist", "elev",
-                                  "ffreq", "soil", "lead")])
-    d$ffreq <- as.numeric(d$ffreq)
-    d$soil  <- as.numeric(d$soil)
-    set.seed(1)
-    seed_idx  <- al_initial_design(d, c("dist", "elev", "ffreq", "soil"),
-                                   n = 15, iter = 500)
-    m <- al_loop(
-      labeled    = d[seed_idx, ],
-      candidates = d[-seed_idx, ],
-      target     = "lead",
-      covariates = c("dist", "elev", "ffreq", "soil"),
-      coords     = c("x", "y"),
-      budget     = 20, batch = 5,
-      strategy   = "hybrid", verbose = FALSE
-    )
-    al_history(m)
-  }
+  # br_cerrado is a synthetic grid shipped with the package; a pool
+  # of 200 of its cells stands in for unsampled candidate sites.
+  set.seed(1)
+  d <- br_cerrado[sample(nrow(br_cerrado), 200), ]
+  cov <- c("elev", "slope", "twi", "ndvi")
+  seed_idx <- al_initial_design(d, cov, n = 15, iter = 500)
+  m <- al_loop(
+    labeled    = d[seed_idx, ],
+    candidates = d[-seed_idx, ],
+    target     = "soc",
+    covariates = cov,
+    coords     = c("x", "y"),
+    budget     = 20, batch = 5,
+    strategy   = "hybrid", verbose = FALSE
+  )
+  al_history(m)
 }
 }

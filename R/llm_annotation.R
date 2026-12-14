@@ -355,7 +355,6 @@ llm_preannotate <- function(corpus,
 
     if (!cache_hit) {
       # Extract claims
-      failed <- FALSE
       extracted <- tryCatch({
         if (backend == "simulator") {
           .llm_simulator_on_abstract(r)
@@ -367,13 +366,15 @@ llm_preannotate <- function(corpus,
             ...
           )
         }
-      }, error = function(e) {
-        failed <<- TRUE
+      }, error = function(e) e)
+      failed <- inherits(extracted, "error")
+      if (failed) {
         message(sprintf("    [warn] extraction failed: %s",
-                         conditionMessage(e)))
-        data.frame(cause = character(), effect = character(),
-                    confidence = numeric(), stringsAsFactors = FALSE)
-      })
+                         conditionMessage(extracted)))
+        extracted <- data.frame(cause = character(), effect = character(),
+                                confidence = numeric(),
+                                stringsAsFactors = FALSE)
+      }
 
       if (nrow(extracted) == 0L) {
         claims <- data.frame(

@@ -1,3 +1,19 @@
+# edaphos (development version)
+
+Changes from the rOpenSci pre-submission check (`pkgcheck`):
+
+* Six S3 methods gained examples: `autoplot()` for `edaphos_posterior`,
+  `predict()` for the foundation classifier, regressor and ensemble and for
+  the neural-ODE ensemble, and `summary()` for `edaphos_causal_kg`.
+* The package no longer uses `<<-`: `causal_ontology_agrovoc_align()` fills
+  its cache in a loop, and the patch reader and the LLM annotation loop
+  return the error condition from `tryCatch()` instead of assigning to the
+  parent frame.
+* `sp` is no longer suggested. The active-learning examples use the shipped
+  `br_cerrado` grid, the active-learning vignette reads the 155 `meuse`
+  samples from `gstat::meuse.all`, and the great-circle test measures
+  against `sf` on the WGS84 ellipsoid (through `lwgeom`, now suggested).
+
 # edaphos 2.1.3
 
 This is the version the manuscript submitted to Environmental Data Science

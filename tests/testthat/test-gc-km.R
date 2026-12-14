@@ -54,11 +54,20 @@ test_that("the spherical approximation stays inside its stated budget", {
   # The helper's own comment claims a median relative error of 0.14% and a
   # maximum of 0.56% against the WGS84 ellipsoid for pairs under 50 km. If
   # that claim is going to sit in the source, it should be checked.
-  skip_if_not_installed("sp")
+  skip_if_not_installed("sf")
+  skip_if_not_installed("lwgeom")
   set.seed(7L)
   M <- cbind(stats::runif(200, -60, -41), stats::runif(200, -24, -2))
   S <- edaphos:::.gc_km(M)
-  E <- sp::spDists(M, longlat = TRUE)
+  # Geodesic distance on the WGS84 ellipsoid, in km. With s2 switched on, sf
+  # measures on a sphere, which would make this a comparison of two spheres;
+  # switched off, it uses the ellipsoid through lwgeom.
+  old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  pts <- sf::st_as_sf(data.frame(lon = M[, 1], lat = M[, 2]),
+                      coords = c("lon", "lat"), crs = 4326)
+  E <- unclass(sf::st_distance(pts)) / 1000
+  diag(E) <- 0   # lwgeom returns ~1e-14 km, not 0, from a point to itself
 
   near <- E > 0 & E < 50
   expect_lt(stats::median(abs(S[near] - E[near]) / E[near]), 0.003)
