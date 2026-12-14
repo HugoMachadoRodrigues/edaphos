@@ -319,14 +319,7 @@ edaphos_zenodo_release <- function(
                      row.names = FALSE)
 
   # -- 7. Zip (optional) -----------------------------------------------
-  if (isTRUE(zip)) {
-    zip_path <- paste0(output_dir, ".zip")
-    if (file.exists(zip_path)) file.remove(zip_path)
-    old_wd <- getwd(); on.exit(setwd(old_wd), add = TRUE)
-    setwd(dirname(output_dir))
-    utils::zip(basename(zip_path), basename(output_dir),
-                flags = "-r9Xq")
-  }
+  if (isTRUE(zip)) .zip_dir(output_dir)
 
   message(sprintf("[zenodo] release bundle ready: %s", output_dir))
   message(sprintf("[zenodo] %d files, total %.1f MB",

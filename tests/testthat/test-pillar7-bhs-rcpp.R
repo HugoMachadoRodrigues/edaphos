@@ -27,7 +27,7 @@ test_that("backend = 'rcpp': recovers the true beta", {
                    nmcmc = 500L, burn = 200L, thin = 1L,
                    phi_range = c(0.1, 10), seed = 1L)
   expect_s3_class(fit, "edaphos_bhs")
-  expect_equal(fit$backend, "rcpp")
+  expect_identical(fit$backend, "rcpp")
   beta_x_mean <- mean(fit$beta_draws[, "x"])
   beta_x_sd   <- stats::sd(fit$beta_draws[, "x"])
   expect_lt(abs(beta_x_mean - 2), 5 * beta_x_sd)
@@ -72,7 +72,7 @@ test_that("backend = 'rcpp': predict() returns a well-shaped posterior summary",
   )
   pr <- predict(fit, newd, n_draws = 100L)
   expect_s3_class(pr, "data.frame")
-  expect_equal(nrow(pr), 8L)
+  expect_identical(nrow(pr), 8L)
   expect_true(all(c("mean", "sd") %in% names(pr)))
 })
 
@@ -83,8 +83,8 @@ test_that("backend = 'rcpp': as_edaphos_posterior wraps cleanly", {
                    nmcmc = 200L, burn = 100L, seed = 4L)
   post <- as_edaphos_posterior(fit)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bayesian")
-  expect_equal(post$query_type, "map")
+  expect_identical(post$method, "bayesian")
+  expect_identical(post$query_type, "map")
 })
 
 test_that("backend = 'rcpp': performance ceiling -- within 1.5x of the R fast path on n = 200", {

@@ -22,9 +22,9 @@ test_that("llm_benchmark_match: exact matches are true positives", {
   m <- llm_benchmark_match(predicted, gold, fuzzy = FALSE)
   expect_s3_class(m, "data.frame")
   expect_true("status" %in% names(m))
-  expect_equal(sum(m$status == "tp"), 2L)  # precip->soc, slope->erosion
-  expect_equal(sum(m$status == "fp"), 1L)  # temperature->soc extra
-  expect_equal(sum(m$status == "fn"), 0L)  # nothing missed
+  expect_identical(sum(m$status == "tp"), 2L)  # precip->soc, slope->erosion
+  expect_identical(sum(m$status == "fp"), 1L)  # temperature->soc extra
+  expect_identical(sum(m$status == "fn"), 0L)  # nothing missed
 })
 
 test_that("llm_benchmark_match: missing gold claims become false negatives", {
@@ -39,8 +39,8 @@ test_that("llm_benchmark_match: missing gold claims become false negatives", {
     stringsAsFactors = FALSE
   )
   m <- llm_benchmark_match(predicted, gold, fuzzy = FALSE)
-  expect_equal(sum(m$status == "tp"), 1L)
-  expect_equal(sum(m$status == "fn"), 1L)  # precip->soc missed
+  expect_identical(sum(m$status == "tp"), 1L)
+  expect_identical(sum(m$status == "fn"), 1L)  # precip->soc missed
 })
 
 test_that("llm_benchmark_match: vocabulary canonicalisation collapses synonyms", {
@@ -70,12 +70,12 @@ test_that("llm_benchmark_metrics: P/R/F1 arithmetic is correct", {
     stringsAsFactors = FALSE
   )
   m <- llm_benchmark_metrics(match_df)
-  expect_equal(m$tp, 2L); expect_equal(m$fp, 1L); expect_equal(m$fn, 1L)
+  expect_identical(m$tp, 2L); expect_identical(m$fp, 1L); expect_identical(m$fn, 1L)
   expect_equal(m$precision, 2 / 3, tolerance = 1e-10)
   expect_equal(m$recall,    2 / 3, tolerance = 1e-10)
   expect_equal(m$f1,        2 / 3, tolerance = 1e-10)
   expect_s3_class(m$per_abstract, "data.frame")
-  expect_equal(nrow(m$per_abstract), 2L)
+  expect_identical(nrow(m$per_abstract), 2L)
 })
 
 test_that("llm_benchmark_metrics: empty match_df handled gracefully", {
@@ -113,12 +113,12 @@ test_that("llm_benchmark_kappa: returns a square symmetric matrix with ones on d
   }))
   K <- llm_benchmark_kappa(list(back1 = back1, back2 = back2))
   expect_true(is.matrix(K))
-  expect_equal(dim(K), c(2L, 2L))
+  expect_identical(dim(K), c(2L, 2L))
   expect_equal(diag(K), c(1, 1), ignore_attr = TRUE)
   # Off-diagonal is finite (not NA)
   expect_false(is.na(K[1, 2]))
   # Symmetric
-  expect_equal(K[1, 2], K[2, 1])
+  expect_identical(K[1, 2], K[2, 1])
 })
 
 test_that("llm_benchmark_kappa: gold-standard as rater produces positive off-diagonal kappa", {
@@ -145,7 +145,7 @@ test_that("llm_benchmark_kappa: gold-standard as rater produces positive off-dia
     stringsAsFactors = FALSE
   )
   K <- llm_benchmark_kappa(list(back1 = back1, back2 = back2), gold = gold)
-  expect_equal(dim(K), c(3L, 3L))
+  expect_identical(dim(K), c(3L, 3L))
   # Backend vs gold kappa should be finite
   expect_false(is.na(K["back1", "gold"]))
   expect_false(is.na(K["back2", "gold"]))
@@ -158,7 +158,7 @@ test_that("llm_benchmark_kappa: two disjoint backends => kappa near 0 or negativ
                    stringsAsFactors = FALSE)
   K <- llm_benchmark_kappa(list(A = a, B = b))
   # Perfectly disjoint predictions yield kappa <= 0
-  expect_true(K[1, 2] <= 0.01)
+  expect_lte(K[1, 2], 0.01)
 })
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -167,14 +167,14 @@ test_that("llm_benchmark_kappa: two disjoint backends => kappa near 0 or negativ
 test_that("llm_benchmark_cost: ollama is free", {
   res <- llm_benchmark_cost(backend = "ollama", n_abstracts = 100L,
                               claims_per_abstract = 5)
-  expect_equal(res$cost_total_usd, 0)
-  expect_equal(res$cost_per_1k_claims_usd, 0)
+  expect_identical(res$cost_total_usd, 0)
+  expect_identical(res$cost_per_1k_claims_usd, 0)
 })
 
 test_that("llm_benchmark_cost: GPT-4o-mini is cheaper than Claude Sonnet", {
   gpt   <- llm_benchmark_cost("openai",    n_abstracts = 100L)
   claude <- llm_benchmark_cost("anthropic", n_abstracts = 100L)
-  expect_true(gpt$cost_total_usd < claude$cost_total_usd)
+  expect_lt(gpt$cost_total_usd, claude$cost_total_usd)
 })
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -192,7 +192,8 @@ test_that("llm_benchmark_simulate: recall/precision targets are approximately me
   sim <- llm_benchmark_simulate(gold, recall = 0.90,
                                   precision_target = 0.85, seed = 1L)
   # Under very-high recall, kept rows should be ≈ 0.90 × 150 = 135 (+/- noise)
-  expect_true(nrow(sim) > 80L && nrow(sim) < 220L)
+  expect_gt(nrow(sim), 80L)
+  expect_lt(nrow(sim), 220L)
   expect_true(all(c("cause", "effect", "confidence") %in% names(sim)))
   expect_true(all(sim$confidence >= 0 & sim$confidence <= 1))
 })

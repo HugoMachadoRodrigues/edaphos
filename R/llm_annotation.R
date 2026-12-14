@@ -890,16 +890,7 @@ llm_annotation_to_zenodo <- function(reviewed_path,
   writeLines(readme_lines, file.path(output_dir, "README.md"))
 
   # -- 5. Zip (optional) -----------------------------------------------
-  if (isTRUE(zip)) {
-    zip_path <- paste0(output_dir, ".zip")
-    if (file.exists(zip_path)) file.remove(zip_path)
-    # Use utils::zip via the parent dir so paths inside zip are relative
-    old_wd <- getwd()
-    on.exit(setwd(old_wd), add = TRUE)
-    setwd(dirname(output_dir))
-    utils::zip(basename(zip_path), basename(output_dir),
-                flags = "-r9Xq")
-  }
+  if (isTRUE(zip)) .zip_dir(output_dir)
 
   message(sprintf("=== Zenodo bundle ready: %s ===", output_dir))
   invisible(output_dir)

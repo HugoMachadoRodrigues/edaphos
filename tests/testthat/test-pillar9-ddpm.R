@@ -18,7 +18,7 @@
 
 test_that("dm_cosine_schedule: returns well-formed arrays", {
   sch <- dm_cosine_schedule(T = 20L)
-  expect_equal(sch$T, 20L)
+  expect_identical(sch$T, 20L)
   expect_length(sch$alphas,   20L)
   expect_length(sch$betas,    20L)
   expect_length(sch$alphabar, 20L)
@@ -34,9 +34,9 @@ test_that("dm_fit: produces a fitted object with the expected schema", {
   fit <- dm_fit(p, T = 10L, epochs = 5L, hidden = 8L,
                   lr = 0.05, seed = 1L)
   expect_s3_class(fit, "edaphos_dm_fit")
-  expect_equal(fit$H, 6L); expect_equal(fit$W, 6L)
-  expect_equal(fit$n_patches, 6L)
-  expect_true(length(fit$history) > 0L)
+  expect_identical(fit$H, 6L); expect_identical(fit$W, 6L)
+  expect_identical(fit$n_patches, 6L)
+  expect_gt(length(fit$history), 0L)
   expect_true(all(is.finite(fit$history)))
 })
 
@@ -46,7 +46,7 @@ test_that("dm_sample: returns an array of the expected shape", {
                   lr = 0.05, seed = 1L)
   out <- dm_sample(fit, n_samples = 4L, seed = 1L)
   expect_true(is.array(out))
-  expect_equal(dim(out), c(4L, 6L, 6L))
+  expect_identical(dim(out), c(4L, 6L, 6L))
   expect_true(all(is.finite(out)))
 })
 
@@ -56,18 +56,18 @@ test_that("dm_fit: conditioning vector of correct dim is accepted", {
   fit <- dm_fit(p, conditioning = cond,
                   T = 6L, epochs = 3L, hidden = 8L,
                   lr = 0.05, seed = 1L)
-  expect_equal(fit$cond_dim, 3L)
+  expect_identical(fit$cond_dim, 3L)
   new_cond <- matrix(stats::rnorm(2 * 3), 2L, 3L)
   out <- dm_sample(fit, n_samples = 2L, conditioning = new_cond,
                      seed = 1L)
-  expect_equal(dim(out), c(2L, 4L, 4L))
+  expect_identical(dim(out), c(2L, 4L, 4L))
 })
 
 test_that("dm_fit: print method emits a readable header", {
   p <- .mk_soil_patches(n = 4L, H = 4L, W = 4L)
   fit <- dm_fit(p, T = 6L, epochs = 2L, hidden = 8L, seed = 1L)
   out <- utils::capture.output(print(fit))
-  expect_true(any(grepl("edaphos_dm_fit", out)))
-  expect_true(any(grepl("Pillar 9", out)))
+  expect_true(any(grepl("edaphos_dm_fit", out, fixed = TRUE)))
+  expect_true(any(grepl("Pillar 9", out, fixed = TRUE)))
   expect_true(any(grepl("DDPM|Denoising", out)))
 })

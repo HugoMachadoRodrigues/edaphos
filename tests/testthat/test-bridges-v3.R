@@ -84,7 +84,7 @@ test_that("al_query_neural_operator: returns a well-formed query frame", {
                                    n_select = 4L, n_pert = 5L, seed = 1L)
   expect_s3_class(q, "edaphos_al_neural_operator_query")
   expect_s3_class(q, "data.frame")
-  expect_equal(nrow(q), 12L)
+  expect_identical(nrow(q), 12L)
   expect_true(all(c("pool_index", "score",
                       "no_ode_disagreement", "no_uncertainty_sd")
                     %in% names(q)))
@@ -92,7 +92,7 @@ test_that("al_query_neural_operator: returns a well-formed query frame", {
   # Descending by score
   expect_true(all(diff(q$score) <= 1e-10))
   # Attributes
-  expect_equal(attr(q, "n_select"), 4L)
+  expect_identical(attr(q, "n_select"), 4L)
 })
 
 test_that("al_query_neural_operator: tiny pert_sd still yields finite scores", {
@@ -125,8 +125,8 @@ test_that("al_query_neural_operator: print emits a header", {
   q <- al_query_neural_operator(no, ode, d$covariates,
                                    n_select = 2L, n_pert = 2L, seed = 1L)
   out <- utils::capture.output(print(q))
-  expect_true(any(grepl("edaphos_al_neural_operator_query", out)))
-  expect_true(any(grepl("Pillar 8 x Pillar 5", out)))
+  expect_true(any(grepl("edaphos_al_neural_operator_query", out, fixed = TRUE)))
+  expect_true(any(grepl("Pillar 8 x Pillar 5", out, fixed = TRUE)))
 })
 
 # ---------------------------------------------------------------------------
@@ -139,7 +139,7 @@ test_that("al_query_diffusion: ranks candidate cells by posterior SD", {
   q <- al_query_diffusion(fit, n_samples = 5L, n_select = 4L,
                              combine = "sd", seed = 1L)
   expect_s3_class(q, "edaphos_al_diffusion_query")
-  expect_equal(nrow(q), fit$H * fit$W)
+  expect_identical(nrow(q), fit$H * fit$W)
   expect_true(all(c("row", "col",
                       "posterior_mean", "posterior_sd", "score")
                     %in% names(q)))
@@ -158,7 +158,7 @@ test_that("al_query_diffusion: sd_x_mean_abs scoring differs from sd alone", {
   # often disagree.  Guarantee the two frames carry different 'score'
   # vectors.
   expect_false(isTRUE(all.equal(q_sd$score, q_comb$score)))
-  expect_equal(attr(q_comb, "combine"), "sd_x_mean_abs")
+  expect_identical(attr(q_comb, "combine"), "sd_x_mean_abs")
 })
 
 test_that("al_query_diffusion: accepts explicit candidate_cells", {
@@ -167,7 +167,7 @@ test_that("al_query_diffusion: accepts explicit candidate_cells", {
   cand <- data.frame(row = c(1L, 2L, 3L), col = c(1L, 2L, 3L))
   q <- al_query_diffusion(fit, n_samples = 4L, candidate_cells = cand,
                              n_select = 2L, seed = 1L)
-  expect_equal(nrow(q), 3L)
+  expect_identical(nrow(q), 3L)
   expect_true(all(q$row %in% 1:3))
   expect_true(all(q$col %in% 1:3))
 })
@@ -188,7 +188,7 @@ test_that("al_query_bhs: returns posterior variance-ranked candidates", {
   )
   q <- al_query_bhs(fit, pool, n_select = 5L, n_draws = 50L)
   expect_s3_class(q, "edaphos_al_bhs_query")
-  expect_equal(nrow(q), 15L)
+  expect_identical(nrow(q), 15L)
   expect_true(all(q$posterior_var >= 0))
   expect_true(all(diff(q$posterior_var) <= 1e-10))
   expect_equal(q$posterior_sd, sqrt(q$posterior_var), tolerance = 1e-12)
@@ -208,7 +208,7 @@ test_that("al_query_bhs: the rcpp backend is served, and ranks like gibbs", {
                 nmcmc = 300L, burn = 150L, seed = 2L)
   set.seed(1L); qg <- al_query_bhs(fg, pool, n_draws = 100L)
   set.seed(1L); qr <- al_query_bhs(fr, pool, n_draws = 100L)
-  expect_equal(nrow(qr), 15L)
+  expect_identical(nrow(qr), 15L)
   expect_true(all(qr$posterior_var > 0))
   rk <- function(q) q$posterior_var[order(q$pool_index)]
   expect_gt(stats::cor(rk(qg), rk(qr), method = "spearman"), 0.95)
@@ -263,7 +263,7 @@ test_that("gnn_causal_discovery: returns a KG restricted to user features", {
     expect_true(all(kg$edges_feature_only[, 2L] %in%
                        c("x1", "x2", "x3", "y")))
   }
-  expect_equal(kg$n_emb_cols, 3L)
+  expect_identical(kg$n_emb_cols, 3L)
 })
 
 test_that("gnn_causal_discovery: rejects row-count mismatches", {
@@ -320,8 +320,8 @@ test_that("temporal_piml_loss: R-matrix branch returns a non-negative scalar", {
   y_true <- y_pred + stats::rnorm(80, 0, 0.1)
   v <- loss(y_pred, y_true, NULL)
   expect_true(is.numeric(v))
-  expect_equal(length(v), 1L)
-  expect_true(v >= 0)
+  expect_length(v, 1L)
+  expect_gte(v, 0)
 })
 
 test_that("temporal_piml_loss: n_t < 2 short-circuits to zero", {
@@ -331,7 +331,7 @@ test_that("temporal_piml_loss: n_t < 2 short-circuits to zero", {
   loss <- temporal_piml_loss(ode, weight = 0.5)
   y_pred <- array(stats::rnorm(1 * 3 * 3), dim = c(1L, 3L, 3L))
   v <- loss(y_pred, y_pred, NULL)
-  expect_equal(v, 0)
+  expect_identical(v, 0)
 })
 
 test_that("temporal_piml_loss: reads bayes-fit params from $map", {
@@ -347,7 +347,7 @@ test_that("temporal_piml_loss: reads bayes-fit params from $map", {
   # that is negative on 55% of real fits (median -0.37 g/kg, minimum -1956).
   kappa  <- 0.05 / 0.01
   attained <- 1 + (30 - 1) * exp(-kappa)
-  expect_equal(environment(loss)$yi, attained)
+  expect_identical(environment(loss)$yi, attained)
   expect_false(isTRUE(all.equal(environment(loss)$yi, 1)))
 })
 
@@ -367,7 +367,7 @@ test_that("qf_krr_on_gat_embeddings: fits and predicts on training nodes", {
   expect_s3_class(qk, "edaphos_qf_krr")
   # predict() with no newdata -> predicts on the training embeddings
   pr <- predict(qk)
-  expect_equal(length(pr), nrow(dat))
+  expect_length(pr, nrow(dat))
   expect_true(all(is.finite(pr)))
   # The KRR should fit the training data better than a horizontal line
   rmse_fit  <- sqrt(mean((pr - dat$y)^2))
@@ -394,8 +394,8 @@ test_that("qf_krr_on_gat_embeddings: print method emits bridge tag", {
   qk <- qf_krr_on_gat_embeddings(fit, dat$y, n_pcs = 3L,
                                     reps = 1L, lambda = 0.5)
   out <- utils::capture.output(print(qk))
-  expect_true(any(grepl("edaphos_qf_krr_gat", out)))
-  expect_true(any(grepl("Pillar 6 x Pillar 10", out)))
+  expect_true(any(grepl("edaphos_qf_krr_gat", out, fixed = TRUE)))
+  expect_true(any(grepl("Pillar 6 x Pillar 10", out, fixed = TRUE)))
 })
 
 # ---- review 2026-12 -----------------------------------------------------------
@@ -441,7 +441,7 @@ test_that("al_query_neural_operator uses the posterior-mean curve of a Bayesian 
                                 n_pert = 2L, seed = 1L)
   pr_no <- stats::predict(no, d$covariates, newdepths = d$depths)
   want <- rowMeans(abs(sweep(pr_no, 2L, colMeans(draws), "-")))
-  expect_equal(q$no_ode_disagreement[order(q$pool_index)], want)
+  expect_identical(q$no_ode_disagreement[order(q$pool_index)], want)
 })
 
 test_that("al_query_diffusion accepts candidate_cells as an integer matrix", {
@@ -453,8 +453,8 @@ test_that("al_query_diffusion accepts candidate_cells as an integer matrix", {
   qd <- al_query_diffusion(fit, n_samples = 4L,
                            candidate_cells = as.data.frame(cm),
                            n_select = 2L, seed = 1L)
-  expect_equal(nrow(qm), 3L)
-  expect_equal(as.data.frame(qm), as.data.frame(qd))
+  expect_identical(nrow(qm), 3L)
+  expect_identical(as.data.frame(qm), as.data.frame(qd))
 })
 
 test_that("al_query_bhs only needs the coordinate columns of the pool", {
@@ -464,6 +464,6 @@ test_that("al_query_bhs only needs the coordinate columns of the pool", {
   pool <- data.frame(lon = c(-49, -48.5), lat = c(-15, -14.5))
   set.seed(1); q1 <- al_query_bhs(fit, pool, n_draws = 20L)
   set.seed(1); q2 <- al_query_bhs(fit, cbind(pool, x = c(0, 1)), n_draws = 20L)
-  expect_equal(nrow(q1), 2L)
-  expect_equal(q1$posterior_var, q2$posterior_var)
+  expect_identical(nrow(q1), 2L)
+  expect_identical(q1$posterior_var, q2$posterior_var)
 })

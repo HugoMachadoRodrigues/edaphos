@@ -22,10 +22,10 @@ test_that("active_learning_posterior() returns a sample posterior with QRF quant
   post <- active_learning_posterior(fit, newdata, n_quantiles = 49L,
                                        units = "y-units")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "ensemble")
-  expect_equal(post$query_type, "sample")
-  expect_equal(dim(post$samples)[1L], 49L)
-  expect_equal(dim(post$samples)[2L], 20L)
+  expect_identical(post$method, "ensemble")
+  expect_identical(post$query_type, "sample")
+  expect_identical(dim(post$samples)[1L], 49L)
+  expect_identical(dim(post$samples)[2L], 20L)
 })
 
 test_that("as_edaphos_posterior.edaphos_al_model requires newdata", {
@@ -97,15 +97,15 @@ test_that("quantum_krr_posterior() returns mean + epistemic + aleatoric sd of th
                                   n_samples = 300L,
                                   units = "target-units")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "analytic")
-  expect_equal(length(post$mean), 6L)
-  expect_equal(length(post$sd),   6L)
-  expect_equal(length(post$epistemic_sd), 6L)
-  expect_equal(length(post$aleatoric_sd), 6L)
+  expect_identical(post$method, "analytic")
+  expect_length(post$mean, 6L)
+  expect_length(post$sd,   6L)
+  expect_length(post$epistemic_sd, 6L)
+  expect_length(post$aleatoric_sd, 6L)
   # Total variance = epistemic + aleatoric (analytic).
   expect_lt(max(abs(post$sd^2 - post$epistemic_sd^2 -
                        post$aleatoric_sd^2)), 1e-10)
-  expect_equal(post$units, "target-units")
+  expect_identical(post$units, "target-units")
 })
 
 test_that("as_edaphos_posterior.edaphos_quantum_krr requires newdata", {

@@ -18,25 +18,25 @@ test_that(".causal_llm_parse_claims parses a canonical Gemma-style response", {
     "]}"
   )
   out <- .causal_llm_parse_claims(raw)
-  expect_equal(nrow(out), 2L)
-  expect_equal(out$cause, c("precipitation", "slope"))
-  expect_equal(out$effect, c("soc", "erosion"))
+  expect_identical(nrow(out), 2L)
+  expect_identical(out$cause, c("precipitation", "slope"))
+  expect_identical(out$effect, c("soc", "erosion"))
   expect_equal(out$confidence, c(0.9, 0.85))
 })
 
 test_that(".causal_llm_parse_claims handles an empty claims array", {
   out <- .causal_llm_parse_claims("{\"claims\": []}")
   expect_s3_class(out, "data.frame")
-  expect_equal(nrow(out), 0L)
-  expect_equal(names(out),
+  expect_identical(nrow(out), 0L)
+  expect_named(out,
                c("cause", "effect", "polarity", "evidence", "confidence"))
 })
 
 test_that(".causal_llm_parse_claims survives markdown fences and prose", {
   raw <- "Here is the JSON:\n```json\n{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"x\",\"confidence\":0.7}]}\n```"
   out <- .causal_llm_parse_claims(raw)
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$cause, "a")
+  expect_identical(nrow(out), 1L)
+  expect_identical(out$cause, "a")
 })
 
 test_that(".causal_llm_parse_claims drops self-loops and empty rows", {
@@ -48,8 +48,8 @@ test_that(".causal_llm_parse_claims drops self-loops and empty rows", {
     "]}"
   )
   out <- .causal_llm_parse_claims(raw)
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$cause, "a")
+  expect_identical(nrow(out), 1L)
+  expect_identical(out$cause, "a")
 })
 
 test_that("causal_llm_extract with mocked Ollama end-to-end", {
@@ -75,9 +75,9 @@ test_that("causal_llm_extract with mocked Ollama end-to-end", {
       )
     }
   )
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$cause,  "precipitation")
-  expect_equal(out$effect, "soc")
+  expect_identical(nrow(out), 1L)
+  expect_identical(out$cause,  "precipitation")
+  expect_identical(out$effect, "soc")
   expect_equal(out$confidence, 0.88)
 })
 
@@ -109,7 +109,7 @@ test_that("causal_llm_ingest_abstract adds extracted claims to the KG", {
     }
   )
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 2L)
+  expect_identical(nrow(e), 2L)
   expect_true(all(e$source == "Mock2026"))
 })
 
@@ -144,7 +144,7 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
     }
   )
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 2L)
+  expect_identical(nrow(e), 2L)
   expect_setequal(e$source, c("S1", "S2"))
 })
 
@@ -179,7 +179,7 @@ test_that("causal_llm_ingest_corpus replays an empty cached row instead of crash
     causal_llm_extract = function(text, ...) .claims_df("a", "b")
   )
   kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus, cache_dir = cache)
-  expect_equal(nrow(causal_kg_edges(kg)), 1L)
+  expect_identical(nrow(causal_kg_edges(kg)), 1L)
 })
 
 test_that("causal_llm_ingest_corpus makes max_retries + 1 attempts", {
@@ -195,7 +195,7 @@ test_that("causal_llm_ingest_corpus makes max_retries + 1 attempts", {
   corpus <- data.frame(source = "S1", abstract = "text1",
                        stringsAsFactors = FALSE)
   kg <- causal_llm_ingest_corpus(causal_kg_new(), corpus, max_retries = 0L)
-  expect_equal(calls, 1L)
+  expect_identical(calls, 1L)
   expect_identical(attr(kg, "failed"), "S1")
 })
 
@@ -208,10 +208,10 @@ test_that("claims that are self-loops only after normalisation are skipped", {
   )
   kg <- causal_llm_ingest_abstract(causal_kg_new(), "x", source = "S")
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 1L)
-  expect_equal(e$cause, "clay")
+  expect_identical(nrow(e), 1L)
+  expect_identical(e$cause, "clay")
   corpus <- data.frame(source = c("S1", "S2"), abstract = c("x", "y"),
                        stringsAsFactors = FALSE)
   kg2 <- causal_llm_ingest_corpus(causal_kg_new(), corpus)
-  expect_equal(nrow(causal_kg_edges(kg2)), 1L)
+  expect_identical(nrow(causal_kg_edges(kg2)), 1L)
 })

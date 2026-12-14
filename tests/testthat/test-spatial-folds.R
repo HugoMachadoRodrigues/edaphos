@@ -7,7 +7,7 @@ test_that("discarded-to-buffer percentage is over candidate training rows", {
   f <- spatial_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
   # each fold's candidates are the rows outside its test block
   n_cand <- sum(f$n - lengths(f$test))
-  expect_equal(n_cand, (f$k - 1L) * f$n)
+  expect_identical(n_cand, (f$k - 1L) * f$n)
   expect_equal(n_cand, sum(lengths(f$train)) + sum(f$n_buffered))
   out <- paste(utils::capture.output(print(f)), collapse = "\n")
   expect_match(out, sprintf("(%.1f%% of %d candidate training rows)",

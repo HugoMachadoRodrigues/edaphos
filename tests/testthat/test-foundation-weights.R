@@ -60,8 +60,8 @@ test_that("foundation_weights_load roundtrips a locally saved encoder", {
     proj_dim    = 8L
   )
   expect_s3_class(restored, "edaphos_foundation_moco")
-  expect_equal(restored$n_channels, C)
-  expect_equal(restored$feature_dim, 16L)
+  expect_identical(restored$n_channels, C)
+  expect_identical(restored$feature_dim, 16L)
 
   # Round-tripped encoder should embed to the same vectors.
   emb_original <- foundation_moco_embed(moco, patches[1:4, , , ,
@@ -137,6 +137,6 @@ test_that("print() describes an encoder loaded from the registry", {
                       registry = NULL),
                  class = "edaphos_foundation_moco")
   out <- capture.output(print(x))
-  expect_true(any(grepl("pretrained encoder : edaphos-cerrado-moco-v1", out)))
-  expect_true(any(grepl("n_channels = 31  feature_dim = 64  proj_dim = 32", out)))
+  expect_true(any(grepl("pretrained encoder : edaphos-cerrado-moco-v1", out, fixed = TRUE)))
+  expect_true(any(grepl("n_channels = 31  feature_dim = 64  proj_dim = 32", out, fixed = TRUE)))
 })

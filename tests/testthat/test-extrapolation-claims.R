@@ -86,6 +86,6 @@ test_that("the six-pillar bundle still supports the ranking claims after the int
 
   # P6 remains the sharpest and the least covered: the overconfidence the
   # paper points at survived the correction rather than being an artefact of it
-  expect_equal(a$method[which.min(a$mpiw90_mean)], "P6 Quantum KRR")
-  expect_equal(a$method[which.min(a$picp90_mean)], "P6 Quantum KRR")
+  expect_identical(a$method[which.min(a$mpiw90_mean)], "P6 Quantum KRR")
+  expect_identical(a$method[which.min(a$picp90_mean)], "P6 Quantum KRR")
 })

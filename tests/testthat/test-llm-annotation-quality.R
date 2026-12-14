@@ -5,11 +5,11 @@ test_that("evidence spans are exact, whitespace-tolerant and case-sensitive", {
   txt <- "Liming raised pH. Under no-till, SOC   increased by 12% (p<0.05)."
   s <- llm_evidence_span(c("SOC increased by 12% (p<0.05).", "soc increased",
                            "SOC rose", NA, "", "pH."), txt)
-  expect_equal(substr(txt, s$start[1], s$end[1]),
+  expect_identical(substr(txt, s$start[1], s$end[1]),
                "SOC   increased by 12% (p<0.05).")
   expect_true(all(is.na(s$start[2:5])))
-  expect_equal(c(s$start[6], s$end[6]), c(15L, 17L))
-  expect_equal(nrow(llm_evidence_span(character(), "x")), 0L)
+  expect_identical(c(s$start[6], s$end[6]), c(15L, 17L))
+  expect_identical(nrow(llm_evidence_span(character(), "x")), 0L)
 })
 
 test_that("agreement counts shared claims, polarity and empty abstracts", {
@@ -22,10 +22,10 @@ test_that("agreement counts shared claims, polarity and empty abstracts", {
               polarity = c("-", "-"), status = c("added", "rejected"))),
             list(abstract_id = "A2", claims = list()))
   s <- llm_annotation_agreement(a, b, n_boot = 50)$summary
-  expect_equal(c(s$n_a, s$n_b, s$n_both), c(2L, 1L, 1L))
-  expect_equal(s$psa, 2 / 3)
-  expect_equal(s$polarity_agreement, 0)
-  expect_equal(s$any_claim_kappa, 1)
+  expect_identical(c(s$n_a, s$n_b, s$n_both), c(2L, 1L, 1L))
+  expect_identical(s$psa, 2 / 3)
+  expect_identical(s$polarity_agreement, 0)
+  expect_identical(s$any_claim_kappa, 1)
   expect_error(llm_annotation_agreement(a, b, ids = "A3", n_boot = 10),
                "Not annotated in both")
 })
@@ -47,7 +47,7 @@ test_that("the frozen split is a partition with every recurring term in test", {
   expect_setequal(sp$abstract_id, ids)
   expect_false(anyDuplicated(sp$abstract_id) > 0)
   expect_setequal(unique(sp$split), c("train", "test"))
-  expect_equal(sum(sp$split == "test"), 72L)
+  expect_identical(sum(sp$split == "test"), 72L)
   labs <- lapply(gs, function(r) if (!NROW(r$claims)) "no_claim"
                  else unique(c(r$claims$cause, r$claims$effect)))
   test <- sp$split[match(ids, sp$abstract_id)] == "test"
@@ -63,7 +63,7 @@ test_that("gold v2.1 keeps every v2 label and adds spans, split and flags", {
   expect_identical(vapply(v21, `[[`, "", "abstract_id"), vapply(v2, `[[`, "", "abstract_id"))
   for (i in seq_along(v2)) {
     a <- v2[[i]]$claims; b <- v21[[i]]$claims
-    expect_equal(NROW(a), NROW(b))
+    expect_identical(NROW(a), NROW(b))
     if (NROW(a)) {
       expect_identical(b[, c("cause", "effect", "polarity", "rationale")],
                        a[, c("cause", "effect", "polarity", "rationale")])
@@ -80,8 +80,8 @@ test_that("the shipped sensitivity analysis reproduces the benchmark and is robu
   s <- readRDS(system.file("extdata", "llm_gold_v21_sensitivity.rds", package = "edaphos"))
   vb <- readRDS(system.file("extdata", "llm_vote_benchmark.rds", package = "edaphos"))$table
   s0 <- s$s1_flags[s$s1_flags$scenario == "S0_published", ]
-  expect_equal(s0$weighted, vb$f1[vb$rule == "weighted_precision"])
-  expect_equal(s0$majority, vb$f1[vb$rule == "majority"])
+  expect_identical(s0$weighted, vb$f1[vb$rule == "weighted_precision"])
+  expect_identical(s0$majority, vb$f1[vb$rule == "majority"])
   expect_setequal(s$s2_noise$rate, c(0.05, 0.10, 0.20))
   expect_true(all(s$s2_noise$reps == 1000))
   expect_identical(unname(s$robust), c(TRUE, TRUE))

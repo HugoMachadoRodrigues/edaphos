@@ -14,7 +14,7 @@ test_that("temporal_kalman_update pulls the posterior mean toward the observatio
     obs_sd    = 0.1,
     seed      = 1L
   )
-  expect_equal(dim(out$analysis_ensemble), c(50L, 10L, 10L))
+  expect_identical(dim(out$analysis_ensemble), c(50L, 10L, 10L))
   # Posterior mean at the observed cell should be near the observation
   # (tight R means the innovation dominates).
   expect_gt(out$analysis_mean[5L, 5L], 2.5)
@@ -57,10 +57,10 @@ test_that("multiple observations produce a multi-cell posterior with correct sha
     obs_sd    = 0.1,
     seed      = 1L
   )
-  expect_equal(out$n_obs, 3L)
-  expect_equal(out$n_ens, 30L)
-  expect_equal(dim(out$analysis_mean), c(20L, 20L))
-  expect_equal(dim(out$gain_row_norm), c(20L, 20L))   # one value per cell
+  expect_identical(out$n_obs, 3L)
+  expect_identical(out$n_ens, 30L)
+  expect_identical(dim(out$analysis_mean), c(20L, 20L))
+  expect_identical(dim(out$gain_row_norm), c(20L, 20L))   # one value per cell
   expect_length(out$gain_obs_norm, 3L)                # one per observation
   expect_length(out$innovation, 3L)
 })
@@ -79,7 +79,7 @@ test_that("4-D input with time_step updates only the chosen slice", {
     seed      = 1L
   )
   # Slice 1 should be untouched.
-  expect_equal(out$analysis_ensemble[, , , 1L], pre_t1)
+  expect_identical(out$analysis_ensemble[, , , 1L], pre_t1)
   # Slice 3 should have been updated (analysis != forecast at obs cell).
   expect_false(isTRUE(all.equal(out$analysis_ensemble[, , , 3L],
                                   pre_t3)))
@@ -138,5 +138,5 @@ test_that("single-member ensemble works but collapses to a deterministic nudge",
   # numerical noise from the perturbed-observation draw at the
   # observed cell only).
   expect_true(all(abs(out$analysis_mean) < 1e-6))
-  expect_equal(dim(out$analysis_ensemble), dim(fc))
+  expect_identical(dim(out$analysis_ensemble), dim(fc))
 })

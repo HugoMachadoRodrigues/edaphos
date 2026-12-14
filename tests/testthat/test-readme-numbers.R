@@ -41,7 +41,7 @@ parse_table <- function(md, header_regex, n_rows) {
   # every row must actually be a table row, or the table moved and the
   # positional slice is reading prose
   if (!all(grepl("^\\|", rows))) return(NULL)
-  cells <- lapply(strsplit(rows, "\\|"), function(x) trimws(x[-1]))
+  cells <- lapply(strsplit(rows, "|", fixed = TRUE), function(x) trimws(x[-1]))
   if (!all(lengths(cells) >= 4L)) return(NULL)
   # Byte-wise, not locale-wise. The tables use U+2212 MINUS SIGN, and a full
   # test_dir() run initialises reticulate/qiskit, which changes the locale and
@@ -78,8 +78,8 @@ test_that("the README's pooled benchmark table matches the bundle", {
 
   # rows in RMSE order, and the bolded NSE is the best one
   expect_false(is.unsorted(p$pooled_rmse))
-  bolded <- grep("\\*\\*", vapply(tb$cells, `[`, "", 4L))
-  expect_equal(bolded, which.max(p$nse_vs_training_fold_mean))
+  bolded <- grep("**", vapply(tb$cells, `[`, "", 4L), fixed = TRUE)
+  expect_identical(bolded, which.max(p$nse_vs_training_fold_mean))
 })
 
 test_that("the README's buffer table matches the bundle", {
@@ -104,7 +104,7 @@ test_that("the README's buffer table matches the bundle", {
   # The claims the surrounding prose makes, with matched settings: the
   # buffer never reorders the methods, costs the hierarchical model most,
   # and moves no method by more than 0.02.
-  expect_equal(b$rank_buf, b$rank_unbuf)
+  expect_identical(b$rank_buf, b$rank_unbuf)
   expect_match(b$method[which.max(b$d_rmse)], "^P7")
   expect_lt(max(abs(b$d_rmse)), 0.02)
 })
@@ -128,7 +128,7 @@ test_that("the README's quantum-foundation table matches the rebuilt bundle", {
   tb <- parse_table(md, "^\\| Method +\\| RMSE \\| MAE \\| R. \\(pooled\\)", nrow(s))
   skip_if(is.null(tb), "quantum table not found in README")
 
-  expect_equal(tb$method, s$method)
+  expect_identical(tb$method, s$method)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 2L)),
                round(s$rmse_pooled, 1), tolerance = 5e-2)
   expect_equal(tb$num(vapply(tb$cells, `[`, "", 3L)),
@@ -143,7 +143,7 @@ test_that("the README's quantum-foundation table matches the rebuilt bundle", {
   # into one string: a failure here should print that line, not 110 kB of
   # README, and the whole-file form reports only that "something, somewhere,
   # does not match".
-  hdr <- grep("Cerrado profiles \\(synthetic-stack mode\\)", md, value = TRUE)
+  hdr <- grep("Cerrado profiles (synthetic-stack mode)", md, value = TRUE, fixed = TRUE)
   expect_length(hdr, 1L)
   expect_true(grepl(format(B$n_profiles_used, big.mark = " "), hdr, fixed = TRUE))
 })
@@ -157,9 +157,9 @@ test_that("the quantum bundle carries no censored R-squared", {
   skip_if_not(file.exists(f), "quantum bundle not built")
 
   B <- readRDS(f)
-  expect_equal(sum(B$cv_table$r2 == 0), 0L)
+  expect_identical(sum(B$cv_table$r2 == 0), 0L)
   expect_gt(B$n_negative_r2, 0L)
-  expect_equal(B$n_negative_r2, sum(B$cv_table$r2 < 0))
+  expect_identical(B$n_negative_r2, sum(B$cv_table$r2 < 0))
 
   # And the bundle must say what it is, so a reader of the .rds alone cannot
   # mistake a white-noise negative control for a covariate benchmark.

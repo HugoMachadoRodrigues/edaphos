@@ -47,17 +47,17 @@ test_that("foundation_fit_classifier linear probe converges on a toy task", {
     device = "cpu", seed = 3L
   )
   expect_s3_class(fit, "edaphos_foundation_classifier")
-  expect_equal(fit$feature_dim, 16L)
+  expect_identical(fit$feature_dim, 16L)
   expect_true(fit$freeze_backbone)
-  expect_equal(fit$classes, c("A", "B"))
+  expect_identical(fit$classes, c("A", "B"))
   expect_length(fit$loss_history, 20L)
   # Loss should decrease — compare first-3 mean to last-3 mean.
   expect_lt(mean(utils::tail(fit$loss_history, 3L)),
              mean(utils::head(fit$loss_history, 3L)))
   # Val accuracy must be present and in [0, 1].
-  expect_true(!all(is.na(fit$val_accuracy_history)))
-  expect_true(max(fit$val_accuracy_history, na.rm = TRUE) <= 1)
-  expect_true(max(fit$val_accuracy_history, na.rm = TRUE) >= 0)
+  expect_false(all(is.na(fit$val_accuracy_history)))
+  expect_lte(max(fit$val_accuracy_history, na.rm = TRUE), 1)
+  expect_gte(max(fit$val_accuracy_history, na.rm = TRUE), 0)
 })
 
 test_that("predict.edaphos_foundation_classifier returns class + prob", {
@@ -70,12 +70,12 @@ test_that("predict.edaphos_foundation_classifier returns class + prob", {
                                      device = "cpu", seed = 3L)
   pred <- predict(fit, x[1:6, , , , drop = FALSE], type = "class")
   expect_s3_class(pred, "factor")
-  expect_equal(levels(pred), c("A", "B"))
+  expect_identical(levels(pred), c("A", "B"))
   expect_length(pred, 6L)
   probs <- predict(fit, x[1:6, , , , drop = FALSE], type = "prob")
   expect_true(is.matrix(probs))
-  expect_equal(nrow(probs), 6L)
-  expect_equal(colnames(probs), c("A", "B"))
+  expect_identical(nrow(probs), 6L)
+  expect_identical(colnames(probs), c("A", "B"))
   expect_true(all(abs(rowSums(probs) - 1) < 1e-5))
 })
 
@@ -114,7 +114,7 @@ test_that("foundation_fit_regressor converges on a toy regression task", {
     device = "cpu", seed = 3L
   )
   expect_s3_class(fit, "edaphos_foundation_regressor")
-  expect_equal(fit$feature_dim, 16L)
+  expect_identical(fit$feature_dim, 16L)
   expect_true(is.finite(fit$y_mean))
   expect_true(is.finite(fit$y_sd))
   # Validation RMSE must be smaller than the trivial "predict the
@@ -136,7 +136,7 @@ test_that("predict.edaphos_foundation_regressor back-transforms y", {
   preds <- predict(fit, x[1:8, , , , drop = FALSE])
   # Predictions must live on the *original* scale of y, not on the
   # normalised scale.
-  expect_true(abs(mean(preds) - mean(y)) < 2 * stats::sd(y))
+  expect_lt(abs(mean(preds) - mean(y)), 2 * stats::sd(y))
 })
 
 test_that("head = 'mlp' builds a deeper head", {

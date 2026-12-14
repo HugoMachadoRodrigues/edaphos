@@ -43,7 +43,7 @@ test_that("no fit path trims its history without the is.na guard", {
   src <- unlist(lapply(list.files(file.path(root, "R"), "[.]R$", full.names = TRUE),
                        readLines, warn = FALSE))
   # `history[history > 0]` with nothing after it: the unguarded form.
-  offenders <- grep("history\\[history > 0\\]", src, value = TRUE)
+  offenders <- grep("history[history > 0]", src, value = TRUE, fixed = TRUE)
   expect_equal(offenders, character(0),
                info = paste("these trims convert NaN to NA, erasing",
                             "'diverged' vs 'not recorded':",

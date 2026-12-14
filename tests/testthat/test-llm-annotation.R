@@ -32,7 +32,7 @@ test_that("llm_preannotate: simulator backend builds a valid JSONL", {
   expect_length(drafts, 2L)
   # Every record must carry claims with status="draft"
   for (d in drafts) {
-    expect_true(is.data.frame(d$claims))
+    expect_s3_class(d$claims, "data.frame")
     if (nrow(d$claims) > 0L) {
       expect_true(all(d$claims$status == "draft"))
     }
@@ -85,8 +85,8 @@ test_that("llm_annotation_export: drops rejected and draft claims, preserves leg
   out <- llm_annotation_export(tmp_in, tmp_out, include_rationale = TRUE)
   expect_length(out, 1L)
   # Only "accepted" claim survives
-  expect_equal(nrow(out[[1]]$claims), 1L)
-  expect_equal(out[[1]]$claims$cause[1], "precipitation")
+  expect_identical(nrow(out[[1]]$claims), 1L)
+  expect_identical(out[[1]]$claims$cause[1], "precipitation")
   # Legacy v1 records without a `status` column should be preserved whole
   rec_legacy <- list(
     abstract_id = "T2", title = "z", abstract_text = "w",
@@ -102,7 +102,7 @@ test_that("llm_annotation_export: drops rejected and draft claims, preserves leg
   writeLines(jsonlite::toJSON(rec_legacy, dataframe = "rows", auto_unbox = TRUE), con)
   close(con)
   out2 <- llm_annotation_export(tmp_in2, tempfile(fileext = ".jsonl"))
-  expect_equal(nrow(out2[[1]]$claims), 2L)
+  expect_identical(nrow(out2[[1]]$claims), 2L)
 })
 
 test_that("llm_annotation_to_zenodo: bundle contains expected files", {
@@ -159,7 +159,7 @@ test_that("llm_preannotate cache keys on backend and model", {
     .one_record(), backend = "ollama", model = model, cache_dir = cache,
     verbose = FALSE, output_path = tempfile(fileext = ".jsonl"))
   run("model-a"); run("model-b"); run("model-a")
-  expect_equal(calls, 2L)
+  expect_identical(calls, 2L)
   expect_length(list.files(cache), 2L)
 })
 

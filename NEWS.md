@@ -27,6 +27,14 @@ result:
   longer use `<<-` either, and six vignettes no longer set `dpi` twice.
 * The argument `T` of `dm_cosine_schedule()` and `dm_fit()` keeps its name,
   because renaming it would break existing calls.
+* Literal patterns are matched with `fixed = TRUE`, and the two release-bundle
+  writers share one helper that zips from the parent directory and restores
+  the working directory on exit.
+* The tests use the specific expectations: `expect_identical()` where the
+  values must match exactly (589 calls; 23 that compare a double with an
+  integer or with floating-point arithmetic keep `expect_equal()`),
+  `expect_length()`, `expect_named()`, `expect_type()`, `expect_s3_class()`,
+  `expect_gt()` and its relatives, and one condition per expectation.
 
 # edaphos 2.1.3
 

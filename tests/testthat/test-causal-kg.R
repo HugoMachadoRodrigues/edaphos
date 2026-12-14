@@ -9,7 +9,7 @@ test_that("causal_kg_new() returns an empty KG", {
   skip_if_no_igraph()
   kg <- causal_kg_new()
   expect_s3_class(kg, "edaphos_causal_kg")
-  expect_equal(nrow(causal_kg_edges(kg)), 0L)
+  expect_identical(nrow(causal_kg_edges(kg)), 0L)
 })
 
 test_that("causal_kg_add_edge normalises node names and stores metadata", {
@@ -22,10 +22,10 @@ test_that("causal_kg_add_edge normalises node names and stores metadata", {
     confidence = 0.9
   )
   e <- causal_kg_edges(kg)
-  expect_equal(e$cause,  "mean_annual_precipitation")
-  expect_equal(e$effect, "organic_matter_accumulation")
+  expect_identical(e$cause,  "mean_annual_precipitation")
+  expect_identical(e$effect, "organic_matter_accumulation")
   expect_equal(e$confidence, 0.9)
-  expect_true(!is.na(e$timestamp))
+  expect_false(is.na(e$timestamp))
 })
 
 test_that("duplicate edges merge (max confidence, concat evidence)", {
@@ -38,7 +38,7 @@ test_that("duplicate edges merge (max confidence, concat evidence)", {
                            source = "B", evidence = "text-B",
                            confidence = 0.9)
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 1L)
+  expect_identical(nrow(e), 1L)
   expect_equal(e$confidence, 0.9)
   expect_true(grepl("text-A", e$evidence, fixed = TRUE))
   expect_true(grepl("text-B", e$evidence, fixed = TRUE))
@@ -73,8 +73,8 @@ test_that("causal_kg_to_dagitty honours min_confidence", {
   dag_hi  <- causal_kg_to_dagitty(kg, min_confidence = 0.7)
   expect_s3_class(dag_all, "dagitty")
   expect_s3_class(dag_hi,  "dagitty")
-  expect_equal(nrow(dagitty::edges(dag_all)), 2L)
-  expect_equal(nrow(dagitty::edges(dag_hi)),  1L)
+  expect_identical(nrow(dagitty::edges(dag_all)), 2L)
+  expect_identical(nrow(dagitty::edges(dag_hi)),  1L)
 })
 
 test_that("print.edaphos_causal_kg produces output", {
@@ -128,7 +128,7 @@ test_that("causal_augment_dag keeps bidirected edges and latent declarations", {
   e <- dagitty::edges(aug)
   expect_true(any(e$e == "<->" & e$v == "x" & e$w == "z"))
   expect_identical(dagitty::latents(aug), "U")
-  expect_equal(attr(aug, "n_added_edges"), 1L)
+  expect_identical(attr(aug, "n_added_edges"), 1L)
 })
 
 test_that("causal_augment_dag maps KG nodes onto the base DAG's spelling", {

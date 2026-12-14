@@ -9,14 +9,14 @@
 
 test_that("br_amazon: schema matches br_cerrado", {
   expect_setequal(names(br_amazon), names(br_cerrado))
-  expect_equal(nrow(br_amazon), 2025L)
-  expect_equal(ncol(br_amazon), 8L)
+  expect_identical(nrow(br_amazon), 2025L)
+  expect_identical(ncol(br_amazon), 8L)
 })
 
 test_that("br_pantanal: schema matches br_cerrado", {
   expect_setequal(names(br_pantanal), names(br_cerrado))
-  expect_equal(nrow(br_pantanal), 2025L)
-  expect_equal(ncol(br_pantanal), 8L)
+  expect_identical(nrow(br_pantanal), 2025L)
+  expect_identical(ncol(br_pantanal), 8L)
 })
 
 test_that("regional SOC ordering: Cerrado < Pantanal < Amazon (median)", {

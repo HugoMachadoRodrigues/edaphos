@@ -82,10 +82,10 @@ test_that("voting='majority' keeps edges asserted by >= ceil(N/2)", {
   # precipitation -> soc is asserted by all three, slope->soc only by 1,
   # ndvi->soc only by 1. With N=3, min_support defaults to 2, so only
   # precipitation->soc survives.
-  expect_equal(nrow(cons), 1L)
-  expect_equal(cons$cause[1L],  "precipitation")
-  expect_equal(cons$effect[1L], "soc")
-  expect_equal(cons$n_backends[1L], 3L)
+  expect_identical(nrow(cons), 1L)
+  expect_identical(cons$cause[1L],  "precipitation")
+  expect_identical(cons$effect[1L], "soc")
+  expect_identical(cons$n_backends[1L], 3L)
   expect_gt(cons$mean_confidence[1L], 0.8)
 })
 
@@ -98,8 +98,8 @@ test_that("voting='intersection' keeps only edges asserted by EVERY backend", {
     backends = .make_backends(),
     voting   = "intersection"
   )
-  expect_equal(nrow(cons), 1L)   # only precipitation->soc is universal
-  expect_equal(cons$n_backends[1L], 3L)
+  expect_identical(nrow(cons), 1L)   # only precipitation->soc is universal
+  expect_identical(cons$n_backends[1L], 3L)
 })
 
 test_that("voting='weighted' honours the weights vector", {
@@ -131,7 +131,7 @@ test_that("majority with min_support=1 keeps every unique edge", {
     voting   = "majority",
     min_support = 1L
   )
-  expect_equal(sort(paste(cons$cause, cons$effect)),
+  expect_identical(sort(paste(cons$cause, cons$effect)),
                 sort(c("precipitation soc", "slope soc", "ndvi soc")))
 })
 
@@ -149,12 +149,12 @@ test_that("causal_llm_ingest_abstract_voted inserts consensus edges with voted s
     min_confidence = 0.5
   )
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 1L)
-  expect_equal(e$cause[1L],  "precipitation")
-  expect_equal(e$effect[1L], "soc")
+  expect_identical(nrow(e), 1L)
+  expect_identical(e$cause[1L],  "precipitation")
+  expect_identical(e$effect[1L], "soc")
   # Source tag records the vote metadata.
-  expect_true(grepl("vote\\(majority,n=3\\)", e$source[1L]))
-  expect_true(grepl("Ferreira 2021", e$source[1L]))
+  expect_true(grepl("vote(majority,n=3)", e$source[1L], fixed = TRUE))
+  expect_true(grepl("Ferreira 2021", e$source[1L], fixed = TRUE))
 })
 
 test_that("a crashing backend emits a warning but the vote survives", {
@@ -194,7 +194,7 @@ test_that("voted ingest sets the documented `claims` and `per_backend` attribute
     causal_kg_new(), abstract = "foo", source = "Ferreira 2021",
     backends = .make_backends(), voting = "majority")
   expect_s3_class(attr(kg, "claims"), "data.frame")
-  expect_equal(nrow(attr(kg, "claims")), 1L)
+  expect_identical(nrow(attr(kg, "claims")), 1L)
   pb <- attr(kg, "per_backend")
   expect_s3_class(pb, "data.frame")
   expect_setequal(unique(pb$backend_id), c("ollama_g4", "openai_mini", "ant_s46"))
@@ -261,9 +261,9 @@ test_that("calibrated weights are the benchmark's precisions", {
   tab <- readRDS(system.file("extdata", "llm_benchmark_v2.rds",
                              package = "edaphos"))$table
   w <- causal_llm_vote_weights()
-  expect_equal(unname(w), tab$precision)
+  expect_identical(unname(w), tab$precision)
   expect_named(w, tab$model)
-  expect_equal(names(causal_llm_vote_weights(c("qwen3.6:latest", "gemma4:latest"))),
+  expect_named(causal_llm_vote_weights(c("qwen3.6:latest", "gemma4:latest")),
                c("qwen3.6:latest", "gemma4:latest"))
   expect_error(causal_llm_vote_weights("gpt-4o-mini"), "No calibrated weight")
 })
@@ -282,11 +282,11 @@ test_that("the voted ingest defaults to the calibrated weighted vote", {
   kg <- causal_llm_ingest_abstract_voted(causal_kg_new(), abstract = "foo",
           source = "S", backends = .bench_backends())
   e <- causal_kg_edges(kg)
-  expect_equal(e$cause, "slope")
+  expect_identical(e$cause, "slope")
   expect_match(e$source, "vote\\(weighted,n=1\\)")
   kg_m <- causal_llm_ingest_abstract_voted(causal_kg_new(), abstract = "foo",
             source = "S", backends = .bench_backends(), voting = "majority")
-  expect_equal(causal_kg_edges(kg_m)$cause, "ndvi")
+  expect_identical(causal_kg_edges(kg_m)$cause, "ndvi")
 })
 
 test_that("uncalibrated models fall back to majority, with a message", {

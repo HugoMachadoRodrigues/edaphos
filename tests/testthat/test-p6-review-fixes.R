@@ -5,8 +5,8 @@ test_that("quantum_scale keeps a one-row input as a 1-row matrix", {
               dimnames = list(NULL, c("a", "b", "c")))
   out <- quantum_scale(X)
   expect_true(is.matrix(out))
-  expect_equal(dim(out), c(1L, 3L))
-  expect_equal(colnames(out), c("a", "b", "c"))
+  expect_identical(dim(out), c(1L, 3L))
+  expect_identical(colnames(out), c("a", "b", "c"))
 })
 
 test_that("qf_krr predict maps unnamed newdata through the training column order", {
@@ -17,10 +17,10 @@ test_that("qf_krr predict maps unnamed newdata through the training column order
   colnames(emb) <- paste0("feat", 1:6)
   y <- emb[, 1] - emb[, 3] + rnorm(n, sd = 0.1)
   fit <- qf_krr_fit(emb, y, n_pcs = 2L, reps = 1L)
-  expect_equal(fit$reduction$all_columns, colnames(emb))
+  expect_identical(fit$reduction$all_columns, colnames(emb))
   named   <- predict(fit, emb[1:5, ])
   unnamed <- predict(fit, unname(emb[1:5, ]))
-  expect_equal(unnamed, named)
+  expect_identical(unnamed, named)
 })
 
 test_that("qf_krr_benchmark says when an arm is dropped", {

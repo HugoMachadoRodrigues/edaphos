@@ -115,7 +115,7 @@ test_that("causal_ontology_envo() returns one id/term/label row per [Term] stanz
 
   expect_s3_class(out, "data.frame")
   # Documented columns, in the documented order.
-  expect_identical(names(out), c("id", "term", "label"))
+  expect_named(out, c("id", "term", "label"))
   # One row per stanza: nothing dropped, nothing invented by the
   # is_a propagation.
   expect_identical(nrow(out), length(.envo_fixture_ids))
@@ -186,7 +186,7 @@ test_that("causal_ontology_envo() terms satisfy the lower_snake_case invariants"
   # goes away.
   expect_false(any(grepl("[^a-z0-9_]", out$term)))
   # Runs collapse to a single underscore.
-  expect_false(any(grepl("__", out$term)))
+  expect_false(any(grepl("__", out$term, fixed = TRUE)))
   # No edge underscores.
   expect_false(any(grepl("^_|_$", out$term)))
   # Nothing collapsed to the empty string.

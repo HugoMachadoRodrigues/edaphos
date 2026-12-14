@@ -10,11 +10,11 @@ test_that("piml_profile_fit_bayesian(method='laplace') returns a posterior", {
   expect_s3_class(fit, "edaphos_piml_bayes")
   expect_identical(fit$method, "laplace")
   # 2000 draws sampled from N(MAP, Sigma).
-  expect_equal(nrow(fit$draws), 2000L)
+  expect_identical(nrow(fit$draws), 2000L)
   # 4 ODE coordinates + log sigma. sigma is a sampled parameter, not a value
   # plugged in from the MAP residuals -- fixing it would understate every
   # interval, because the uncertainty in the noise scale would never propagate.
-  expect_equal(ncol(fit$draws), 5L)
+  expect_identical(ncol(fit$draws), 5L)
   # Posterior summary carries the four natural parameters, the two identified
   # coordinates the model is estimated in, and the noise scale.
   expect_setequal(fit$summary$parameter,
@@ -65,7 +65,7 @@ test_that("predict.edaphos_piml_bayes gives a credible interval", {
                  interval = 0.95, seed = 1L)
   expect_s3_class(pp, "data.frame")
   expect_setequal(names(pp), c("depth", "mean", "sd", "lower", "upper", "lower_sim", "upper_sim"))
-  expect_equal(nrow(pp), 4L)
+  expect_identical(nrow(pp), 4L)
   # Lower <= mean <= upper for every row.
   expect_true(all(pp$lower <= pp$mean))
   expect_true(all(pp$mean  <= pp$upper))
@@ -78,8 +78,8 @@ test_that("predict.edaphos_piml_bayes (no interval) returns raw draws", {
                                     seed = 1L)
   mat <- predict(fit, newdepths = c(10, 50), n_draws = 100L, seed = 1L)
   expect_true(is.matrix(mat))
-  expect_equal(nrow(mat), 100L)
-  expect_equal(ncol(mat), 2L)
+  expect_identical(nrow(mat), 100L)
+  expect_identical(ncol(mat), 2L)
 })
 
 test_that("MCMC sampler produces a chain with positive acceptance", {
@@ -89,7 +89,7 @@ test_that("MCMC sampler produces a chain with positive acceptance", {
                                         n_chains = 2L, seed = 1L)
   expect_identical(fit_mc$method, "mcmc")
   # 2 chains x (1500 - 500) kept draws each
-  expect_equal(nrow(fit_mc$draws), 2000L)
+  expect_identical(nrow(fit_mc$draws), 2000L)
   expect_gt(fit_mc$accept_rate, 0)
   expect_lt(fit_mc$accept_rate, 1)
   # Convergence diagnostics must exist: a single chain reporting only an
@@ -115,10 +115,10 @@ test_that("print + summary methods dispatch on edaphos_piml_bayes", {
                                     seed = 1L)
   out <- utils::capture.output(print(fit))
   expect_true(any(grepl("^<edaphos_piml_bayes>", out)))
-  expect_true(any(grepl("posterior summary", out)))
+  expect_true(any(grepl("posterior summary", out, fixed = TRUE)))
   s <- summary(fit)
   expect_s3_class(s, "data.frame")
-  expect_equal(nrow(s), 7L)
+  expect_identical(nrow(s), 7L)
 })
 
 test_that("print labels sigma as the MAP, with its family's scale, outside the draw summary", {

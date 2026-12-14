@@ -37,10 +37,10 @@ test_that("al_fit produces a edaphos_al_model with iter 0 history", {
               num.trees = 100L)
   expect_s3_class(m, "edaphos_al_model")
   expect_length(m$history, 1L)
-  expect_equal(m$history[[1]]$iter, 0L)
+  expect_identical(m$history[[1]]$iter, 0L)
   expect_true(is.finite(m$history[[1]]$rmse_oob))
-  expect_equal(m$target, "lead")
-  expect_equal(m$covariates, c("dist", "elev"))
+  expect_identical(m$target, "lead")
+  expect_identical(m$covariates, c("dist", "elev"))
 })
 
 test_that("al_query returns n distinct indices for each strategy", {
@@ -146,8 +146,8 @@ test_that("al_update appends a history entry and refits", {
               coords = c("x", "y"),
               num.trees = 100L)
   m2 <- al_update(m, d[21:25, ])
-  expect_equal(length(m2$history), length(m$history) + 1L)
-  expect_equal(nrow(m2$labeled), nrow(m$labeled) + 5L)
+  expect_length(m2$history, length(m$history) + 1L)
+  expect_identical(nrow(m2$labeled), nrow(m$labeled) + 5L)
   expect_true(is.finite(m2$history[[length(m2$history)]]$rmse_oob))
 })
 

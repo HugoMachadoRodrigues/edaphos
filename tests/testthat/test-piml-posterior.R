@@ -20,13 +20,13 @@ test_that("piml_neural_ode_posterior() returns an edaphos_posterior with the rig
                                        newdepths = c(10, 20, 40, 80),
                                        units = "g/kg")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "ensemble")
-  expect_equal(post$query_type, "sample")
+  expect_identical(post$method, "ensemble")
+  expect_identical(post$query_type, "sample")
   # samples: (K, n_depths) = (3, 4)
-  expect_equal(dim(post$samples), c(3L, 4L))
-  expect_equal(length(post$mean), 4L)
-  expect_equal(length(post$sd),   4L)
-  expect_equal(post$units, "g/kg")
+  expect_identical(dim(post$samples), c(3L, 4L))
+  expect_length(post$mean, 4L)
+  expect_length(post$sd,   4L)
+  expect_identical(post$units, "g/kg")
 })
 
 test_that("single-depth query yields a scalar (feature) posterior", {
@@ -38,8 +38,8 @@ test_that("single-depth query yields a scalar (feature) posterior", {
     epochs = 50L, seed = 1L, verbose = FALSE
   )
   post <- piml_neural_ode_posterior(ens, newdepths = 15)
-  expect_equal(post$query_type, "feature")
-  expect_equal(dim(post$samples), c(3L, 1L))
+  expect_identical(post$query_type, "feature")
+  expect_identical(dim(post$samples), c(3L, 1L))
 })
 
 test_that("as_edaphos_posterior.edaphos_piml_neural_ode_ensemble requires newdepths", {
@@ -63,9 +63,9 @@ test_that("piml_bayes_posterior() wraps a Laplace posterior", {
                                  n_draws = 200L, seed = 1L,
                                  units = "g/kg")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bayesian")
-  expect_equal(dim(post$samples), c(200L, 4L))
-  expect_equal(post$metadata$bayesian_method, "laplace")
+  expect_identical(post$method, "bayesian")
+  expect_identical(dim(post$samples), c(200L, 4L))
+  expect_identical(post$metadata$bayesian_method, "laplace")
 })
 
 test_that("as_edaphos_posterior.edaphos_piml_bayes works too", {
@@ -75,7 +75,7 @@ test_that("as_edaphos_posterior.edaphos_piml_bayes works too", {
   post <- as_edaphos_posterior(fit, newdepths = c(10, 20, 40, 80),
                                  n_draws = 100L)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bayesian")
+  expect_identical(post$method, "bayesian")
 })
 
 test_that("calibrate pipeline works on a Pillar 2 posterior", {

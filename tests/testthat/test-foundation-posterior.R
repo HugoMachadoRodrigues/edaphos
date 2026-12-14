@@ -36,8 +36,8 @@ test_that("foundation_finetune_ensemble() fits K regressor heads", {
     dropout = 0.2, device = "cpu"
   )
   expect_s3_class(ens, "edaphos_foundation_ensemble")
-  expect_equal(ens$K_ens, 3L)
-  expect_equal(ens$task, "regression")
+  expect_identical(ens$K_ens, 3L)
+  expect_identical(ens$task, "regression")
   expect_length(ens$final_losses, 3L)
 })
 
@@ -53,7 +53,7 @@ test_that("predict() on the ensemble returns (K, N) for regression", {
   )
   newx  <- .ft_fixture_patches(N = 10L, C = 4L, P = 8L, seed = 10L)
   preds <- stats::predict(ens, x = newx)
-  expect_equal(dim(preds), c(3L, 10L))
+  expect_identical(dim(preds), c(3L, 10L))
 })
 
 test_that("as_edaphos_posterior.edaphos_foundation_ensemble wraps regression output", {
@@ -69,8 +69,8 @@ test_that("as_edaphos_posterior.edaphos_foundation_ensemble wraps regression out
   newx <- .ft_fixture_patches(N = 10L, C = 4L, P = 8L, seed = 10L)
   post <- as_edaphos_posterior(ens, newx = newx, units = "y-units")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$query_type, "sample")
-  expect_equal(dim(post$samples), c(3L, 10L))
+  expect_identical(post$query_type, "sample")
+  expect_identical(dim(post$samples), c(3L, 10L))
 })
 
 test_that("foundation_mcdropout_predict() returns (n_draws, N) for regression", {
@@ -86,7 +86,7 @@ test_that("foundation_mcdropout_predict() returns (n_draws, N) for regression", 
   newx <- .ft_fixture_patches(N = 10L, C = 4L, P = 8L, seed = 10L)
   draws <- foundation_mcdropout_predict(fit, x = newx, n_draws = 5L,
                                            seed = 1L)
-  expect_equal(dim(draws), c(5L, 10L))
+  expect_identical(dim(draws), c(5L, 10L))
   # With dropout = 0.3, the MC draws should be non-degenerate.
   sdcol <- apply(draws, 2L, stats::sd)
   expect_gt(max(sdcol), 1e-6)

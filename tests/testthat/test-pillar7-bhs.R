@@ -52,7 +52,7 @@ test_that("predict.edaphos_bhs: returns a well-shaped frame", {
   )
   pr <- predict(fit, newd, n_draws = 100L)
   expect_s3_class(pr, "data.frame")
-  expect_equal(nrow(pr), 8L)
+  expect_identical(nrow(pr), 8L)
   expect_true(all(c("mean", "sd") %in% names(pr)))
   # Quantile columns
   expect_true(any(grepl("^q\\d+", names(pr))))
@@ -64,8 +64,8 @@ test_that("as_edaphos_posterior.edaphos_bhs: produces a valid posterior", {
                    nmcmc = 300L, burn = 150L, seed = 4L)
   post <- as_edaphos_posterior(fit)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bayesian")
-  expect_equal(post$query_type, "map")
+  expect_identical(post$method, "bayesian")
+  expect_identical(post$query_type, "map")
 })
 
 test_that("bhs_fit: print method emits a readable header", {
@@ -73,6 +73,6 @@ test_that("bhs_fit: print method emits a readable header", {
   fit <- bhs_fit(dat, y ~ x, c("lon", "lat"),
                    nmcmc = 200L, burn = 100L, seed = 5L)
   out <- utils::capture.output(print(fit))
-  expect_true(any(grepl("edaphos_bhs", out)))
-  expect_true(any(grepl("Pillar 7", out)))
+  expect_true(any(grepl("edaphos_bhs", out, fixed = TRUE)))
+  expect_true(any(grepl("Pillar 7", out, fixed = TRUE)))
 })

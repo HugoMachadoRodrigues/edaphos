@@ -29,7 +29,7 @@ test_that("spBayes fits carry the fields every method reads", {
   for (k in c("w_post_mean", "phi_hat", "phi_draws", "spatial", "nmcmc", "burn"))
     expect_false(is.null(s[[k]]), info = k)
   expect_identical(s$phi_method, "posterior median")
-  expect_equal(s$phi_hat, stats::median(s$phi_draws))
+  expect_identical(s$phi_hat, stats::median(s$phi_draws))
   expect_true(is.na(s$phi_railed))
   expect_length(s$w_post_mean, nrow(d))
   expect_identical(colnames(s$beta_draws), colnames(s$X))
@@ -48,8 +48,8 @@ test_that("spBayes predictions agree with the gibbs backend's", {
                nmcmc = 3000L, burn = 1500L, seed = 1L, phi_range = c(0.1, 10))
   pg <- predict(g, te)
   ps <- predict(s, te, draws = TRUE)
-  expect_identical(names(ps), names(pg))
-  expect_equal(nrow(ps), nrow(te))
+  expect_named(ps, names(pg))
+  expect_identical(nrow(ps), nrow(te))
   expect_true(all(ps$sd > 0))
   expect_true(all(ps$q025 < ps$mean & ps$mean < ps$q975))
   # Same field, two samplers: the means must agree closely, and neither may
@@ -58,8 +58,8 @@ test_that("spBayes predictions agree with the gibbs backend's", {
   rmse <- function(m) sqrt(mean((m - te$y)^2))
   expect_lt(rmse(ps$mean), 1.25 * rmse(pg$mean))
   dr <- attr(ps, "draws")
-  expect_equal(ncol(dr), nrow(te))
-  expect_equal(colMeans(dr), ps$mean)
+  expect_identical(ncol(dr), nrow(te))
+  expect_identical(colMeans(dr), ps$mean)
 })
 
 test_that("as_edaphos_posterior and al_query_bhs serve spBayes fits", {
@@ -70,10 +70,10 @@ test_that("as_edaphos_posterior and al_query_bhs serve spBayes fits", {
                nmcmc = 1500L, burn = 750L, seed = 1L, phi_range = c(0.1, 10))
   post <- as_edaphos_posterior(s)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(ncol(post$samples), nrow(d))
+  expect_identical(ncol(post$samples), nrow(d))
   pool <- data.frame(x = 0, lon = c(-49, -48.2), lat = c(-15, -14.1))
   q <- al_query_bhs(s, pool, n_draws = 50L)
-  expect_equal(nrow(q), 2L)
+  expect_identical(nrow(q), 2L)
   expect_true(all(q$posterior_var > 0))
 })
 

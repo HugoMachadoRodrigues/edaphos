@@ -14,8 +14,8 @@ test_that("exact matcher recognises already-canonical labels", {
   kg <- causal_kg_add_edge(kg, "slope", "soc", confidence = 0.9)
   m <- causal_kg_alignment(kg)
   expect_true(all(m$method[m$original %in% c("slope", "soc")] == "exact"))
-  expect_equal(m$canonical[m$original == "slope"], "slope")
-  expect_equal(m$canonical[m$original == "soc"],   "soc")
+  expect_identical(m$canonical[m$original == "slope"], "slope")
+  expect_identical(m$canonical[m$original == "soc"],   "soc")
 })
 
 test_that("substring matcher collapses near-canonical labels", {
@@ -26,9 +26,9 @@ test_that("substring matcher collapses near-canonical labels", {
   kg <- causal_kg_add_edge(kg, "native_vegetation", "ndvi",
                            confidence = 0.9)
   m <- causal_kg_alignment(kg)
-  expect_equal(m$canonical[m$original == "topsoil_nitrogen"], "nitrogen")
-  expect_equal(m$method[m$original == "topsoil_nitrogen"], "substring")
-  expect_equal(m$canonical[m$original == "native_vegetation"], "vegetation")
+  expect_identical(m$canonical[m$original == "topsoil_nitrogen"], "nitrogen")
+  expect_identical(m$method[m$original == "topsoil_nitrogen"], "substring")
+  expect_identical(m$canonical[m$original == "native_vegetation"], "vegetation")
 })
 
 test_that("fuzzy matcher picks the Levenshtein-nearest term", {
@@ -37,8 +37,8 @@ test_that("fuzzy matcher picks the Levenshtein-nearest term", {
   kg <- causal_kg_add_edge(kg, "precipetation", "soc", confidence = 0.9)
   m <- causal_kg_alignment(kg, method = c("exact", "fuzzy"),
                             max_distance = 3L)
-  expect_equal(m$canonical[m$original == "precipetation"], "precipitation")
-  expect_equal(m$method[m$original == "precipetation"], "fuzzy")
+  expect_identical(m$canonical[m$original == "precipetation"], "precipitation")
+  expect_identical(m$method[m$original == "precipetation"], "fuzzy")
 })
 
 test_that("causal_kg_rename collapses synonymous nodes and merges edges", {
@@ -52,9 +52,9 @@ test_that("causal_kg_rename collapses synonymous nodes and merges edges", {
   kg2 <- causal_kg_rename(kg, m)
   edges <- causal_kg_edges(kg2)
   # After rename both incoming edges collapse to vegetation -> nitrogen
-  expect_equal(nrow(edges), 1L)
-  expect_equal(edges$cause,  "vegetation")
-  expect_equal(edges$effect, "nitrogen")
+  expect_identical(nrow(edges), 1L)
+  expect_identical(edges$cause,  "vegetation")
+  expect_identical(edges$effect, "nitrogen")
   expect_equal(edges$confidence, 0.9)
 })
 
@@ -73,8 +73,8 @@ test_that("AGROVOC align does not cache a failed request and folds case first", 
   )
   out <- causal_ontology_agrovoc_align(c("Gibbsite", "gibbsite ", "kaolinite"),
                                        cache_path = cache)
-  expect_equal(nrow(out), 2L)
-  expect_equal(calls, 2L)
+  expect_identical(nrow(out), 2L)
+  expect_identical(calls, 2L)
   cached <- readRDS(cache)
   expect_setequal(names(cached), "kaolinite")
 })
@@ -89,7 +89,7 @@ test_that("AGROVOC batch align does not persist unresolved terms", {
                                         cache_path = cache, max_active = 1L,
                                         max_retries = 0L)
   )
-  expect_equal(nrow(out), 1L)
+  expect_identical(nrow(out), 1L)
   expect_true(is.na(out$uri))
   expect_length(readRDS(cache), 0L)
 })

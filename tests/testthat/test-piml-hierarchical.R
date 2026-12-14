@@ -40,7 +40,7 @@ test_that("piml_hierarchical_fit converges and predicts new pedons", {
   new_covs <- data.frame(elev = c(200, 600), clim = c(700, 1500))
   profiles <- piml_hierarchical_predict(fit, new_covs,
                                          newdepths = c(5, 30, 100))
-  expect_equal(dim(profiles), c(2L, 3L))
+  expect_identical(dim(profiles), c(2L, 3L))
   expect_true(all(is.finite(profiles)))
 })
 

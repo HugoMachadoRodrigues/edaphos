@@ -19,7 +19,7 @@ test_that("bhs_fit: handles NA rows gracefully via model.frame drop", {
                    nmcmc = 100L, burn = 50L, seed = 1L)
   expect_s3_class(fit, "edaphos_bhs")
   # Should have dropped 5 rows (3 NAs in x, 2 in y)
-  expect_equal(length(fit$y), 40L - 5L)
+  expect_length(fit$y, 40L - 5L)
 })
 
 test_that("bhs_fit: rejects when too few complete rows", {
@@ -126,7 +126,7 @@ test_that("predict.edaphos_bhs: out-of-extent points produce valid but uncertain
     lat = c(-40, 40)
   )
   pr <- predict(fit, new_d, n_draws = 50L)
-  expect_equal(nrow(pr), 2L)
+  expect_identical(nrow(pr), 2L)
   expect_true(all(is.finite(pr$mean)))
   expect_true(all(pr$sd > 0))  # at least some uncertainty
 })
@@ -166,6 +166,6 @@ test_that("as_edaphos_posterior.edaphos_bhs: matches sample dimensions", {
   expect_s3_class(post, "edaphos_posterior")
   # One posterior-sample matrix row per MCMC draw,
   # one column per training site
-  expect_equal(ncol(post$samples), length(fit$y))
-  expect_equal(nrow(post$samples), nrow(fit$beta_draws))
+  expect_identical(ncol(post$samples), length(fit$y))
+  expect_identical(nrow(post$samples), nrow(fit$beta_draws))
 })

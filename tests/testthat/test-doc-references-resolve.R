@@ -52,9 +52,9 @@ test_that("every [fn()] link in the roadmap and overview resolves", {
   ns <- readLines(file.path(root, "NAMESPACE"), warn = FALSE)
   exported <- gsub("`", "",
                    sub("[)]$", "", sub("^export[(]", "",
-                       grep("^export[(]", ns, value = TRUE))))
+                       grep("^export[(]", ns, value = TRUE))), fixed = TRUE)
   s3 <- gsub(",", ".", sub("[)]$", "", sub("^S3method[(]", "",
-             grep("^S3method[(]", ns, value = TRUE))))
+             grep("^S3method[(]", ns, value = TRUE))), fixed = TRUE)
 
   files <- file.path(root, "R",
                      c("pillars_roadmap.R", "edaphos-package.R"))

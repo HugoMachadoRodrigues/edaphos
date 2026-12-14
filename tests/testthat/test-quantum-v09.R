@@ -48,8 +48,8 @@ test_that("aer_shots VQE on H2 lands within shot-noise tolerance", {
                           shots = 4096L, optimizer = "SPSA",
                           max_iter = 40L, seed = 1L)
   expect_s3_class(fit, "edaphos_quantum_vqe")
-  expect_equal(fit$backend, "aer_shots")
-  expect_equal(fit$shots, 4096L)
+  expect_identical(fit$backend, "aer_shots")
+  expect_identical(fit$shots, 4096L)
   # `seed` now reaches every RNG in the run -- qiskit-algorithms' generator
   # (initial point, SPSA perturbations) and the simulator's shot noise -- so
   # this is one fixed run, not a draw. It used to seed only numpy's global
@@ -84,7 +84,7 @@ test_that("mitigation on aer_shots emits a note (no-op) but still runs", {
                             seed = 1L),
     regexp = "no-op on backend 'aer_shots'"
   )
-  expect_equal(fit$mitigation, "m3")
+  expect_identical(fit$mitigation, "m3")
   expect_true(is.finite(fit$energy))
 })
 
@@ -128,25 +128,27 @@ test_that("quantum_hamiltonian_from_pyscf builds H2 with parity tapering", {
     mapper = "parity"
   )
   expect_s3_class(ham, "edaphos_quantum_hamiltonian_nature")
-  expect_equal(ham$n_qubits, 2L)
+  expect_identical(ham$n_qubits, 2L)
   expect_gte(length(ham$pauli_terms), 3L)
   # Energies
   nuc <- attr(ham, "nuclear_repulsion_energy")
   ref <- attr(ham, "reference_energy")
-  expect_true(is.finite(nuc) && nuc > 0)
-  expect_true(is.finite(ref) && ref < 0)
+  expect_true(is.finite(nuc))
+  expect_gt(nuc, 0)
+  expect_true(is.finite(ref))
+  expect_lt(ref, 0)
   # Metadata echo
-  expect_equal(attr(ham, "basis"), "sto3g")
-  expect_equal(attr(ham, "mapper"), "parity")
-  expect_equal(attr(ham, "num_spatial_orbitals"), 2L)
+  expect_identical(attr(ham, "basis"), "sto3g")
+  expect_identical(attr(ham, "mapper"), "parity")
+  expect_identical(attr(ham, "num_spatial_orbitals"), 2L)
 })
 
 test_that("organo_mineral_nature('formic_acid') is a 2-qubit Hamiltonian", {
   skip_if_no_nature()
   ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
   expect_s3_class(ham, "edaphos_quantum_hamiltonian_nature")
-  expect_equal(ham$n_qubits, 2L)
-  expect_equal(attr(ham, "variant"), "formic_acid")
+  expect_identical(ham$n_qubits, 2L)
+  expect_identical(attr(ham, "variant"), "formic_acid")
   expect_true(is.finite(attr(ham, "energy_shift")))
 })
 
@@ -159,7 +161,7 @@ test_that("quantum_nature_total_energy reconstructs total HF + VQE", {
   ref  <- attr(ham, "reference_energy")
   # Active-space VQE lands AT or BELOW Hartree-Fock by definition
   # (CASCI recovers some correlation energy).
-  expect_true(etot <= ref + 1e-6)
+  expect_lte(etot, ref + 1e-6)
   # And it cannot be lower than HF minus 1 Hartree for a (2e,2o)
   # active space -- protects against catastrophic sign / bookkeeping
   # bugs.
@@ -169,18 +171,18 @@ test_that("quantum_nature_total_energy reconstructs total HF + VQE", {
 test_that("methanediol variant builds cleanly", {
   skip_if_no_nature()
   ham <- quantum_hamiltonian_organo_mineral_nature("methanediol")
-  expect_equal(ham$n_qubits, 2L)
-  expect_equal(attr(ham, "variant"), "methanediol")
+  expect_identical(ham$n_qubits, 2L)
+  expect_identical(attr(ham, "variant"), "methanediol")
 })
 
 test_that("print.edaphos_quantum_hamiltonian_nature shows shifts", {
   skip_if_no_nature()
   ham <- quantum_hamiltonian_organo_mineral_nature("formic_acid")
   out <- utils::capture.output(print(ham))
-  expect_true(any(grepl("formic_acid", out)))
-  expect_true(any(grepl("sto3g",       out)))
-  expect_true(any(grepl("nuc_rep",     out)))
-  expect_true(any(grepl("active_shft", out)))
+  expect_true(any(grepl("formic_acid", out, fixed = TRUE)))
+  expect_true(any(grepl("sto3g",       out, fixed = TRUE)))
+  expect_true(any(grepl("nuc_rep",     out, fixed = TRUE)))
+  expect_true(any(grepl("active_shft", out, fixed = TRUE)))
 })
 
 test_that("unknown mapper is rejected with a helpful error", {

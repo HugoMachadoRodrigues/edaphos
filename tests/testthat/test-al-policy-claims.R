@@ -42,7 +42,7 @@ test_that("no acquisition silently degraded to random", {
   # A policy that errors and falls back would score like random and be
   # reported as itself. The runner counts those; the count has to be visible.
   expect_true("n_fallback" %in% names(A))
-  expect_equal(A$n_fallback, 0L)
+  expect_identical(A$n_fallback, 0L)
 })
 
 test_that("no policy separates itself from a random draw", {

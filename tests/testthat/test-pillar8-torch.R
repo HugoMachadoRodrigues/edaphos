@@ -15,11 +15,11 @@ test_that("no_fno_fit(backend='torch'): fits and predicts with autograd", {
                       epochs = 20L, lr = 0.01, seed = 1L,
                       backend = "torch", device = "cpu")
   expect_s3_class(fit, "edaphos_no_fno")
-  expect_equal(fit$backend, "torch")
-  expect_true(length(fit$history) > 0L)
+  expect_identical(fit$backend, "torch")
+  expect_gt(length(fit$history), 0L)
   expect_true(all(is.finite(fit$history)))
   pr <- predict(fit, cov_dep)
-  expect_equal(dim(pr), dim(targets))
+  expect_identical(dim(pr), dim(targets))
   expect_true(all(is.finite(pr)))
 })
 
@@ -38,12 +38,12 @@ test_that("no_deeponet_fit(backend='torch'): training loss decreases", {
                             epochs = 200L, lr = 0.01, seed = 1L,
                             backend = "torch", device = "cpu")
   expect_s3_class(fit, "edaphos_no_deeponet")
-  expect_equal(fit$backend, "torch")
+  expect_identical(fit$backend, "torch")
   # Torch autograd should achieve notable loss reduction
   expect_lt(fit$history[length(fit$history)], fit$history[1L] * 0.5)
   # Predict on new depths
   pr <- predict(fit, cov_static, newdepths = c(10, 50, 100))
-  expect_equal(dim(pr), c(20L, 3L))
+  expect_identical(dim(pr), c(20L, 3L))
 })
 
 test_that("backend='r' and backend='torch' both produce valid output", {
@@ -61,10 +61,11 @@ test_that("backend='r' and backend='torch' both produce valid output", {
                              branch_hidden = 6L, trunk_hidden = 6L,
                              output_dim = 4L,
                              epochs = 30L, backend = "torch", seed = 1L)
-  expect_equal(fit_r$backend, "r")
-  expect_equal(fit_t$backend, "torch")
+  expect_identical(fit_r$backend, "r")
+  expect_identical(fit_t$backend, "torch")
   pr_r <- predict(fit_r, cov_static)
   pr_t <- predict(fit_t, cov_static)
-  expect_equal(dim(pr_r), dim(pr_t))
-  expect_true(all(is.finite(pr_r)) && all(is.finite(pr_t)))
+  expect_identical(dim(pr_r), dim(pr_t))
+  expect_true(all(is.finite(pr_r)))
+  expect_true(all(is.finite(pr_t)))
 })

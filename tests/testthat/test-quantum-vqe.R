@@ -31,15 +31,15 @@ test_that("quantum_hamiltonian builds a SparsePauliOp with the right dim", {
   skip_if_no_qiskit()
   ham <- quantum_hamiltonian(c("II" = -1.0, "XX" = 0.2, "ZZ" = -0.01))
   expect_s3_class(ham, "edaphos_quantum_hamiltonian")
-  expect_equal(ham$n_qubits, 2L)
-  expect_equal(length(ham$pauli_terms), 3L)
-  expect_equal(ham$op$num_qubits, 2L)
+  expect_identical(ham$n_qubits, 2L)
+  expect_length(ham$pauli_terms, 3L)
+  expect_identical(ham$op$num_qubits, 2L)
 })
 
 test_that("quantum_hamiltonian_h2 reproduces the textbook H2 energy", {
   skip_if_no_qiskit()
   ham <- quantum_hamiltonian_h2()
-  expect_equal(ham$n_qubits, 2L)
+  expect_identical(ham$n_qubits, 2L)
   # Published reduced H2 ground-state energy at 0.735 A is ~ -1.857 Ha
   e_ex <- quantum_vqe_exact(ham)
   expect_lt(abs(e_ex - (-1.857275)), 1e-4)
@@ -49,15 +49,15 @@ test_that("quantum_hamiltonian_ising_1d builds n-site chains", {
   skip_if_no_qiskit()
   ham <- quantum_hamiltonian_ising_1d(n_qubits = 3L, J = 1, h = 0.5)
   # Three ZZ edges (n-1 = 2) plus three X on-site terms.
-  expect_equal(ham$n_qubits, 3L)
-  expect_equal(length(ham$pauli_terms), 2L + 3L)
+  expect_identical(ham$n_qubits, 3L)
+  expect_length(ham$pauli_terms, 2L + 3L)
 })
 
 test_that("quantum_hamiltonian_organo_mineral builds a 4-qubit operator", {
   skip_if_no_qiskit()
   ham <- quantum_hamiltonian_organo_mineral()
-  expect_equal(ham$n_qubits, 4L)
-  expect_equal(length(ham$pauli_terms), 8L)
+  expect_identical(ham$n_qubits, 4L)
+  expect_length(ham$pauli_terms, 8L)
 })
 
 test_that("quantum_vqe_exact is a finite number", {

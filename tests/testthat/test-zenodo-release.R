@@ -57,7 +57,7 @@ test_that("edaphos_zenodo_release() refuses a malformed output_dir before touchi
   # the stopifnot ever moves below the unlink(), a two-element output_dir
   # would delete "a" and this stays green only because nothing was created --
   # so assert emptiness, which also fails if a partial bundle was written.
-  expect_equal(list.files(tmp, recursive = TRUE), character())
+  expect_identical(list.files(tmp, recursive = TRUE), character())
 })
 
 
@@ -220,12 +220,12 @@ test_that("include_tarball = FALSE and zip = FALSE produce no tarball and no arc
   out <- file.path(tmp, "release")
   build_release(out)
 
-  expect_equal(list.files(out, pattern = "\\.tar\\.gz$", recursive = TRUE),
+  expect_identical(list.files(out, pattern = "\\.tar\\.gz$", recursive = TRUE),
                character())
   expect_false(file.exists(paste0(out, ".zip")))
   # Nothing was written beside the bundle either (utils::zip() setwd()s to the
   # parent, so a leaked archive lands here).
-  expect_equal(list.files(tmp), "release")
+  expect_identical(list.files(tmp), "release")
 })
 
 test_that("edaphos_zenodo_release() never deletes a directory that is not a bundle", {
@@ -340,6 +340,7 @@ test_that("the annotation app directory the launcher resolves is actually shippe
   # from the build, llm_annotation_launch() stops with "annotation Shiny app
   # directory not found" for every user, and nothing else in the suite notices.
   app_dir <- system.file("shiny-apps", "annotation", package = "edaphos")
-  expect_true(nzchar(app_dir) && dir.exists(app_dir))
+  expect_true(nzchar(app_dir))
+  expect_true(dir.exists(app_dir))
   expect_true(file.exists(file.path(app_dir, "app.R")))
 })

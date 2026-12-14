@@ -33,7 +33,7 @@ test_that("temporal_convlstm_ensemble_fit() trains K members and caches their lo
     K_ens = 3L, base_seed = 201L, verbose = FALSE
   )
   expect_s3_class(ens, "edaphos_temporal_convlstm_ensemble")
-  expect_equal(ens$K_ens, 3L)
+  expect_identical(ens$K_ens, 3L)
   expect_length(ens$final_losses, 3L)
   expect_length(ens$loss_histories, 3L)
   # print()
@@ -53,7 +53,7 @@ test_that("temporal_convlstm_ensemble_rollout() returns (K, T_future, H, W)", {
   rolls <- temporal_convlstm_ensemble_rollout(
     ens, past_sequence = d$past_seq, future_drivers = d$future_seq
   )
-  expect_equal(dim(rolls), c(3L, d$T_total - d$T_past, d$H, d$W))
+  expect_identical(dim(rolls), c(3L, d$T_total - d$T_past, d$H, d$W))
 })
 
 test_that("as_edaphos_posterior.edaphos_temporal_convlstm_ensemble wraps the rollout", {
@@ -73,9 +73,9 @@ test_that("as_edaphos_posterior.edaphos_temporal_convlstm_ensemble wraps the rol
     units = "NDVI z-units"
   )
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "ensemble")
-  expect_equal(post$query_type, "map")
-  expect_equal(dim(post$samples), c(3L, d$H, d$W))
+  expect_identical(post$method, "ensemble")
+  expect_identical(post$query_type, "map")
+  expect_identical(dim(post$samples), c(3L, d$H, d$W))
 })
 
 test_that("as_edaphos_posterior on a temporal_kalman_update result wraps the analysis ensemble", {
@@ -93,9 +93,9 @@ test_that("as_edaphos_posterior on a temporal_kalman_update result wraps the ana
   expect_s3_class(out, "edaphos_temporal_kalman")
   post <- as_edaphos_posterior(out, units = "NDVI z-units")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(dim(post$samples), c(30L, 6L, 6L))
-  expect_equal(post$query_type, "map")
-  expect_equal(post$metadata$n_obs, 3L)
+  expect_identical(dim(post$samples), c(30L, 6L, 6L))
+  expect_identical(post$query_type, "map")
+  expect_identical(post$metadata$n_obs, 3L)
 })
 
 test_that("4-D temporal_kalman_update wraps to map of the chosen slice", {
@@ -109,7 +109,7 @@ test_that("4-D temporal_kalman_update wraps to map of the chosen slice", {
     seed = 1L
   )
   post <- as_edaphos_posterior(out, time_step = 2L)
-  expect_equal(dim(post$samples), c(20L, 5L, 5L))
+  expect_identical(dim(post$samples), c(20L, 5L, 5L))
 })
 
 test_that("temporal_convlstm_mcdropout_predict() returns a draws array (dropout off -> constant draws)", {
@@ -126,12 +126,12 @@ test_that("temporal_convlstm_mcdropout_predict() returns a draws array (dropout 
     return_sequence = TRUE
   )
   # shape: (n_draws, batch, T, H, W)
-  expect_equal(length(dim(draws)), 5L)
-  expect_equal(dim(draws)[1L], 4L)
-  expect_equal(dim(draws)[2L], 1L)     # batch
-  expect_equal(dim(draws)[3L], d$T_past)
-  expect_equal(dim(draws)[4L], d$H)
-  expect_equal(dim(draws)[5L], d$W)
+  expect_length(dim(draws), 5L)
+  expect_identical(dim(draws)[1L], 4L)
+  expect_identical(dim(draws)[2L], 1L)     # batch
+  expect_identical(dim(draws)[3L], d$T_past)
+  expect_identical(dim(draws)[4L], d$H)
+  expect_identical(dim(draws)[5L], d$W)
   # Without dropout_p > 0 all draws are identical.
   d1 <- draws[1L, , , , ]
   d2 <- draws[2L, , , , ]

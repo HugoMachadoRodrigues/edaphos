@@ -90,9 +90,9 @@ test_that("no_deeponet_fit: trunk accepts arbitrary depth grids without crashing
   pr_in <- predict(fit, d$covariates,
                      newdepths = seq(min(d$depths), max(d$depths),
                                        length.out = 3L))
-  expect_equal(dim(pr_in), c(10L, 3L))
+  expect_identical(dim(pr_in), c(10L, 3L))
   pr_out <- predict(fit, d$covariates, newdepths = c(200, 500, 1000))
-  expect_equal(dim(pr_out), c(10L, 3L))
+  expect_identical(dim(pr_out), c(10L, 3L))
   # Numerical content is architecture-dependent (tanh saturation on
   # extrapolation); contract is "returns a matrix of the right shape".
 })
@@ -122,5 +122,5 @@ test_that("no_deeponet predict(backend='torch'): survives empty newdepths", {
                             backend = "torch")
   # Default newdepths = training depths
   pr <- predict(fit, d$covariates)
-  expect_equal(dim(pr), c(10L, 8L))
+  expect_identical(dim(pr), c(10L, 8L))
 })

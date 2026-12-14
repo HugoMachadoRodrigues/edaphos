@@ -87,8 +87,8 @@ test_that("llm_kg_pipeline_run: skips Ollama check when corpus + mocked extract 
         min_confidence = 0,
         max_retries    = 0L
       )
-      expect_equal(res$n_processed, 5L)
-      expect_equal(res$n_errors,    0L)
+      expect_identical(res$n_processed, 5L)
+      expect_identical(res$n_errors,    0L)
       expect_true(file.exists(out_path))
       expect_true(file.exists(paste0(out_path, ".done")))
       done <- readLines(paste0(out_path, ".done"))
@@ -118,14 +118,14 @@ test_that("llm_kg_pipeline_run: re-run skips done sources", {
         corpus, out_path, backend = "ollama", model = "mock",
         verbose = FALSE, min_confidence = 0, max_retries = 0L
       )
-      expect_equal(res1$n_processed, 4L)
+      expect_identical(res1$n_processed, 4L)
       # Re-run: everything should be skipped
       res2 <- llm_kg_pipeline_run(
         corpus, out_path, backend = "ollama", model = "mock",
         verbose = FALSE, min_confidence = 0, max_retries = 0L
       )
-      expect_equal(res2$n_processed, 0L)
-      expect_equal(res2$n_skipped,   4L)
+      expect_identical(res2$n_processed, 0L)
+      expect_identical(res2$n_skipped,   4L)
     },
     .package = "edaphos"
   )
@@ -151,12 +151,12 @@ test_that("llm_kg_pipeline_run: persistent extract failure logs to .errors", {
         corpus, out_path, backend = "ollama", model = "mock",
         verbose = FALSE, min_confidence = 0, max_retries = 0L
       )
-      expect_equal(res$n_processed, 0L)
-      expect_equal(res$n_errors,    3L)
+      expect_identical(res$n_processed, 0L)
+      expect_identical(res$n_errors,    3L)
       expect_true(file.exists(err_path))
       err_lines <- readLines(err_path)
       expect_length(err_lines, 3L)
-      expect_true(all(grepl("mock LLM failure", err_lines)))
+      expect_true(all(grepl("mock LLM failure", err_lines, fixed = TRUE)))
     },
     .package = "edaphos"
   )
@@ -182,7 +182,7 @@ test_that("llm_kg_pipeline_run: max_abstracts caps the run", {
         verbose = FALSE, min_confidence = 0, max_retries = 0L,
         max_abstracts = 3L
       )
-      expect_equal(res$n_processed, 3L)
+      expect_identical(res$n_processed, 3L)
     },
     .package = "edaphos"
   )
@@ -205,8 +205,8 @@ test_that("llm_kg_pipeline_run: a resumed run returns the graph of the whole job
       res2 <- llm_kg_pipeline_run(corpus, out_path, backend = "ollama",
                                   model = "mock", verbose = FALSE,
                                   max_retries = 0L)
-      expect_equal(res2$n_skipped, 2L)
-      expect_equal(nrow(causal_kg_edges(res2$kg)), 2L)
+      expect_identical(res2$n_skipped, 2L)
+      expect_identical(nrow(causal_kg_edges(res2$kg)), 2L)
     },
     .package = "edaphos"
   )
@@ -259,8 +259,8 @@ test_that("llm_kg_pipeline_run: an unparseable reply is retried and logged, not 
     },
     .package = "edaphos"
   )
-  expect_equal(calls, 2L)
-  expect_equal(res$n_errors, 1L)
+  expect_identical(calls, 2L)
+  expect_identical(res$n_errors, 1L)
   expect_false(file.exists(paste0(out_path, ".done")))
 })
 

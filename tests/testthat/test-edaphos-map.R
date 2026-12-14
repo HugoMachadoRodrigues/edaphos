@@ -16,13 +16,13 @@ test_that("data frame in, data frame out, with mean, sd and quantiles", {
   g <- grid_df(); f <- lm_fit(g)
   out <- edaphos_map(f, g)
   expect_s3_class(out, "data.frame")
-  expect_equal(nrow(out), nrow(g))
+  expect_identical(nrow(out), nrow(g))
   expect_true(all(c("mean", "sd", "q5", "q50", "q95") %in% names(out)))
-  expect_equal(out$mean, unname(stats::predict(f, g)))
+  expect_identical(out$mean, unname(stats::predict(f, g)))
   expect_true(all(out$q5 < out$mean & out$mean < out$q95))
   info <- attr(out, "edaphos_map")
   expect_identical(info$uncertainty, "lm prediction interval")
-  expect_equal(info$n_predicted, nrow(g))
+  expect_identical(info$n_predicted, nrow(g))
 })
 
 test_that("lm quantiles are the exact prediction interval", {
@@ -30,7 +30,7 @@ test_that("lm quantiles are the exact prediction interval", {
   out <- edaphos_map(f, g[1:20, ], probs = c(0.025, 0.975))
   pi <- stats::predict(f, g[1:20, ], interval = "prediction", level = 0.95)
   expect_equal(out$q2.5, unname(pi[, "lwr"]))
-  expect_equal(out$q97.5, unname(pi[, "upr"]))
+  expect_identical(out$q97.5, unname(pi[, "upr"]))
 })
 
 test_that("missing covariates give NA, not an error and not a value", {
@@ -39,7 +39,7 @@ test_that("missing covariates give NA, not an error and not a value", {
   out <- edaphos_map(f, g)
   expect_true(all(is.na(out$mean[1:7])))
   expect_false(anyNA(out$mean[-(1:7)]))
-  expect_equal(attr(out, "edaphos_map")$n_predicted, nrow(g) - 7L)
+  expect_identical(attr(out, "edaphos_map")$n_predicted, nrow(g) - 7L)
 })
 
 test_that("a missing covariate column is named in the error", {
@@ -49,7 +49,7 @@ test_that("a missing covariate column is named in the error", {
 
 test_that("chunking does not change the result", {
   g <- grid_df(); f <- lm_fit(g)
-  expect_equal(edaphos_map(f, g, chunk_size = 97L)$q95,
+  expect_identical(edaphos_map(f, g, chunk_size = 97L)$q95,
                edaphos_map(f, g)$q95)
 })
 
@@ -60,13 +60,13 @@ test_that("raster in, raster out, cell for cell", {
   r[3] <- NA
   m <- edaphos_map(f, r)
   expect_s4_class(m, "SpatRaster")
-  expect_identical(names(m), c("mean", "sd", "q5", "q50", "q95"))
+  expect_named(m, c("mean", "sd", "q5", "q50", "q95"))
   expect_true(terra::compareGeom(m, r))
   v  <- terra::values(m)
   cv <- as.data.frame(terra::values(r))
   ok <- stats::complete.cases(cv)
   expect_true(is.na(v[3, "mean"]))
-  expect_equal(v[ok, "mean"], unname(stats::predict(f, cv[ok, ])))
+  expect_identical(v[ok, "mean"], unname(stats::predict(f, cv[ok, ])))
 })
 
 test_that("sf points in, sf points out", {
@@ -75,7 +75,7 @@ test_that("sf points in, sf points out", {
   pts <- sf::st_as_sf(g[1:15, ], coords = c("x", "y"), crs = 4326)
   out <- edaphos_map(f, pts)
   expect_s3_class(out, "sf")
-  expect_equal(out$mean, unname(stats::predict(f, g[1:15, ])))
+  expect_identical(out$mean, unname(stats::predict(f, g[1:15, ])))
 })
 
 test_that("Pillar 7 maps with coordinates taken from the fit", {

@@ -132,15 +132,15 @@ test_that("the numeric, SpatExtent and sf-bbox spellings of an AoI agree", {
     "soc", aoi = sf::st_bbox(c(xmin = -50, ymin = -16, xmax = -48, ymax = -14),
                              crs = sf::st_crs(4326)))
 
-  expect_equal(unname(as.vector(terra::ext(by_extent))),
+  expect_identical(unname(as.vector(terra::ext(by_extent))),
                unname(as.vector(terra::ext(by_numeric))))
-  expect_equal(unname(as.vector(terra::ext(by_bbox))),
+  expect_identical(unname(as.vector(terra::ext(by_bbox))),
                unname(as.vector(terra::ext(by_numeric))))
   # And the crop actually happened: the AoI is a ninth of the fake raster's
   # 6 x 6 degree span, so a no-op crop would leave a much bigger extent.
   # fake_stack() is 60 x 60 over 6 degrees, so 0.1-degree cell edges fall
   # exactly on the AoI and terra::crop() has nothing to snap outward to.
-  expect_equal(unname(as.vector(terra::ext(by_numeric))), c(-50, -48, -16, -14))
+  expect_identical(unname(as.vector(terra::ext(by_numeric))), c(-50, -48, -16, -14))
 })
 
 
@@ -245,7 +245,7 @@ test_that("soilgrids forwards var/stat/path unchanged and prefixes each layer", 
 
   # One download per variable, in the order asked for.
   expect_length(seen$calls, 3L)
-  expect_equal(vapply(seen$calls, function(x) x$var, character(1)),
+  expect_identical(vapply(seen$calls, function(x) x$var, character(1)),
                c("soc", "clay", "phh2o"))
   # `stat` and `path` are forwarded, not quietly replaced by the defaults.
   # (`path` in particular is geodata's download cache; ignoring it would send
@@ -263,7 +263,7 @@ test_that("soilgrids forwards var/stat/path unchanged and prefixes each layer", 
   # defects, because do.call(c, layers) returns a SpatRaster under nearly any
   # breakage. An assertion no defect can fail is documentation wearing a
   # test's clothes.
-  expect_equal(names(out), c("soilgrids_soc", "soilgrids_clay", "soilgrids_phh2o"))
+  expect_named(out, c("soilgrids_soc", "soilgrids_clay", "soilgrids_phh2o"))
 })
 
 
@@ -308,7 +308,7 @@ test_that("country = NULL uses worldclim_global and forwards res", {
   # bio is not monthly: the naming must follow the layer count, not a
   # hard-coded 12.
   expect_equal(terra::nlyr(out), 19L)
-  expect_equal(names(out)[c(1L, 19L)], c("wc_bio_01", "wc_bio_19"))
+  expect_identical(names(out)[c(1L, 19L)], c("wc_bio_01", "wc_bio_19"))
 })
 
 test_that("worldclim names layers wc_<var>_<nn> with a zero-padded index", {
@@ -321,7 +321,7 @@ test_that("worldclim names layers wc_<var>_<nn> with a zero-padded index", {
   # Two monthly variables are 24 channels, not 2 -- the count the encoder's
   # first convolution has to match.
   expect_equal(terra::nlyr(out), 24L)
-  expect_equal(names(out),
+  expect_named(out,
                c(paste0("wc_prec_", sprintf("%02d", 1:12)),
                  paste0("wc_tavg_", sprintf("%02d", 1:12))))
   # (A grepl() check for two-digit suffixes stood here. The equality above
@@ -337,7 +337,7 @@ test_that("a single-band worldclim product still gets a _01 suffix", {
   out <- foundation_tile_source_worldclim("elev", country = "BRA",
                                           aoi = aoi_cerrado)
   expect_equal(terra::nlyr(out), 1L)
-  expect_equal(names(out), "wc_elev_01")
+  expect_named(out, "wc_elev_01")
 })
 
 
@@ -373,7 +373,7 @@ test_that("srtm forwards country and stacks elev first, then derived layers in o
   expect_identical(seen$args$path, tempdir())
 
   expect_equal(terra::nlyr(out), 4L)
-  expect_equal(names(out), c("elev", "slope", "TPI", "roughness"))
+  expect_named(out, c("elev", "slope", "TPI", "roughness"))
 })
 
 test_that("srtm with an empty derive returns elevation alone", {
@@ -382,7 +382,7 @@ test_that("srtm with an empty derive returns elevation alone", {
 
   out <- foundation_tile_source_srtm(aoi = aoi_cerrado, derive = character(0))
   expect_equal(terra::nlyr(out), 1L)
-  expect_equal(names(out), "elev")
+  expect_named(out, "elev")
 })
 
 test_that("derived slope comes back in degrees, not radians", {
@@ -410,7 +410,7 @@ test_that("srtm crops to the AoI before deriving terrain", {
   out <- foundation_tile_source_srtm(aoi = aoi_cerrado, derive = "slope")
   # The fake tile spans 6 x 6 degrees; the AoI is 2 x 2. A missing crop would
   # leave the full national tile and blow up memory on a real download.
-  expect_equal(unname(as.vector(terra::ext(out))), c(-50, -48, -16, -14))
+  expect_identical(unname(as.vector(terra::ext(out))), c(-50, -48, -16, -14))
   expect_equal(dim(out)[1:2], c(20L, 20L))
 })
 

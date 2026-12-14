@@ -23,7 +23,7 @@ test_that("causal_structure_learn(hc) returns a KG with DAG edges", {
   expect_gte(igraph::ecount(kg$graph), 3L)
   expect_true(igraph::is_dag(kg$graph))
   e <- causal_kg_edges(kg)
-  expect_true(all(grepl("structure_learn\\(method=hc\\)", e$source)))
+  expect_true(all(grepl("structure_learn(method=hc)", e$source, fixed = TRUE)))
 })
 
 test_that("whitelist and blacklist are honoured", {
@@ -62,7 +62,7 @@ test_that("bootstrap variant attaches strength-based confidence", {
   expect_true(all(e$confidence >= 0.5))
   expect_true(all(e$confidence <= 1.0))
   # The source tag should announce the bootstrap.
-  expect_true(all(grepl("boot=30", e$source)))
+  expect_true(all(grepl("boot=30", e$source, fixed = TRUE)))
 })
 
 test_that("causal_structure_learn rejects <2 variables", {
@@ -133,5 +133,5 @@ test_that("causal_structure_learn forwards `verbose` to bnlearn's debug", {
                                          verbose = FALSE)
   expect_null(mm$score); expect_null(mm$alpha)
   expect_equal(mm$restrict.args$alpha, 0.01)
-  expect_equal(mm$maximize.args$score, "bic-g")
+  expect_identical(mm$maximize.args$score, "bic-g")
 })

@@ -27,7 +27,7 @@ test_that("qf_krr_benchmark ignores rows outside train_ix / test_ix and centres 
   cov2 <- cov; cov2[36:40, ] <- cov2[36:40, ] * 50
   set.seed(9); b <- run(emb2, cov2, y)
   keep <- a$method != "ranger (raw covariates)"
-  expect_equal(a$rmse[keep], b$rmse[keep])
+  expect_identical(a$rmse[keep], b$rmse[keep])
   # With an intercept, shifting y shifts every prediction by the same amount.
   set.seed(9); d <- run(emb, cov, y + 1000)
   rb <- a$method == "RBF-KRR on foundation PCs"
@@ -48,7 +48,7 @@ test_that("benchmark_fit_p6_quantum encodes each test row independently of the o
   p_big   <- benchmark_fit_p6_quantum(train, sub[41:60, ], covs, n_pcs = 2L,
                                       reps = 1L, n_boot = 2L, seed = 1L,
                                       calibrate = FALSE)
-  expect_equal(p_small$samples, p_big$samples[, 1:5, drop = FALSE])
+  expect_identical(p_small$samples, p_big$samples[, 1:5, drop = FALSE])
 })
 
 test_that("gain_row_norm is a per-cell H x W map that al_query_temporal ranks directly", {
@@ -56,10 +56,10 @@ test_that("gain_row_norm is a per-cell H x W map that al_query_temporal ranks di
   fc <- array(rnorm(12 * 5 * 6, 10), c(12L, 5L, 6L))
   ku <- temporal_kalman_update(fc, obs_value = c(11, 9), obs_row = c(2L, 4L),
                                obs_col = c(2L, 5L), obs_sd = 0.3, seed = 1L)
-  expect_equal(dim(ku$gain_row_norm), c(5L, 6L))
+  expect_identical(dim(ku$gain_row_norm), c(5L, 6L))
   expect_length(ku$gain_obs_norm, 2L)
   q <- al_query_temporal(ku, n_select = 3L, combine = "gain")
-  expect_equal(nrow(q), 3L)
+  expect_identical(nrow(q), 3L)
   # With localization the update is concentrated around the observed
   # cells, so their gain row norms sit above the grid median.
   kl <- temporal_kalman_update(fc, obs_value = c(11, 9), obs_row = c(2L, 4L),
@@ -70,9 +70,9 @@ test_that("gain_row_norm is a per-cell H x W map that al_query_temporal ranks di
 })
 
 test_that("piml_prior_literature puts sigma_scale in the units of the fit's family", {
-  expect_equal(piml_prior_literature()$sigma_scale, 2 / sqrt(25 * 3))
-  expect_equal(piml_prior_literature(family = "gaussian")$sigma_scale, 2)
-  expect_equal(piml_prior_literature(family = "gamma")$sigma_scale,
+  expect_identical(piml_prior_literature()$sigma_scale, 2 / sqrt(25 * 3))
+  expect_identical(piml_prior_literature(family = "gaussian")$sigma_scale, 2)
+  expect_identical(piml_prior_literature(family = "gamma")$sigma_scale,
                2 / sqrt(75))
   expect_equal(piml_prior_literature(sigma_scale = 0.5)$sigma_scale, 0.5)
   depths <- c(5, 15, 30, 60, 100); values <- c(25, 18, 12, 8, 6.5)

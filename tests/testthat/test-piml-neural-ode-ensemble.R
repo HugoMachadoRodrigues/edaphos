@@ -14,13 +14,13 @@ test_that("piml_neural_ode_fit_ensemble trains K independent members", {
                                         K = 3L, epochs = 80L,
                                         seed = 1L)
   expect_s3_class(ens, "edaphos_piml_neural_ode_ensemble")
-  expect_equal(ens$K, 3L)
+  expect_identical(ens$K, 3L)
   expect_length(ens$members, 3L)
   expect_true(all(vapply(ens$members,
                           inherits, logical(1L),
                           "edaphos_piml_neural_ode")))
-  expect_equal(nrow(ens$fitted), 3L)
-  expect_equal(ncol(ens$fitted), length(depths))
+  expect_identical(nrow(ens$fitted), 3L)
+  expect_identical(ncol(ens$fitted), length(depths))
   expect_true(is.finite(ens$rmse))
 })
 
@@ -33,13 +33,13 @@ test_that("predict.edaphos_piml_neural_ode_ensemble returns draws + CI", {
                                         seed = 1L)
   draws <- predict(ens, newdepths = c(10, 40))
   expect_true(is.matrix(draws))
-  expect_equal(nrow(draws), 3L)
-  expect_equal(ncol(draws), 2L)
+  expect_identical(nrow(draws), 3L)
+  expect_identical(ncol(draws), 2L)
 
   tidy <- predict(ens, newdepths = c(10, 40), interval = 0.9)
   expect_s3_class(tidy, "data.frame")
   expect_setequal(names(tidy), c("depth", "mean", "sd", "lower", "upper", "lower_sim", "upper_sim"))
-  expect_equal(nrow(tidy), 2L)
+  expect_identical(nrow(tidy), 2L)
   expect_true(all(tidy$lower <= tidy$mean))
   expect_true(all(tidy$mean  <= tidy$upper))
 })

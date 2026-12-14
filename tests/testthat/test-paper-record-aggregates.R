@@ -41,14 +41,14 @@ test_that("Table 9 and the PTF paragraph: the function barely beats a constant",
 
 test_that("Table 15: held-out profiles lie 68 to 870 km from training data", {
   ed <- pra()$extrapolation_distance
-  expect_equal(round(ed$min_km), 68)
-  expect_equal(round(ed$max_km), 870)
-  expect_equal(ed$n, 1095L)
+  expect_identical(round(ed$min_km), 68)
+  expect_identical(round(ed$max_km), 870)
+  expect_identical(ed$n, 1095L)
 })
 
 test_that("the DAG fails its own test on both the pooled and spatial versions", {
   dt <- pra()$dag_test
-  expect_equal(dt$n, 1096L)
+  expect_identical(dt$n, 1096L)
   expect_gt(dt$n_rejected / dt$n_tests, 0.5)
   expect_gt(dt$n_rejected_spatial / dt$n_tests, 0.5)
   # "reduces the count", and the stated number of verdict changes is the

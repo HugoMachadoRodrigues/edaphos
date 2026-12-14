@@ -170,7 +170,7 @@ causal_ontology_agrovoc <- function(query, limit = 10L,
       "} LIMIT %d",
       sep = " "
     ),
-    gsub("\"", "'", query), as.integer(limit)
+    gsub("\"", "'", query, fixed = TRUE), as.integer(limit)
   )
   req  <- httr2::request(endpoint)
   req  <- httr2::req_method(req, "POST")
@@ -442,7 +442,7 @@ causal_ontology_agrovoc_align <- function(terms,
       "} LIMIT %d",
       sep = " "
     ),
-    gsub("\"", "'", tm_query), as.integer(max_per_term)
+    gsub("\"", "'", tm_query, fixed = TRUE), as.integer(max_per_term)
   )
   req <- httr2::request(endpoint)
   req <- httr2::req_method(req, "POST")

@@ -53,7 +53,7 @@ test_that("benchmark_fit_p1_causal: calibrated posterior covers more variance", 
   expect_true(cal$metadata$calibrate)
   expect_false(raw$metadata$calibrate)
   expect_gt(cal$metadata$sigma_resid, 0)
-  expect_equal(raw$metadata$sigma_resid, 0)
+  expect_identical(raw$metadata$sigma_resid, 0)
 })
 
 test_that("benchmark_fit_p1_causal: PICP_90 of calibrated posterior is closer to 0.9", {
@@ -205,9 +205,9 @@ test_that(".bench_residual_sd: returns the residual standard error, not sd()", {
   expect_gt(.bench_residual_sd(obs_b, hat_b, n_params = 10L), got)
 
   # NA-safe
-  expect_equal(.bench_residual_sd(c(NA, 1, 2), c(NA, 1, 2)), 0)
+  expect_identical(.bench_residual_sd(c(NA, 1, 2), c(NA, 1, 2)), 0)
   # Too few finite residuals -> 0
-  expect_equal(.bench_residual_sd(c(NA, NA), c(NA, NA)), 0)
+  expect_identical(.bench_residual_sd(c(NA, NA), c(NA, NA)), 0)
 })
 
 test_that(".bench_inject_aleatoric preserves the point prediction exactly", {

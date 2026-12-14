@@ -25,24 +25,24 @@ test_that("horizons belong to listed profiles and are ordered within each", {
   expect_true(isTRUE(attr(h, "synthetic")))
   expect_true(all(h$profile_id %in% p$profile_id))
   expect_true(all(h$bottom > h$top))
-  expect_equal(h$depth_mid, (h$top + h$bottom) / 2)
+  expect_identical(h$depth_mid, (h$top + h$bottom) / 2)
 })
 
 test_that("n caps the rows, resets row names, and is a no-op when too large", {
   all_p <- suppressMessages(edaphos_example_profiles())
   five  <- suppressMessages(edaphos_example_profiles(n = 5L))
-  expect_equal(nrow(five), 5L)
+  expect_identical(nrow(five), 5L)
   expect_identical(rownames(five), as.character(1:5))
-  expect_equal(five$profile_id, all_p$profile_id[1:5])
+  expect_identical(five$profile_id, all_p$profile_id[1:5])
 
   big <- suppressMessages(edaphos_example_profiles(n = nrow(all_p) + 100L))
-  expect_equal(nrow(big), nrow(all_p))
+  expect_identical(nrow(big), nrow(all_p))
 })
 
 test_that("what = 'all' returns the whole fixture, metadata included", {
   fx <- suppressMessages(edaphos_example_profiles(what = "all"))
   expect_true(all(c("profiles", "horizons", "pedon", "meta") %in% names(fx)))
-  expect_equal(fx$meta$seed, 20260901L)
+  expect_identical(fx$meta$seed, 20260901L)
 })
 
 test_that("an element a fixture lacks is an error that names what exists", {

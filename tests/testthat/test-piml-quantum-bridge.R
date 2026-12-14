@@ -19,7 +19,7 @@ test_that("piml_quantum_kernel: returns a PSD Gram matrix for alpha in [0,1]", {
     K <- piml_quantum_kernel(X, p$y, p$z, p$mock_fit,
                                alpha = alpha, reps = 1L)
     expect_true(is.matrix(K))
-    expect_equal(dim(K), c(20L, 20L))
+    expect_identical(dim(K), c(20L, 20L))
     expect_true(isSymmetric(K))
     ev <- eigen(K, symmetric = TRUE, only.values = TRUE)$values
     expect_true(all(ev >= -1e-8),
@@ -48,7 +48,7 @@ test_that("piml_qkrr_fit + predict round-trips without error", {
   pr <- predict(fit, X[test, ],
                  newdepths = p$z[test],
                  newy       = p$y[test])
-  expect_equal(length(pr), 10L)
+  expect_length(pr, 10L)
   expect_true(is.numeric(pr))
   # On the smooth pedon trajectory, we should at least be in the
   # right ballpark (within 10 g/kg of the true response).
@@ -61,6 +61,6 @@ test_that("piml_qkrr_fit: print() emits a readable header", {
   fit <- piml_qkrr_fit(X, p$y, p$z, p$mock_fit,
                          alpha = 0.5, reps = 1L, lambda = 0.1)
   out <- utils::capture.output(print(fit))
-  expect_true(any(grepl("edaphos_piml_qkrr", out)))
-  expect_true(any(grepl("Pillar 2 x Pillar 6", out)))
+  expect_true(any(grepl("edaphos_piml_qkrr", out, fixed = TRUE)))
+  expect_true(any(grepl("Pillar 2 x Pillar 6", out, fixed = TRUE)))
 })

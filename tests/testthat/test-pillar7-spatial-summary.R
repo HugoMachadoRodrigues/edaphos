@@ -21,8 +21,8 @@ test_that("the spatial share matches the hand computation it replaces", {
     bhs_fit(blk, soc ~ elev + slope, nmcmc = 400L, seed = 1L))
 
   s2 <- mean(fit$sigma2_draws); t2 <- mean(fit$tau2_draws)
-  expect_equal(fit$spatial$spatial_share, s2 / (s2 + t2))
-  expect_equal(fit$spatial$nugget_sill_ratio, 1 - fit$spatial$spatial_share)
+  expect_identical(fit$spatial$spatial_share, s2 / (s2 + t2))
+  expect_identical(fit$spatial$nugget_sill_ratio, 1 - fit$spatial$spatial_share)
   expect_gte(fit$spatial$spatial_share, 0)
   expect_lte(fit$spatial$spatial_share, 1)
 })
@@ -43,14 +43,14 @@ test_that("a range shorter than the closest pair is flagged, not reported as spa
             phi_range = c(0.1, 2000)))
 
   d <- stats::dist(as.matrix(blk[, c("lon", "lat")]))
-  expect_equal(fit$spatial$min_spacing, min(d[d > 0]))
-  expect_equal(fit$spatial$practical_range, 3 / fit$phi_hat)
+  expect_identical(fit$spatial$min_spacing, min(d[d > 0]))
+  expect_identical(fit$spatial$practical_range, 3 / fit$phi_hat)
   expect_lt(fit$spatial$practical_range, fit$spatial$min_spacing)
   expect_true(fit$spatial$range_below_spacing)
 
   # and the rail is recorded, not merely warned about
   expect_true(fit$phi_railed)
-  expect_equal(fit$phi_rail_edge, "upper")
+  expect_identical(fit$phi_rail_edge, "upper")
   expect_equal(fit$phi_range, c(0.1, 2000))
 
   # print() must surface both, since that is where a reader meets them
@@ -79,6 +79,6 @@ test_that("an interior phi is not flagged", {
   expect_true(is.finite(fit$spatial$min_spacing))
   # whichever way this particular fit lands, the flag must agree with the
   # comparison it claims to make
-  expect_equal(fit$spatial$range_below_spacing,
+  expect_identical(fit$spatial$range_below_spacing,
                fit$spatial$practical_range < fit$spatial$min_spacing)
 })

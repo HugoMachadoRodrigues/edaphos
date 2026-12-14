@@ -72,7 +72,7 @@ test_that("dm_sample stays on the scale of the training data", {
                   lr = 0.02, seed = 1L)
   s <- dm_sample(fit, n_samples = 12L, seed = 7L)
 
-  expect_equal(dim(s), c(12L, dim(stack)[2], dim(stack)[3]))
+  expect_identical(dim(s), c(12L, dim(stack)[2], dim(stack)[3]))
   expect_true(all(is.finite(s)))
 
   # Pre-fix this ran to ~1e4 x the data scale.  The bar is deliberately
@@ -98,7 +98,8 @@ test_that("dm_sample does not blow up as the number of steps grows", {
   # The divergent recursion grew linearly in T (measured: 875 -> 3611
   # for T = 50 -> 200).  A stable sampler must not.
   expect_lt(s200, 2 * s50)
-  expect_true(is.finite(s50) && is.finite(s200))
+  expect_true(is.finite(s50))
+  expect_true(is.finite(s200))
 })
 
 test_that("dm_sample respects the x_0 clip bound", {

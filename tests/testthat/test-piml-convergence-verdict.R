@@ -47,7 +47,7 @@ test_that("a frozen chain is encoded so that every reduction fails on it", {
   expect_lt(min(dg$ess),  400)
 
   # and the honest report travels alongside
-  expect_true(any(grepl("degenerate", dg$status)))
+  expect_true(any(grepl("degenerate", dg$status, fixed = TRUE)))
 })
 
 test_that("the all-identical chain fails too, by the same encoding", {
@@ -77,7 +77,7 @@ test_that("a PARTIALLY frozen chain is not laundered by the healthy coordinates"
           rnorm(n)))              # healthy
   dg <- .piml_rhat_ess(chains)
 
-  expect_equal(dg$rhat[1L], Inf)
+  expect_identical(dg$rhat[1L], Inf)
   expect_true(is.finite(dg$rhat[2L]))
   # the reduction must see the frozen coordinate, not skip it
   expect_gt(max(dg$rhat, na.rm = TRUE), 1.01)
@@ -91,7 +91,7 @@ test_that("a healthy chain still passes, so the encoding is not just strict", {
   expect_true(all(is.finite(dg$rhat)))
   expect_lt(max(dg$rhat), 1.01)
   expect_gt(min(dg$ess), 400)
-  expect_true(all(dg$status == "ok" | grepl("upper bound", dg$status)))
+  expect_true(all(dg$status == "ok" | grepl("upper bound", dg$status, fixed = TRUE)))
 })
 
 test_that("piml_bayes_converged reports the acceptance rate in its own right", {
@@ -104,7 +104,7 @@ test_that("piml_bayes_converged reports the acceptance rate in its own right", {
   # R-hat and ESS both look fine; the chain still never moved. A user should
   # not have to infer that from a diagnostic.
   expect_false(v$ok)
-  expect_true(any(grepl("acceptance rate", v$reasons)))
+  expect_true(any(grepl("acceptance rate", v$reasons, fixed = TRUE)))
 })
 
 test_that("the fit object carries the verdict and a real pedon still converges", {

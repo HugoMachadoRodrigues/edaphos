@@ -11,6 +11,20 @@
 # edit landed on the wrong one.
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# Zip a directory so the paths inside the archive start at its basename.
+# utils::zip() hands its file list to the system `zip`, which stores paths as
+# given, so the only portable way to get relative paths is to run it from the
+# parent directory. The working directory is restored on exit, including on
+# error; both release-bundle writers call this one helper.
+.zip_dir <- function(dir, zip_path = paste0(dir, ".zip")) {
+  if (file.exists(zip_path)) file.remove(zip_path)
+  zip_path <- file.path(normalizePath(dirname(zip_path)), basename(zip_path))
+  old_wd <- setwd(dirname(dir))
+  on.exit(setwd(old_wd), add = TRUE)
+  utils::zip(zip_path, basename(dir), flags = "-r9Xq")
+  invisible(zip_path)
+}
+
 # Invert a matrix, falling back to a pseudo-inverse when it is singular.
 #
 # Five call sites in R/causal_iv.R and R/causal_active_learning.R each wrote

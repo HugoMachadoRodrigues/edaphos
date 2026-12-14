@@ -19,9 +19,9 @@ test_that("al_query_batchbald returns a valid batch of the requested size", {
   fit <- al_fit(ff$labeled, target = "soc", covariates = ff$covs)
   b <- al_query_batchbald(fit, ff$pool, n = 6L)
   expect_type(b, "integer")
-  expect_equal(length(b), 6L)
+  expect_length(b, 6L)
   expect_true(all(b >= 1L & b <= nrow(ff$pool)))
-  expect_equal(length(unique(b)), 6L)
+  expect_length(unique(b), 6L)
 })
 
 test_that("BatchBALD score is submodular (diminishing returns)", {
@@ -33,7 +33,7 @@ test_that("BatchBALD score is submodular (diminishing returns)", {
   b1 <- al_query_batchbald(fit, ff$pool, n = 1L)
   b3 <- al_query_batchbald(fit, ff$pool, n = 3L)
   expect_identical(b3[1L], b1[1L])
-  expect_equal(length(unique(b3)), 3L)
+  expect_length(unique(b3), 3L)
 })
 
 test_that("al_query_batchbald uses the physics_gate when supplied", {
@@ -57,7 +57,7 @@ test_that("al_query_batchbald chooses a batch different from hybrid", {
   hy  <- al_query(fit, ff$pool, n = 8L, strategy = "hybrid")
   # The two strategies optimise different objectives; expect <= 50%
   # overlap on a reasonable pool.
-  expect_true(length(intersect(bb, hy)) <= 6L)
+  expect_lte(length(intersect(bb, hy)), 6L)
 })
 
 test_that("al_query_batchbald rejects a non-AL model", {

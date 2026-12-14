@@ -16,7 +16,7 @@ test_that("BART estimator returns the expected effect on br_cerrado", {
     bart_kwargs = list(ndpost = 150L, nskip = 50L)
   )
   expect_s3_class(fit, "edaphos_causal_effect")
-  expect_equal(fit$estimator, "bart")
+  expect_identical(fit$estimator, "bart")
   # Posterior credible interval must be a proper 2-element vector.
   expect_length(fit$effect_ci, 2L)
   expect_lt(fit$effect_ci[1], fit$effect_ci[2])

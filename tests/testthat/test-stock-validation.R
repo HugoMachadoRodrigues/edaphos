@@ -62,5 +62,5 @@ test_that("the ranking is the same in g/kg as in Mg/ha", {
                 mean(abs(conc_last    - sv$conc_obs))
   wins_stock <- mean(abs(sv$stock_ode - sv$stock_obs)) <
                 mean(abs(sv$stock_last - sv$stock_obs))
-  expect_equal(wins_conc, wins_stock)
+  expect_identical(wins_conc, wins_stock)
 })

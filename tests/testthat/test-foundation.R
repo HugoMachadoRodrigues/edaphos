@@ -36,9 +36,9 @@ test_that("foundation_simclr_embed returns correctly-shaped matrices", {
     batch_size = 4L, epochs = 10L, seed = 1L
   )
   emb <- foundation_simclr_embed(fit, patches)
-  expect_equal(dim(emb), c(10L, 12L))
+  expect_identical(dim(emb), c(10L, 12L))
   proj <- foundation_simclr_embed(fit, patches, projection = TRUE)
-  expect_equal(dim(proj), c(10L, 6L))
+  expect_identical(dim(proj), c(10L, 6L))
 })
 
 test_that("print.edaphos_foundation_simclr works", {

@@ -25,8 +25,8 @@ test_that("quantum_kernel rcpp handles asymmetric (X, Y) correctly", {
   Y <- quantum_scale(matrix(stats::runif(6 * 3), ncol = 3))
   K_r   <- quantum_kernel(X, Y, reps = 2L, backend = "r")
   K_cpp <- quantum_kernel(X, Y, reps = 2L, backend = "rcpp")
-  expect_equal(dim(K_r),   c(8L, 6L))
-  expect_equal(dim(K_cpp), c(8L, 6L))
+  expect_identical(dim(K_r),   c(8L, 6L))
+  expect_identical(dim(K_cpp), c(8L, 6L))
   expect_equal(K_r, K_cpp, tolerance = 1e-10)
 })
 

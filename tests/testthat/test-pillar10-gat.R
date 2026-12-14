@@ -18,16 +18,16 @@ test_that("gnn_build_graph: constructs a well-formed edaphos_gnn_graph", {
   g <- gnn_build_graph(dat, k = 5L,
                          feature_cols = c("x1", "x2", "x3"))
   expect_s3_class(g, "edaphos_gnn_graph")
-  expect_equal(g$n, 30L)
-  expect_equal(dim(g$features), c(30L, 3L))
-  expect_equal(ncol(g$edge_index), 2L)
+  expect_identical(g$n, 30L)
+  expect_identical(dim(g$features), c(30L, 3L))
+  expect_identical(ncol(g$edge_index), 2L)
   # k neighbours + 1 self-loop per node.  k-NN never returns a node as its own
   # neighbour, so without the self-loop a profile's own covariates never reach
   # its own prediction -- see gnn_build_graph(self_loops =).
-  expect_equal(nrow(g$edge_index), 30L * 6L)
+  expect_identical(nrow(g$edge_index), 30L * 6L)
   for (i in 1:30) {
-    expect_equal(sum(g$edge_index[, 1L] == i), 6L)
-    expect_equal(sum(g$edge_index[, 1L] == i & g$edge_index[, 2L] == i), 1L)
+    expect_identical(sum(g$edge_index[, 1L] == i), 6L)
+    expect_identical(sum(g$edge_index[, 1L] == i & g$edge_index[, 2L] == i), 1L)
   }
   # Edge weights sum to 1 per source node (soft-normalised)
   for (i in 1:30) {
@@ -55,18 +55,18 @@ test_that("gnn_fit: trains and produces an embedding matrix of correct shape", {
   # al. 2018); the previous code concatenated them everywhere, so the learned
   # representation is now `hidden` wide rather than hidden * n_heads.
   emb <- gnn_embed(fit)
-  expect_equal(dim(emb), c(40L, 8L))
+  expect_identical(dim(emb), c(40L, 8L))
   # emb_dim describes the HEAD's design matrix, which additionally carries the
   # 3 raw features through the readout skip.
-  expect_equal(fit$emb_dim, 8L + 3L)
-  expect_equal(ncol(fit$head_design), fit$emb_dim)
+  expect_identical(fit$emb_dim, 8L + 3L)
+  expect_identical(ncol(fit$head_design), fit$emb_dim)
 
   # concatenating heads and dropping the skip restores the historical shape
   fit0 <- gnn_fit(g, targets = dat$y, hidden = 8L, n_heads = 2L,
                     n_layers = 2L, epochs = 10L, lr = 0.05, seed = 1L,
                     average_heads = FALSE, readout_skip = FALSE)
-  expect_equal(dim(gnn_embed(fit0)), c(40L, 16L))
-  expect_equal(fit0$emb_dim, 16L)
+  expect_identical(dim(gnn_embed(fit0)), c(40L, 16L))
+  expect_identical(fit0$emb_dim, 16L)
 })
 
 test_that("gnn_fit: training MSE decreases", {
@@ -101,8 +101,8 @@ test_that("print methods for both graph and fit emit readable headers", {
                    epochs = 20L, seed = 1L)
   o_g <- utils::capture.output(print(g))
   o_f <- utils::capture.output(print(fit))
-  expect_true(any(grepl("edaphos_gnn_graph", o_g)))
-  expect_true(any(grepl("edaphos_gnn_gat",   o_f)))
+  expect_true(any(grepl("edaphos_gnn_graph", o_g, fixed = TRUE)))
+  expect_true(any(grepl("edaphos_gnn_gat",   o_f, fixed = TRUE)))
 })
 
 test_that("print(fit) reports the epoch whose weights were returned, not the last one", {
@@ -146,7 +146,7 @@ test_that("print(fit) and print(qf_krr_on_gat_embeddings(fit)) count the same co
   expect_match(o_qk, sprintf("%d learned columns (excludes the 3 raw-feature skip)",
                              n_learned), fixed = TRUE)
   # no bare "emb_dim" figure left to contradict the other print
-  expect_false(grepl("emb_dim", o_fit)); expect_false(grepl("emb_dim", o_qk))
+  expect_false(grepl("emb_dim", o_fit, fixed = TRUE)); expect_false(grepl("emb_dim", o_qk, fixed = TRUE))
 
   fit0 <- gnn_fit(g, dat$y, hidden = 4L, n_heads = 1L, n_layers = 1L,
                   epochs = 5L, seed = 1L, readout_skip = FALSE)

@@ -26,7 +26,7 @@ test_that("piml_profile_fit handles a fixed y_surface", {
   depths <- c(10, 25, 50, 80)
   values <- c(22, 17, 10, 6)
   fit <- piml_profile_fit(depths, values, y_surface = 28)
-  expect_equal(fit$params$y0, 28)
+  expect_identical(fit$params$y0, 28)
   # Shouldn't include y0 in the free parameter vector
   expect_true(!"y0" %in% names(fit$theta))
 })
@@ -46,9 +46,9 @@ test_that("piml_profile_fit_group fits multiple pedons", {
   fits <- piml_profile_fit_group(d, id = "id", depth = "depth",
                                  value = "val")
   expect_named(fits, c("A", "B", "C"))
-  expect_true(all(sapply(fits, inherits, "edaphos_piml_profile")))
+  expect_true(all(vapply(fits, inherits, logical(1), "edaphos_piml_profile")))
   # Every pedon should be well-fit in absolute terms.
-  expect_true(all(sapply(fits, function(f) f$rmse) < 1.5))
+  expect_true(all(vapply(fits, function(f) f$rmse, numeric(1)) < 1.5))
   # Pedon C starts the highest and ends near 7 -> the drop it ACTUALLY
   # makes must exceed pedon B's (which is flat). Measure that against the
   # attained deep value, not y_inf: y_inf is an ODE coordinate the profile

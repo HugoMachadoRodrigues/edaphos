@@ -5,15 +5,15 @@ test_that("qf_embed_reduce: produces PCs in [-pi, pi]", {
   emb <- matrix(stats::rnorm(100 * 16), 100L, 16L)
   colnames(emb) <- paste0("e", 1:16)
   red <- qf_embed_reduce(emb, n_pcs = 4L)
-  expect_equal(ncol(red$X_q), 4L)
+  expect_identical(ncol(red$X_q), 4L)
   expect_true(all(red$X_q >= -pi - 1e-9))
   expect_true(all(red$X_q <= pi  + 1e-9))
   # Variance explained should sum to something reasonable
-  expect_true(sum(red$variance_explained) > 0.2)
+  expect_gt(sum(red$variance_explained), 0.2)
   # Key metadata slots for predict-time projection
-  expect_true(!is.null(red$rotation))
-  expect_true(!is.null(red$pca_center))
-  expect_true(!is.null(red$kept_columns))
+  expect_false(is.null(red$rotation))
+  expect_false(is.null(red$pca_center))
+  expect_false(is.null(red$kept_columns))
 })
 
 test_that("qf_embed_reduce: errors when n_pcs exceeds available columns", {
@@ -31,12 +31,12 @@ test_that("qf_kernel_compare: quantum/RBF/linear Gram matrices are symmetric PSD
   X_q <- matrix(stats::runif(30 * 4, -pi, pi), 30L, 4L)
   cmp <- qf_kernel_compare(X_q, reps = 2L)
   for (K in list(cmp$K_quantum, cmp$K_rbf, cmp$K_linear)) {
-    expect_equal(dim(K), c(30L, 30L))
+    expect_identical(dim(K), c(30L, 30L))
     # Symmetric
-    expect_true(max(abs(K - t(K))) < 1e-8)
+    expect_lt(max(abs(K - t(K))), 1e-8)
   }
   expect_s3_class(cmp$diagnostics, "data.frame")
-  expect_equal(nrow(cmp$diagnostics), 3L)
+  expect_identical(nrow(cmp$diagnostics), 3L)
   expect_true(all(cmp$diagnostics$frob >= 0))
 })
 
@@ -52,10 +52,10 @@ test_that("qf_krr_fit + predict round-trips without error", {
   fit <- qf_krr_fit(emb[train, ], y[train],
                       n_pcs = 4L, reps = 2L, lambda = 0.1)
   expect_s3_class(fit, "edaphos_qf_krr")
-  expect_equal(fit$n_pcs, 4L)
+  expect_identical(fit$n_pcs, 4L)
   # Predict on test data
   pred <- predict(fit, emb[test, ])
-  expect_equal(length(pred), length(test))
+  expect_length(pred, length(test))
   expect_true(is.numeric(pred))
   expect_false(anyNA(pred))
 })
@@ -68,8 +68,8 @@ test_that("qf_krr_fit: print method emits the expected header", {
   y <- stats::rnorm(40)
   fit <- qf_krr_fit(emb, y, n_pcs = 3L, reps = 1L, lambda = 0.1)
   out <- utils::capture.output(print(fit))
-  expect_true(any(grepl("edaphos_qf_krr", out)))
-  expect_true(any(grepl("n_pcs", out)))
+  expect_true(any(grepl("edaphos_qf_krr", out, fixed = TRUE)))
+  expect_true(any(grepl("n_pcs", out, fixed = TRUE)))
 })
 
 test_that("qf_krr_benchmark: 4-way comparison returns a well-shaped frame", {

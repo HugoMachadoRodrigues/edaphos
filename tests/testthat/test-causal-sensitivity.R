@@ -6,8 +6,8 @@ test_that("causal_sensitivity_summary: recovers Cinelli-Hazlett Theorem 4.4 exam
   #   RV = (1/2)(sqrt(0.0016 + 0.16) - 0.04) ≈ 0.1810
   s <- causal_sensitivity_summary(effect = 1, se = 0.5, df = 100)
   expect_equal(round(s$rv, 4), 0.1810)
-  expect_equal(s$t_stat, 2)
-  expect_true(is.character(s$interpretation))
+  expect_identical(s$t_stat, 2)
+  expect_type(s$interpretation, "character")
 })
 
 test_that("causal_sensitivity_summary: RV is monotonic in |t| at fixed df", {
@@ -24,21 +24,21 @@ test_that("causal_sensitivity_summary: RV is monotonic in |t| at fixed df", {
 
 test_that("causal_sensitivity_summary: zero effect yields RV = 0", {
   s <- causal_sensitivity_summary(effect = 0, se = 1, df = 100)
-  expect_equal(s$rv, 0)
+  expect_identical(s$rv, 0)
 })
 
 test_that("causal_sensitivity_grid: returns a well-formed long frame", {
   g <- causal_sensitivity_grid(effect = 1, se = 0.5, df = 100,
                                   grid_size = 11L, r2_max = 0.3)
   expect_s3_class(g, "data.frame")
-  expect_equal(nrow(g), 11L * 11L)
+  expect_identical(nrow(g), 11L * 11L)
   expect_true(all(c("r2_xu_z", "r2_yu_xz",
                       "adjusted_estimate", "bias", "bias_factor")
                     %in% names(g)))
   # At (0,0): zero bias, adjusted = original estimate
   zero_row <- g[g$r2_xu_z == 0 & g$r2_yu_xz == 0, ]
-  expect_equal(zero_row$bias, 0)
-  expect_equal(zero_row$adjusted_estimate, 1)
+  expect_identical(zero_row$bias, 0)
+  expect_identical(zero_row$adjusted_estimate, 1)
   # Monotonic: higher r2 => larger bias
   r2_mid <- g[g$r2_xu_z == 0.15 & g$r2_yu_xz == 0.15, ]
   expect_gt(r2_mid$bias, 0)
@@ -51,7 +51,7 @@ test_that("causal_sensitivity_from_lm: extracts effect + SE correctly", {
   y  <- 2 * x + 0.5 * w + stats::rnorm(n, 0, 1)
   fm <- stats::lm(y ~ x + w)
   s  <- causal_sensitivity_from_lm(fm, exposure = "x")
-  expect_true(is.list(s))
+  expect_type(s, "list")
   expect_gt(s$rv, 0.5)  # strong truth -> robust to OMB
   # Error when exposure does not exist
   expect_error(causal_sensitivity_from_lm(fm, exposure = "nope"),
@@ -69,7 +69,7 @@ test_that("causal_sensitivity_from_iv: works on a known IV fit", {
     "X", "Y", c("Z1", "Z2")
   )
   s <- causal_sensitivity_from_iv(fit)
-  expect_true(is.list(s))
-  expect_true(!is.null(s$rv))
-  expect_equal(s$fit_estimator, "2SLS")
+  expect_type(s, "list")
+  expect_false(is.null(s$rv))
+  expect_identical(s$fit_estimator, "2SLS")
 })

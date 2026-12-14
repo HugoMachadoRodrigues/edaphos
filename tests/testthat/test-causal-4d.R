@@ -55,8 +55,8 @@ test_that("causal_effect_trend_test: detects monotonic increase", {
     adjustment = "z", B = 0L
   )
   tt <- causal_effect_trend_test(res)
-  expect_true(is.list(tt))
-  expect_equal(tt$trend_direction, "increasing")
+  expect_type(tt, "list")
+  expect_identical(tt$trend_direction, "increasing")
   expect_lt(tt$p_value, 0.05)
   expect_gt(tt$tau, 0.3)
 })

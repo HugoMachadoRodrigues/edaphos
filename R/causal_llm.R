@@ -123,8 +123,8 @@ voc_lines, "\n",
   # Strip accidental ``` fences / leading prose.
   s <- trimws(raw_text)
   # Grab from first "{" to the last "}" to survive minor framing noise.
-  first <- regexpr("\\{", s)[[1L]]
-  last  <- max(gregexpr("\\}", s)[[1L]])
+  first <- regexpr("{", s, fixed = TRUE)[[1L]]
+  last  <- max(gregexpr("}", s, fixed = TRUE)[[1L]])
   if (first < 1L || last < first) {
     return(data.frame(
       cause = character(0), effect = character(0),
@@ -188,8 +188,8 @@ voc_lines, "\n",
   if (is.null(raw_text) || length(raw_text) != 1L || is.na(raw_text))
     return(FALSE)
   s <- trimws(raw_text)
-  first <- regexpr("\\{", s)[[1L]]
-  last  <- max(gregexpr("\\}", s)[[1L]])
+  first <- regexpr("{", s, fixed = TRUE)[[1L]]
+  last  <- max(gregexpr("}", s, fixed = TRUE)[[1L]])
   if (first < 1L || last < first) return(FALSE)
   obj <- tryCatch(jsonlite::fromJSON(substr(s, first, last),
                                      simplifyDataFrame = TRUE),

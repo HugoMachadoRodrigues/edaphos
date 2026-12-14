@@ -48,14 +48,14 @@ test_that("predict() keeps rows aligned when a covariate or coordinate is NA", {
 
   gap <- nd; gap$x[3] <- NA; gap$lon[7] <- NA
   set.seed(1); pg <- predict(fit, gap, n_draws = 30L, draws = TRUE)
-  expect_equal(nrow(pg), nrow(nd))
+  expect_identical(nrow(pg), nrow(nd))
   expect_true(all(is.na(pg$mean[c(3, 7)])))
   expect_true(all(is.finite(pg$mean[-c(3, 7)])))
-  expect_equal(dim(attr(pg, "draws")), c(30L, nrow(nd)))
+  expect_identical(dim(attr(pg, "draws")), c(30L, nrow(nd)))
   # The complete rows are predicted as if the incomplete ones were absent:
   # with the same seed, the same draws.
   set.seed(1); sub <- predict(fit, nd[-c(3, 7), ], n_draws = 30L)
-  expect_equal(pg$mean[-c(3, 7)], sub$mean)
+  expect_identical(pg$mean[-c(3, 7)], sub$mean)
 })
 
 test_that("predict() reports missing training columns by name", {
@@ -79,7 +79,7 @@ test_that("spBayes backend fits on the filtered rows and honours thin", {
   s <- suppressMessages(
     bhs_fit(d, y ~ x, backend = "spBayes", nmcmc = 200L, burn = 100L,
             thin = 4L, seed = 1L, phi_range = c(0.1, 10)))
-  expect_equal(s$thin, 4L)
-  expect_equal(nrow(s$beta_draws), length(seq(101L, 200L, by = 4L)))
+  expect_identical(s$thin, 4L)
+  expect_identical(nrow(s$beta_draws), length(seq(101L, 200L, by = 4L)))
   expect_length(s$w_post_mean, nrow(d) - 2L)
 })

@@ -29,7 +29,7 @@ test_that("shipped backdoor betas are reproduced from the shipped profiles", {
 
   for (i in seq_len(nrow(b$effects))) {
     ex   <- b$effects$exposure[i]
-    aset <- trimws(strsplit(b$effects$adjustment[i], ",")[[1]])
+    aset <- trimws(strsplit(b$effects$adjustment[i], ",", fixed = TRUE)[[1]])
     fit  <- stats::lm(stats::reformulate(c(ex, aset), "soc_topsoil_gkg"), data = d)
     # point estimate must match the shipped table to 4 dp (deterministic)
     expect_equal(unname(coef(fit)[ex]), b$effects$beta_adj[i], tolerance = 1e-4,
@@ -50,7 +50,8 @@ test_that("MAP and clay are the significant, robust associations; tree cover is 
   # Inside the IBGE polygon adjustment moves the estimate away from zero;
   # the earlier "collapse" came from profiles outside the biome.
   expect_gt(abs(tc$beta_adj), abs(tc$beta_naive))
-  expect_true(tc$ci_lo < 0 && tc$ci_hi > 0)   # CI spans zero
+  expect_lt(tc$ci_lo, 0)   # CI spans zero
+  expect_gt(tc$ci_hi, 0)
 })
 
 test_that("the IV negative result holds: strong but invalid instruments", {

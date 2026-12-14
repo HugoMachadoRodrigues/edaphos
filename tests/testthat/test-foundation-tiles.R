@@ -25,9 +25,9 @@ test_that("foundation_tile_dataset builds and samples the right shape", {
                                    n_patches = 32L, seed = 1L)
   expect_s3_class(ds, "edaphos_tile_dataset")
   expect_equal(ds$n_channels, 4L)
-  expect_equal(ds$n_patches, 32L)
+  expect_identical(ds$n_patches, 32L)
   batch <- ds$sample(batch_size = 6L)
-  expect_equal(dim(batch), c(6L, 4L, 8L, 8L))
+  expect_identical(dim(batch), c(6L, 4L, 8L, 8L))
   expect_true(all(is.finite(batch)))
 })
 
@@ -73,7 +73,7 @@ test_that("foundation_tile_align projects heterogeneous sources to a common grid
   expect_s4_class(stk, "SpatRaster")
   expect_equal(terra::nlyr(stk), 2L)
   # Both layers share the same resolution now.
-  expect_equal(terra::xres(stk), terra::xres(stk))  # trivially true; sanity
+  expect_identical(terra::xres(stk), terra::xres(stk))  # trivially true; sanity
 })
 
 # ---- Dataset-backed MoCo pretraining ---------------------------------------
@@ -90,7 +90,7 @@ test_that("foundation_moco_pretrain_tiles trains on a dataset", {
   )
   expect_s3_class(fit, "edaphos_foundation_moco")
   expect_equal(fit$in_channels, 3L)
-  expect_equal(length(fit$loss_history), 15L)
+  expect_length(fit$loss_history, 15L)
   # Loss mean should trend down.
   early <- mean(fit$loss_history[1:7])
   late  <- mean(fit$loss_history[9:15])
@@ -123,7 +123,7 @@ test_that("checkpoint round-trip preserves loss-history length", {
     checkpoint_dir = ck, checkpoint_every = 2L,
     resume = ck
   )
-  expect_equal(length(fit2$loss_history), 6L)
+  expect_length(fit2$loss_history, 6L)
 })
 
 # ---- embed_raster -----------------------------------------------------------

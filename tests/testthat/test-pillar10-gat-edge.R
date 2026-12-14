@@ -16,15 +16,15 @@ test_that("gnn_build_graph: k = 1 gives one neighbour plus one self-loop", {
   # k neighbours + 1 self-loop per node.  Self-loops were added because k-NN
   # never returns a node as its own neighbour, so without one a profile's own
   # covariates never reach its own prediction.
-  expect_equal(nrow(g$edge_index), 20L * 2L)
-  expect_equal(sum(g$edge_index[, 1L] == g$edge_index[, 2L]), 20L)
-  expect_equal(sort(unique(g$edge_index[, 1L])), 1:20)
+  expect_identical(nrow(g$edge_index), 20L * 2L)
+  expect_identical(sum(g$edge_index[, 1L] == g$edge_index[, 2L]), 20L)
+  expect_identical(sort(unique(g$edge_index[, 1L])), 1:20)
 
   # opting out restores the historical shape
   g0 <- gnn_build_graph(d, k = 1L, feature_cols = c("x1", "x2", "x3"),
                           self_loops = FALSE)
-  expect_equal(nrow(g0$edge_index), 20L)
-  expect_equal(sum(g0$edge_index[, 1L] == g0$edge_index[, 2L]), 0L)
+  expect_identical(nrow(g0$edge_index), 20L)
+  expect_identical(sum(g0$edge_index[, 1L] == g0$edge_index[, 2L]), 0L)
 })
 
 test_that("gnn_build_graph: k = n-1 turns into a complete graph", {
@@ -32,8 +32,8 @@ test_that("gnn_build_graph: k = n-1 turns into a complete graph", {
   g <- gnn_build_graph(d, k = 9L,
                          feature_cols = c("x1", "x2", "x3"))
   # every ordered pair, self-loops included
-  expect_equal(nrow(g$edge_index), 10L * 10L)
-  expect_equal(nrow(gnn_build_graph(d, k = 9L,
+  expect_identical(nrow(g$edge_index), 10L * 10L)
+  expect_identical(nrow(gnn_build_graph(d, k = 9L,
                                       feature_cols = c("x1", "x2", "x3"),
                                       self_loops = FALSE)$edge_index),
                 10L * 9L)
@@ -78,8 +78,8 @@ test_that("gnn_fit: n_heads = 1 still produces coherent embedding dim", {
   # heads are averaged on the output layer, so the learned representation is
   # `hidden` wide; the head additionally sees the 3 raw features through the
   # readout skip, which is why emb_dim exceeds it.
-  expect_equal(ncol(gnn_embed(fit)), 5L)
-  expect_equal(fit$emb_dim, 5L + 3L)
+  expect_identical(ncol(gnn_embed(fit)), 5L)
+  expect_identical(fit$emb_dim, 5L + 3L)
 })
 
 test_that("gnn_fit: n_layers = 1 (single GAT layer) works", {
@@ -90,7 +90,7 @@ test_that("gnn_fit: n_layers = 1 (single GAT layer) works", {
                    hidden = 4L, n_heads = 2L, n_layers = 1L,
                    epochs = 10L, seed = 1L)
   expect_s3_class(fit, "edaphos_gnn_gat")
-  expect_equal(fit$n_layers, 1L)
+  expect_identical(fit$n_layers, 1L)
 })
 
 test_that("gnn_fit: reproducibility with same seed", {
@@ -114,7 +114,7 @@ test_that("gnn_fit(backend='torch'): n_heads = 1 still works", {
                    hidden = 4L, n_heads = 1L, n_layers = 2L,
                    epochs = 5L, seed = 1L,
                    backend = "torch", device = "cpu")
-  expect_equal(fit$backend, "torch")
+  expect_identical(fit$backend, "torch")
   expect_true(all(is.finite(fit$history)))
 })
 

@@ -22,7 +22,7 @@ test_that("hybrid edges keep one edge per (src, dst) pair", {
                         self_loops = FALSE)
   key <- function(m) paste(m[, 1], m[, 2])
   n_union <- length(union(key(gs$edge_index), key(gf$edge_index)))
-  expect_equal(nrow(e), n_union + g$n)
+  expect_identical(nrow(e), n_union + g$n)
   # weights still sum to one per source node
   expect_equal(as.vector(tapply(g$edge_weight, g$edge_index[, 1], sum)),
                rep(1, g$n), tolerance = 1e-12)
@@ -50,7 +50,7 @@ test_that("gnn_fit_ensemble(seed = NULL) is not silently seed 0", {
                          n_heads = 1L, seed = 7L)
   c2 <- gnn_fit_ensemble(g, y, n_ensemble = 2L, epochs = 5L, hidden = 4L,
                          n_heads = 1L, seed = 7L)
-  expect_equal(predict(c1), predict(c2))
+  expect_identical(predict(c1), predict(c2))
 })
 
 test_that("torch GAT honours weight_decay, residual and average_heads", {
@@ -65,6 +65,6 @@ test_that("torch GAT honours weight_decay, residual and average_heads", {
   expect_false(isTRUE(all.equal(base, predict(fit(weight_decay = 0.5)))))
   expect_false(isTRUE(all.equal(base, predict(fit(residual = FALSE)))))
   concat <- fit(average_heads = FALSE)
-  expect_equal(ncol(gnn_embed(concat)), 4L * 2L)
-  expect_equal(ncol(gnn_embed(fit())), 4L)
+  expect_identical(ncol(gnn_embed(concat)), 4L * 2L)
+  expect_identical(ncol(gnn_embed(fit())), 4L)
 })

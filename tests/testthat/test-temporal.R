@@ -7,8 +7,8 @@ test_that("temporal_convlstm_cell produces correctly-shaped outputs", {
   x <- torch::torch_randn(1L, 2L, 6L, 6L)
   new_state <- cell$forward(x, state)
   expect_length(new_state, 2L)
-  expect_equal(as.integer(new_state[[1L]]$size()), c(1L, 4L, 6L, 6L))
-  expect_equal(as.integer(new_state[[2L]]$size()), c(1L, 4L, 6L, 6L))
+  expect_identical(as.integer(new_state[[1L]]$size()), c(1L, 4L, 6L, 6L))
+  expect_identical(as.integer(new_state[[2L]]$size()), c(1L, 4L, 6L, 6L))
 })
 
 test_that("temporal_convlstm_fit trains end-to-end on a tiny synthetic cube", {
@@ -33,7 +33,7 @@ test_that("temporal_convlstm_fit trains end-to-end on a tiny synthetic cube", {
             fit$loss_history[1] * 0.8)
   # Predict shape sanity.
   pred <- predict(fit, seq_arr)
-  expect_equal(dim(pred), c(B, H, W))
+  expect_identical(dim(pred), c(B, H, W))
   expect_true(all(is.finite(pred)))
 })
 
@@ -65,11 +65,11 @@ test_that("multi-layer stack + seq2seq trains to lower loss than single-layer", 
     epochs = 30L, lr = 0.02, seed = 1L, verbose = FALSE
   )
   expect_s3_class(fit2, "edaphos_temporal_convlstm")
-  expect_equal(length(fit2$hidden_dims), 2L)
+  expect_length(fit2$hidden_dims, 2L)
   # Both should have decreased, stacked likely lower (or comparable)
   expect_lt(fit2$final_loss, fit2$loss_history[1])
   pred <- predict(fit2, td$sequence)
-  expect_equal(dim(pred), c(1L, 10L, 8L, 8L))
+  expect_identical(dim(pred), c(1L, 10L, 8L, 8L))
 })
 
 test_that("temporal_convlstm_rollout produces a forecast of the right shape", {
@@ -88,14 +88,14 @@ test_that("temporal_convlstm_rollout produces a forecast of the right shape", {
     past_sequence  = past_tensor$sequence,
     future_drivers = future_tensor$sequence
   )
-  expect_equal(dim(forecast), c(1L, 4L, 8L, 8L))
+  expect_identical(dim(forecast), c(1L, 4L, 8L, 8L))
   expect_true(all(is.finite(forecast)))
 })
 
 test_that("temporal_synth_soc_cube is reproducible and keeps SOC in range", {
   c1 <- temporal_synth_soc_cube(H = 6L, W = 6L, T_total = 6L, seed = 7L)
   c2 <- temporal_synth_soc_cube(H = 6L, W = 6L, T_total = 6L, seed = 7L)
-  expect_equal(c1$soc, c2$soc)
+  expect_identical(c1$soc, c2$soc)
   expect_true(all(c1$soc >= 5))          # floor is enforced
   expect_true(all(c1$precip >= 0))
 })
@@ -153,6 +153,6 @@ test_that("physics_lambda = 0 leaves a legacy (fit-only) training run", {
     hidden_dims = 4L, return_sequence = TRUE,
     epochs = 10L, lr = 0.02, seed = 1L, verbose = FALSE
   )
-  expect_equal(fit$physics_lambda, 0)
+  expect_identical(fit$physics_lambda, 0)
   expect_true(all(fit$loss_phys_history == 0))
 })

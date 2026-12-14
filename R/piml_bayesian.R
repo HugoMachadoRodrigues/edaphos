@@ -595,7 +595,7 @@ piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
   st <- dg$status
   caveats <- character(0)
   if (!is.null(st)) {
-    bad <- unique(st[grepl("^degenerate|^undefined", st)])
+    bad <- unique(grep("^degenerate|^undefined", st, value = TRUE))
     if (length(bad)) reasons <- c(reasons, bad)
     caveats <- unique(st[st != "ok" & !grepl("^degenerate|^undefined", st)])
   }

@@ -120,7 +120,7 @@ test_that("training the attention actually reduces the loss", {
 
   fit <- gnn_fit(cs$g, y, train_mask = cs$mask, hidden = 4L, n_heads = 2L,
                  n_layers = 2L, epochs = 120L, lr = 0.02, seed = 3L)
-  expect_true(length(fit$history) > 1L)
+  expect_gt(length(fit$history), 1L)
   expect_lt(min(fit$history), fit$history[1L])
 
   # The attention parameters must have MOVED: the old backend left them at
@@ -170,7 +170,7 @@ test_that("held-out targets never influence the fit", {
   y_b[!cs$mask] <- 999                      # absurd values on held-out nodes
   fa <- gnn_fit(cs$g, y_a, train_mask = cs$mask, epochs = 20L, seed = 8L)
   fb <- gnn_fit(cs$g, y_b, train_mask = cs$mask, epochs = 20L, seed = 8L)
-  expect_equal(fa$W_head, fb$W_head)
-  expect_equal(fa$y_mu, fb$y_mu)
-  expect_equal(predict(fa), predict(fb))
+  expect_identical(fa$W_head, fb$W_head)
+  expect_identical(fa$y_mu, fb$y_mu)
+  expect_identical(predict(fa), predict(fb))
 })

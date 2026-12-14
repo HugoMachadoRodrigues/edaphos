@@ -36,9 +36,9 @@ test_that(".gc_km is a metric: symmetric, zero on the diagonal, triangular", {
   M <- cbind(stats::runif(30, -60, -41), stats::runif(30, -24, -2))
   D <- .gc_km(M)
 
-  expect_equal(dim(D), c(30L, 30L))
-  expect_equal(D, t(D))
-  expect_equal(diag(D), rep(0, 30))
+  expect_identical(dim(D), c(30L, 30L))
+  expect_identical(D, t(D))
+  expect_identical(diag(D), rep(0, 30))
   expect_true(all(D >= 0))
 
   # triangle inequality on every triple: D[i, j] <= D[i, m] + D[m, j]
@@ -47,7 +47,7 @@ test_that(".gc_km is a metric: symmetric, zero on the diagonal, triangular", {
   expect_lte(worst, 1e-8)
 
   # the two-matrix form must agree with the one-matrix form
-  expect_equal(.gc_km(M[1:5, ], M[6:10, ]), D[1:5, 6:10])
+  expect_identical(.gc_km(M[1:5, ], M[6:10, ]), D[1:5, 6:10])
 })
 
 test_that("the spherical approximation stays inside its stated budget", {
@@ -113,5 +113,5 @@ test_that("the great-circle graph differs from the Euclidean-degree one", {
                    f1 = stats::rnorm(300), f2 = stats::rnorm(300))
   g <- gnn_build_graph(df, k = 6L, edges = "spatial", self_loops = FALSE)
   expect_true(all(g$edge_weight > 0))
-  expect_equal(nrow(g$edge_index), 300L * 6L)
+  expect_identical(nrow(g$edge_index), 300L * 6L)
 })

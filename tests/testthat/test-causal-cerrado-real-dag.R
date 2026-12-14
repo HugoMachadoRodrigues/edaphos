@@ -25,7 +25,7 @@ test_that("adjustment set for bio_12 -> SOC blocks every confounder", {
   # Must include wc_bio_01 (shared ancestor via elev) and the three
   # mediators that carry non-direct climate -> SOC effects.
   expect_true("wc_bio_01" %in% adj)
-  expect_true(any(grepl("wc_landcover", adj)))
+  expect_true(any(grepl("wc_landcover", adj, fixed = TRUE)))
 })
 
 test_that("adjustment set for tree cover -> SOC is non-empty", {
@@ -35,7 +35,7 @@ test_that("adjustment set for tree cover -> SOC is non-empty", {
                                  exposure = "wc_landcover_trees",
                                  outcome  = "soc_topsoil_gkg",
                                  effect = "direct")
-  expect_true(length(adj) > 0L)
+  expect_gt(length(adj), 0L)
   # Climate is the sole confounder of land cover -> SOC via the DAG.
   expect_true(all(c("wc_bio_01", "wc_bio_12") %in% adj))
 })

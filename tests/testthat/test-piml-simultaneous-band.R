@@ -69,6 +69,6 @@ test_that("a single depth degenerates to the pointwise interval", {
   p <- predict(fit, newdepths = 25, interval = 0.95, seed = 4)
   # With one depth the supremum over depths is just |z|, so the sup-t band is
   # the pointwise band up to the median/MAD versus mean/quantile parameterisation.
-  expect_equal(nrow(p), 1L)
+  expect_identical(nrow(p), 1L)
   expect_lt(abs((p$upper_sim - p$lower_sim) / (p$upper - p$lower) - 1), 0.15)
 })

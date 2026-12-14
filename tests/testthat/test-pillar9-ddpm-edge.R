@@ -7,8 +7,8 @@
 
 test_that("dm_cosine_schedule: T = 1 is handled (degenerate case)", {
   sch <- dm_cosine_schedule(T = 1L)
-  expect_equal(sch$T, 1L)
-  expect_equal(length(sch$alphas), 1L)
+  expect_identical(sch$T, 1L)
+  expect_length(sch$alphas, 1L)
 })
 
 test_that("dm_cosine_schedule: numerical stability at T = 1000", {
@@ -46,7 +46,7 @@ test_that("dm_sample: n_samples = 1 boundary", {
   stack <- .mk_patches(n = 3L, H = 6L, W = 6L)
   fit <- dm_fit(stack, T = 5L, epochs = 2L, hidden = 4L, seed = 1L)
   out <- dm_sample(fit, n_samples = 1L, seed = 1L)
-  expect_equal(dim(out), c(1L, 6L, 6L))
+  expect_identical(dim(out), c(1L, 6L, 6L))
 })
 
 test_that("dm_fit: conditioning dim mismatch at sample time errors", {
@@ -69,7 +69,7 @@ test_that("dm_sample: unconditional when model was conditional returns zeros-con
   # sample (per the R backend docstring)
   out <- dm_sample(fit, n_samples = 2L,
                      conditioning = matrix(0, 2L, 2L), seed = 1L)
-  expect_equal(dim(out), c(2L, 6L, 6L))
+  expect_identical(dim(out), c(2L, 6L, 6L))
 })
 
 test_that("dm_fit(backend='torch'): device='cpu' produces finite output", {
@@ -77,7 +77,7 @@ test_that("dm_fit(backend='torch'): device='cpu' produces finite output", {
   stack <- .mk_patches(n = 4L, H = 6L, W = 6L)
   fit <- dm_fit(stack, T = 4L, epochs = 2L, hidden = 8L,
                   seed = 1L, backend = "torch", device = "cpu")
-  expect_equal(fit$backend, "torch")
+  expect_identical(fit$backend, "torch")
   out <- dm_sample(fit, n_samples = 2L, seed = 1L)
   expect_true(all(is.finite(out)))
 })
@@ -86,7 +86,7 @@ test_that("dm_fit: extremely small T still produces valid sampling output", {
   stack <- .mk_patches(n = 3L, H = 4L, W = 4L)
   fit <- dm_fit(stack, T = 2L, epochs = 2L, hidden = 4L, seed = 1L)
   out <- dm_sample(fit, n_samples = 2L, seed = 1L)
-  expect_equal(dim(out), c(2L, 4L, 4L))
+  expect_identical(dim(out), c(2L, 4L, 4L))
   expect_true(all(is.finite(out)))
 })
 

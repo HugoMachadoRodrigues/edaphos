@@ -59,8 +59,8 @@ test_that("the IV bundle records honest provenance", {
 test_that("the IV figures in README match the shipped bundle", {
   b  <- bundle("causal_iv_cerrado_real.rds")
   bt <- b$benchmark_table
-  iv <- bt[grepl("2SLS", bt$estimator), ]
-  expect_equal(nrow(iv), 3L)
+  iv <- bt[grepl("2SLS", bt$estimator, fixed = TRUE), ]
+  expect_identical(nrow(iv), 3L)
 
   # Values as published in the README table.  Update both together.
   expected <- data.frame(
@@ -69,7 +69,7 @@ test_that("the IV figures in README match the shipped bundle", {
     sargan_p = c(5.8e-8, 0.47, 8.8e-8),
     stringsAsFactors = FALSE
   )
-  expect_equal(iv$exposure, expected$exposure)
+  expect_identical(iv$exposure, expected$exposure)
   expect_equal(round(iv$stage1_F, 1), expected$stage1_F, tolerance = 0.05)
   expect_equal(signif(iv$sargan_p, 2), signif(expected$sargan_p, 2),
                tolerance = 0.02)
@@ -78,18 +78,18 @@ test_that("the IV figures in README match the shipped bundle", {
   # F = 10, the test rejects for MAP and clay, and the one exposure it does
   # not reject for has an estimate eleven times the backdoor one.
   expect_true(all(iv$stage1_F > 10))
-  expect_equal(iv$exposure[iv$sargan_p > 0.05], "Tree cover (fraction)")
+  expect_identical(iv$exposure[iv$sargan_p > 0.05], "Tree cover (fraction)")
   bd <- bt[bt$estimator == "Backdoor OLS", ]
   ratio <- iv$beta[iv$exposure == "Tree cover (fraction)"] /
     bd$beta[bd$exposure == "Tree cover (fraction)"]
-  expect_equal(round(ratio), 11)
+  expect_identical(round(ratio), 11)
   expect_identical(b$normalisation_source, "training")
 })
 
 test_that("README does not re-publish the withdrawn Sargan figures", {
   skip_on_cran()
   ln <- readme_lines()
-  i  <- grep("Sargan", ln)
+  i  <- grep("Sargan", ln, fixed = TRUE)
   skip_if(length(i) == 0L, "no Sargan section in README")
   txt <- paste(ln, collapse = "\n")
   # The withdrawn table claimed all three exposures passed.
@@ -153,7 +153,7 @@ test_that("R2 is never clamped at zero anywhere in the package", {
     i  <- grep("max\\(\\s*0\\s*,\\s*1\\s*-", ln)
     if (length(i)) sprintf("%s:%d", basename(f), i) else character()
   }))
-  expect_equal(hits, character(0))
+  expect_identical(hits, character(0))
 })
 
 # ---------------------------------------------------------------------------
@@ -165,23 +165,23 @@ test_that("the discovery-trio figures in README match the shipped bundle", {
   m <- b$shd_matrix
 
   # Structural Hamming Distances as published.
-  expect_equal(m["Expert", "LLM-augmented"], 0)
-  expect_equal(m["bnlearn hc", "bnlearn tabu"], 0)
-  expect_equal(m["bnlearn pc-stable", "bnlearn hc"], 12)
-  expect_equal(m["Expert", "bnlearn hc"], 29)
+  expect_identical(m["Expert", "LLM-augmented"], 0)
+  expect_identical(m["bnlearn hc", "bnlearn tabu"], 0)
+  expect_identical(m["bnlearn pc-stable", "bnlearn hc"], 12)
+  expect_identical(m["Expert", "bnlearn hc"], 29)
 
   # Adjustment-set sizes for MAP -> SOC.
   at <- b$adjustment_table
   sz <- stats::setNames(at$adj_size, at$method)
-  expect_equal(unname(sz["Expert"]), 5L)
-  expect_equal(unname(sz["bnlearn pc-stable"]), 1L)
-  expect_equal(unname(sz["bnlearn hc"]), 2L)
+  expect_identical(unname(sz["Expert"]), 5L)
+  expect_identical(unname(sz["bnlearn pc-stable"]), 1L)
+  expect_identical(unname(sz["bnlearn hc"]), 2L)
 })
 
 test_that("the LLM edge set is derived from the shipped claims, not typed in", {
   b <- bundle("causal_discovery_results.rds")
   le <- b$llm_extra_edges
-  expect_true(NROW(le) > 0L)
+  expect_gt(NROW(le), 0L)
 
   # Every shipped claim carries confidence 0.9; a set of edges with varied
   # confidences cannot have come from that file, which is exactly how the
@@ -209,8 +209,8 @@ test_that("the GAT tuning bundle records an honest nested-CV protocol", {
   # The protocol is the claim: tuning must not have touched the evaluated folds.
   expect_match(b$protocol, "nested CV")
   expect_match(b$protocol, "never tuned on")
-  expect_equal(b$response_scale, "log1p(g/kg)")
-  expect_equal(b$n_profiles, 1095L)
+  expect_identical(b$response_scale, "log1p(g/kg)")
+  expect_identical(b$n_profiles, 1095L)
   # both methods must have had a grid, or the comparison measures the budget
   expect_gt(nrow(b$gat_grid), 1L)
   expect_gt(nrow(b$qrf_grid), 1L)
@@ -218,14 +218,14 @@ test_that("the GAT tuning bundle records an honest nested-CV protocol", {
   # favours QRF -- that direction must not silently flip
   expect_lt(b$gat_n_ensemble, min(b$qrf_grid$num.trees))
   # a configuration was recorded for every outer fold
-  expect_equal(length(b$chosen_per_fold), 5L)
+  expect_length(b$chosen_per_fold, 5L)
 })
 
 test_that("the GAT vs QRF figures in README match the tuning bundle", {
   b <- bundle("pillar10_gat_tuning.rds")
   p <- b$pooled
-  gat <- p[grepl("GAT", p$method), ]
-  qrf <- p[grepl("QRF", p$method), ]
+  gat <- p[grepl("GAT", p$method, fixed = TRUE), ]
+  qrf <- p[grepl("QRF", p$method, fixed = TRUE), ]
 
   # Values as published. Update these and the README together.
   # (December 2026 re-run: buffered folds, de-duplicated hybrid edges.)
@@ -267,8 +267,8 @@ test_that("no edge construction dominates, so none may be presented as best", {
 test_that("the six-pillar bundle declares its scale and an achievable null", {
   b <- bundle("benchmark_wosis_6pillar.rds")
   expect_true(b$response_scale %in% c("log1p", "raw"))
-  expect_equal(b$response_scale, "log1p")
-  expect_equal(b$response_units, "log1p(g/kg)")
+  expect_identical(b$response_scale, "log1p")
+  expect_identical(b$response_units, "log1p(g/kg)")
 
   # pooled metrics must exist and be scored against the TRAINING-fold mean,
   # not the global mean (which is an oracle over the scored rows)
@@ -277,7 +277,7 @@ test_that("the six-pillar bundle declares its scale and an achievable null", {
   # to guess whether the baseline is the global mean or the training-fold mean
   expect_true(all(c("pooled_rmse", "pooled_r2_vs_global_mean",
                     "nse_vs_training_fold_mean") %in% names(b$cv_pooled)))
-  expect_equal(nrow(b$cv_pooled), 6L)
+  expect_identical(nrow(b$cv_pooled), 6L)
 
   # temporal provenance must travel with the result
   expect_true("profile_years" %in% names(b))
@@ -345,7 +345,7 @@ test_that("every git ref the README tells users to install actually resolves", {
           "not a git checkout")
 
   ln <- readme_lines()
-  installs <- grep("install_github", ln, value = TRUE)
+  installs <- grep("install_github", ln, value = TRUE, fixed = TRUE)
   expect_gt(length(installs), 0L)   # the README must say how to install
 
   refs <- unique(unlist(regmatches(
@@ -427,7 +427,7 @@ test_that("the sensitivity bundle uses the real-stack IV fit", {
   expect_identical(S$iv_real_stack, "real")
   iv_s <- S$sensitivity_table[S$sensitivity_table$estimator == "Real MoCo v1 IV", ]
   iv_b <- IV$benchmark_table[IV$benchmark_table$estimator == "2SLS (real MoCo v1)", ]
-  expect_equal(iv_s$effect, iv_b$beta[match(iv_s$exposure, iv_b$exposure)])
+  expect_identical(iv_s$effect, iv_b$beta[match(iv_s$exposure, iv_b$exposure)])
 })
 
 test_that("README robustness table matches causal_sensitivity_cerrado.rds", {
@@ -436,19 +436,19 @@ test_that("README robustness table matches causal_sensitivity_cerrado.rds", {
   start <- grep("^\\*\\*Robustness table on the 1 095 Cerrado profiles", rl)
   expect_length(start, 1L)
   rows <- rl[start:length(rl)]
-  rows <- rows[grepl("^\\| [^:|-]", rows)][-1L]          # drop header
-  rows <- rows[seq_len(which(!grepl("%", rows))[1] - 1L) %||% length(rows)]
-  rows <- rows[grepl("%", rows)]
-  expect_equal(length(rows), nrow(S))
-  cells <- lapply(strsplit(rows, "\\|"), function(x) trimws(x[-1]))
+  rows <- grep("^\\| [^:|-]", rows, value = TRUE)[-1L]          # drop header
+  rows <- rows[seq_len(which(!grepl("%", rows, fixed = TRUE))[1] - 1L) %||% length(rows)]
+  rows <- rows[grepl("%", rows, fixed = TRUE)]
+  expect_length(rows, nrow(S))
+  cells <- lapply(strsplit(rows, "|", fixed = TRUE), function(x) trimws(x[-1]))
   expo_key <- function(x) sub("^\\*\\*|\\*\\*$", "", sub(" .*", "", x))
   for (cl in cells) {
     r <- S[expo_key(S$exposure) == expo_key(cl[1]) & S$estimator == cl[2], ]
     expect_equal(nrow(r), 1L, info = paste(cl[1:2], collapse = " / "))
-    pct <- function(x) as.numeric(sub("%", "", gsub("\\*", "", x)))
+    pct <- function(x) as.numeric(sub("%", "", gsub("*", "", x, fixed = TRUE)))
     expect_equal(pct(cl[4]), round(100 * r$rv, 1), info = cl[2])
     expect_equal(pct(cl[5]), round(100 * r$rv_alpha, 1), info = cl[2])
-    beta <- as.numeric(sub("−", "-", cl[3]))
+    beta <- as.numeric(sub("−", "-", cl[3], fixed = TRUE))
     expect_equal(beta, signif(r$effect, 3), tolerance = 0.02, info = cl[2])
   }
 })

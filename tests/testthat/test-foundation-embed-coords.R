@@ -47,10 +47,10 @@ test_that("foundation_embed_at_coords: patch extraction + encoder forward", {
   emb <- foundation_embed_at_coords(moco, coords, stk, dataset,
                                        patch_size = 16L, batch_size = 4L)
   expect_true(is.matrix(emb))
-  expect_equal(nrow(emb), 10L)
-  expect_equal(ncol(emb), 8L)
+  expect_identical(nrow(emb), 10L)
+  expect_identical(ncol(emb), 8L)
   # All coords are inside the raster with margin >= half, so all valid
-  expect_equal(sum(stats::complete.cases(emb)), 10L)
+  expect_identical(sum(stats::complete.cases(emb)), 10L)
 })
 
 test_that("foundation_embed_at_coords: out-of-extent coords produce NA rows", {
@@ -85,7 +85,7 @@ test_that("foundation_embed_at_coords: out-of-extent coords produce NA rows", {
                    means = rep(0, 3), sds = rep(1, 3))
   emb <- foundation_embed_at_coords(moco, coords, stk, dataset,
                                        patch_size = 16L, batch_size = 2L)
-  expect_equal(nrow(emb), 2L)
+  expect_identical(nrow(emb), 2L)
   # First row valid, second row all-NA
   expect_false(anyNA(emb[1, ]))
   expect_true(all(is.na(emb[2, ])))
@@ -121,7 +121,7 @@ test_that("foundation_embed_at_coords: patch_size = NULL falls back to dataset",
     moco, data.frame(lon = -49, lat = -15), stk, dataset,
     patch_size = NULL, batch_size = 1L
   )
-  expect_equal(ncol(emb), 4L)
+  expect_identical(ncol(emb), 4L)
   expect_false(all(is.na(emb)))
 })
 
@@ -166,14 +166,14 @@ test_that("foundation_embed_at_coords: errors on NULL patch_size without dataset
 ## ---------------------------------------------------------------------------
 
 test_that("stack schemas declare an exact channel count", {
-  expect_equal(.stack_expected_layers("v1_encoder"), 31L)
-  expect_equal(.stack_expected_layers("minimal"), 10L)
+  expect_identical(.stack_expected_layers("v1_encoder"), 31L)
+  expect_identical(.stack_expected_layers("minimal"), 10L)
   expect_length(.stack_layer_names("v1_encoder"), 31L)
   expect_length(.stack_layer_names("minimal"), 10L)
   # the v1 encoder registry row must agree with the schema it is fed
   reg <- foundation_weights_list()
   v1  <- reg[reg$name == "edaphos-cerrado-moco-v1", ]
-  expect_equal(v1$n_channels, .stack_expected_layers("v1_encoder"))
+  expect_identical(v1$n_channels, .stack_expected_layers("v1_encoder"))
   # names are unique, so a duplicated layer cannot pad the count
   expect_false(anyDuplicated(.stack_layer_names("v1_encoder")) > 0L)
 })
@@ -190,7 +190,7 @@ test_that("the weights registry records whether normalisation stats exist", {
   expect_match(v1$norm_stats_url, "19701276/files/metadata.json", fixed = TRUE)
   # a row claiming "published" must carry a URL
   pub <- reg[reg$norm_stats_status == "published", ]
-  if (nrow(pub)) expect_true(!anyNA(pub$norm_stats_url))
+  if (nrow(pub)) expect_false(anyNA(pub$norm_stats_url))
 })
 
 # ---------------------------------------------------------------------------
@@ -336,7 +336,7 @@ test_that("a patch over NoData is NA, not the embedding of a mean patch", {
     "1 of 2 patches had more than 50% missing values")
   expect_true(all(is.na(emb[1, ])))
   expect_true(all(is.finite(emb[2, ])))
-  expect_equal(attr(emb, "na_share"), c(1, 0))
+  expect_identical(attr(emb, "na_share"), c(1, 0))
 })
 
 test_that("a dead channel is imputed, embedded, and reported in na_share", {
@@ -379,7 +379,7 @@ test_that("foundation_weights_norm_stats reads a local encoder directory", {
                             means = c(1, 2), sds = c(0.5, 0)),
                        file.path(d, "metadata.json"), auto_unbox = TRUE)
   ns <- foundation_weights_norm_stats(d)
-  expect_equal(ns$means, c(1, 2))
+  expect_identical(ns$means, c(1, 2))
   expect_true(all(ns$sds > 0))                 # a zero sd is floored
   expect_identical(ns$normalisation_source, "training")
   expect_error(foundation_weights_norm_stats("no-such-encoder"), "neither")

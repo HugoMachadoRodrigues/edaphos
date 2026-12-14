@@ -7,14 +7,14 @@ test_that("bridge: a Bayesian ode_fit is evaluated at its MAP, one value per dep
   z  <- c(10, 20, 40, 80, 120, 150, 200)
   got <- .pqk_ode_predict(fb, z)
   expect_length(got, length(z))
-  expect_equal(got, piml_profile_predict(fb$map, z))
+  expect_identical(got, piml_profile_predict(fb$map, z))
 })
 
 test_that("bridge: a plain parameter list uses the closed-form profile", {
   pars <- list(lambda0 = 0.02, mu = 0.01, y_inf = 4, y0 = 25)
   z <- c(0, 10, 50)
-  expect_equal(.pqk_ode_predict(pars, z), piml_profile_predict(pars, z))
-  expect_equal(.pqk_ode_predict(list(params = pars), z),
+  expect_identical(.pqk_ode_predict(pars, z), piml_profile_predict(pars, z))
+  expect_identical(.pqk_ode_predict(list(params = pars), z),
                piml_profile_predict(pars, z))
   expect_error(.pqk_ode_predict(list(a = 1), z), "lambda0")
 })

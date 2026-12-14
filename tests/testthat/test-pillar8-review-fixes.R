@@ -71,7 +71,7 @@ test_that("torch FNO pads the multiplier on the input's device", {
   fit <- no_fno_fit(d$depths, d$targets, d$cube, n_modes = 2L, width = 4L,
                     n_blocks = 1L, epochs = 2L, seed = 1L,
                     backend = "torch", device = dev)
-  expect_equal(fit$device, dev)
+  expect_identical(fit$device, dev)
 })
 
 test_that("no_fno_fit() checks the covariate cube before the torch dispatch", {
@@ -91,5 +91,5 @@ test_that("predict() on an FNO fit rejects a cube of the wrong shape", {
                n_blocks = 1L, epochs = 1L, seed = 1L, backend = "r"))
   expect_error(predict(fit, d$cube[, 1:6, , drop = FALSE]), "training depth")
   expect_error(predict(fit, d$cube[, , 1L, drop = FALSE]), "training depth")
-  expect_equal(dim(predict(fit, d$cube)), c(12L, 8L))
+  expect_identical(dim(predict(fit, d$cube)), c(12L, 8L))
 })

@@ -86,7 +86,7 @@ test_that("the reported path is MCMC and carries its convergence diagnostics", {
   # Laplace was the reported path and it misrepresents this posterior: five of
   # seven intervals come out narrower, the observation noise by a factor of
   # 1.8. A regression to it would be silent without this.
-  expect_equal(B$piml_method, "mcmc")
+  expect_identical(B$piml_method, "mcmc")
   expect_true(all(c("rhat", "ess") %in% names(B$piml_params_table)))
   # NO na.rm. I wrote these two lines with it, and on an all-NA column
   # max(..., na.rm = TRUE) is -Inf and min(..., na.rm = TRUE) is +Inf, so both

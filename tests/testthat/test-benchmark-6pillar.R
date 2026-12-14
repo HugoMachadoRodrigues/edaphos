@@ -39,9 +39,9 @@ test_that("benchmark_fit_p1_causal: returns a well-shaped edaphos_posterior", {
   post <- benchmark_fit_p1_causal(tr, te, .cov_cols,
                                       dag = NULL, n_boot = 50L, seed = 1L)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(dim(post$samples), c(50L, 10L))
-  expect_equal(post$method, "bootstrap")
-  expect_equal(post$query_type, "map")
+  expect_identical(dim(post$samples), c(50L, 10L))
+  expect_identical(post$method, "bootstrap")
+  expect_identical(post$query_type, "map")
   # Bootstrap SD > 0 (there's genuine uncertainty)
   expect_true(all(apply(post$samples, 2L, stats::sd) > 0))
 })
@@ -59,7 +59,7 @@ test_that("benchmark_fit_p1_causal: uses DAG when variables overlap", {
   expect_true("adjusted_features" %in% names(post$metadata))
   adj <- post$metadata$adjusted_features
   expect_true(all(adj %in% c("trees", "cropland", "clay", "grass")))
-  expect_true(length(adj) >= 2L)
+  expect_gte(length(adj), 2L)
 })
 
 test_that("benchmark_fit_p1_causal: predictive RMSE beats constant baseline", {
@@ -85,10 +85,10 @@ test_that("benchmark_fit_p6_quantum: returns a well-shaped edaphos_posterior", {
                                         n_boot = 3L, lambda = 0.5,
                                         seed = 1L)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(dim(post$samples), c(3L, 6L))
-  expect_equal(post$method, "ensemble")
+  expect_identical(dim(post$samples), c(3L, 6L))
+  expect_identical(post$method, "ensemble")
   expect_true(all(is.finite(post$samples)))
-  expect_equal(post$metadata$n_pcs, 4L)
+  expect_identical(post$metadata$n_pcs, 4L)
 })
 
 test_that("benchmark_fit_p6_quantum: produces finite calibrated posteriors", {
@@ -104,8 +104,8 @@ test_that("benchmark_fit_p6_quantum: produces finite calibrated posteriors", {
   # we DO contract is (a) all posterior samples are finite and (b)
   # the posterior has non-trivial uncertainty spread.
   expect_true(all(is.finite(post$samples)))
-  expect_true(mean(apply(post$samples, 2L, stats::sd)) > 0)
-  expect_equal(post$metadata$reps, 1L)
+  expect_gt(mean(apply(post$samples, 2L, stats::sd)), 0)
+  expect_identical(post$metadata$reps, 1L)
 })
 
 # ---------------------------------------------------------------------------
@@ -121,10 +121,10 @@ test_that("benchmark_fit_p10_gat: returns a well-shaped edaphos_posterior", {
                                       lr = 0.05, n_ensemble = 2L,
                                       seed = 1L)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(dim(post$samples), c(2L, 8L))
-  expect_equal(post$method, "ensemble")
+  expect_identical(dim(post$samples), c(2L, 8L))
+  expect_identical(post$method, "ensemble")
   expect_true(all(is.finite(post$samples)))
-  expect_equal(post$metadata$n_ensemble, 2L)
+  expect_identical(post$metadata$n_ensemble, 2L)
 })
 
 test_that("benchmark_fit_p10_gat: imputes NA targets on test rows safely", {
@@ -138,7 +138,7 @@ test_that("benchmark_fit_p10_gat: imputes NA targets on test rows safely", {
                                       n_layers = 1L, epochs = 10L,
                                       lr = 0.05, n_ensemble = 2L,
                                       seed = 2L)
-  expect_equal(ncol(post$samples), 5L)
+  expect_identical(ncol(post$samples), 5L)
   expect_true(all(is.finite(post$samples)))
 })
 
@@ -181,14 +181,14 @@ test_that("benchmark_fit_p1_causal() finds a DAG outcome named 'soc' (review 202
   d_soc <- dagitty::dagitty(
     "dag { elev -> ndvi ; ndvi -> soc ; map_mm -> soc ; slope -> twi }")
   p <- benchmark_fit_p1_causal(tr, te, covs, dag = d_soc, n_boot = 10L)
-  expect_equal(p$metadata$adjusted_features, c("map_mm", "ndvi"))
+  expect_identical(p$metadata$adjusted_features, c("map_mm", "ndvi"))
   # An outcome the DAG does not contain is reported, not hidden.
   d_y <- dagitty::dagitty("dag { ndvi -> y ; map_mm -> y }")
   expect_warning(
     p2 <- benchmark_fit_p1_causal(tr, te, covs, dag = d_y, n_boot = 10L),
     "no node named 'soc'")
-  expect_equal(p2$metadata$adjusted_features, covs)
+  expect_identical(p2$metadata$adjusted_features, covs)
   p3 <- benchmark_fit_p1_causal(tr, te, covs, dag = d_y, outcome = "y",
                                 n_boot = 10L)
-  expect_equal(p3$metadata$adjusted_features, c("map_mm", "ndvi"))
+  expect_identical(p3$metadata$adjusted_features, c("map_mm", "ndvi"))
 })

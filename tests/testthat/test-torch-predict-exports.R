@@ -26,7 +26,7 @@ test_that("temporal_convlstm_predict(): return_sequence reads the same head", {
                                 epochs = 10L, lr = 0.05, seed = 1L)
 
   p1 <- temporal_convlstm_predict(fit, tt$sequence)
-  expect_equal(dim(p1), c(1L, 6L, 6L))
+  expect_identical(dim(p1), c(1L, 6L, 6L))
   # Deterministic: no dropout or noise at prediction time.
   expect_identical(p1, temporal_convlstm_predict(fit, tt$sequence))
   expect_identical(p1, predict(fit, tt$sequence))
@@ -34,6 +34,6 @@ test_that("temporal_convlstm_predict(): return_sequence reads the same head", {
   # return_sequence = TRUE is an override, not a second model: its last step
   # is bit-identical to the sequence-to-one output.
   ps <- temporal_convlstm_predict(fit, tt$sequence, return_sequence = TRUE)
-  expect_equal(dim(ps), c(1L, 4L, 6L, 6L))
+  expect_identical(dim(ps), c(1L, 4L, 6L, 6L))
   expect_identical(ps[1, 4, , ], p1[1, , ])
 })

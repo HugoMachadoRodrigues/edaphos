@@ -25,16 +25,16 @@ test_that("fine-tuning leaves the caller's encoder untouched and infers feature_
   fit <- foundation_fit_classifier(enc, x, y, freeze_backbone = FALSE,
                                    epochs = 3L, device = "cpu", seed = 1L)
   # A bare nn_module has no feature_dim slot: it is inferred.
-  expect_equal(fit$feature_dim, 5L)
+  expect_identical(fit$feature_dim, 5L)
   # The caller's weights did not move, and stay trainable.
-  expect_equal(as.array(enc$parameters[[1L]]), w0)
+  expect_identical(as.array(enc$parameters[[1L]]), w0)
   expect_true(enc$parameters[[1L]]$requires_grad)
   expect_false(isTRUE(all.equal(as.array(fit$encoder$parameters[[1L]]), w0)))
   # Explicit feature_dim wins.
   fit2 <- foundation_fit_regressor(enc, x, rnorm(40), epochs = 1L,
                                    device = "cpu", seed = 1L,
                                    feature_dim = 5L)
-  expect_equal(fit2$feature_dim, 5L)
+  expect_identical(fit2$feature_dim, 5L)
 })
 
 test_that("ensemble members get their own encoder copies", {
@@ -79,7 +79,7 @@ test_that("a SimCLR fit feeds its backbone, not its projection, to the head", {
                                   proj_dim = 4L, batch_size = 12L, seed = 1L)
   fit <- foundation_fit_regressor(s, x, rnorm(24), epochs = 1L,
                                   device = "cpu", seed = 1L)
-  expect_equal(fit$feature_dim, 8L)
+  expect_identical(fit$feature_dim, 8L)
   expect_length(predict(fit, x[1:3, , , , drop = FALSE]), 3L)
 })
 
@@ -100,9 +100,9 @@ test_that("fine-tuning refuses NA patches or labels", {
 test_that("the metadata sidecar URL is the deposit's metadata.json", {
   reg <- .foundation_weights_registry()
   v1 <- reg[reg$name == "edaphos-cerrado-moco-v1", , drop = FALSE]
-  expect_equal(.foundation_weights_meta_url(v1), v1$norm_stats_url)
+  expect_identical(.foundation_weights_meta_url(v1), v1$norm_stats_url)
   expect_false(grepl("encoder_q\\.json$", .foundation_weights_meta_url(v1)))
-  expect_equal(.foundation_weights_meta_url(
+  expect_identical(.foundation_weights_meta_url(
     list(url = "https://h/files/enc.pt.gz", norm_stats_url = NA)),
     "https://h/files/metadata.json")
   expect_true(is.na(.foundation_weights_meta_url(
@@ -118,10 +118,10 @@ test_that("foundation_tile_align makes duplicated layer names unique", {
   expect_message(dup <- foundation_tile_align(list(a = r, b = r),
                                               target_res = 0.2),
                  "renamed")
-  expect_equal(names(dup), c("a_soc", "b_soc"))
+  expect_named(dup, c("a_soc", "b_soc"))
   r2 <- r; names(r2) <- "clay"
   ok <- foundation_tile_align(list(a = r, b = r2), target_res = 0.2)
-  expect_equal(names(ok), c("soc", "clay"))
+  expect_named(ok, c("soc", "clay"))
 })
 
 test_that("embedding at coordinates and over a raster leaves the encoder's mode as found", {
@@ -141,7 +141,7 @@ test_that("embedding at coordinates and over a raster leaves the encoder's mode 
   moco$encoder_q$train()
   e <- foundation_embed_at_coords(moco, data.frame(lon = 1, lat = 1), r,
                                   tiles)
-  expect_equal(dim(e), c(1L, 4L))
+  expect_identical(dim(e), c(1L, 4L))
   expect_true(moco$encoder_q$training)
   em <- foundation_moco_embed_raster(moco, r, tiles, stride = 8L)
   expect_true(moco$encoder_q$training)

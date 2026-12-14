@@ -21,7 +21,7 @@ test_that(".stopf: works without hint", {
   caller <- function() .stopf("nope")
   e <- tryCatch(caller(), error = function(e) e)
   expect_match(conditionMessage(e), "\\[caller\\] nope")
-  expect_false(grepl("Hint:", conditionMessage(e)))
+  expect_false(grepl("Hint:", conditionMessage(e), fixed = TRUE))
 })
 
 test_that(".assert_type: emits expected/got message on failure", {

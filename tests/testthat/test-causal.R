@@ -14,10 +14,10 @@ test_that("causal_adjustment_set finds a valid backdoor adjustment on Cerrado DA
   skip_if_no_dagitty()
   g <- causal_cerrado_dag()
   adj <- causal_adjustment_set(g, exposure = "ndvi", outcome = "soc")
-  expect_true(is.character(adj))
+  expect_type(adj, "character")
   # TWI, slope, map_mm are confounders of NDVI -> SOC; minimal set
   # should include at least one correct confounder.
-  expect_true(length(adj) >= 1L)
+  expect_gte(length(adj), 1L)
 })
 
 test_that("causal_estimate_effect produces adjusted and naive coefficients", {
@@ -42,7 +42,7 @@ test_that("causal_estimate_effect honours an explicit adjustment vector", {
   res <- causal_estimate_effect(br_cerrado, g,
                                  exposure = "ndvi", outcome = "soc",
                                  adjustment = c("twi", "slope"))
-  expect_equal(sort(res$adjustment), sort(c("twi", "slope")))
+  expect_identical(sort(res$adjustment), sort(c("twi", "slope")))
 })
 
 test_that("print.edaphos_causal_effect does not error", {
@@ -117,9 +117,9 @@ test_that("causal_dag_test marginalises an unmeasured common cause instead of de
   dag <- dagitty::dagitty("dag { U -> a  U -> b  a -> c }")
   tst <- causal_dag_test(dag, d)
   # With U unobserved, a and b are dependent; only b _||_ c | a is implied.
-  expect_equal(tst$n_tests, 1L)
+  expect_identical(tst$n_tests, 1L)
   expect_identical(tst$nodes_without_data, "U")
-  expect_equal(tst$n_rejected, 0L)
+  expect_identical(tst$n_rejected, 0L)
 })
 
 test_that("causal_dag_test keeps bidirected edges bidirected", {
@@ -133,6 +133,6 @@ test_that("causal_dag_test keeps bidirected edges bidirected", {
   # imply c _||_ b | a instead.
   dag <- dagitty::dagitty("dag { a <-> b  c -> a }")
   tst <- causal_dag_test(dag, data.frame(a, b, c))
-  expect_equal(tst$n_tests, 1L)
+  expect_identical(tst$n_tests, 1L)
   expect_identical(rownames(tst$pooled), "b _||_ c")
 })

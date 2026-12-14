@@ -35,7 +35,7 @@ test_that("no chunk option calls a package before checking it is installed", {
   offenders <- character(0)
   for (f in fs) {
     opts <- grep("^```\\{r", readLines(f, warn = FALSE), value = TRUE)
-    for (h in opts[grepl("[a-zA-Z0-9.]+::", opts)]) {
+    for (h in grep("[a-zA-Z0-9.]+::", opts, value = TRUE)) {
       pkgs <- unique(sub("::$", "",
                 regmatches(h, gregexpr("[a-zA-Z][a-zA-Z0-9.]*::", h))[[1]]))
       for (p in pkgs) {

@@ -56,7 +56,7 @@ test_that("the coverage job installs libtorch, like the check job's torch leg", 
 
   cl <- readLines(cov, warn = FALSE)
   # It must set TORCH_INSTALL at all -- the defect was saying nothing.
-  expect_true(any(grepl("TORCH_INSTALL", cl)))
+  expect_true(any(grepl("TORCH_INSTALL", cl, fixed = TRUE)))
   # And actually install the runtime, not merely ask for it.
   expect_true(any(grepl("install_torch", cl, fixed = TRUE)))
 

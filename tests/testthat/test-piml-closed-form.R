@@ -38,7 +38,7 @@ test_that("the closed form agrees with numerical integration of the ODE", {
 test_that("the mu -> 0 limit is the plain exponential, not a division by zero", {
   p <- list(lambda0 = 0.02, mu = 0, y_inf = 4, y0 = 30)
   z <- c(0, 10, 50, 100)
-  expect_equal(.piml_solution(z, p),
+  expect_identical(.piml_solution(z, p),
                p$y_inf + (p$y0 - p$y_inf) * exp(-p$lambda0 * z))
   # and it is continuous across the branch cut
   p_eps <- p; p_eps$mu <- 1e-9
@@ -57,9 +57,9 @@ test_that("y_inf is not the asymptote, and .piml_asymptote is", {
   expect_gt(abs(a - p$y_inf), 3)
   # the identity y(Inf) = y_inf + (y0 - y_inf) exp(-kappa)
   kappa <- p$lambda0 / p$mu
-  expect_equal(a, p$y_inf + (p$y0 - p$y_inf) * exp(-kappa))
+  expect_identical(a, p$y_inf + (p$y0 - p$y_inf) * exp(-kappa))
   # when the rate does NOT decay (mu <= 0) the profile does reach y_inf
-  expect_equal(.piml_asymptote(list(lambda0 = 0.02, mu = 0,
+  expect_identical(.piml_asymptote(list(lambda0 = 0.02, mu = 0,
                                               y_inf = 4, y0 = 30)), 4)
 })
 
@@ -138,10 +138,10 @@ test_that("horizon boundaries change the fit and are echoed back", {
   f_pt  <- piml_profile_fit(z, y)
   f_lay <- piml_profile_fit(z, y, top = zu, bottom = zl)
   expect_null(f_pt$top)
-  expect_equal(f_lay$top, zu)
-  expect_equal(f_lay$bottom, zl)
+  expect_identical(f_lay$top, zu)
+  expect_identical(f_lay$bottom, zl)
   # the layer fit's residuals are against layer averages
-  expect_equal(f_lay$fitted, .piml_layer_mean(zu, zl, f_lay$params))
+  expect_identical(f_lay$fitted, .piml_layer_mean(zu, zl, f_lay$params))
   # and it is a genuinely different estimate
   expect_false(isTRUE(all.equal(f_pt$params$y0, f_lay$params$y0,
                                 tolerance = 1e-3)))
@@ -185,12 +185,12 @@ test_that("the shipped pedon is a real WoSIS profile, not typed-in numbers", {
   w <- system.file("extdata", "piml_wosis_cerrado.rds", package = "edaphos")
   skip_if(w == "", "WoSIS extract not installed")
   W <- readRDS(w)
-  expect_true(!is.null(B$piml_profile_id))
+  expect_false(is.null(B$piml_profile_id))
   expect_true(B$piml_profile_id %in% W$profiles$profile_id)
   src <- W$horizons[W$horizons$profile_id == B$piml_profile_id, ]
   src <- src[order(src$top), ]
-  expect_equal(p$soc_g_kg, src$soc_g_kg)
-  expect_equal(p$top, src$top)
+  expect_identical(p$soc_g_kg, src$soc_g_kg)
+  expect_identical(p$top, src$top)
   # and it reaches well past the 100 cm of the pedon it replaced
   expect_gt(max(p$bottom), 300)
   expect_gte(nrow(p), 7L)
@@ -258,7 +258,7 @@ test_that("causal_dag_test falsifies the shipped graph on both tests", {
   expect_gt(tst$n_rejected / tst$n_tests, 0.5)
   expect_gt(tst$max_abs_r, 0.5)
   # Nodes with no data column are reported, not silently dropped.
-  expect_true(length(tst$nodes_without_data) > 0)
+  expect_gt(length(tst$nodes_without_data), 0)
   expect_false(any(tst$nodes_without_data %in% names(d)))
 
   # The spatial variant must be genuinely different, and less severe: pooling
@@ -276,23 +276,23 @@ test_that("the observation families are correct densities", {
   obs  <- c(30, 18, 9, 4, 2)
   pred <- c(28, 19, 10, 3.6, 2.2)
   # Gaussian: matches dnorm exactly.
-  expect_equal(.piml_nll(obs, pred, 1.5, "gaussian"),
+  expect_identical(.piml_nll(obs, pred, 1.5, "gaussian"),
                -sum(stats::dnorm(obs, pred, 1.5, log = TRUE)))
   # Gamma: matches dgamma with shape = 1/cv^2, mean = pred.
   cv <- 0.2; sh <- 1 / cv^2
-  expect_equal(.piml_nll(obs, pred, cv, "gamma"),
+  expect_identical(.piml_nll(obs, pred, cv, "gamma"),
                -sum(stats::dgamma(obs, shape = sh, rate = sh / pred, log = TRUE)))
   # Lognormal: matches dlnorm, and is MEAN-preserving -- E[y] = pred, not
   # median = pred. A median-preserving parameterisation would bias every
   # horizon average downward by exp(sigma^2/2).
   s2 <- log1p(cv^2)
-  expect_equal(.piml_nll(obs, pred, cv, "lognormal"),
+  expect_identical(.piml_nll(obs, pred, cv, "lognormal"),
                -sum(stats::dlnorm(obs, meanlog = log(pred) - s2 / 2,
                                   sdlog = sqrt(s2), log = TRUE)))
   m <- exp(log(pred) - s2 / 2 + s2 / 2)
   expect_equal(m, pred)
   # and the gamma's mean is the prediction too
-  expect_equal(sh / (sh / pred), pred)
+  expect_identical(sh / (sh / pred), pred)
   # A non-positive observation is impossible under the positive families.
   expect_true(is.infinite(.piml_nll(c(1, -1), c(1, 1), 0.2, "gamma")))
   expect_true(is.infinite(.piml_nll(c(1, -1), c(1, 1), 0.2, "lognormal")))
@@ -309,8 +309,8 @@ test_that("the family changes how horizons are weighted, not just the scale", {
 
   f_g <- piml_profile_fit(z, y, top = zu, bottom = zl, family = "gaussian")
   f_l <- piml_profile_fit(z, y, top = zu, bottom = zl, family = "lognormal")
-  expect_equal(f_g$family, "gaussian")
-  expect_equal(f_l$family, "lognormal")
+  expect_identical(f_g$family, "gaussian")
+  expect_identical(f_l$family, "lognormal")
 
   rel <- function(f) abs((y - f$fitted) / y)
   # The Gaussian wins on absolute error, by construction...
@@ -327,7 +327,7 @@ test_that("a positive family cannot produce a negative predictive draw", {
   for (fam in c("lognormal", "gamma")) {
     b <- piml_profile_fit_bayesian(z, y, family = fam, method = "laplace",
                                    seed = 3L)
-    expect_equal(b$family, fam)
+    expect_identical(b$family, fam)
     d <- predict(b, newdepths = c(10, 100, 400), n_draws = 400L,
                  include_obs_noise = TRUE, seed = 3L)
     expect_true(all(d > 0))
@@ -357,12 +357,12 @@ test_that("edaphos_nse refuses to guess the null, and the two nulls differ", {
   # The whole point of the function: you cannot get the null by accident.
   expect_error(edaphos_nse(obs, pred), "null_prediction")
   # edaphos_r2 IS the oracle special case.
-  expect_equal(edaphos_nse(obs, pred, mean(obs)), edaphos_r2(obs, pred))
+  expect_identical(edaphos_nse(obs, pred, mean(obs)), edaphos_r2(obs, pred))
   # And the oracle is the harder bar, because mean(obs) is by construction the
   # best constant predictor of obs. Any other constant scores higher.
   expect_gt(edaphos_nse(obs, pred, 14.8), edaphos_nse(obs, pred, mean(obs)))
   # a vector null works too
-  expect_equal(edaphos_nse(obs, pred, rep(14.8, 5)),
+  expect_identical(edaphos_nse(obs, pred, rep(14.8, 5)),
                edaphos_nse(obs, pred, 14.8))
   expect_error(edaphos_nse(obs, pred, c(1, 2)), "length 1 or")
 })
@@ -377,11 +377,11 @@ test_that("spatial_block_folds actually enforces its buffer", {
   f1 <- spatial_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
   expect_s3_class(f1, "edaphos_spatial_folds")
   # The blocks themselves are identical; only the training sets differ.
-  expect_equal(f0$fold, f1$fold)
-  expect_equal(f0$test, f1$test)
+  expect_identical(f0$fold, f1$fold)
+  expect_identical(f0$test, f1$test)
   # Unbuffered blocking leaves training rows arbitrarily close to test rows.
   expect_lt(min(f0$min_dist_km), 10)
-  expect_equal(sum(f0$n_buffered), 0)
+  expect_identical(sum(f0$n_buffered), 0)
   # Buffered blocking does not, and says what it cost.
   expect_gte(min(f1$min_dist_km), 10)
   expect_gt(sum(f1$n_buffered), 0)
@@ -407,7 +407,7 @@ test_that("the depth benchmark's domain stratifier does not read the test horizo
   # MORE permissive: every profile monotone over its whole record is monotone
   # over the record minus its last horizon.
   expect_gte(train_only, full_profile)
-  expect_equal(unname(lt["FALSE", "TRUE"]), 0L)
+  expect_identical(unname(lt["FALSE", "TRUE"]), 0L)
   # And the difference is not empty -- if it were, there was nothing to fix.
   expect_gt(unname(lt["TRUE", "FALSE"]), 0L)
 })

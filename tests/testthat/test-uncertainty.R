@@ -23,8 +23,8 @@ test_that("edaphos_posterior() accepts a (n_samples, n_query) matrix", {
                               method     = "ensemble",
                               query_type = "sample",
                               probs      = c(0.1, 0.9))
-  expect_equal(length(post$mean), 3L)
-  expect_equal(length(post$sd),   3L)
+  expect_length(post$mean, 3L)
+  expect_length(post$sd,   3L)
   expect_setequal(names(post$quantiles), c("q10", "q90"))
   # Sanity: empirical sd per column ~ 1
   expect_lt(max(abs(post$sd - 1)), 0.25)
@@ -36,9 +36,9 @@ test_that("edaphos_posterior() accepts a 3-D (n_samples, H, W) array for map que
   post <- edaphos_posterior(samples    = arr,
                               method     = "ensemble",
                               query_type = "map")
-  expect_equal(dim(post$mean), c(4L, 4L))
-  expect_equal(dim(post$sd),   c(4L, 4L))
-  expect_equal(dim(post$quantiles$q05), c(4L, 4L))
+  expect_identical(dim(post$mean), c(4L, 4L))
+  expect_identical(dim(post$sd),   c(4L, 4L))
+  expect_identical(dim(post$quantiles$q05), c(4L, 4L))
 })
 
 test_that("Gaussian shortcut (mean + sd, no samples) synthesises draws", {
@@ -47,7 +47,7 @@ test_that("Gaussian shortcut (mean + sd, no samples) synthesises draws", {
                               method     = "gaussian",
                               query_type = "param",
                               n_samples_if_gaussian = 1000L)
-  expect_equal(dim(post$samples)[1L], 1000L)
+  expect_identical(dim(post$samples)[1L], 1000L)
   expect_equal(as.numeric(post$mean), c(0.1, 0.2, 0.3))
 })
 
@@ -57,7 +57,7 @@ test_that("as_edaphos_posterior() coerces a numeric vector", {
                                  method     = "bootstrap",
                                  query_type = "effect")
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(length(post$mean), 1L)
+  expect_length(post$mean, 1L)
 })
 
 test_that("as_edaphos_posterior() is idempotent on already-wrapped objects", {
@@ -75,11 +75,6 @@ test_that("uncertainty_calibrate() computes coherent CRPS, PICP, MPIW", {
   n_q <- 60L
   truth <- stats::rnorm(n_q, 0, 1)
   # Draw 500 posterior samples centred at truth + small bias, sd 0.2
-  post <- edaphos_posterior(
-    samples = t(sapply(truth, function(mu)
-      stats::rnorm(500, mean = mu + 0.05, sd = 0.2))) |> t(),
-    method = "ensemble", query_type = "sample")
-  # Oops: that transposes wrong; construct directly.
   S <- matrix(0, nrow = 500, ncol = n_q)
   for (j in seq_len(n_q)) S[, j] <- stats::rnorm(500, mean = truth[j] + 0.05,
                                                     sd = 0.2)
@@ -165,9 +160,9 @@ test_that("a 1-D array of draws is a scalar posterior, like a bare vector", {
   v <- stats::rnorm(50)
   p_arr <- edaphos_posterior(samples = array(v, dim = 50L))
   p_vec <- edaphos_posterior(samples = v)
-  expect_equal(dim(p_arr$samples), c(50L, 1L))
-  expect_equal(p_arr$mean, p_vec$mean)
-  expect_equal(p_arr$quantiles, p_vec$quantiles)
+  expect_identical(dim(p_arr$samples), c(50L, 1L))
+  expect_identical(p_arr$mean, p_vec$mean)
+  expect_identical(p_arr$quantiles, p_vec$quantiles)
 })
 
 test_that("uncertainty_calibrate() drops unscorable cells instead of failing", {
@@ -181,10 +176,10 @@ test_that("uncertainty_calibrate() drops unscorable cells instead of failing", {
   expect_warning(
     cal <- uncertainty_calibrate(edaphos_posterior(samples = S_na), truth_na),
     "2 of 6 query cells")
-  expect_equal(cal$crps, ref$crps)
-  expect_equal(cal$picp, ref$picp)
-  expect_equal(cal$mpiw, ref$mpiw)
-  expect_equal(cal$point_rmse, ref$point_rmse)
+  expect_identical(cal$crps, ref$crps)
+  expect_identical(cal$picp, ref$picp)
+  expect_identical(cal$mpiw, ref$mpiw)
+  expect_identical(cal$point_rmse, ref$point_rmse)
   expect_length(cal$crps_per, 6L)
   expect_true(all(is.na(cal$crps_per[c(2, 5)])))
 })

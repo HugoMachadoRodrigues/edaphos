@@ -50,7 +50,7 @@ test_that(".no_unstandardise_targets interpolates constants off-grid", {
 
   # A standardised zero must map onto the (interpolated) profile mean
   # at that depth, which decreases monotonically down the profile.
-  expect_equal(dim(out), c(3L, length(z_new)))
+  expect_identical(dim(out), c(3L, length(z_new)))
   expect_true(all(diff(out[1, ]) < 0))
   expect_equal(out[1, ], stats::approx(d$depths, st$center,
                                        xout = z_new, rule = 2)$y,
@@ -127,7 +127,7 @@ test_that("DeepONet off-grid predictions stay on the response scale", {
   p     <- predict(fit, d$cov[te, ], newdepths = z_new)
   truth <- t(apply(d$cov[te, ], 1L, d$prof, z = z_new))
 
-  expect_equal(dim(p), c(length(te), length(z_new)))
+  expect_identical(dim(p), c(length(te), length(z_new)))
   # Bar: RMSE under a fifth of the response spread.  The pre-fix code
   # returned ~2.7x the response spread here, so this catches the
   # regression by more than an order of magnitude while leaving room

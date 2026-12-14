@@ -54,15 +54,15 @@ test_that("every bundle carrying provenance is consistent with its script", {
     if (is.null(b) || !is.list(b) || is.null(b$provenance)) next
     v <- edaphos_provenance_check(b, root = root)
     if (isTRUE(v$ok)) ok <- c(ok, basename(f))
-    else if (grepl("not in this checkout", v$reason %||% ""))
+    else if (grepl("not in this checkout", v$reason %||% "", fixed = TRUE))
       missing_script <- c(missing_script, paste0(basename(f), ": ", v$reason))
     else if (isFALSE(v$ok))
       stale <- c(stale, paste0(basename(f), ": ", v$reason))
   }
 
-  expect_equal(missing_script, character(0))
+  expect_identical(missing_script, character(0))
   # The assertion the case_cerrado defect would have failed.
-  expect_equal(stale, character(0))
+  expect_identical(stale, character(0))
   expect_gt(length(ok), 0L)
 })
 

@@ -31,7 +31,7 @@ test_that("an NA target does not poison the loss", {
   expect_true(all(is.finite(fit$history)))
   p <- predict(fit, d$cov)
   expect_true(all(is.finite(p)))
-  expect_equal(dim(p), dim(tg))
+  expect_identical(dim(p), dim(tg))
 })
 
 test_that("the mask excludes the hidden cells from training, not from prediction", {

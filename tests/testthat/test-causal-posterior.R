@@ -54,10 +54,10 @@ test_that("causal_effect_posterior() with LM returns an `edaphos_posterior` of t
     B = 200L, seed = 7L, units = "y-units per x-unit"
   )
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bootstrap")
-  expect_equal(post$query_type, "effect")
-  expect_equal(post$units, "y-units per x-unit")
-  expect_equal(dim(post$samples), c(200L, 1L))
+  expect_identical(post$method, "bootstrap")
+  expect_identical(post$query_type, "effect")
+  expect_identical(post$units, "y-units per x-unit")
+  expect_identical(dim(post$samples), c(200L, 1L))
   # Bootstrap posterior mean near the simulated slope 1.5. We don't
   # pin down exact coverage of the true slope because with only 6
   # clusters and 240 rows the block-bootstrap 90 % CI is narrow
@@ -80,8 +80,8 @@ test_that("as_edaphos_posterior.edaphos_causal_effect handles LM with pre-comput
     cluster = "kmeans_cluster", B = 100L, seed = 3L)
   post <- as_edaphos_posterior(fit)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "bootstrap")
-  expect_equal(dim(post$samples)[1L], 100L)
+  expect_identical(post$method, "bootstrap")
+  expect_identical(dim(post$samples)[1L], 100L)
 })
 
 test_that("as_edaphos_posterior.edaphos_causal_effect Gaussian-fallback for LM without bootstrap draws", {
@@ -95,7 +95,7 @@ test_that("as_edaphos_posterior.edaphos_causal_effect Gaussian-fallback for LM w
   expect_null(fit$posterior)
   post <- as_edaphos_posterior(fit)
   expect_s3_class(post, "edaphos_posterior")
-  expect_equal(post$method, "analytic")
+  expect_identical(post$method, "analytic")
   # Drawn Gaussian at mean ~ 1.5
   expect_lt(abs(as.numeric(post$mean) - fit$effect), 1e-12)
 })
@@ -129,7 +129,7 @@ test_that("calibration pipeline works on the Pillar 1 posterior (pseudo-PICP des
                                      B = 300L, seed = 9L)
   calib <- uncertainty_calibrate(post,
                                    truth = as.numeric(point_fit$effect))
-  expect_true(is.list(calib))
+  expect_type(calib, "list")
   expect_true(is.numeric(calib$crps))
   expect_true(is.finite(calib$crps))
 })

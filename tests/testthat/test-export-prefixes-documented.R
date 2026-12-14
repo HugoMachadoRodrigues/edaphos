@@ -35,7 +35,7 @@ test_that("every exported prefix is documented in the package-level Rd or README
   ns  <- readLines(file.path(root, "NAMESPACE"), warn = FALSE)
   exp <- gsub('^export\\(|\\)$|"', "", grep("^export\\(", ns, value = TRUE))
   skip_if(!length(exp), "no exports")
-  prefixes <- unique(sub("_.*$", "", exp[grepl("_", exp)]))
+  prefixes <- unique(sub("_.*$", "", grep("_", exp, value = TRUE, fixed = TRUE)))
   expect_gt(length(prefixes), 10L)
 
   where <- c(file.path(root, "man", "edaphos-package.Rd"),

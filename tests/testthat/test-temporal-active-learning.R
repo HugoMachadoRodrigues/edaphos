@@ -13,7 +13,7 @@ test_that("al_query_temporal: returns top cells sorted by priority", {
 
   q <- al_query_temporal(ku, n_select = 5L, combine = "gain")
   expect_s3_class(q, "edaphos_temporal_al_query")
-  expect_equal(nrow(q), 5L)
+  expect_identical(nrow(q), 5L)
   expect_true(all(c("row", "col", "gain", "analysis_sd", "priority")
                     %in% names(q)))
   # Top row has the highest priority
@@ -33,8 +33,8 @@ test_that("al_query_temporal: combine modes change the ranking coherently", {
                                    combine = "gain_sd_normalised")
   # All three return 16 rows, sorted by priority
   for (q in list(q_gain, q_gainsd, q_norm)) {
-    expect_equal(nrow(q), 16L)
-    expect_true(!is.unsorted(-q$priority))
+    expect_identical(nrow(q), 16L)
+    expect_false(is.unsorted(-q$priority))
   }
   # The three rankings generally differ unless matrices are degenerate
   expect_false(identical(q_gain$row, q_gainsd$row))
@@ -49,7 +49,7 @@ test_that("al_query_temporal: candidate_coords filter restricts scoring", {
   q <- al_query_temporal(ku, candidate_coords = cand,
                            n_select = 5L, combine = "gain")
   # Only the 2 candidate cells should be returned
-  expect_equal(nrow(q), 2L)
+  expect_identical(nrow(q), 2L)
   expect_true(all(paste(q$row, q$col)
                     %in% paste(cand$row, cand$col)))
 })

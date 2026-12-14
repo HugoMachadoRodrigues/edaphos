@@ -53,7 +53,7 @@ test_that("causal_iv_first_stage: F and partial R^2 are reasonable", {
     data = data.frame(X = X, Z = Z),
     exposure = "X", instruments = "Z"
   )
-  expect_true(is.list(fs))
+  expect_type(fs, "list")
   expect_gt(fs$F, 100)         # Z strongly predicts X
   expect_gt(fs$R2_partial, 0.5)
   expect_lt(fs$F_pvalue, 1e-6)
@@ -72,7 +72,7 @@ test_that("causal_iv_sargan_test: returns NA for exactly-identified model", {
     data.frame(Y = Y, X = X, Z = Z),
     "X", "Y", "Z"
   )
-  expect_true(is.list(s))
+  expect_type(s, "list")
   expect_true(is.na(s$p))
 })
 
@@ -96,9 +96,9 @@ test_that("causal_iv_from_embeddings: builds 5-PC instruments correctly", {
     n_pcs      = 5L
   )
   expect_s3_class(fit, "edaphos_causal_iv")
-  expect_equal(length(fit$instruments), 5L)
+  expect_length(fit$instruments, 5L)
   expect_true(all(grepl("^PC_", fit$instruments)))
-  expect_true(!is.null(fit$pca_variance_explained))
+  expect_false(is.null(fit$pca_variance_explained))
 })
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -239,7 +239,9 @@ test_that("weak but identified instruments are reported, not refused", {
   d$Zb <- c(1, rep(0, nrow(d) - 1L))
   d$X  <- d$X + 3 * d$Zb
   expect_no_error(f <- causal_iv_fit_2sls(d, "X", "Y", "Zb"))
-  expect_true(is.finite(f$effect) && is.finite(f$se) && is.finite(f$stage1_F))
+  expect_true(is.finite(f$effect))
+  expect_true(is.finite(f$se))
+  expect_true(is.finite(f$stage1_F))
   expect_identical(f$dropped_instruments, character(0))
 })
 

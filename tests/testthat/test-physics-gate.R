@@ -15,7 +15,7 @@ test_that("al_physics_gate_piml builds a function from a parametric fit", {
   # Values inside envelope pass, well outside do not.
   cand <- data.frame(dummy = rep(1, 4))
   mask <- g(cand, c(10, 20, 500, -100))
-  expect_equal(mask, c(TRUE, TRUE, FALSE, FALSE))
+  expect_identical(mask, c(TRUE, TRUE, FALSE, FALSE))
 })
 
 test_that("al_query applies a physics gate and never picks infeasible candidates", {

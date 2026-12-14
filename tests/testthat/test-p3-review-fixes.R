@@ -26,11 +26,11 @@ test_that("EnKF reads a labelled (member, time, row, col) ensemble correctly", {
   b <- temporal_kalman_update(plain, obs_value = 12, obs_row = 2L,
                               obs_col = 4L, obs_sd = 0.1,
                               time_step = 2L, seed = 3L)
-  expect_equal(a$analysis_mean, b$analysis_mean)
-  expect_equal(dim(a$analysis_ensemble), dim(ens))
+  expect_identical(a$analysis_mean, b$analysis_mean)
+  expect_identical(dim(a$analysis_ensemble), dim(ens))
   expect_equal(unclass(aperm(a$analysis_ensemble, c(1L, 3L, 4L, 2L))),
                unclass(b$analysis_ensemble), ignore_attr = TRUE)
-  expect_equal(dim(a$analysis_mean), c(H, W))
+  expect_identical(dim(a$analysis_mean), c(H, W))
 })
 
 test_that("rollout keeps the time axis for one future step and the ensemble rejects batch > 1", {
@@ -43,12 +43,12 @@ test_that("rollout keeps the time axis for one future step and the ensemble reje
                                         epochs = 2L, K_ens = 2L)
   fut <- array(rnorm(2 * 1 * 2 * 4 * 4), c(2, 1, 2, 4, 4))
   r <- temporal_convlstm_rollout(ens$members[[1L]], seq_arr, fut)
-  expect_equal(length(dim(r)), 4L)
-  expect_equal(dim(r)[1:2], c(2L, 1L))
+  expect_length(dim(r), 4L)
+  expect_identical(dim(r)[1:2], c(2L, 1L))
   expect_error(temporal_convlstm_ensemble_rollout(ens, seq_arr, fut),
                "one scene")
   r1 <- temporal_convlstm_ensemble_rollout(
     ens, seq_arr[1, , , , , drop = FALSE], fut[1, , , , , drop = FALSE])
-  expect_equal(attr(r1, "axes"), c("member", "time", "row", "col"))
-  expect_equal(dim(r1)[1:2], c(2L, 1L))
+  expect_identical(attr(r1, "axes"), c("member", "time", "row", "col"))
+  expect_identical(dim(r1)[1:2], c(2L, 1L))
 })

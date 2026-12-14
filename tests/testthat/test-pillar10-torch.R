@@ -20,11 +20,11 @@ test_that("gnn_fit(backend='torch'): fits GAT with autograd", {
                    epochs = 20L, lr = 0.05, seed = 1L,
                    backend = "torch", device = "cpu")
   expect_s3_class(fit, "edaphos_gnn_gat")
-  expect_equal(fit$backend, "torch")
-  expect_true(length(fit$history) > 0L)
+  expect_identical(fit$backend, "torch")
+  expect_gt(length(fit$history), 0L)
   expect_true(all(is.finite(fit$history)))
   emb <- gnn_embed(fit)
-  expect_equal(nrow(emb), 30L)
+  expect_identical(nrow(emb), 30L)
 })
 
 test_that("torch GAT: training loss decreases", {
@@ -65,7 +65,7 @@ test_that("torch GAT handles multi-head concatenation correctly", {
   # With concat = TRUE on the first layer and mean on the last,
   # the node embedding dim matches hidden (last-layer's d_out)
   emb <- gnn_embed(fit)
-  expect_equal(ncol(emb), 4L)  # hidden only (mean-pool final head)
+  expect_identical(ncol(emb), 4L)  # hidden only (mean-pool final head)
 })
 
 test_that("ported torch GAT (skip + early stopping) beats the mean on held-out nodes", {
@@ -90,5 +90,5 @@ test_that("ported torch GAT (skip + early stopping) beats the mean on held-out n
   expect_true(is.finite(nse))
   expect_gt(nse, 0)                      # was ~ -0.40 before the port
   expect_true(isTRUE(fit$readout_skip))
-  expect_true(!is.null(fit$best_epoch))
+  expect_false(is.null(fit$best_epoch))
 })

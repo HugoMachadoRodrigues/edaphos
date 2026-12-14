@@ -89,12 +89,12 @@ test_that("edaphos_metrics_summary returns a one-row data frame with all fields"
   row <- edaphos_metrics_summary(y, yh, lo, up, interval = 0.95,
                                    method = "test")
   expect_s3_class(row, "data.frame")
-  expect_equal(nrow(row), 1L)
+  expect_identical(nrow(row), 1L)
   expect_setequal(names(row),
                    c("method", "n", "rmse", "mae", "r2", "bias",
                      "picp", "interval_score"))
-  expect_equal(row$method, "test")
-  expect_equal(row$n,      4L)
+  expect_identical(row$method, "test")
+  expect_identical(row$n,      4L)
   expect_equal(row$picp,   1.0, tolerance = 1e-10) # all 4 covered
 })
 
@@ -111,7 +111,7 @@ test_that("edaphos_metrics_summary returns NA for interval fields when none give
                                    method = "no-intervals")
   expect_true(is.na(row$picp))
   expect_true(is.na(row$interval_score))
-  expect_equal(row$n, 3L)
+  expect_identical(row$n, 3L)
 })
 
 test_that("point metrics refuse vectors of different lengths (review 2026-12)", {

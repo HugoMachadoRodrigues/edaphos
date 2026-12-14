@@ -16,8 +16,8 @@ test_that("causal_corpus_deduplicate collapses rows by DOI", {
     stringsAsFactors = FALSE
   )
   out <- causal_corpus_deduplicate(df, by = c("doi", "title"))
-  expect_equal(nrow(out), 2L)
-  expect_equal(out$doi, c("10.1/same", "10.1/other"))
+  expect_identical(nrow(out), 2L)
+  expect_identical(out$doi, c("10.1/same", "10.1/other"))
 })
 
 test_that("causal_corpus_deduplicate falls back to title when DOI missing", {
@@ -31,8 +31,8 @@ test_that("causal_corpus_deduplicate falls back to title when DOI missing", {
     stringsAsFactors = FALSE
   )
   out <- causal_corpus_deduplicate(df)
-  expect_equal(nrow(out), 2L)
-  expect_equal(sort(out$title), c("X", "Y"))
+  expect_identical(nrow(out), 2L)
+  expect_identical(sort(out$title), c("X", "Y"))
 })
 
 # ---- OpenAlex pagination ----------------------------------------------------
@@ -72,8 +72,8 @@ test_that("causal_corpus_openalex merges two cursor-paged responses", {
     },
     causal_corpus_openalex("anything", max_results = 10L)
   )
-  expect_equal(nrow(out), 3L)
-  expect_equal(out$title, c("P1", "P2", "P3"))
+  expect_identical(nrow(out), 3L)
+  expect_identical(out$title, c("P1", "P2", "P3"))
 })
 
 # ---- Cached LLM ingestion ---------------------------------------------------
@@ -120,10 +120,10 @@ test_that("causal_llm_ingest_corpus honours cache_dir (no LLM call on hit)", {
     )
   )
   # No LLM call happened, yet the KG has the cached edge.
-  expect_equal(calls, 0L)
+  expect_identical(calls, 0L)
   e <- causal_kg_edges(kg)
-  expect_equal(nrow(e), 1L)
-  expect_equal(e$cause, "precipitation")
+  expect_identical(nrow(e), 1L)
+  expect_identical(e$cause, "precipitation")
 })
 
 test_that("causal_llm_ingest_corpus retries on malformed responses", {
@@ -158,8 +158,8 @@ test_that("causal_llm_ingest_corpus retries on malformed responses", {
     )
   )
   # Exactly two LLM calls for the single row, and the retry succeeded.
-  expect_equal(idx, 2L)
-  expect_equal(nrow(causal_kg_edges(kg)), 1L)
+  expect_identical(idx, 2L)
+  expect_identical(nrow(causal_kg_edges(kg)), 1L)
 })
 
 # ---- AGROVOC alignment ------------------------------------------------------
@@ -173,7 +173,7 @@ test_that("causal_ontology_agrovoc_align returns NA for no-match terms", {
     mock = function(req) mock_empty,
     causal_ontology_agrovoc_align(c("made_up_term_zzz"), verbose = FALSE)
   )
-  expect_equal(nrow(out), 1L)
+  expect_identical(nrow(out), 1L)
   expect_true(is.na(out$uri))
 })
 
@@ -192,7 +192,7 @@ test_that("causal_ontology_agrovoc_align picks the Levenshtein-nearest label", {
     mock = function(req) mock_resp,
     causal_ontology_agrovoc_align(c("clay"))
   )
-  expect_equal(out$label, "clay")
+  expect_identical(out$label, "clay")
   expect_equal(out$distance, 0)
 })
 

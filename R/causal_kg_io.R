@@ -393,7 +393,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
         # `source` may be a " | "-separated multi-source string
         # (multiple papers support the same edge). Emit one eds:source
         # triple per source so downstream SPARQL can COUNT them.
-        sources <- trimws(unlist(strsplit(edges$source[i], " \\| ")))
+        sources <- trimws(unlist(strsplit(edges$source[i], " | ", fixed = TRUE)))
         sources <- sources[nzchar(sources)]
         if (length(sources) > 0L) {
           source_block <- paste0("  eds:source ",
@@ -448,7 +448,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
 
 .split_sources <- function(x) {
   if (is.na(x) || !nzchar(x)) return(character(0))
-  trimws(unlist(strsplit(as.character(x), " \\| ")))
+  trimws(unlist(strsplit(as.character(x), " | ", fixed = TRUE)))
 }
 
 #' One-line summary of a Knowledge Graph

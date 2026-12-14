@@ -45,7 +45,7 @@ test_that("a fixed surface value is used as given, not re-estimated", {
   y <- .pmech_solution(z, p_true)
   fit <- piml_profile_fit_mechanistic(z, y, y_surface = 31)
   expect_identical(fit$params$y0, 31)
-  expect_equal(predict(fit, 0), 31)
+  expect_identical(predict(fit, 0), 31)
 })
 
 test_that("with horizon bounds, $fitted is the layer mean, not the midpoint", {

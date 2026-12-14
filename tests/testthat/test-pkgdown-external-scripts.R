@@ -46,9 +46,9 @@ test_that("every external script in _pkgdown.yml is version-pinned and hashed", 
     # A hash is worthless against a moving target. Require a full
     # major.minor.patch in the URL, not `@11` or `@latest`.
     ver <- regmatches(src, regexpr("@[0-9]+(\\.[0-9]+)*", src))
-    expect_true(length(ver) == 1L &&
-                  grepl("^@[0-9]+\\.[0-9]+\\.[0-9]+", ver),
-                info = paste("version is not fully pinned, so the integrity",
-                             "hash will break when upstream publishes:", src))
+    msg <- paste("version is not fully pinned, so the integrity",
+                 "hash will break when upstream publishes:", src)
+    expect_length(ver, 1L)
+    expect_true(grepl("^@[0-9]+\\.[0-9]+\\.[0-9]+", ver), info = msg)
   }
 })

@@ -23,8 +23,8 @@ test_that("the interval is scored on a held-out value the fit never saw", {
   expect_gt(nrow(cg), 100L)
   # `covered` must be derivable from the stored bounds, or the rate is not
   # reproducible from the artefact.
-  expect_equal(cg$covered, cg$truth >= cg$lo & cg$truth <= cg$hi)
-  expect_equal(cg$width, cg$hi - cg$lo)
+  expect_identical(cg$covered, cg$truth >= cg$lo & cg$truth <= cg$hi)
+  expect_identical(cg$width, cg$hi - cg$lo)
   expect_true(all(cg$lo <= cg$hi))
   # every fit has a real convergence verdict attached, not an inferred one
   expect_true(all(is.finite(cg$max_rhat) | cg$max_rhat == Inf))
@@ -61,7 +61,7 @@ test_that("the interval score penalises misses, so coverage cannot be bought wit
   expected <- cg$width +
     (2 / alpha) * (cg$lo - cg$truth) * (cg$truth < cg$lo) +
     (2 / alpha) * (cg$truth - cg$hi) * (cg$truth > cg$hi)
-  expect_equal(cg$int_score, expected)
+  expect_identical(cg$int_score, expected)
   # a miss must score strictly worse than its own width
   miss <- !cg$covered
   skip_if(sum(miss) == 0L, "no misses in this bundle")

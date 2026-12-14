@@ -7,13 +7,13 @@ test_that("OpenAlex abstract reconstruction inverts the index correctly", {
               "increases" = list(2L),
               "SOC." = list(3L))
   txt <- .openalex_abstract_from_inverted_index(inv)
-  expect_equal(txt, "Higher rainfall increases SOC.")
+  expect_identical(txt, "Higher rainfall increases SOC.")
 })
 
 test_that("OpenAlex abstract reconstruction handles gaps safely", {
   inv <- list("A" = list(0L), "B" = list(2L), "C" = list(4L))
   txt <- .openalex_abstract_from_inverted_index(inv)
-  expect_equal(txt, "A B C")   # missing positions dropped, words kept in order
+  expect_identical(txt, "A B C")   # missing positions dropped, words kept in order
 })
 
 test_that("causal_corpus_openalex mocks end-to-end into a tidy frame", {
@@ -46,10 +46,10 @@ test_that("causal_corpus_openalex mocks end-to-end into a tidy frame", {
   )
   expect_s3_class(out, "data.frame")
   # Empty abstracts are filtered out.
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$title, "Cerrado SOC and rainfall")
-  expect_equal(out$year, 2023L)
-  expect_equal(out$abstract, "Higher rainfall drives SOC.")
+  expect_identical(nrow(out), 1L)
+  expect_identical(out$title, "Cerrado SOC and rainfall")
+  expect_identical(out$year, 2023L)
+  expect_identical(out$abstract, "Higher rainfall drives SOC.")
   expect_true(grepl("10.1000", out$doi))
 })
 
@@ -75,10 +75,10 @@ test_that("causal_corpus_scielo mocks end-to-end into a tidy frame", {
     mock = function(req) { here$seen <- req$url; httr2::response_json(body = mock_body) },
     causal_corpus_scielo("cerrado pedogenesis", max_results = 5L)
   )
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$year, 2022L)
-  expect_equal(out$doi, "10.1590/cerrado1")
-  expect_equal(out$abstract,
+  expect_identical(nrow(out), 1L)
+  expect_identical(out$year, 2022L)
+  expect_identical(out$doi, "10.1590/cerrado1")
+  expect_identical(out$abstract,
                "Precipitation drives soil organic carbon & clay.")
   # The query goes to Crossref's /works, restricted to SciELO's prefix,
   # not to ArticleMeta's lookup-only endpoint (which answers 404).
@@ -95,5 +95,5 @@ test_that("causal_corpus_openalex warns instead of failing silently", {
     ),
     "network failure"
   )
-  expect_equal(nrow(out), 0L)
+  expect_identical(nrow(out), 0L)
 })

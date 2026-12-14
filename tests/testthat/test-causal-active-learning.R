@@ -23,11 +23,11 @@ test_that("al_query_causal: returns leverage-ranked candidates", {
                          adjustment = "z",
                          n_select = 5L, strategy = "leverage")
   expect_s3_class(q, "edaphos_causal_al_query")
-  expect_equal(nrow(q), 20L)
+  expect_identical(nrow(q), 20L)
   expect_true(all(c("pool_index", "leverage",
                       "expected_var_reduction") %in% names(q)))
   # Sorted descending by expected reduction
-  expect_true(!is.unsorted(-q$expected_var_reduction))
+  expect_false(is.unsorted(-q$expected_var_reduction))
   # All leverages in [0, 1] per theoretical bound
   expect_true(all(q$leverage >= 0))
 })
@@ -44,7 +44,7 @@ test_that("al_query_causal: infers adjustment set from DAG when NULL", {
   q <- al_query_causal(data, pool, dag,
                          exposure = "x", outcome = "y",
                          n_select = 3L)
-  expect_true(!is.null(attr(q, "adjustment")))
+  expect_false(is.null(attr(q, "adjustment")))
   expect_true("z" %in% attr(q, "adjustment"))
 })
 
@@ -61,7 +61,7 @@ test_that("al_query_causal scores the exposure variance, not total leverage", {
   q <- al_query_causal(data, pool, dag, exposure = "x", outcome = "y",
                        adjustment = "z")
   expect_gt(q$leverage[q$pool_index == 1], q$leverage[q$pool_index == 2])
-  expect_equal(q$pool_index[1], 2L)
+  expect_identical(q$pool_index[1], 2L)
   # The score is the exact relative drop of Var(beta_x) after adding it.
   X  <- cbind(1, as.matrix(data[, c("x", "z")]))
   A  <- solve(crossprod(X))
@@ -88,6 +88,6 @@ test_that("al_query_causal bootstrap does not read the pool's outcome", {
                                      seed = 1L)
   a <- run(pool); b <- run(pool_na)
   expect_identical(a$pool_index, b$pool_index)
-  expect_equal(a$expected_var_reduction, b$expected_var_reduction)
+  expect_identical(a$expected_var_reduction, b$expected_var_reduction)
   expect_true(any(a$expected_var_reduction > 0))
 })

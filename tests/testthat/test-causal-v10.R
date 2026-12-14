@@ -51,8 +51,8 @@ test_that("causal_kg_save writes a self-describing payload", {
   payload <- readRDS(f)
   expect_identical(payload$format_version, "edaphos_causal_kg/1")
   expect_true(grepl("\\d{4}-\\d{2}-\\d{2}", payload$saved_at))
-  expect_true(is.data.frame(payload$edges))
-  expect_true(nrow(payload$edges) == 3L)  # duplicate precipitation->soc merges
+  expect_s3_class(payload$edges, "data.frame")
+  expect_identical(nrow(payload$edges), 3L)  # duplicate precipitation->soc merges
 })
 
 test_that("causal_kg_load rejects a non-edaphos RDS", {
@@ -71,7 +71,7 @@ test_that("causal_kg_load on an empty KG returns a valid empty KG", {
   causal_kg_save(kg_empty, f)
   kg2 <- causal_kg_load(f)
   expect_s3_class(kg2, "edaphos_causal_kg")
-  expect_equal(nrow(causal_kg_edges(kg2)), 0L)
+  expect_identical(nrow(causal_kg_edges(kg2)), 0L)
 })
 
 # --- (ii) Turtle export -----------------------------------------------------
@@ -85,20 +85,20 @@ test_that("causal_kg_to_turtle returns a parseable-looking document", {
   # Required prefix declarations
   expect_true(grepl("@prefix ed: <https://edaphos.io/kg/node/>", ttl))
   expect_true(grepl("@prefix eds: <https://edaphos.io/schema#>", ttl))
-  expect_true(grepl("@prefix rdf: ",  ttl))
-  expect_true(grepl("@prefix prov:",  ttl))
+  expect_true(grepl("@prefix rdf: ",  ttl, fixed = TRUE))
+  expect_true(grepl("@prefix prov:",  ttl, fixed = TRUE))
   # Schema
-  expect_true(grepl("eds:Causes a rdf:Property", ttl))
+  expect_true(grepl("eds:Causes a rdf:Property", ttl, fixed = TRUE))
   # Reified edge: precipitation -> soc with 3 eds:source lines
-  expect_true(grepl("edge:precipitation__soc", ttl))
-  expect_true(grepl("rdf:predicate eds:Causes", ttl))
+  expect_true(grepl("edge:precipitation__soc", ttl, fixed = TRUE))
+  expect_true(grepl("rdf:predicate eds:Causes", ttl, fixed = TRUE))
   # "Jenny 1941" is cited on two edges in the toy KG (precipitation
   # -> soc and slope -> soc), so it appears as an eds:source twice.
   # "Minasny 2017" is a unique source on the merged 3-source edge
   # so it must appear exactly once.
   ncount <- length(gregexpr('eds:source "Minasny 2017"', ttl,
                               fixed = TRUE)[[1L]])
-  expect_equal(ncount, 1L)
+  expect_identical(ncount, 1L)
 })
 
 test_that("causal_kg_to_turtle writes to a path when given one", {
@@ -132,7 +132,7 @@ test_that("causal_kg_to_turtle escapes quotes inside evidence", {
   # The embedded double-quote must be backslash-escaped per Turtle
   # STRING_LITERAL_QUOTE production; the bare quote would break
   # parsing.
-  expect_true(grepl('eds:evidence "\\\\"Quoted\\\\"', ttl))
+  expect_true(grepl("eds:evidence \"\\\"Quoted\\\"", ttl, fixed = TRUE))
 })
 
 test_that("causal_kg_to_turtle handles an empty KG without crashing", {
@@ -140,9 +140,9 @@ test_that("causal_kg_to_turtle handles an empty KG without crashing", {
   kg <- causal_kg_new()
   ttl <- causal_kg_to_turtle(kg)
   expect_type(ttl, "character")
-  expect_true(grepl("@prefix ed:",       ttl))
-  expect_true(grepl("eds:Causes",        ttl))
-  expect_false(grepl("rdf:Statement",    ttl))
+  expect_true(grepl("@prefix ed:",       ttl, fixed = TRUE))
+  expect_true(grepl("eds:Causes",        ttl, fixed = TRUE))
+  expect_false(grepl("rdf:Statement",    ttl, fixed = TRUE))
 })
 
 # --- (iii) summary + rank ---------------------------------------------------
@@ -154,7 +154,7 @@ test_that("summary.edaphos_causal_kg counts nodes, edges, sources", {
   expect_s3_class(s, "edaphos_causal_kg_summary")
   expect_equal(s$n_nodes, 5L)     # precipitation, soc, slope, clay, cec
   expect_equal(s$n_edges, 3L)     # after precipitation->soc merge
-  expect_equal(s$n_sources, 4L)   # Jenny (twice, dedup'd), Minasny, Ferreira, Random
+  expect_identical(s$n_sources, 4L)   # Jenny (twice, dedup'd), Minasny, Ferreira, Random
   expect_true(s$dag)
   out <- utils::capture.output(print(s))
   expect_true(any(grepl("^<edaphos_causal_kg_summary>", out)))
@@ -165,14 +165,14 @@ test_that("causal_kg_rank_edges ranks by n_sources first, confidence second", {
   kg <- make_toy_kg()
   r <- causal_kg_rank_edges(kg, by = c("n_sources", "mean_confidence"))
   expect_s3_class(r, "data.frame")
-  expect_equal(nrow(r), 3L)
-  expect_equal(r$cause[1L],  "precipitation")
-  expect_equal(r$effect[1L], "soc")
-  expect_equal(r$n_sources[1L], 3L)
+  expect_identical(nrow(r), 3L)
+  expect_identical(r$cause[1L],  "precipitation")
+  expect_identical(r$effect[1L], "soc")
+  expect_identical(r$n_sources[1L], 3L)
   # Second place: clay->cec (1 source, conf 0.95) beats slope->soc
   # (1 source, conf 0.7) because mean_confidence breaks the tie.
-  expect_equal(r$cause[2L],  "clay")
-  expect_equal(r$effect[2L], "cec")
+  expect_identical(r$cause[2L],  "clay")
+  expect_identical(r$effect[2L], "cec")
 })
 
 test_that("causal_kg_rank_edges rejects an unknown metric", {
@@ -186,7 +186,7 @@ test_that("causal_kg_rank_edges handles an empty KG", {
   skip_if_no_igraph()
   r <- causal_kg_rank_edges(causal_kg_new())
   expect_s3_class(r, "data.frame")
-  expect_equal(nrow(r), 0L)
+  expect_identical(nrow(r), 0L)
 })
 
 test_that("causal_kg_rank_edges applies AGROVOC support from alignment", {
@@ -208,7 +208,7 @@ test_that("causal_kg_rank_edges applies AGROVOC support from alignment", {
   r <- causal_kg_rank_edges(kg, by = c("n_sources", "agrovoc_support"),
                               alignment = alignment)
   # precipitation->soc : both resolved -> support = 1
-  expect_equal(r$agrovoc_support[r$cause == "precipitation" &
+  expect_identical(r$agrovoc_support[r$cause == "precipitation" &
                                    r$effect == "soc"], 1)
   # slope->soc : slope unresolved, soc resolved -> support = 0.5
   expect_equal(r$agrovoc_support[r$cause == "slope" &
@@ -224,7 +224,7 @@ test_that("causal_kg_rank_edges(top_n) caps the returned rows", {
   skip_if_no_igraph()
   kg <- make_toy_kg()
   r <- causal_kg_rank_edges(kg, by = "n_sources", top_n = 1L)
-  expect_equal(nrow(r), 1L)
+  expect_identical(nrow(r), 1L)
 })
 
 # --- (iv) AGROVOC batch dispatch (mocked) -----------------------------------
@@ -259,8 +259,8 @@ test_that("agrovoc_align_batch dispatches each term and merges responses", {
       c("clay", "humus", "ndvi"), max_active = 1L, max_retries = 0L
     )
   })
-  expect_equal(nrow(out), 3L)
-  expect_true(!anyNA(out$uri))
+  expect_identical(nrow(out), 3L)
+  expect_false(anyNA(out$uri))
   expect_true(all(grepl("mock label$", out$label)))
 })
 
@@ -283,15 +283,15 @@ test_that("agrovoc_align_batch short-circuits cached terms", {
       max_active = 1L, max_retries = 0L
     )
   })
-  expect_equal(nrow(out), 2L)
-  expect_equal(out$label[out$term == "clay"], "cached clay")
-  expect_equal(out$uri[out$term == "humus"],
+  expect_identical(nrow(out), 2L)
+  expect_identical(out$label[out$term == "clay"], "cached clay")
+  expect_identical(out$uri[out$term == "humus"],
                 "http://aims.fao.org/aos/agrovoc/c_mock")
 })
 
 test_that("agrovoc_align_batch handles empty input", {
   out <- causal_ontology_agrovoc_align_batch(character(0))
-  expect_equal(nrow(out), 0L)
+  expect_identical(nrow(out), 0L)
   expect_true(all(c("term", "uri", "label", "distance") %in% names(out)))
 })
 
@@ -310,6 +310,6 @@ test_that("causal_kg_alignment(agrovoc_batch=TRUE) wires the batch path", {
                          agrovoc_max_active = 1L)
   })
   expect_true("uri" %in% names(al))
-  expect_equal(nrow(al), 2L)
+  expect_identical(nrow(al), 2L)
   expect_true(all(al$method == "agrovoc"))
 })

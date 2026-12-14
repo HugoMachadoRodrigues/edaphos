@@ -65,7 +65,7 @@ test_that("a negative prediction is clamped AND announced, not silently returned
   expect_false(any(cl < 0))
   # the clamp must only touch the offending entries
   ok <- raw >= 0
-  expect_equal(cl[ok], raw[ok])
+  expect_identical(cl[ok], raw[ok])
 
   # the warning has to carry the size of the problem, or it is not a warning
   w <- tryCatch(piml_hierarchical_predict(s$fit, s$covs, deep),

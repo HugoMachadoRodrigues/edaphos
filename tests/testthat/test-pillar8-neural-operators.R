@@ -29,9 +29,9 @@ test_that("no_fno_fit + predict: output shape matches input grid", {
                       n_modes = 3L, width = 4L, n_blocks = 1L,
                       epochs = 30L, lr = 0.01, seed = 1L)
   expect_s3_class(fit, "edaphos_no_fno")
-  expect_true(length(fit$history) > 0L)
+  expect_gt(length(fit$history), 0L)
   pr <- predict(fit, cov_dep)
-  expect_equal(dim(pr), dim(d$targets))
+  expect_identical(dim(pr), dim(d$targets))
 })
 
 test_that("no_deeponet_fit + predict: output shape matches", {
@@ -42,7 +42,7 @@ test_that("no_deeponet_fit + predict: output shape matches", {
                             epochs = 50L, lr = 0.03, seed = 1L)
   expect_s3_class(fit, "edaphos_no_deeponet")
   pr <- predict(fit, d$covariates)
-  expect_equal(dim(pr), c(20L, 10L))
+  expect_identical(dim(pr), c(20L, 10L))
 })
 
 test_that("no_deeponet_fit: training loss decreases", {
@@ -64,7 +64,7 @@ test_that("no_deeponet predict: handles new depths", {
                             epochs = 50L, lr = 0.02, seed = 1L)
   new_z <- c(10, 50, 100)
   pr <- predict(fit, d$covariates, newdepths = new_z)
-  expect_equal(dim(pr), c(10L, 3L))
+  expect_identical(dim(pr), c(10L, 3L))
 })
 
 test_that("print methods emit the expected headers", {
@@ -79,6 +79,6 @@ test_that("print methods emit the expected headers", {
                            output_dim = 3L, epochs = 10L, seed = 1L)
   o1 <- utils::capture.output(print(f1))
   o2 <- utils::capture.output(print(f2))
-  expect_true(any(grepl("Fourier Neural Operator", o1)))
-  expect_true(any(grepl("Deep Operator Network", o2)))
+  expect_true(any(grepl("Fourier Neural Operator", o1, fixed = TRUE)))
+  expect_true(any(grepl("Deep Operator Network", o2, fixed = TRUE)))
 })

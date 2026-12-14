@@ -47,8 +47,8 @@ test_that("one member has zero spread, and a non-positive size is refused", {
   one <- gnn_fit_ensemble(s$g, s$y, n_ensemble = 1L, seed = 1L, hidden = 4L,
                           n_heads = 1L, n_layers = 1L, epochs = 5L,
                           backend = "r")
-  expect_equal(one$member_sd, rep(0, s$g$n))
-  expect_equal(predict(one), predict(one$members[[1]]))
+  expect_identical(one$member_sd, rep(0, s$g$n))
+  expect_identical(predict(one), predict(one$members[[1]]))
   expect_error(gnn_fit_ensemble(s$g, s$y, n_ensemble = 0L), "positive integer")
 })
 
@@ -59,7 +59,7 @@ test_that("the training mask follows the NA targets", {
                           n_heads = 1L, n_layers = 1L, epochs = 5L,
                           backend = "r")
   expect_false(any(ens$train_mask[c(2, 5, 11)]))
-  expect_equal(sum(ens$train_mask), 21L)
+  expect_identical(sum(ens$train_mask), 21L)
   # Predictions exist for every node, labelled or not.
   expect_true(all(is.finite(predict(ens))))
 })
