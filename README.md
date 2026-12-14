@@ -2317,7 +2317,7 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.1.3** (2026-12-14), the version the manuscript submitted to Environmental Data Science describes. It changes no code and no result of 2.1.0; it completes the guide to rebuilding the benchmark and states two results of the manuscript more exactly, and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+**The current release is 2.1.3** (2026-12-14), the version the manuscript submitted to Environmental Data Science describes. It changes no code and no result of 2.1.0; it completes the guide to rebuilding the benchmark and states two results of the manuscript more exactly, and `NEWS.md` lists the changes. It is archived on Zenodo under [10.5281/zenodo.25202437](https://doi.org/10.5281/zenodo.25202437).
 
 **2.1.2** (2026-12-12, [10.5281/zenodo.25143050](https://doi.org/10.5281/zenodo.25143050)). It corrected the guide to rebuilding the record-level samples.
 
@@ -2367,7 +2367,7 @@ The current release is 2.1.3. To cite it:
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
 > Physics-Informed and Generative Methods* (version 2.1.3)
 > [Software]. <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.19683708>
+> <https://doi.org/10.5281/zenodo.25202437>
 
 ```bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2376,13 +2376,13 @@ The current release is 2.1.3. To cite it:
                and Generative Methods},
   year      = {2026},
   version   = {2.1.3},
-  doi       = {10.5281/zenodo.19683708},
+  doi       = {10.5281/zenodo.25202437},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the concept DOI,
-[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), which covers
+The DOI above is the version DOI of 2.1.3. The concept DOI,
+[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), covers
 every version and always resolves to the latest; cite it when the version
 does not matter.
 
