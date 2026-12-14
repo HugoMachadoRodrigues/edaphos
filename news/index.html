@@ -109,6 +109,8 @@
 <li>The unused internal <code>.gat_group_sum()</code> is removed.</li>
 <li>The tests call internal functions directly instead of through <code>edaphos:::</code>, and their mocks update a counter through an explicit environment instead of <code>&lt;&lt;-</code>. The vignettes and the scripts in <code>tools/</code> no longer use <code>&lt;&lt;-</code> either, and six vignettes no longer set <code>dpi</code> twice.</li>
 <li>The argument <code>T</code> of <code><a href="../reference/dm_cosine_schedule.html">dm_cosine_schedule()</a></code> and <code><a href="../reference/dm_fit.html">dm_fit()</a></code> keeps its name, because renaming it would break existing calls.</li>
+<li>Literal patterns are matched with <code>fixed = TRUE</code>, and the two release-bundle writers share one helper that zips from the parent directory and restores the working directory on exit.</li>
+<li>The tests use the specific expectations: <code>expect_identical()</code> where the values must match exactly (589 calls; 23 that compare a double with an integer or with floating-point arithmetic keep <code>expect_equal()</code>), <code>expect_length()</code>, <code>expect_named()</code>, <code>expect_type()</code>, <code>expect_s3_class()</code>, <code>expect_gt()</code> and its relatives, and one condition per expectation.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.3" id="edaphos-213">edaphos 2.1.3<a class="anchor" aria-label="anchor" href="#edaphos-213"></a></h2>
