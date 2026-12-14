@@ -27,7 +27,7 @@ test_that("temporal_convlstm_ensemble_fit() trains K members and caches their lo
   d <- .mini_cube_tensors()
   ens <- temporal_convlstm_ensemble_fit(
     sequence = d$past_seq, target = d$past_target,
-    hidden_dims = c(4L), kernel_size = 3L,
+    hidden_dims = 4L, kernel_size = 3L,
     return_sequence = TRUE,
     epochs = 10L, lr = 0.02,
     K_ens = 3L, base_seed = 201L, verbose = FALSE
@@ -45,7 +45,7 @@ test_that("temporal_convlstm_ensemble_rollout() returns (K, T_future, H, W)", {
   d <- .mini_cube_tensors()
   ens <- temporal_convlstm_ensemble_fit(
     sequence = d$past_seq, target = d$past_target,
-    hidden_dims = c(4L), kernel_size = 3L,
+    hidden_dims = 4L, kernel_size = 3L,
     return_sequence = TRUE,
     epochs = 10L, lr = 0.02,
     K_ens = 3L, base_seed = 201L, verbose = FALSE
@@ -61,7 +61,7 @@ test_that("as_edaphos_posterior.edaphos_temporal_convlstm_ensemble wraps the rol
   d <- .mini_cube_tensors()
   ens <- temporal_convlstm_ensemble_fit(
     sequence = d$past_seq, target = d$past_target,
-    hidden_dims = c(4L), kernel_size = 3L,
+    hidden_dims = 4L, kernel_size = 3L,
     return_sequence = TRUE,
     epochs = 10L, lr = 0.02,
     K_ens = 3L, base_seed = 201L, verbose = FALSE
@@ -78,7 +78,9 @@ test_that("as_edaphos_posterior.edaphos_temporal_convlstm_ensemble wraps the rol
   expect_identical(dim(post$samples), c(3L, d$H, d$W))
 })
 
-test_that("as_edaphos_posterior on a temporal_kalman_update result wraps the analysis ensemble", {
+test_that(
+    paste0("as_edaphos_posterior on a temporal_kalman_update result wraps the",
+           " analysis ensemble"), {
   set.seed(1L)
   fc <- array(stats::rnorm(30 * 6 * 6), dim = c(30, 6, 6))
   out <- temporal_kalman_update(
@@ -112,12 +114,14 @@ test_that("4-D temporal_kalman_update wraps to map of the chosen slice", {
   expect_identical(dim(post$samples), c(20L, 5L, 5L))
 })
 
-test_that("temporal_convlstm_mcdropout_predict() returns a draws array (dropout off -> constant draws)", {
+test_that(
+    paste0("temporal_convlstm_mcdropout_predict() returns a draws array",
+           " (dropout off -> constant draws)"), {
   skip_if_no_torch()
   d <- .mini_cube_tensors()
   fit <- temporal_convlstm_fit(
     sequence = d$past_seq, target = d$past_target,
-    hidden_dims = c(4L), kernel_size = 3L,
+    hidden_dims = 4L, kernel_size = 3L,
     return_sequence = TRUE,
     epochs = 10L, lr = 0.02, seed = 501L, verbose = FALSE
   )
@@ -138,7 +142,9 @@ test_that("temporal_convlstm_mcdropout_predict() returns a draws array (dropout 
   expect_lt(max(abs(d1 - d2)), 1e-6)
 })
 
-test_that("print.edaphos_temporal_convlstm_ensemble does not round small losses to zero", {
+test_that(
+    paste0("print.edaphos_temporal_convlstm_ensemble does not round small",
+           " losses to zero"), {
   x <- structure(list(K_ens = 3L, final_losses = c(1.2e-5, 3.4e-5, 5.6e-5),
                       config = list(hidden_dims = c(8L, 4L))),
                  class = "edaphos_temporal_convlstm_ensemble")

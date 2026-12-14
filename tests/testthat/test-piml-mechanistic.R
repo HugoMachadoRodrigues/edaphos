@@ -21,7 +21,8 @@ test_that("the layer mean is the depth-average of the point solution", {
   }
 })
 
-test_that("a noise-free profile is reproduced, at its depths and between them", {
+test_that("a noise-free profile is reproduced, at its depths and between them",
+          {
   z  <- c(2.5, 7.5, 15, 25, 40, 60, 85, 115, 150)
   y  <- .pmech_solution(z, p_true)
   fit <- piml_profile_fit_mechanistic(z, y)

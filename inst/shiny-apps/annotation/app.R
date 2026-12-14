@@ -96,8 +96,9 @@ blocking_problems <- function(cl) {
   msg <- character()
   bad <- which(kept & (!nzchar(cl$cause %||% "") | !nzchar(cl$effect %||% "") |
                        is.na(cl$cause) | is.na(cl$effect)))
-  if (length(bad)) msg <- c(msg, sprintf("Claim %s: choose a cause and an effect.",
-                                          paste(bad, collapse = ", ")))
+  if (length(bad)) msg <- c(msg,
+                            sprintf("Claim %s: choose a cause and an effect.",
+                                          toString(bad)))
   msg
 }
 
@@ -427,7 +428,8 @@ server <- function(input, output, session) {
           column(10, textInput(
             paste0("rationale_", i), label = NULL,
             value = cl$rationale[i] %||% "",
-            placeholder = "Evidence: paste the sentence of the abstract that asserts the claim, verbatim",
+            placeholder = paste0("Evidence: paste the sentence of the",
+                                 " abstract that asserts the claim, verbatim"),
             width = "100%"
           )),
           column(1, span(class = "meta-line", cl$status[i],
@@ -445,7 +447,8 @@ server <- function(input, output, session) {
       cl$cause[i]      <- input[[paste0("cause_", i)]]      %||% cl$cause[i]
       cl$effect[i]     <- input[[paste0("effect_", i)]]     %||% cl$effect[i]
       cl$polarity[i]   <- input[[paste0("polarity_", i)]]   %||% cl$polarity[i]
-      cl$confidence[i] <- as.numeric(input[[paste0("confidence_", i)]] %||% cl$confidence[i])
+      cl$confidence[i] <- as.numeric(input[[paste0("confidence_",
+                                                   i)]] %||% cl$confidence[i])
       cl$rationale[i]  <- input[[paste0("rationale_", i)]]  %||% cl$rationale[i]
       cl$certainty[i]  <- input[[paste0("certainty_", i)]]  %||% cl$certainty[i]
     }
@@ -491,7 +494,7 @@ server <- function(input, output, session) {
       nv <- which(kept & is.na(sp$start))
       if (length(nv)) showNotification(sprintf(
         "Claim %s: the evidence is not a verbatim passage of the abstract.",
-        paste(nv, collapse = ", ")), duration = 6, type = "warning")
+        toString(nv)), duration = 6, type = "warning")
     }
     rv$current_claims <- cl
     rv$records[[rv$idx]]$claims <- cl
@@ -599,11 +602,13 @@ server <- function(input, output, session) {
 
   output$dag_summary <- renderText({
     agg <- aggregate_claims()
-    if (is.null(agg)) return("No accepted claims yet — accept some claims to see the DAG.")
+    if (is.null(agg)) return(
+        "No accepted claims yet — accept some claims to see the DAG.")
     keep <- agg[agg$support >= (input$min_support %||% 1L), , drop = FALSE]
     nodes <- unique(c(keep$cause, keep$effect))
     sprintf(
-      "Showing %d edges on %d nodes (min_support=%d).\nTotal accepted edges: %d.",
+      paste0("Showing %d edges on %d nodes (min_support=%d).\nTotal accepted",
+             " edges: %d."),
       nrow(keep), length(nodes),
       input$min_support %||% 1L,
       nrow(agg)
@@ -613,16 +618,21 @@ server <- function(input, output, session) {
   output$dag_plot <- DiagrammeR::renderGrViz({
     agg <- aggregate_claims()
     if (is.null(agg)) {
-      return(DiagrammeR::grViz("digraph empty { empty [label=\"No accepted claims yet\"] }"))
+      return(DiagrammeR::grViz(
+          "digraph empty { empty [label=\"No accepted claims yet\"] }"))
     }
     keep <- agg[agg$support >= (input$min_support %||% 1L), , drop = FALSE]
     if (nrow(keep) == 0L) {
-      return(DiagrammeR::grViz("digraph empty { empty [label=\"No edges at this support threshold\"] }"))
+      return(DiagrammeR::grViz(
+          paste0("digraph empty { empty [label=\"No edges at this support",
+                 " threshold\"] }")))
     }
     show_lbl <- isTRUE(input$show_labels)
     nodes <- unique(c(keep$cause, keep$effect))
     node_defs <- vapply(nodes, function(n)
-      sprintf("  \"%s\" [label=%s, shape=ellipse, style=filled, fillcolor=\"#E8F4FD\", color=\"#2980B9\"]",
+      sprintf(
+          paste0("  \"%s\" [label=%s, shape=ellipse, style=filled,",
+                 " fillcolor=\"#E8F4FD\", color=\"#2980B9\"]"),
               n, if (show_lbl) sprintf("\"%s\"", n) else "\"\""),
       character(1L))
     edge_defs <- vapply(seq_len(nrow(keep)), function(i) {

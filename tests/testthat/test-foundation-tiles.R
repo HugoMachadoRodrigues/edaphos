@@ -24,7 +24,7 @@ test_that("foundation_tile_dataset builds and samples the right shape", {
   ds  <- foundation_tile_dataset(stk, patch_size = 8L,
                                    n_patches = 32L, seed = 1L)
   expect_s3_class(ds, "edaphos_tile_dataset")
-  expect_equal(ds$n_channels, 4L)
+  expect_identical(ds$n_channels, 4)
   expect_identical(ds$n_patches, 32L)
   batch <- ds$sample(batch_size = 6L)
   expect_identical(dim(batch), c(6L, 4L, 8L, 8L))
@@ -62,7 +62,8 @@ test_that("dataset honours a valid_mask (keeps only masked cells)", {
 
 # ---- Alignment --------------------------------------------------------------
 
-test_that("foundation_tile_align projects heterogeneous sources to a common grid", {
+test_that(
+    "foundation_tile_align projects heterogeneous sources to a common grid", {
   skip_if_no_terra()
   a <- make_toy_stack(C = 1L, nrow = 20L, ncol = 20L)
   b <- make_toy_stack(C = 1L, nrow = 40L, ncol = 40L)
@@ -71,7 +72,7 @@ test_that("foundation_tile_align projects heterogeneous sources to a common grid
                                  target_crs = "EPSG:4326",
                                  method = "bilinear")
   expect_s4_class(stk, "SpatRaster")
-  expect_equal(terra::nlyr(stk), 2L)
+  expect_identical(terra::nlyr(stk), 2)
   # Both layers share the same resolution now.
   expect_identical(terra::xres(stk), terra::xres(stk))  # trivially true; sanity
 })
@@ -89,7 +90,7 @@ test_that("foundation_moco_pretrain_tiles trains on a dataset", {
     epochs = 15L, lr = 0.02, seed = 1L, verbose = FALSE
   )
   expect_s3_class(fit, "edaphos_foundation_moco")
-  expect_equal(fit$in_channels, 3L)
+  expect_identical(fit$in_channels, 3)
   expect_length(fit$loss_history, 15L)
   # Loss mean should trend down.
   early <- mean(fit$loss_history[1:7])
@@ -141,5 +142,5 @@ test_that("foundation_moco_embed_raster produces a SpatRaster of right dim", {
   emb <- foundation_moco_embed_raster(fit, stk, ds,
                                         patch_size = 8L, stride = 8L)
   expect_s4_class(emb, "SpatRaster")
-  expect_equal(terra::nlyr(emb), 12L)
+  expect_identical(terra::nlyr(emb), 12)
 })

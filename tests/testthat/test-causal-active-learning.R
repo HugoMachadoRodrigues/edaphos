@@ -67,7 +67,8 @@ test_that("al_query_causal scores the exposure variance, not total leverage", {
   A  <- solve(crossprod(X))
   A2 <- solve(crossprod(rbind(X, c(1, 3, 0))))
   expect_equal(q$expected_var_reduction[q$pool_index == 2],
-               1 - A2[2, 2] / A[2, 2])
+               1 - A2[2, 2] / A[2,
+                                2], tolerance = testthat::testthat_tolerance())
 })
 
 test_that("al_query_causal bootstrap does not read the pool's outcome", {

@@ -270,7 +270,7 @@ print.edaphos_al_neural_operator_query <- function(x, ...) {
 #' # reference backend's, and they are what CRAN sees (no libtorch
 #' # there). Unpinned, a machine with libtorch trains the torch model
 #' # instead and prints 1.16 -> 0.63 under a comment saying 3.64 -> 1.02.
-#' dm <- dm_fit(stack, T = 40L, epochs = 200L, hidden = 24L,
+#' dm <- dm_fit(stack, n_steps = 40L, epochs = 200L, hidden = 24L,
 #'              lr = 0.01, seed = 1L, backend = "r")
 #' c(first_epoch = dm$history[1L], last_epoch = dm$history[200L])
 #' # 3.64 -> 1.02 on the score-matching loss
@@ -497,10 +497,12 @@ al_query_bhs <- function(bhs_fit, pool_data,
   # the active-learning bridge for no technical reason.
   need <- c("beta_draws", "sigma2_draws", "tau2_draws", "coords")
   miss <- need[vapply(need, function(k) is.null(bhs_fit[[k]]), TRUE)]
-  if (is.null(bhs_fit$phi_hat) && is.null(bhs_fit$phi_draws)) miss <- c(miss, "phi")
+  if (is.null(bhs_fit$phi_hat) && is.null(bhs_fit$phi_draws)) miss <- c(miss,
+                                                                        "phi")
   if (length(miss))
-    stop(sprintf("al_query_bhs() needs %s from the fit, which this %s fit lacks.",
-                 paste(miss, collapse = ", "), sQuote(bhs_fit$backend, FALSE)),
+    stop(sprintf(
+        "al_query_bhs() needs %s from the fit, which this %s fit lacks.",
+                 toString(miss), sQuote(bhs_fit$backend, FALSE)),
          call. = FALSE)
 
   coord_cols <- colnames(bhs_fit$coords)

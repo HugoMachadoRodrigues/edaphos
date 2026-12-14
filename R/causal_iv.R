@@ -52,13 +52,16 @@
 #' `Z_all = [W, Z]` and the projection `P = Z_all (Z_all' Z_all)^-1
 #' Z_all'`.  The 2SLS estimator is
 #'
-#' \deqn{\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1} X_{\text{all}}^\top P Y}
+#' \deqn{\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1}
+#' X_{\text{all}}^\top P Y}
 #'
 #' with residuals computed using the ORIGINAL `X_all`, not the
 #' first-stage fitted values, so that
 #'
-#' \deqn{\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y - X_{\text{all}} \hat{\beta}) / (n - k)}
-#' \deqn{\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2 (X_{\text{all}}^\top P X_{\text{all}})^{-1}}
+#' \deqn{\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y -
+#' X_{\text{all}} \hat{\beta}) / (n - k)}
+#' \deqn{\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2
+#' (X_{\text{all}}^\top P X_{\text{all}})^{-1}}
 #'
 #' Identification conditions (Wooldridge 2010, section 5.1):
 #'   - Relevance: \eqn{\mathrm{rank}(Z' X) = \dim(X)}; the first-stage
@@ -146,8 +149,9 @@ causal_iv_fit_2sls <- function(data, exposure, outcome, instruments,
   miss <- setdiff(cols_needed, names(data))
   if (length(miss) > 0L)
     stop(sprintf("Columns not found: %s",
-                   paste(miss, collapse = ", ")), call. = FALSE)
-  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), , drop = FALSE]
+                   toString(miss)), call. = FALSE)
+  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), ,
+             drop = FALSE]
   n  <- nrow(df)
   if (n < length(cols_needed) + 5L)
     stop("Too few complete rows for 2SLS.", call. = FALSE)
@@ -270,7 +274,7 @@ causal_iv_fit_2sls <- function(data, exposure, outcome, instruments,
       "covariate%s %s %s a linear combination of the intercept and the other",
       "covariates and %s dropped."),
       if (length(drop_w) > 1L) "s" else "",
-      paste(sQuote(drop_w, FALSE), collapse = ", "),
+      toString(sQuote(drop_w, FALSE)),
       if (length(drop_w) > 1L) "are" else "is",
       if (length(drop_w) > 1L) "were" else "was"), call. = FALSE)
 
@@ -305,7 +309,7 @@ causal_iv_fit_2sls <- function(data, exposure, outcome, instruments,
       "instrument%s %s %s redundant -- constant, or a linear combination of",
       "the other instruments and the covariates -- and %s dropped."),
       if (length(drop_z) > 1L) "s" else "",
-      paste(sQuote(drop_z, FALSE), collapse = ", "),
+      toString(sQuote(drop_z, FALSE)),
       if (length(drop_z) > 1L) "are" else "is",
       if (length(drop_z) > 1L) "were" else "was"), call. = FALSE)
 
@@ -327,10 +331,10 @@ print.edaphos_causal_iv <- function(x, ...) {
                x$exposure, x$outcome, x$estimator, x$n))
   if (length(x$covariates) > 0L) {
     cat(sprintf("  covariates  : %s\n",
-                 paste(x$covariates, collapse = ", ")))
+                 toString(x$covariates)))
   }
   cat(sprintf("  instruments : %s\n",
-               paste(x$instruments, collapse = ", ")))
+               toString(x$instruments)))
   cat(sprintf("  effect      : %.4f  (se = %.4f, 95%% CI [%.4f, %.4f])\n",
                x$effect, x$se, x$ci_lo, x$ci_hi))
   cat(sprintf("  stage-1 F   : %.2f (p = %.3g)  partial R^2 = %.3f\n",
@@ -408,7 +412,8 @@ print.edaphos_causal_iv <- function(x, ...) {
 causal_iv_first_stage <- function(data, exposure, instruments,
                                     covariates = NULL) {
   cols_needed <- c(exposure, instruments, covariates)
-  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), , drop = FALSE]
+  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), ,
+             drop = FALSE]
 
   # Full: X ~ W + Z,   Reduced: X ~ W
   full_rhs <- paste(c(covariates, instruments), collapse = " + ")
@@ -515,7 +520,8 @@ causal_iv_sargan_test <- function(data, exposure, outcome,
   }
   # Run 2SLS internally (avoid recursion by inlining core computation)
   cols_needed <- c(exposure, outcome, instruments, covariates)
-  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), , drop = FALSE]
+  df <- data[stats::complete.cases(data[, cols_needed, drop = FALSE]), ,
+             drop = FALSE]
   n  <- nrow(df)
 
   y <- df[[outcome]]

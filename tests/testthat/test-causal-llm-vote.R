@@ -46,10 +46,10 @@
     stringsAsFactors = FALSE
   ),
   ant_s46 = data.frame(
-    cause  = c("precipitation"),
-    effect = c("soc"),
-    evidence = c("claude MAP->SOC"),
-    confidence = c(0.95),
+    cause  = "precipitation",
+    effect = "soc",
+    evidence = "claude MAP->SOC",
+    confidence = 0.95,
     stringsAsFactors = FALSE
   )
 )
@@ -135,7 +135,9 @@ test_that("majority with min_support=1 keeps every unique edge", {
                 sort(c("precipitation soc", "slope soc", "ndvi soc")))
 })
 
-test_that("causal_llm_ingest_abstract_voted inserts consensus edges with voted source tag", {
+test_that(
+    paste0("causal_llm_ingest_abstract_voted inserts consensus edges with",
+           " voted source tag"), {
   testthat::local_mocked_bindings(
     causal_llm_extract = .mock_extract_factory(.three_way_answers)
   )
@@ -186,7 +188,8 @@ test_that("causal_llm_vote rejects fewer than 2 backends", {
   )
 })
 
-test_that("voted ingest sets the documented `claims` and `per_backend` attributes", {
+test_that(
+    "voted ingest sets the documented `claims` and `per_backend` attributes", {
   testthat::local_mocked_bindings(
     causal_llm_extract = .mock_extract_factory(.three_way_answers)
   )
@@ -197,7 +200,8 @@ test_that("voted ingest sets the documented `claims` and `per_backend` attribute
   expect_identical(nrow(attr(kg, "claims")), 1L)
   pb <- attr(kg, "per_backend")
   expect_s3_class(pb, "data.frame")
-  expect_setequal(unique(pb$backend_id), c("ollama_g4", "openai_mini", "ant_s46"))
+  expect_setequal(unique(pb$backend_id),
+                  c("ollama_g4", "openai_mini", "ant_s46"))
 })
 
 test_that("the voted source tag counts the backends behind each edge and avoids ' | '", {
@@ -305,6 +309,7 @@ test_that("the shipped vote benchmark supports the default it justifies", {
   d <- b$paired_f1
   expect_true(b$adopted)
   expect_gt(d$lo[d$comparison == "weighted_precision - majority"], 0)
-  expect_equal(round(b$table$f1[b$table$rule == "weighted_precision"], 3), 0.394)
+  expect_equal(round(b$table$f1[b$table$rule == "weighted_precision"], 3),
+               0.394)
   expect_equal(round(b$table$f1[b$table$rule == "majority"], 3), 0.174)
 })

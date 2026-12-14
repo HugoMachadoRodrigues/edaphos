@@ -43,7 +43,9 @@ build_release <- function(dir, ...) {
 
 # --- edaphos_zenodo_release(): input validation -----------------------------
 
-test_that("edaphos_zenodo_release() refuses a malformed output_dir before touching the disk", {
+test_that(
+    paste0("edaphos_zenodo_release() refuses a malformed output_dir before",
+           " touching the disk"), {
   tmp <- withr::local_tempdir()
 
   # is.character() and length() == 1L, in that order.
@@ -173,7 +175,9 @@ test_that("caller-supplied title, keywords and authors reach metadata.json", {
 
 # --- edaphos_zenodo_release(): the manifest is the deposit's evidence -------
 
-test_that("manifest.csv lists the files actually written, with matching SHA-256 checksums", {
+test_that(
+    paste0("manifest.csv lists the files actually written, with matching",
+           " SHA-256 checksums"), {
   skip_if_not_installed("digest")   # without it the sha256 column is all NA
   tmp <- withr::local_tempdir()
   out <- file.path(tmp, "release")
@@ -186,7 +190,8 @@ test_that("manifest.csv lists the files actually written, with matching SHA-256 
 
   # No phantom rows: every path in the manifest is a file in the bundle.
   expect_true(all(file.exists(file.path(out, man$path))))
-  expect_equal(man$bytes, unname(file.size(file.path(out, man$path))))
+  expect_equal(man$bytes, unname(file.size(file.path(out, man$path))),
+               tolerance = testthat::testthat_tolerance())
 
   # Every bundle and the metadata block are accounted for.
   expect_true(all(file.path("bundles", shipped_bundles()) %in% man$path))
@@ -228,7 +233,8 @@ test_that("include_tarball = FALSE and zip = FALSE produce no tarball and no arc
   expect_identical(list.files(tmp), "release")
 })
 
-test_that("edaphos_zenodo_release() never deletes a directory that is not a bundle", {
+test_that(
+    "edaphos_zenodo_release() never deletes a directory that is not a bundle", {
   # Until 2026-12 output_dir was unlink()ed unconditionally, whatever it held.
   tmp <- withr::local_tempdir()
   out <- file.path(tmp, "release")
@@ -267,11 +273,11 @@ test_that("edaphos_zenodo_release() never deletes a directory that is not a bund
 # ---------------------------------------------------------------------------
 
 # Returns llm_annotation_launch() with its closure environment swapped for one
-# that shadows requireNamespace(). The real function body still runs -- only
-# the availability answer changes. Needed because all four Shiny-stack
-# packages are installed in this environment, and testthat::local_mocked_bindings()
-# cannot help: requireNamespace() is a base binding the edaphos namespace does
-# not own, and the namespace is locked, so nothing can be added to it.
+# that shadows requireNamespace(). The real function body still runs -- only the
+# availability answer changes. Needed because all four Shiny-stack packages are
+# installed in this environment, and testthat::local_mocked_bindings() cannot
+# help: requireNamespace() is a base binding the edaphos namespace does not own,
+# and the namespace is locked, so nothing can be added to it.
 launch_seeing_missing <- function(missing) {
   f <- llm_annotation_launch
   env <- new.env(parent = asNamespace("edaphos"))
@@ -298,7 +304,8 @@ test_that("llm_annotation_launch() rejects a draft path that does not exist", {
   expect_null(getOption("edaphos.annotation.draft"))
 })
 
-test_that("llm_annotation_launch() stops on the first missing Shiny dependency", {
+test_that("llm_annotation_launch() stops on the first missing Shiny dependency",
+          {
   tmp <- withr::local_tempdir()
   draft <- file.path(tmp, "draft.jsonl")
   writeLines('{"abstract_id":"CER_A","claims":[]}', draft)
@@ -334,7 +341,8 @@ test_that("llm_annotation_launch() stops on the first missing Shiny dependency",
   expect_identical(getOption("edaphos.annotation.draft"), "sentinel")
 })
 
-test_that("the annotation app directory the launcher resolves is actually shipped", {
+test_that(
+    "the annotation app directory the launcher resolves is actually shipped", {
   # Not app behaviour -- the precondition the launcher checks before its
   # dependency guard. If inst/shiny-apps/annotation/app.R is moved or dropped
   # from the build, llm_annotation_launch() stops with "annotation Shiny app

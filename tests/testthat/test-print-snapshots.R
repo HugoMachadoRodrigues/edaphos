@@ -23,7 +23,8 @@
 ## file, with exactly the fields their constructor sets.
 
 # A decimal number not glued to an identifier (so "q97.5" stays a label).
-.num_rx <- "(?<![[:alnum:]_.])[-+]?(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?"
+.num_rx <- paste0("(?<![[:alnum:]_.])[-+]?(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE]",
+                  "[-+]?[0-9]+)?")
 
 .squeeze <- function(lines) gsub("(?<=\\S) {2,}", " ", lines, perl = TRUE)
 
@@ -91,7 +92,8 @@ test_that("print.edaphos_dag_test", {
   expect_snapshot(print(tst))
 })
 
-test_that("print/summary.edaphos_causal_kg and print.edaphos_causal_kg_summary", {
+test_that("print/summary.edaphos_causal_kg and print.edaphos_causal_kg_summary",
+          {
   skip_if_not_installed("igraph")
   kg <- causal_kg_new()
   kg <- causal_kg_add_edge(kg, "precip", "soc", source = "A", confidence = 0.7)
@@ -128,7 +130,8 @@ test_that("print.edaphos_causal_al_query", {
   d$y <- 0.8 * d$x + 0.4 * d$z + stats::rnorm(50, 0, 0.3)
   pool <- data.frame(x = stats::rnorm(8), z = stats::rnorm(8), y = NA_real_)
   q <- .quiet(al_query_causal(d, pool,
-                              dagitty::dagitty("dag { z -> x ; z -> y ; x -> y }"),
+                              dagitty::dagitty(
+                                  "dag { z -> x ; z -> y ; x -> y }"),
                               exposure = "x", outcome = "y", adjustment = "z",
                               n_select = 3L, strategy = "leverage"))
   expect_snapshot(print(q))
@@ -352,7 +355,8 @@ test_that("print.edaphos_no_fno", {
 test_that("print.edaphos_dm_fit and edaphos_al_diffusion_query", {
   set.seed(1L)
   patches <- array(stats::rnorm(4 * 6 * 6), dim = c(4, 6, 6))
-  fit <- .quiet(dm_fit(patches, T = 4L, epochs = 2L, hidden = 4L, lr = 0.05,
+  fit <- .quiet(dm_fit(patches, n_steps = 4L, epochs = 2L, hidden = 4L,
+                       lr = 0.05,
                        seed = 1L, backend = "r"))
   expect_snapshot(print(fit), transform = .sig(3L))
   q <- .quiet(al_query_diffusion(fit, n_samples = 3L, n_select = 3L,
@@ -406,7 +410,8 @@ test_that("print.edaphos_tile_dataset", {
 # constructor renames a field, update the object here as well.
 # ---------------------------------------------------------------------------
 
-test_that("print.edaphos_foundation_classifier (fields: foundation_fit_classifier)", {
+test_that(
+    "print.edaphos_foundation_classifier (fields: foundation_fit_classifier)", {
   x <- structure(list(classes = c("Ferralsol", "Acrisol", "Arenosol"),
                       feature_dim = 64L, head_type = "mlp",
                       freeze_backbone = TRUE,
@@ -420,7 +425,8 @@ test_that("print.edaphos_foundation_classifier (fields: foundation_fit_classifie
   expect_snapshot(print(x))
 })
 
-test_that("print.edaphos_foundation_regressor (fields: foundation_fit_regressor)", {
+test_that(
+    "print.edaphos_foundation_regressor (fields: foundation_fit_regressor)", {
   x <- structure(list(feature_dim = 64L, head_type = "linear",
                       freeze_backbone = FALSE, y_mean = 21.5, y_sd = 7.25,
                       loss_fn = "huber", loss_history = c(0.9, 0.4, 0.35),
@@ -467,7 +473,9 @@ test_that("print.edaphos_piml_neural_ode (fields: piml_neural_ode_fit)", {
   expect_snapshot(print(x))
 })
 
-test_that("print.edaphos_piml_neural_ode_ensemble (fields: piml_neural_ode_fit_ensemble)", {
+test_that(
+    paste0("print.edaphos_piml_neural_ode_ensemble (fields:",
+           " piml_neural_ode_fit_ensemble)"), {
   x <- structure(list(K = 5L, hidden = c(16L, 16L),
                       depths = c(5, 15, 30, 60, 100), rmse = 0.38,
                       fitted_sd = c(0.1, 0.25, 0.4, 0.8, 1.6)),
@@ -483,7 +491,9 @@ test_that("print.edaphos_temporal_convlstm (fields: temporal_convlstm_fit)", {
   expect_snapshot(print(x))
 })
 
-test_that("print.edaphos_temporal_convlstm_ensemble (fields: temporal_convlstm_ensemble_fit)", {
+test_that(
+    paste0("print.edaphos_temporal_convlstm_ensemble (fields:",
+           " temporal_convlstm_ensemble_fit)"), {
   x <- structure(list(K_ens = 4L, final_losses = c(0.12, 0.1, 0.15, 0.11),
                       config = list(hidden_dims = c(8L, 4L))),
                  class = "edaphos_temporal_convlstm_ensemble")
@@ -503,7 +513,9 @@ test_that("print.edaphos_quantum_hamiltonian (fields: quantum_hamiltonian)", {
   expect_snapshot(print(.mock_hamiltonian()))
 })
 
-test_that("print.edaphos_quantum_hamiltonian_nature (attrs: quantum_hamiltonian_from_pyscf)", {
+test_that(
+    paste0("print.edaphos_quantum_hamiltonian_nature (attrs:",
+           " quantum_hamiltonian_from_pyscf)"), {
   h <- .mock_hamiltonian()
   attr(h, "nuclear_repulsion_energy") <- 0.719969
   attr(h, "frozen_core_shift")        <- 0

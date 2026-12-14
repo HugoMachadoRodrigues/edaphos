@@ -61,7 +61,7 @@ test_that("bhs_fit: rejects non-formula `formula` with hint", {
 test_that("bhs_fit: rejects malformed coords with hint", {
   e <- tryCatch(
     bhs_fit(data.frame(y = 1, x = 1, lon = 0, lat = 0),
-              y ~ x, c("only_one")),
+              y ~ x, "only_one"),
     error = function(e) e
   )
   expect_match(conditionMessage(e), "length-2 character")
@@ -122,7 +122,7 @@ test_that("dm_fit: rejects non-matrix conditioning", {
   patches <- array(stats::rnorm(8 * 4 * 4), dim = c(8L, 4L, 4L))
   e <- tryCatch(
     dm_fit(patches, conditioning = c(1, 2, 3),
-             T = 5L, epochs = 2L, hidden = 4L, seed = 1L),
+             n_steps = 5L, epochs = 2L, hidden = 4L, seed = 1L),
     error = function(e) e
   )
   expect_match(conditionMessage(e), "matrix|as.matrix")
@@ -133,7 +133,7 @@ test_that("dm_fit: cond row count mismatch produces actionable error", {
   bad_cond <- matrix(stats::rnorm(15), 5L, 3L)
   e <- tryCatch(
     dm_fit(patches, conditioning = bad_cond,
-             T = 5L, epochs = 2L, hidden = 4L, seed = 1L),
+             n_steps = 5L, epochs = 2L, hidden = 4L, seed = 1L),
     error = function(e) e
   )
   expect_match(conditionMessage(e), "one row per patch|n=8")

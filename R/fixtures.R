@@ -109,7 +109,7 @@ edaphos_example_profiles <- function(kind = c("wosis_like", "soildata_like"),
 
   if (is.null(fx[[what]])) {
     stop("fixture '", kind, "' has no element '", what, "'; available: ",
-         paste(setdiff(names(fx), "meta"), collapse = ", "), call. = FALSE)
+         toString(setdiff(names(fx), "meta")), call. = FALSE)
   }
   out <- fx[[what]]
   if (!is.null(n) && is.data.frame(out) && n < nrow(out)) {

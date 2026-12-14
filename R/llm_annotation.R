@@ -69,6 +69,7 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
                since = since, stringsAsFactors = FALSE)
   rbind(
     row("precipitation", "climate", "rainfall amount, any period"),
+    # nolint start: line_length_linter. One vocabulary term per line.
     row("mean_annual_precipitation", "climate", "long-term mean annual rainfall"),
     row("temperature", "climate", "air or soil temperature, any period"),
     row("mean_annual_temperature", "climate", "long-term mean annual air temperature"),
@@ -113,6 +114,7 @@ llm_annotation_vocabulary <- function(definitions = FALSE) {
     row("fertilization", "management", "mineral or organic fertiliser, manure, sludge, vinasse, biochar or other amendment: more versus less", "v2"),
     row("liming", "management", "lime or gypsum applied versus not", "v2"),
     row("grazing_intensity", "management", "stocking rate or grazing pressure", "v2"),
+    # nolint end
     row("irrigation", "management", "irrigated versus rain-fed", "v2"),
     row("erosion", "processes", "soil loss by water or wind"),
     row("weathering", "processes", "degree of mineral weathering")
@@ -522,7 +524,7 @@ llm_annotation_validate <- function(path, strict_vocab = TRUE) {
     if (length(missing_req) > 0L) {
       errors <- c(errors, sprintf(
         "%s: missing required field(s) %s",
-        rid, paste(missing_req, collapse = ", ")
+        rid, toString(missing_req)
       ))
       next
     }
@@ -539,7 +541,7 @@ llm_annotation_validate <- function(path, strict_vocab = TRUE) {
       if (length(miss_cl) > 0L) {
         errors <- c(errors, sprintf(
           "%s: claims missing field(s) %s", rid,
-          paste(miss_cl, collapse = ", ")
+          toString(miss_cl)
         ))
       } else {
         # Polarity
@@ -769,7 +771,7 @@ llm_annotation_export <- function(reviewed_path, output_path,
 #'                    simplifyVector = FALSE)$metadata$creators
 llm_annotation_to_zenodo <- function(reviewed_path,
                                        output_dir,
-                                       title = "Cerrado gold-standard KG (edaphos)",
+                                       title = "Cerrado gold-standard KG (edaphos)", # nolint: line_length_linter.
                                        authors = NULL,
                                        description = NULL,
                                        keywords = c("soil science",

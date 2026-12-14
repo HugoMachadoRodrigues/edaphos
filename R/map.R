@@ -105,7 +105,7 @@ edaphos_map <- function(fit, covariates, probs = c(0.05, 0.5, 0.95),
     geom_type <- unique(as.character(sf::st_geometry_type(covariates)))
     if (!all(geom_type == "POINT"))
       stop("`covariates` as sf must hold POINT geometries; got ",
-           paste(geom_type, collapse = ", "), ".", call. = FALSE)
+           toString(geom_type), ".", call. = FALSE)
     xy <- sf::st_coordinates(covariates)
     df <- sf::st_drop_geometry(covariates)
     df[[coords[1]]] <- xy[, 1]
@@ -119,7 +119,7 @@ edaphos_map <- function(fit, covariates, probs = c(0.05, 0.5, 0.95),
   missing_cols <- setdiff(needed, names(df))
   if (length(missing_cols))
     stop("`covariates` lacks column(s) the model needs: ",
-         paste(missing_cols, collapse = ", "),
+         toString(missing_cols),
          if (kind == "raster") " (raster layer names must match)." else ".",
          call. = FALSE)
   ok <- if (length(needed))

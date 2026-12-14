@@ -35,7 +35,7 @@ gold <- .jsonl_read(GOLD)
 ids  <- vapply(gold, `[[`, "", "abstract_id")
 labs <- lapply(gold, function(r) {
   cl <- r$claims
-  if (!NROW(cl)) "no_claim" else sort(unique(c(cl$cause, cl$effect)))
+  if (NROW(cl)) sort(unique(c(cl$cause, cl$effect))) else "no_claim"
 })
 names(labs) <- ids
 
@@ -76,11 +76,10 @@ n_claims <- vapply(gold, function(r) NROW(r$claims), 0L)
 cat(sprintf("test: %d abstracts, %d claims; train: %d abstracts, %d claims\n",
             sum(split$split == "test"), sum(n_claims[split$split == "test"]),
             sum(split$split == "train"), sum(n_claims[split$split == "train"])))
-cov <- sapply(all_l, function(l) c(
+cov <- vapply(all_l, function(l) c(
   all  = sum(vapply(labs, function(x) l %in% x, TRUE)),
   test = sum(vapply(labs[split$abstract_id[split$split == "test"]],
-                    function(x) l %in% x, TRUE))))
+                    function(x) l %in% x, TRUE))), c(all = 0L, test = 0L))
 cat("labels in >= 2 abstracts but absent from test: ",
-    paste(colnames(cov)[cov["all", ] >= 2 & cov["test", ] == 0],
-          collapse = ", "), "\n")
+    toString(colnames(cov)[cov["all", ] >= 2 & cov["test", ] == 0]), "\n")
 message("wrote ", OUT)

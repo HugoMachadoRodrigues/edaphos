@@ -53,7 +53,7 @@ if (isFALSE(chk$model_present)) {
   warning("Model '", MODEL, "' is not present on the Ollama server.\n",
            "Pull it with `ollama pull ", MODEL, "`.\n",
            "Available models: ",
-           paste(utils::head(chk$models_available, 6), collapse = ", "))
+           toString(utils::head(chk$models_available, 6)))
 }
 if (!file.exists(CORPUS_PATH)) {
   stop("Corpus not found at ", CORPUS_PATH,

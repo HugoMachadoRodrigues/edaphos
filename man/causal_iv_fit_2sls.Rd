@@ -49,13 +49,16 @@ Let
 Define the augmented matrices \verb{X_all = [W, X]} and
 \verb{Z_all = [W, Z]} and the projection \verb{P = Z_all (Z_all' Z_all)^-1 Z_all'}.  The 2SLS estimator is
 
-\deqn{\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1} X_{\text{all}}^\top P Y}
+\deqn{\hat{\beta} = (X_{\text{all}}^\top P X_{\text{all}})^{-1}
+X_{\text{all}}^\top P Y}
 
 with residuals computed using the ORIGINAL \code{X_all}, not the
 first-stage fitted values, so that
 
-\deqn{\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y - X_{\text{all}} \hat{\beta}) / (n - k)}
-\deqn{\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2 (X_{\text{all}}^\top P X_{\text{all}})^{-1}}
+\deqn{\hat{\sigma}^2 = (Y - X_{\text{all}} \hat{\beta})^\top (Y -
+X_{\text{all}} \hat{\beta}) / (n - k)}
+\deqn{\widehat{\mathrm{Var}}(\hat{\beta}) = \hat{\sigma}^2
+(X_{\text{all}}^\top P X_{\text{all}})^{-1}}
 
 Identification conditions (Wooldridge 2010, section 5.1):
 \itemize{

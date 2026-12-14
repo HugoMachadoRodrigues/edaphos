@@ -51,7 +51,8 @@ test_that("an element a fixture lacks is an error that names what exists", {
     "no element 'pedon'.*horizons")
 })
 
-test_that("the simulated-data notice is printed once per session, not per call", {
+test_that("the simulated-data notice is printed once per session, not per call",
+          {
   env <- .edaphos_fixture_env
   old <- env$announced
   on.exit({

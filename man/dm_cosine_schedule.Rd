@@ -4,12 +4,17 @@
 \alias{dm_cosine_schedule}
 \title{Build a DDPM noise schedule}
 \usage{
-dm_cosine_schedule(T = 50L, s = 0.008)
+dm_cosine_schedule(n_steps = 50L, s = 0.008, T = NULL)
 }
 \arguments{
-\item{T}{Integer; number of diffusion steps.}
+\item{n_steps}{Integer; number of diffusion steps, written T in the DDPM
+literature.}
 
-\item{s}{Numeric; small offset to avoid alphabar = 0 at t = T.}
+\item{s}{Numeric; small offset to avoid alphabar = 0 at the last step.}
+
+\item{T}{Deprecated alias of \code{n_steps}, kept so that existing calls still
+run; it gives a warning. A bare \code{T} is also R's shorthand for \code{TRUE}, which
+is why the argument was renamed.}
 }
 \value{
 Named list.
@@ -19,7 +24,7 @@ Cosine schedule of Nichol & Dhariwal (2021).  Returns per-step
 \code{alphas}, \code{betas}, \code{alphabar}, \code{sqrt_alphabar}, \code{sqrt_one_minus_alphabar}.
 }
 \examples{
-sch <- dm_cosine_schedule(T = 100L)
+sch <- dm_cosine_schedule(n_steps = 100L)
 
 # alphabar is the fraction of the original signal surviving to step
 # t: it starts near 1 and decays monotonically to ~0.

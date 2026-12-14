@@ -1,20 +1,15 @@
-## Pillar 2: the closed form, the asymptote, and the horizon operator.
-##
-## Three defects of the original implementation are pinned here.
-##
-## 1. `piml_profile_predict()` integrated the ODE numerically for every call.
-##    The equation is separable and has an analytic solution, so the integrator
-##    was strictly worse: slower and less accurate. These tests hold the closed
-##    form to the integrator's own answer.
-##
-## 2. `y_inf` was reported and documented as "the deep asymptote". It is not.
-##    The rate lambda(z) = lambda0 exp(-mu z) decays with depth, so the exponent
-##    saturates and the profile only traverses 1 - exp(-kappa) of the y0 -> y_inf
-##    gap. On the shipped pedon y_inf is -2.9 g/kg, an impossible negative
-##    carbon, while the profile actually settles at +0.5.
-##
-## 3. Horizon values are layer averages; fitting a point evaluation at the
-##    mid-depth is a mis-specified observation operator.
+## Pillar 2: the closed form, the asymptote, and the horizon operator. # # Three
+#defects of the original implementation are pinned here. # # 1.
+#`piml_profile_predict()` integrated the ODE numerically for every call. # The
+#equation is separable and has an analytic solution, so the integrator # was
+#strictly worse: slower and less accurate. These tests hold the closed # form to
+#the integrator's own answer. # # 2. `y_inf` was reported and documented as "the
+#deep asymptote". It is not. # The rate lambda(z) = lambda0 exp(-mu z) decays
+#with depth, so the exponent # saturates and the profile only traverses 1 -
+#exp(-kappa) of the y0 -> y_inf # gap. On the shipped pedon y_inf is -2.9 g/kg,
+#an impossible negative # carbon, while the profile actually settles at +0.5. #
+## 3. Horizon values are layer averages; fitting a point evaluation at the #
+#mid-depth is a mis-specified observation operator.
 
 test_that("the closed form agrees with numerical integration of the ODE", {
   skip_if_not_installed("deSolve")
@@ -35,7 +30,8 @@ test_that("the closed form agrees with numerical integration of the ODE", {
   }
 })
 
-test_that("the mu -> 0 limit is the plain exponential, not a division by zero", {
+test_that("the mu -> 0 limit is the plain exponential, not a division by zero",
+          {
   p <- list(lambda0 = 0.02, mu = 0, y_inf = 4, y0 = 30)
   z <- c(0, 10, 50, 100)
   expect_identical(.piml_solution(z, p),
@@ -65,10 +61,15 @@ test_that("y_inf is not the asymptote, and .piml_asymptote is", {
 
 test_that("the Gauss-Legendre rule is exact on polynomials up to degree 2n-1", {
   gl <- .piml_gauss_legendre(8L)
-  expect_equal(sum(gl$w), 2)                       # integral of 1 over [-1,1]
+  # integral of 1 over [-1,1]
+  expect_equal(sum(gl$w), 2, tolerance = testthat::testthat_tolerance())
   expect_equal(sum(gl$w * gl$x), 0, tolerance = 1e-12)
-  expect_equal(sum(gl$w * gl$x^2), 2 / 3)          # exact
-  expect_equal(sum(gl$w * gl$x^14), 2 / 15)        # degree 14 = 2*8 - 2
+  # exact
+  expect_equal(sum(gl$w * gl$x^2), 2 / 3,
+               tolerance = testthat::testthat_tolerance())
+  # degree 14 = 2*8 - 2
+  expect_equal(sum(gl$w * gl$x^14), 2 / 15,
+               tolerance = testthat::testthat_tolerance())
 })
 
 test_that("the layer operator returns the depth-average, not the mid-point", {
@@ -281,7 +282,8 @@ test_that("the observation families are correct densities", {
   # Gamma: matches dgamma with shape = 1/cv^2, mean = pred.
   cv <- 0.2; sh <- 1 / cv^2
   expect_identical(.piml_nll(obs, pred, cv, "gamma"),
-               -sum(stats::dgamma(obs, shape = sh, rate = sh / pred, log = TRUE)))
+               -sum(stats::dgamma(obs, shape = sh, rate = sh / pred,
+                                  log = TRUE)))
   # Lognormal: matches dlnorm, and is MEAN-preserving -- E[y] = pred, not
   # median = pred. A median-preserving parameterisation would bias every
   # horizon average downward by exp(sigma^2/2).
@@ -290,7 +292,7 @@ test_that("the observation families are correct densities", {
                -sum(stats::dlnorm(obs, meanlog = log(pred) - s2 / 2,
                                   sdlog = sqrt(s2), log = TRUE)))
   m <- exp(log(pred) - s2 / 2 + s2 / 2)
-  expect_equal(m, pred)
+  expect_equal(m, pred, tolerance = testthat::testthat_tolerance())
   # and the gamma's mean is the prediction too
   expect_identical(sh / (sh / pred), pred)
   # A non-positive observation is impossible under the positive families.
@@ -387,13 +389,15 @@ test_that("spatial_block_folds actually enforces its buffer", {
   expect_gt(sum(f1$n_buffered), 0)
   expect_true(all(lengths(f1$train) <= lengths(f0$train)))
   # Test rows are never in their own training set, buffered or not.
-  for (i in seq_len(5)) expect_length(intersect(f1$train[[i]], f1$test[[i]]), 0L)
+  for (i in seq_len(5)) expect_length(intersect(f1$train[[i]],
+                                                f1$test[[i]]), 0L)
   # An impossible buffer is an error, not a silently empty fold.
   expect_error(spatial_block_folds(xy, k = 5, buffer_km = 1e5, seed = 1),
                "fewer than two training rows")
 })
 
-test_that("the depth benchmark's domain stratifier does not read the test horizon", {
+test_that(
+    "the depth benchmark's domain stratifier does not read the test horizon", {
   f <- system.file("extdata", "piml_depth_benchmark.rds", package = "edaphos")
   skip_if(f == "", "depth benchmark not installed")
   B <- readRDS(f)
@@ -417,7 +421,8 @@ test_that("the leaking criterion admits only profiles whose horizon behaves", {
   skip_if_stripped("piml_depth_benchmark", "rows")
 })
 
-test_that("the external anchors are stored with the sign and strength measured", {
+test_that("the external anchors are stored with the sign and strength measured",
+          {
   f <- system.file("extdata", "piml_external_anchors.rds", package = "edaphos")
   skip_if(f == "", "anchors bundle not installed")
   A <- readRDS(f)

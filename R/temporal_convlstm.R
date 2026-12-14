@@ -20,7 +20,7 @@
   k <- as.integer(kernel_size)
   if (length(k) != 1L || is.na(k) || k < 1L || k %% 2L == 0L)
     stop("`kernel_size` must be a single odd positive integer (got ",
-         paste(kernel_size, collapse = ", "), ").", call. = FALSE)
+         toString(kernel_size), ").", call. = FALSE)
   invisible(k)
 }
 
@@ -351,7 +351,9 @@ temporal_convlstm_fit <- function(sequence, target,
     target <- torch::torch_tensor(target)$to(dtype = torch::torch_float())
   }
   if (sequence$dim() != 5L)
-    .stopf("`sequence` must have 5 dimensions (batch, time, channel, height, width); got %d.",
+    .stopf(
+        paste0("`sequence` must have 5 dimensions (batch, time, channel,",
+               " height, width); got %d."),
            sequence$dim(), hint = "temporal_cube_to_tensor() builds this layout")
   if (return_sequence) {
     stopifnot(target$dim() == 4L)
@@ -399,7 +401,7 @@ temporal_convlstm_fit <- function(sequence, target,
     }
     need <- c("soc_mu", "soc_sd", "prec_mu", "prec_sd")
     if (!all(need %in% names(physics_scaling))) {
-      stop("`physics_scaling` must contain ", paste(need, collapse = ", "),
+      stop("`physics_scaling` must contain ", toString(need),
            ".", call. = FALSE)
     }
     .p_mu <- physics_scaling$prec_mu; .p_sd <- physics_scaling$prec_sd
@@ -687,7 +689,7 @@ print.edaphos_temporal_convlstm <- function(x, ...) {
   cat("<edaphos_temporal_convlstm>\n")
   cat(sprintf("  input_dim = %d   hidden = [%s]   kernel = %d\n",
               x$input_dim,
-              paste(x$hidden_dims, collapse = ", "),
+              toString(x$hidden_dims),
               x$kernel_size))
   cat(sprintf("  return_sequence = %s   epochs = %d   final loss = %.4g\n",
               x$return_sequence, length(x$loss_history),

@@ -652,7 +652,8 @@ autoplot.edaphos_posterior <- function(object, ...) {
                    subtitle = if (n_cell == 1L)
                      sprintf("mean = %+.4f  95%%CI = [%+.4f, %+.4f]",
                              lines$mean, lines$lo, lines$hi)
-                   else sprintf("%d query cells; solid = mean, dashed = 95%% interval",
+                   else sprintf(
+                       "%d query cells; solid = mean, dashed = 95%% interval",
                                 n_cell)) +
       ggplot2$theme_minimal(base_size = 12)
     if (n_cell > 1L)
@@ -696,9 +697,11 @@ autoplot.edaphos_posterior <- function(object, ...) {
     # treat as a quantile ribbon vs query position.
     mu <- as.numeric(object$mean)
     q_lo <- as.numeric(
-      object$quantiles[[utils::head(names(object$quantiles), 1L)]] %||% (mu - object$sd))
+      object$quantiles[[utils::head(names(object$quantiles),
+                                    1L)]] %||% (mu - object$sd))
     q_hi <- as.numeric(
-      object$quantiles[[utils::tail(names(object$quantiles), 1L)]] %||% (mu + object$sd))
+      object$quantiles[[utils::tail(names(object$quantiles),
+                                    1L)]] %||% (mu + object$sd))
     df <- data.frame(i = seq_along(mu), mean = mu, lo = q_lo, hi = q_hi)
     ggplot2$ggplot(df, ggplot2$aes(x = .data$i, y = .data$mean)) +
       ggplot2$geom_ribbon(ggplot2$aes(ymin = .data$lo, ymax = .data$hi),
@@ -807,4 +810,4 @@ uncertainty_plot_reliability <- function(calib, ...) {
 # inside the autoplot / reliability-plot aes() calls: the pronoun is
 # evaluated lazily by ggplot2 at plot time and has no package-level
 # binding we should tie here.
-utils::globalVariables(c(".data"))
+utils::globalVariables(".data")

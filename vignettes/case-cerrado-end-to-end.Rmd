@@ -15,12 +15,12 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  # dpi = 60, down from the 96 these vignettes used. The built vignettes are
-  # 4.4 MB of the package tarball and 83-92% of each is a base64 PNG, so
-  # this is where the room to approach CRAN's 5 MB comes from. Measured on
-  # a 3,000-point scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
-  # (fig.retina was checked first and is NOT the cause -- html_vignette
-  # does not apply the 2x doubling, so the figures were already at 1x.)
+  # dpi = 60, down from the 96 these vignettes used. The built vignettes are 4.4
+  # MB of the package tarball and 83-92% of each is a base64 PNG, so this is
+  # where the room to approach CRAN's 5 MB comes from. Measured on a 3,000-point
+  # scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
+  # (fig.retina was checked first and is NOT the cause -- html_vignette does not
+  # apply the 2x doubling, so the figures were already at 1x.)
   fig.retina = 1,
   dpi        = 60,
   collapse = TRUE, comment = "#>",
@@ -199,9 +199,12 @@ knitr::kable(tbl,
               col.names = c("method", "n", "RMSE (g/kg)", "MAE (g/kg)",
                             "R²", "bias (g/kg)", "PICP@95",
                             "Interval score"),
-              caption = sprintf(paste("5-fold cross-validation results. `n` is smaller",
-                                      "for the foundation-model stack because %d profiles",
-                                      "are too close to the raster edge to extract a",
+              caption = sprintf(paste(
+                  "5-fold cross-validation results. `n` is smaller",
+                                      paste0("for the foundation-model stack",
+                                             " because %d profiles"),
+                                      paste0("are too close to the raster",
+                                             " edge to extract a"),
                                       "16x16 patch around them."),
                                 sum(!is.finite(R$predictions$E$mean))))
 ```
@@ -236,7 +239,8 @@ Coverage Probability) in the headline table is the honest probe:
 .p    <- R$results$picp
 .best <- which.min(abs(.p - 0.95))
 picp_caption <- sprintf(paste("PICP@95 (target = 0.95) and mean interval width",
-                              "per method. All three stacks produce near-nominal",
+                              paste0("per method. All three stacks produce",
+                                     " near-nominal"),
                               "coverage on 5-fold CV; %s is closest at %.3f."),
                         R$results$method[.best], .p[.best])
 ```
@@ -294,13 +298,14 @@ winner_rmse <- r$method[which.min(r$rmse)]
 picp_vs_nominal <- abs(r$picp - 0.95)
 winner_picp <- r$method[which.min(picp_vs_nominal)]
 
-txt <- c()
+txt <- NULL
 txt <- c(txt, sprintf(
   "- **RMSE**: **%s** has the lowest RMSE on held-out test (%.2f g/kg).",
   winner_rmse, min(r$rmse)
 ))
 txt <- c(txt, sprintf(
-  "- **Calibration**: **%s** has the best 95%% interval coverage (PICP = %.3f vs nominal 0.95).",
+  paste0("- **Calibration**: **%s** has the best 95%% interval coverage (PICP",
+         " = %.3f vs nominal 0.95)."),
   winner_picp, r$picp[r$method == winner_picp]
 ))
 
@@ -309,17 +314,30 @@ b1_row <- r[startsWith(r$method, "B1"), , drop = FALSE]
 improvement <- (b1_row$rmse - e_row$rmse) / b1_row$rmse * 100
 if (improvement > 2) {
   txt <- c(txt, sprintf(
-    "- **edaphos vs classical baseline**: the 64-dim MoCo embedding reduces test RMSE by **%.1f %%** relative to the raw-covariate ranger (%.2f -> %.2f g/kg). Consistent with the README claim of going beyond the regression-tree baseline.",
+    paste0("- **edaphos vs classical baseline**: the 64-dim MoCo embedding",
+           " reduces test RMSE by **%.1f %%** relative to the raw-covariate",
+           " ranger (%.2f -> %.2f g/kg). Consistent with the README claim of",
+           " going beyond the regression-tree baseline."),
     improvement, b1_row$rmse, e_row$rmse
   ))
 } else if (improvement > -2) {
   txt <- c(txt, sprintf(
-    "- **edaphos vs classical baseline**: the MoCo embedding is **statistically indistinguishable** from the raw-covariate ranger on this AoI (RMSE %.2f vs %.2f g/kg, %.1f %% change). The README needs to be honest: the embedding adds little marginal signal here beyond the SoilGrids + WorldClim + SRTM features the ranger already consumes.",
+    paste0("- **edaphos vs classical baseline**: the MoCo embedding is",
+           " **statistically indistinguishable** from the raw-covariate",
+           " ranger on this AoI (RMSE %.2f vs %.2f g/kg, %.1f %% change). The",
+           " README needs to be honest: the embedding adds little marginal",
+           " signal here beyond the SoilGrids + WorldClim + SRTM features the",
+           " ranger already consumes."),
     e_row$rmse, b1_row$rmse, improvement
   ))
 } else {
   txt <- c(txt, sprintf(
-    "- **edaphos vs classical baseline**: the MoCo embedding **underperforms** the raw-covariate ranger on this AoI by %.1f %% RMSE. This is the transparent failure mode: the encoder we released was trained for 20 000 InfoNCE steps on a smaller core-Cerrado AoI; longer pretraining (the 200 000-step v2 encoder) has not finished.",
+    paste0("- **edaphos vs classical baseline**: the MoCo embedding",
+           " **underperforms** the raw-covariate ranger on this AoI by %.1f",
+           " %% RMSE. This is the transparent failure mode: the encoder we",
+           " released was trained for 20 000 InfoNCE steps on a smaller",
+           " core-Cerrado AoI; longer pretraining (the 200 000-step v2",
+           " encoder) has not finished."),
     -improvement
   ))
 }

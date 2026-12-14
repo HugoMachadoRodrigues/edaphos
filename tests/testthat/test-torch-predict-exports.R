@@ -2,7 +2,8 @@
 ## were reached only through predict() methods, never called by name. Their
 ## help pages each make a checkable promise; these tests hold them to it.
 
-test_that("piml_neural_ode_predict() reproduces $fitted on the training depths", {
+test_that("piml_neural_ode_predict() reproduces $fitted on the training depths",
+          {
   skip_if_no_torch()
   depths <- c(5, 15, 30, 50, 80)
   soc    <- c(22, 9, 16, 14, 11)

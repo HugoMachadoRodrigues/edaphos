@@ -9,8 +9,10 @@
 # ---------------------------------------------------------------------------
 
 pra <- function() {
-  p <- system.file("extdata", "paper_record_aggregates.rds", package = "edaphos")
-  if (!nzchar(p)) p <- file.path("inst", "extdata", "paper_record_aggregates.rds")
+  p <- system.file("extdata", "paper_record_aggregates.rds",
+                   package = "edaphos")
+  if (!nzchar(p)) p <- file.path("inst", "extdata",
+                                 "paper_record_aggregates.rds")
   skip_if_not(file.exists(p), "paper_record_aggregates.rds not built")
   readRDS(p)
 }
@@ -25,7 +27,8 @@ test_that("Table 7: the Pillar-2 interval undercovers, converged or not", {
   expect_gt(cg$mpiw[2], cg$mpiw[1])
 })
 
-test_that("Table 9 and the PTF paragraph: the function barely beats a constant", {
+test_that("Table 9 and the PTF paragraph: the function barely beats a constant",
+          {
   a <- pra()
   pt <- a$ptf_cv
   expect_identical(pt$model[1], "carbon only (log-linear)")
@@ -46,7 +49,8 @@ test_that("Table 15: held-out profiles lie 68 to 870 km from training data", {
   expect_identical(ed$n, 1095L)
 })
 
-test_that("the DAG fails its own test on both the pooled and spatial versions", {
+test_that("the DAG fails its own test on both the pooled and spatial versions",
+          {
   dt <- pra()$dag_test
   expect_identical(dt$n, 1096L)
   expect_gt(dt$n_rejected / dt$n_tests, 0.5)

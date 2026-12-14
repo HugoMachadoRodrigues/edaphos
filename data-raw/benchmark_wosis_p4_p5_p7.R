@@ -28,7 +28,8 @@ suppressMessages(library(dplyr))
 set.seed(20260424L)
 
 OUT_PATH <- Sys.getenv("EDAPHOS_P457_OUT",
-                      file.path("data-raw", "build", "benchmark_wosis_p4_p5_p7.rds"))
+                      file.path("data-raw", "build",
+                                "benchmark_wosis_p4_p5_p7.rds"))
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Load the 1 095 real WoSIS Cerrado profiles
@@ -75,7 +76,8 @@ YEAR_SUMMARY <- list(
   median = stats::median(PROFILE_YEARS, na.rm = TRUE),
   max = suppressWarnings(max(PROFILE_YEARS, na.rm = TRUE)),
   n_missing = sum(is.na(PROFILE_YEARS)),
-  covariate_epoch = "SoilGrids 2020 / WorldClim 2.1 (1970-2000) / SRTM 2000 / WorldCover 2020"
+  covariate_epoch = paste0("SoilGrids 2020 / WorldClim 2.1 (1970-2000) / SRTM",
+                           " 2000 / WorldCover 2020")
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -97,9 +99,8 @@ message(sprintf("  buffer %.0f km: %d training rows discarded, realised ",
         sprintf("min train-test distance %.1f km", min(SF$min_dist_km)))
 tab <- table(folds)
 message(sprintf("  fold sizes: %s",
-                 paste(sprintf("%d=%d", as.integer(names(tab)),
-                                 as.integer(tab)),
-                        collapse = ", ")))
+                 toString(sprintf("%d=%d", as.integer(names(tab)),
+                                 as.integer(tab)))))
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. Method wrappers  -- each returns a posterior of (n_test) preds
@@ -224,7 +225,8 @@ fit_p7_bhs <- function(train, test, cov_cols,
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. Set up MoCo v1 encoder + synthetic stack (shared across folds)
 # ─────────────────────────────────────────────────────────────────────────────
-message("=== [3/7] Loading MoCo v1 encoder + building the real covariate stack ===")
+message(
+    "=== [3/7] Loading MoCo v1 encoder + building the real covariate stack ===")
 moco <- load_encoder(ENCODER)
 bbox <- c(min(profiles$lon) - 0.2, min(profiles$lat) - 0.2,
            max(profiles$lon) + 0.2, max(profiles$lat) + 0.2)
@@ -245,13 +247,12 @@ stk <- foundation_build_cerrado_stack(bbox = bbox, target_res = 0.01,
 NORM <- foundation_weights_norm_stats(ENCODER)
 # An encoder trained without SoilGrids carbon sees the stack without it.
 if (!"soilgrids_soc" %in% NORM$layer_names) stk <- stk[[-1]]
-stopifnot(terra::nlyr(stk) == moco$n_channels)
-
 # Standardise with the encoder's own training statistics, published in the
 # metadata.json next to its weights. (Until November 2026 this script used
 # per-channel statistics of its own area, on the belief that v1's had never
 # been saved.)
-stopifnot(length(NORM$means) == terra::nlyr(stk))
+stopifnot(terra::nlyr(stk) == moco$n_channels,
+          length(NORM$means) == terra::nlyr(stk))
 dataset_meta <- list(
   patch_size = 16L, n_channels = moco$n_channels,
   means = NORM$means, sds = NORM$sds,
@@ -303,7 +304,8 @@ for (fd in 1:5) {
   # backend makes the full fold affordable, so the cap is gone; set
   # EDAPHOS_BENCH_P7_CAP to restore a subsample if the run is too slow.  The
   # size actually used still travels with every row.
-  P7_TRAIN_CAP <- suppressWarnings(as.integer(Sys.getenv("EDAPHOS_BENCH_P7_CAP", "")))
+  P7_TRAIN_CAP <- suppressWarnings(as.integer(Sys.getenv("EDAPHOS_BENCH_P7_CAP",
+                                                         "")))
   train_bhs <- if (!is.na(P7_TRAIN_CAP) && n_tr > P7_TRAIN_CAP)
                  train[sample(n_tr, P7_TRAIN_CAP), ] else train
   p7_n_train <- nrow(train_bhs)
@@ -348,7 +350,8 @@ for (fd in 1:5) {
       get(".Random.seed", .GlobalEnv) else NULL
     set.seed(4242L + fd)
     G <- vapply(seq_len(ncol(S)),
-                function(j) stats::rnorm(nrow(S), mean(S[, j]), stats::sd(S[, j])),
+                function(j) stats::rnorm(nrow(S), mean(S[, j]),
+                                         stats::sd(S[, j])),
                 numeric(nrow(S)))
     if (!is.null(old_seed)) assign(".Random.seed", old_seed, .GlobalEnv)
     cg <- eval_post(edaphos_posterior(samples = G, method = "bayesian",
@@ -377,8 +380,10 @@ for (fd in 1:5) {
       # benchmark_wosis_6pillar.R backfills NA and the disclosure columns go
       # missing for whole methods
       return(data.frame(method = name, fold = fd, n_test = n_te,
-                          n_train = if (grepl("^P7", name)) p7_n_train else n_tr,
-                          train_capped = grepl("^P7", name) && p7_n_train < n_tr,
+                          n_train = if (grepl("^P7",
+                                              name)) p7_n_train else n_tr,
+                          train_capped = grepl("^P7",
+                                               name) && p7_n_train < n_tr,
                           n_ensemble = NA_integer_,
                           rmse = NA, mae = NA, r2 = NA, nse = NA,
                           crps = NA, picp90 = NA, mpiw90 = NA,
@@ -426,8 +431,10 @@ for (fd in 1:5) {
     )
   }
   fold_rows[[length(fold_rows) + 1L]] <- grab("P5 QRF",           post5, c5, t5)
-  fold_rows[[length(fold_rows) + 1L]] <- grab("P4 Foundation embeddings + QRF", post4, c4, t4)
-  fold_rows[[length(fold_rows) + 1L]] <- grab("P7 BHS",            post7, c7, t7)
+  fold_rows[[length(fold_rows) + 1L]] <- grab("P4 Foundation embeddings + QRF",
+                                              post4, c4, t4)
+  fold_rows[[length(fold_rows) + 1L]] <- grab("P7 BHS",
+                                              post7, c7, t7)
   # Store POINT predictions, not the full posterior sample matrices.
   #
   # The matrices dominated this bundle -- 98.8 % of the six-pillar file that

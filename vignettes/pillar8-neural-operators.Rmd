@@ -15,12 +15,12 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  # dpi = 60, down from the 96 these vignettes used. The built vignettes are
-  # 4.4 MB of the package tarball and 83-92% of each is a base64 PNG, so
-  # this is where the room to approach CRAN's 5 MB comes from. Measured on
-  # a 3,000-point scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
-  # (fig.retina was checked first and is NOT the cause -- html_vignette
-  # does not apply the 2x doubling, so the figures were already at 1x.)
+  # dpi = 60, down from the 96 these vignettes used. The built vignettes are 4.4
+  # MB of the package tarball and 83-92% of each is a base64 PNG, so this is
+  # where the room to approach CRAN's 5 MB comes from. Measured on a 3,000-point
+  # scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
+  # (fig.retina was checked first and is NOT the cause -- html_vignette does not
+  # apply the 2x doubling, so the figures were already at 1x.)
   fig.retina = 1,
   dpi        = 60,
   collapse = TRUE, comment = "#>",
@@ -168,8 +168,10 @@ would leak the answer.
 train_id <- sample(n_sites, 120L)
 test_id  <- setdiff(seq_len(n_sites), train_id)
 
-y_tr <- targets[train_id, , drop = FALSE]; x_tr <- cov_mat[train_id, , drop = FALSE]
-y_te <- targets[test_id,  , drop = FALSE]; x_te <- cov_mat[test_id,  , drop = FALSE]
+y_tr <- targets[train_id, , drop = FALSE]; x_tr <- cov_mat[train_id, ,
+                                                           drop = FALSE]
+y_te <- targets[test_id,  , drop = FALSE]; x_te <- cov_mat[test_id,  ,
+                                                           drop = FALSE]
 ```
 
 ## 3. DeepONet
@@ -309,8 +311,8 @@ d_new <- data.frame(
 rf_new <- matrix(predict(rf, d_new)$predictions,
                  nrow = nrow(x_te), ncol = length(z_new))
 
-c(deeponet_offgrid_rmse = sqrt(mean((don_new - truth_new)^2)),
-  ranger_offgrid_rmse   = sqrt(mean((rf_new  - truth_new)^2)))
+sqrt(c(deeponet_offgrid_rmse = mean((don_new - truth_new)^2),
+       ranger_offgrid_rmse   = mean((rf_new  - truth_new)^2)))
 ```
 
 The ordering reverses. On the training grid the forest was ahead; asked

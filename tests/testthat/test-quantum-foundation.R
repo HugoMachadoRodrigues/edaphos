@@ -24,8 +24,10 @@ test_that("qf_embed_reduce: errors when n_pcs exceeds available columns", {
   )
 })
 
-test_that("qf_kernel_compare: quantum/RBF/linear Gram matrices are symmetric PSD", {
-  skip_on_cran()   # loading the torch namespace starts libtorch; see helper-torch.R
+test_that(
+    "qf_kernel_compare: quantum/RBF/linear Gram matrices are symmetric PSD", {
+  # loading the torch namespace starts libtorch; see helper-torch.R
+  skip_on_cran()
   skip_if_not_installed("torch")
   set.seed(1L)
   X_q <- matrix(stats::runif(30 * 4, -pi, pi), 30L, 4L)
@@ -41,7 +43,8 @@ test_that("qf_kernel_compare: quantum/RBF/linear Gram matrices are symmetric PSD
 })
 
 test_that("qf_krr_fit + predict round-trips without error", {
-  skip_on_cran()   # loading the torch namespace starts libtorch; see helper-torch.R
+  # loading the torch namespace starts libtorch; see helper-torch.R
+  skip_on_cran()
   skip_if_not_installed("torch")
   set.seed(1L)
   n <- 80L
@@ -56,12 +59,13 @@ test_that("qf_krr_fit + predict round-trips without error", {
   # Predict on test data
   pred <- predict(fit, emb[test, ])
   expect_length(pred, length(test))
-  expect_true(is.numeric(pred))
+  expect_type(pred, "double")
   expect_false(anyNA(pred))
 })
 
 test_that("qf_krr_fit: print method emits the expected header", {
-  skip_on_cran()   # loading the torch namespace starts libtorch; see helper-torch.R
+  # loading the torch namespace starts libtorch; see helper-torch.R
+  skip_on_cran()
   skip_if_not_installed("torch")
   set.seed(1L)
   emb <- matrix(stats::rnorm(40 * 6), 40L, 6L)
@@ -73,7 +77,8 @@ test_that("qf_krr_fit: print method emits the expected header", {
 })
 
 test_that("qf_krr_benchmark: 4-way comparison returns a well-shaped frame", {
-  skip_on_cran()   # loading the torch namespace starts libtorch; see helper-torch.R
+  # loading the torch namespace starts libtorch; see helper-torch.R
+  skip_on_cran()
   skip_if_not_installed("torch")
   skip_if_not_installed("ranger")
   set.seed(1L)

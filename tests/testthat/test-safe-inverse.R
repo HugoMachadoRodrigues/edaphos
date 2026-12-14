@@ -40,7 +40,8 @@ test_that("a singular matrix without MASS gives an actionable error", {
   M <- crossprod(X)
   testthat::local_mocked_bindings(
     requireNamespace = function(package, ...) {
-      if (identical(package, "MASS")) FALSE else base::requireNamespace(package, ...)
+      if (identical(package,
+                    "MASS")) FALSE else base::requireNamespace(package, ...)
     },
     .package = "base"
   )

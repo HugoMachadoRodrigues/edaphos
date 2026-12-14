@@ -110,16 +110,18 @@ quantum_nature_available <- function() {
 
 .qn_make_mapper <- function(name, num_particles) {
   name <- tolower(name)
+  if (!(length(name) == 1L &&
+        name %in% c("parity", "jordan_wigner", "bravyi_kitaev")))
+    stop("Unknown mapper '", name, "'. Expected one of ",
+         "'parity', 'jordan_wigner', 'bravyi_kitaev'.",
+         call. = FALSE)
   switch(
     name,
     parity        = .qk_env$qn_mappers$ParityMapper(
       num_particles = num_particles
     ),
     jordan_wigner = .qk_env$qn_mappers$JordanWignerMapper(),
-    bravyi_kitaev = .qk_env$qn_mappers$BravyiKitaevMapper(),
-    stop("Unknown mapper '", name, "'. Expected one of ",
-         "'parity', 'jordan_wigner', 'bravyi_kitaev'.",
-         call. = FALSE)
+    bravyi_kitaev = .qk_env$qn_mappers$BravyiKitaevMapper()
   )
 }
 

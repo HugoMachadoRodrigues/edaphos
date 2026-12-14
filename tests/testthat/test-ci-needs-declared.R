@@ -14,7 +14,8 @@
 # job breaks for a reason nothing explains.
 # ---------------------------------------------------------------------------
 
-test_that("every needs: in a workflow has a matching Config/Needs in DESCRIPTION", {
+test_that(
+    "every needs: in a workflow has a matching Config/Needs in DESCRIPTION", {
   root <- NA_character_
   d <- normalizePath(".", mustWork = FALSE)
   for (i in 1:6) {
@@ -36,10 +37,11 @@ test_that("every needs: in a workflow has a matching Config/Needs in DESCRIPTION
   skip_if(!length(needed), "no needs: declarations")
 
   fields <- colnames(read.dcf(file.path(root, "DESCRIPTION")))
-  missing <- needed[!paste0("Config/Needs/", needed) %in% fields]
+  missing <- needed[!paste0("Config/Needs/", needed) %in% fields]  # nolint: paste_linter. A field name, not a path.
 
   expect_equal(missing, character(0),
                info = paste("these needs: resolve to nothing, because",
-                            "DESCRIPTION declares no Config/Needs field for them:",
-                            paste(missing, collapse = ", ")))
+                            paste0("DESCRIPTION declares no Config/Needs",
+                                   " field for them:"),
+                            toString(missing)))
 })

@@ -11,7 +11,7 @@ piml_hierarchical_fit(
   value_col,
   covariate_cols,
   hidden = c(32L, 16L),
-  y0_hidden = c(16L),
+  y0_hidden = 16L,
   n_steps = 4L,
   epochs = 500L,
   lr = 0.01,

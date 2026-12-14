@@ -249,7 +249,8 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
   .assert_type(is.character(coords) && length(coords) == 2L,
                   "coords", "a length-2 character vector",
                   paste0(class(coords)[1L], " of length ", length(coords)),
-                  hint = "e.g. `c(\"lon\", \"lat\")` matching column names in `data`.")
+                  hint = paste0("e.g. `c(\"lon\", \"lat\")` matching column",
+                                " names in `data`."))
   .assert_coords(data, coords)
   if (is.null(burn)) burn <- nmcmc %/% 2L
   if (!(burn >= 0L && burn < nmcmc && thin >= 1L)) {
@@ -315,10 +316,11 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
   if (qr_X$rank < p) {
     aliased <- colnames(X)[is.na(stats::lm.fit(X, y)$coefficients)]
     if (!length(aliased))
-      aliased <- setdiff(colnames(X), colnames(X)[qr_X$pivot[seq_len(qr_X$rank)]])
+      aliased <- setdiff(colnames(X),
+                         colnames(X)[qr_X$pivot[seq_len(qr_X$rank)]])
     .stopf(paste("design matrix is rank-deficient: rank %d for %d columns.",
                  "Aliased column(s): %s."),
-           qr_X$rank, p, paste(aliased, collapse = ", "),
+           qr_X$rank, p, toString(aliased),
            hint = paste("A covariate is constant or an exact linear",
                         "combination of the others. Drop it, or check for a",
                         "factor level that no retained row uses."))
@@ -457,7 +459,8 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
     # is meaningless -- past the closest pair there is nothing left to
     # estimate, and past the domain diameter the field is a constant.
     advice <- if (identical(phi_range_source, "supplied")) {
-      "Widen phi_range and refit; the spatial variance fraction is not trustworthy until phi is interior."
+      paste0("Widen phi_range and refit; the spatial variance fraction is not",
+             " trustworthy until phi is interior.")
     } else if (identical(edge, "upper")) {
       paste("The bracket is derived from the data, and its upper end is the",
             "closest pair of sites: a practical range shorter than that has",
@@ -752,7 +755,8 @@ bhs_fit <- function(data, formula, coords = c("lon", "lat"),
 #' gap <- test[1:3, ]; gap$ndvi[2] <- NA
 #' predict(fit, gap, n_draws = 50L)$mean
 #' @export
-predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975),
+predict.edaphos_bhs <- function(object, newdata,
+                                quantiles = c(0.025, 0.5, 0.975),
                                   n_draws = 500L, draws = FALSE, ...) {
   nd <- .bhs_newdata(object, newdata)
   if (!any(nd$ok)) {
@@ -875,7 +879,7 @@ predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975
   miss <- setdiff(need, names(newdata))
   if (length(miss))
     stop(sprintf("`newdata` lacks column(s) the fit needs: %s.",
-                 paste(miss, collapse = ", ")), call. = FALSE)
+                 toString(miss)), call. = FALSE)
   mf_new <- stats::model.frame(rhs_terms, newdata, na.action = stats::na.pass)
   X_new <- stats::model.matrix(rhs_terms, mf_new)
   # Every TRAINING column must be present in the new design. (The test used
@@ -883,7 +887,7 @@ predict.edaphos_bhs <- function(object, newdata, quantiles = c(0.025, 0.5, 0.975
   # past it and failed later as a bare "subscript out of bounds".)
   if (!all(colnames(object$X) %in% colnames(X_new)))
     stop("newdata matrix does not match training columns: missing ",
-         paste(setdiff(colnames(object$X), colnames(X_new)), collapse = ", "),
+         toString(setdiff(colnames(object$X), colnames(X_new))),
          ".", call. = FALSE)
   X_new <- X_new[, colnames(object$X), drop = FALSE]
   S_new <- as.matrix(newdata[, coord_cols, drop = FALSE])
@@ -975,8 +979,8 @@ as_edaphos_posterior.edaphos_bhs <- function(x, units = NULL, ...) {
 # ---------------------------------------------------------------------------
 # The two numbers that decide whether a fitted "spatial" field is spatial.
 #
-# Every consumer in this package -- two roxygen examples, two vignette chunks,
-# a figure script and a test -- recomputed mean(sigma2)/(mean(sigma2)+mean(tau2))
+# Every consumer in this package -- two roxygen examples, two vignette chunks, a
+# figure script and a test -- recomputed mean(sigma2)/(mean(sigma2)+mean(tau2))
 # by hand, and none of them compared the fitted correlation range against the
 # spacing of the data. Both belong on the object.
 #
@@ -1030,14 +1034,21 @@ print.edaphos_bhs <- function(x, ...) {
   if (!is.null(sp)) {
     cat(sprintf("  spatial share sigma^2/(sigma^2 + tau^2) : %.3f\n",
                  sp$spatial_share))
-    cat(sprintf("  practical range 3/phi : %.4g (nearest-neighbour spacing %.4g, same units as coords)\n",
+    cat(sprintf(
+        paste0("  practical range 3/phi : %.4g (nearest-neighbour spacing",
+               " %.4g, same units as coords)\n"),
                  sp$practical_range, sp$min_spacing))
     if (isTRUE(sp$range_below_spacing))
-      cat("  <-- the correlation has decayed to 0.05 BELOW the closest pair of\n",
-          "      observations, so the latent field and the nugget are the same\n",
+      cat(
+          paste0("  <-- the correlation has decayed to 0.05 BELOW the closest",
+                 " pair of\n"),
+          paste0("      observations, so the latent field and the nugget are",
+                 " the same\n"),
           "      white noise and the spatial share above is not interpretable\n")
     if (isTRUE(x$phi_railed))
-      cat(sprintf("  <-- phi railed at the %s end of its bracket; the bracket, not\n      the data, set the correlation rate\n",
+      cat(sprintf(
+          paste0("  <-- phi railed at the %s end of its bracket; the bracket,",
+                 " not\n      the data, set the correlation rate\n"),
                    x$phi_rail_edge))
   }
   invisible(x)

@@ -79,7 +79,8 @@ rows <- lapply(names(RESTORE), function(old) {
              stringsAsFactors = FALSE)
 })
 man <- do.call(rbind, rows)
-utils::write.csv(man, file.path(records_dir(), "MANIFEST.csv"), row.names = FALSE)
+utils::write.csv(man, file.path(records_dir(), "MANIFEST.csv"),
+                 row.names = FALSE)
 
 cat(sprintf("restored %d bundles into %s\n", nrow(man), records_dir()))
 print(man[, c("bundle", "bytes")], row.names = FALSE)

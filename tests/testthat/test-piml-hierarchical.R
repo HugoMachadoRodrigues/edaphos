@@ -31,7 +31,7 @@ test_that("piml_hierarchical_fit converges and predicts new pedons", {
   fit <- piml_hierarchical_fit(
     d, id_col = "id", depth_col = "depth", value_col = "soc",
     covariate_cols = c("elev", "clim"),
-    hidden = c(16L, 16L), y0_hidden = c(8L),
+    hidden = c(16L, 16L), y0_hidden = 8L,
     epochs = 300L, lr = 0.02, seed = 1L, verbose = FALSE
   )
   expect_s3_class(fit, "edaphos_piml_hierarchical")
@@ -53,7 +53,7 @@ test_that("al_physics_gate_piml_hierarchical builds per-location envelopes", {
     epochs = 200L, lr = 0.02, seed = 1L, verbose = FALSE
   )
   gate <- al_physics_gate_piml_hierarchical(fit, safety_factor = 1.2)
-  expect_true(is.function(gate))
+  expect_type(gate, "closure")
 
   candidates <- data.frame(
     id = paste0("c", 1:5),

@@ -47,7 +47,8 @@ test_that("the fit records the observed range, which both guards need", {
   expect_true(s$fit$value_positive)
 })
 
-test_that("a negative prediction is clamped AND announced, not silently returned", {
+test_that(
+    "a negative prediction is clamped AND announced, not silently returned", {
   skip_if_no_torch()
   s <- fit_small()
   # Far past the deepest training horizon (60 cm), where an unconstrained
@@ -74,7 +75,8 @@ test_that("a negative prediction is clamped AND announced, not silently returned
   expect_match(w, "no positivity constraint")
 })
 
-test_that("the gate rejects the impossible and keeps what the data call ordinary", {
+test_that(
+    "the gate rejects the impossible and keeps what the data call ordinary", {
   skip_if_no_torch()
   s <- fit_small()
   g <- al_physics_gate_piml_hierarchical(s$fit)

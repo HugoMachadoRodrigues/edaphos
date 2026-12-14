@@ -13,7 +13,8 @@ test_that("OpenAlex abstract reconstruction inverts the index correctly", {
 test_that("OpenAlex abstract reconstruction handles gaps safely", {
   inv <- list("A" = list(0L), "B" = list(2L), "C" = list(4L))
   txt <- .openalex_abstract_from_inverted_index(inv)
-  expect_identical(txt, "A B C")   # missing positions dropped, words kept in order
+  # missing positions dropped, words kept in order
+  expect_identical(txt, "A B C")
 })
 
 test_that("causal_corpus_openalex mocks end-to-end into a tidy frame", {

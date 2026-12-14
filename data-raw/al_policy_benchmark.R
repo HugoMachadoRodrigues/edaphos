@@ -21,13 +21,11 @@
 # of `BATCH`, refitting a quantile regression forest each round and scoring on
 # the test set. Repeated over `N_REP` seeds because a single AL run is noisy.
 #
-# Arms:
-#   random      -- uniform draw from the pool. The bar every other arm must clear.
-#   clhs        -- conditioned Latin hypercube over the covariate space, which
-#                  is a design, not a model-driven policy; it sees no labels.
-#   uncertainty -- widest predictive interval.
-#   hybrid      -- uncertainty traded against covariate diversity.
-#   batchbald   -- the batch-aware mutual-information criterion.
+# Arms: random -- uniform draw from the pool. The bar every other arm must
+#   clear. clhs -- conditioned Latin hypercube over the covariate space, which
+#   is a design, not a model-driven policy; it sees no labels. uncertainty --
+#   widest predictive interval. hybrid -- uncertainty traded against covariate
+#   diversity. batchbald -- the batch-aware mutual-information criterion.
 #
 # Output: inst/extdata/al_policy_benchmark.rds
 # ---------------------------------------------------------------------------
@@ -152,7 +150,9 @@ for (a in setdiff(ARMS, "random")) {
   x <- final$rmse[final$arm == a]
   if (length(x) != length(rnd)) next
   w <- suppressWarnings(stats::wilcox.test(x, rnd, paired = TRUE))
-  cat(sprintf("  %-12s mean RMSE %.4f vs %.4f random  (diff %+.4f, paired p = %.3f, wins %d/%d)\n",
+  cat(sprintf(
+      paste0("  %-12s mean RMSE %.4f vs %.4f random  (diff %+.4f, paired p =",
+             " %.3f, wins %d/%d)\n"),
               a, mean(x), mean(rnd), mean(x) - mean(rnd), w$p.value,
               sum(x < rnd), length(x)))
 }
@@ -162,7 +162,7 @@ beat <- vapply(setdiff(ARMS, "random"), function(a) {
   length(x) == length(rnd) && mean(x) < mean(rnd)
 }, TRUE)
 cat(sprintf("\npolicies beating random on the mean at the final round: %s\n",
-            if (any(beat)) paste(names(beat)[beat], collapse = ", ") else "none"))
+            if (any(beat)) toString(names(beat)[beat]) else "none"))
 
 if (FELL_BACK$n > 0L) {
   cat(sprintf("\nWARNING: %d acquisitions fell back to random selection:\n",

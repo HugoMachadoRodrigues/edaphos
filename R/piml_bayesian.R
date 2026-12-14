@@ -461,7 +461,8 @@ piml_prior_literature <- function(y_asym_mean = 3, y_asym_sd = 1.2,
       out_rhat[j] <- Inf
       out_ess[j]  <- 0
       status[j]   <- if (is.finite(B) && B > 0)
-        "degenerate: zero within-chain variance, chains frozen at different points"
+        paste0("degenerate: zero within-chain variance, chains frozen at",
+               " different points")
       else "degenerate: every draw identical"
       next
     }
@@ -584,7 +585,8 @@ piml_bayes_converged <- function(fit, rhat_max = 1.01, ess_min = 400,
   # recognises, so it is reported in its own right.
   ar <- fit$accept_rate
   if (!is.null(ar) && is.finite(mean(ar)) && mean(ar) < accept_min)
-    reasons <- c(reasons, sprintf("acceptance rate %.4f: the chain barely moved",
+    reasons <- c(reasons,
+                 sprintf("acceptance rate %.4f: the chain barely moved",
                                   mean(ar)))
   # Statuses split into two kinds, and conflating them was a mistake worth
   # naming: "degenerate: ..." disqualifies the fit, while "still
@@ -837,9 +839,9 @@ piml_profile_fit_bayesian <- function(depths, values, y_surface = NULL,
     if (length(unknown) || is.null(names(prior)) ||
         !all(nzchar(names(prior)))) {
       stop("`prior` must be a named list with fields among: ",
-           paste(names(default_prior), collapse = ", "),
+           toString(names(default_prior)),
            if (length(unknown)) paste0("; unknown: ",
-                                       paste(unknown, collapse = ", ")),
+                                       toString(unknown)),
            call. = FALSE)
     }
     prior <- utils::modifyList(default_prior, prior)
@@ -1009,7 +1011,8 @@ print.edaphos_piml_bayes <- function(x, ...) {
   # variation (unitless) for "lognormal" and "gamma".
   fam <- x$family %||% "gaussian"
   cat(sprintf("  family     : %s (sigma = %s)\n", fam,
-              if (identical(fam, "gaussian")) "noise SD, in the units of `values`"
+              if (identical(fam,
+                            "gaussian")) "noise SD, in the units of `values`"
               else "noise coefficient of variation, unitless"))
   cat(sprintf("  sigma at the MAP (posterior mode, not a draw summary): %.4g\n",
               x$sigma))
@@ -1171,7 +1174,11 @@ predict.edaphos_piml_bayes <- function(object, newdepths,
     # zero, which is the defect the family argument exists to remove.
     sd_draw <- exp(object$draws[ix, ncol(object$draws)])
     fam <- object$family %||% "gaussian"
-    if (!identical(fam, "gaussian")) {
+    if (identical(fam, "gaussian")) {
+      pred <- pred + matrix(stats::rnorm(length(pred),
+                                         sd = rep(sd_draw, ncol(pred))),
+                            nrow = nrow(pred), ncol = ncol(pred))
+    } else {
       cv <- rep(sd_draw, ncol(pred))
       pred <- if (identical(fam, "gamma")) {
         matrix(stats::rgamma(length(pred), shape = 1 / cv^2,
@@ -1180,13 +1187,10 @@ predict.edaphos_piml_bayes <- function(object, newdepths,
       } else {
         s2 <- log1p(cv^2)
         matrix(stats::rlnorm(length(pred),
-                             meanlog = log(pmax(as.numeric(pred), 1e-12)) - s2 / 2,
+                             meanlog = log(pmax(as.numeric(pred),
+                                                1e-12)) - s2 / 2,
                              sdlog = sqrt(s2)), nrow(pred), ncol(pred))
       }
-    } else {
-      pred <- pred + matrix(stats::rnorm(length(pred),
-                                         sd = rep(sd_draw, ncol(pred))),
-                            nrow = nrow(pred), ncol = ncol(pred))
     }
   }
 

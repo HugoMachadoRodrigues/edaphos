@@ -50,11 +50,12 @@ without any additional plumbing.
 }
 \examples{
 # The registry route needs a network download from Zenodo, so it only
-# runs in an interactive session. It fills the three shapes from the registry row, so
-# they are the one thing you do not have to pass.
+# runs in an interactive session. It fills the three shapes from the registry
+# row, so they are the one thing you do not have to pass.
 \dontshow{if (interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()) withAutoprint(\{ # examplesIf}
 moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-                                cache_dir = file.path(tempdir(), "edaphos-cache"))
+                                cache_dir = file.path(tempdir(),
+                                                      "edaphos-cache"))
 # v1 expects 31 channels in the registry's band order; `patches`
 # must be a numeric (N, 31, 16, 16) array, standardised with the
 # encoder's training mean / sd (foundation_weights_norm_stats()).

@@ -60,7 +60,8 @@ test_that("backend = 'rcpp' reproduces backend = 'gibbs' draw for draw", {
   }
 })
 
-test_that("backend = 'rcpp': predict() returns a well-shaped posterior summary", {
+test_that("backend = 'rcpp': predict() returns a well-shaped posterior summary",
+          {
   dat <- .mk_spatial_data(n = 60L, seed = 3L)
   fit <- bhs_fit(dat, y ~ x, c("lon", "lat"),
                    backend = "rcpp",
@@ -87,7 +88,9 @@ test_that("backend = 'rcpp': as_edaphos_posterior wraps cleanly", {
   expect_identical(post$query_type, "map")
 })
 
-test_that("backend = 'rcpp': performance ceiling -- within 1.5x of the R fast path on n = 200", {
+test_that(
+    paste0("backend = 'rcpp': performance ceiling -- within 1.5x of the R",
+           " fast path on n = 200"), {
   # Wall-clock assertion: skipped on CRAN, whose builders are shared, some
   # single-core, some under valgrind, so an absolute ceiling or an A < B
   # timing comparison flips for reasons unrelated to the code. It still runs

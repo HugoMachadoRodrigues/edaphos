@@ -51,13 +51,13 @@
     },
     dydz = function(z, y) {
       input <- torch::torch_cat(list(z, y), dim = 1L)$reshape(c(1L, 2L))
-      self$mlp(input)$reshape(c(1L))
+      self$mlp(input)$reshape(1L)
     },
     forward = function(depths_num, n_steps_per_depth = 4L) {
       ord <- order(depths_num)
       sorted <- depths_num[ord]
       y <- self$y0$clone()
-      z <- torch::torch_tensor(c(0.0))
+      z <- torch::torch_tensor(0.0)
       preds <- vector("list", length(sorted))
       prev <- 0
       for (i in seq_along(sorted)) {

@@ -17,7 +17,8 @@
 cerrado_polygon <- function(cache = "data-raw/build/geo/cerrado_ibge_2019.gpkg") {
   if (file.exists(cache)) return(sf::st_read(cache, quiet = TRUE))
   b <- geobr::read_biomes(year = 2019, showProgress = FALSE)
-  cer <- sf::st_make_valid(sf::st_transform(b[b$name_biome == "Cerrado", ], 4326))
+  cer <- sf::st_make_valid(sf::st_transform(b[b$name_biome == "Cerrado", ],
+                                            4326))
   cer <- sf::st_as_sf(sf::st_union(cer))
   dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
   sf::st_write(cer, cache, quiet = TRUE)
@@ -58,7 +59,7 @@ pos_unc_upper_m <- function(s) {
   nums <- regmatches(s, gregexpr("[0-9]+\\.?[0-9]*", s))
   for (i in seq_along(s)) {
     n <- as.numeric(nums[[i]])
-    if (length(n) == 0L || any(is.na(n))) next
+    if (length(n) == 0L || anyNA(n)) next
     u <- max(n)
     if (has_km[i]) u <- u * 1000
     out[i] <- u
@@ -71,7 +72,8 @@ pos_unc_upper_m <- function(s) {
 # lon, lat, the horizon limits, and soc (g/kg).
 cerrado_topsoil <- function(g, max_pos_unc_m = 2000) {
   nm <- names(g)
-  vc <- if ("value_avg" %in% nm) "value_avg" else nm[grepl("value", nm)][1]
+  vc <- if ("value_avg" %in% nm) "value_avg" else grep("value", nm,
+                                                       value = TRUE, fixed = TRUE)[1]
   co <- sf::st_coordinates(sf::st_centroid(sf::st_geometry(g)))
   num <- function(x) suppressWarnings(as.numeric(as.character(x)))
   d <- data.frame(profile_id = as.character(g$profile_id),

@@ -30,5 +30,6 @@ man <- do.call(rbind, lapply(files, function(f) data.frame(
   written  = format(file.mtime(f), "%Y-%m-%dT%H:%M:%S%z"),
   stringsAsFactors = FALSE)))
 
-utils::write.csv(man, file.path(records_dir(), "MANIFEST.csv"), row.names = FALSE)
+utils::write.csv(man, file.path(records_dir(), "MANIFEST.csv"),
+                 row.names = FALSE)
 cat(sprintf("MANIFEST.csv: %d bundles in %s\n", nrow(man), records_dir()))

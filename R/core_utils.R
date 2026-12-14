@@ -19,8 +19,9 @@
 .zip_dir <- function(dir, zip_path = paste0(dir, ".zip")) {
   if (file.exists(zip_path)) file.remove(zip_path)
   zip_path <- file.path(normalizePath(dirname(zip_path)), basename(zip_path))
-  old_wd <- setwd(dirname(dir))
-  on.exit(setwd(old_wd), add = TRUE)
+  # withr is only in Suggests, hence setwd() with on.exit() here.
+  old_wd <- setwd(dirname(dir)) # nolint: undesirable_function_linter.
+  on.exit(setwd(old_wd), add = TRUE) # nolint: undesirable_function_linter.
   utils::zip(zip_path, basename(dir), flags = "-r9Xq")
   invisible(zip_path)
 }
@@ -53,7 +54,7 @@
   missing <- setdiff(covariates, names(data))
   if (length(missing) > 0L) {
     stop("Covariates not found in data: ",
-         paste(missing, collapse = ", "), call. = FALSE)
+         toString(missing), call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -67,7 +68,7 @@
   missing <- setdiff(coords, names(data))
   if (length(missing) > 0L) {
     stop("Coordinate columns not found in data: ",
-         paste(missing, collapse = ", "), call. = FALSE)
+         toString(missing), call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -162,8 +163,10 @@
   backend <- match.arg(backend)
   ok <- .torch_usable()
   if (backend == "torch" && !ok)
-    stop(sprintf(paste0("[%s] backend = 'torch' needs the 'torch' package with a ",
-                        "working libtorch. Install it with torch::install_torch(), ",
+    stop(sprintf(paste0(
+        "[%s] backend = 'torch' needs the 'torch' package with a ",
+                        paste0("working libtorch. Install it with",
+                               " torch::install_torch(), "),
                         "or use backend = 'auto' (falls back to R) or 'r'."), fn),
          call. = FALSE)
   if (backend == "auto") backend <- if (ok) "torch" else "r"

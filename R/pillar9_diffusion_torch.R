@@ -135,7 +135,7 @@
 # Torch DDPM fit
 # ---------------------------------------------------------------------------
 
-.torch_ddpm_fit <- function(stack, conditioning, T, epochs, hidden,
+.torch_ddpm_fit <- function(stack, conditioning, n_steps, epochs, hidden,
                                 lr, seed, device_pref, cond_drop = 0.1,
                                 batch_size = NULL) {
   if (!is.null(seed)) {
@@ -166,7 +166,7 @@
                           device = dev)
   else NULL
 
-  sched <- dm_cosine_schedule(T = T)
+  sched <- dm_cosine_schedule(n_steps = n_steps)
   sqrt_ab  <- torch::torch_tensor(sched$sqrt_alphabar,
                                      dtype = torch::torch_float(),
                                      device = dev)
@@ -191,7 +191,7 @@
     b_idx <- torch::torch_tensor(b_r, dtype = torch::torch_long(),
                                  device = dev)
     # Sample t uniformly
-    t_ix <- sample.int(T, nb, replace = TRUE)
+    t_ix <- sample.int(n_steps, nb, replace = TRUE)
     # Sample noise
     eps  <- torch::torch_randn(c(nb, 1L, H, W), device = dev)
     t_idx_t <- torch::torch_tensor(t_ix, dtype = torch::torch_long(),
@@ -202,7 +202,7 @@
       sqrt_1ab_i * eps
 
     # Per-sample normalised times, one forward pass for the whole batch.
-    t_norm <- t_idx_t$to(dtype = torch::torch_float()) / T
+    t_norm <- t_idx_t$to(dtype = torch::torch_float()) / n_steps
     cond_drop_mask <- if (cond_dim > 0L)
       stats::rbinom(nb, 1L, prob = 1 - cond_drop)
     else rep(1L, nb)
@@ -224,7 +224,7 @@
     H = H, W = W, n_patches = n_patches, cond_dim = cond_dim,
     mu = mu, sd = sd_, device = device_str,
     history = history[history > 0 | is.na(history)],
-    T = T, hidden = hidden, lr = lr, batch_size = nb
+    T = n_steps, hidden = hidden, lr = lr, batch_size = nb
   ), class = "edaphos_dm_fit")
 }
 
@@ -237,7 +237,7 @@
     set.seed(seed); torch::torch_manual_seed(seed)
   }
   dev <- torch::torch_device(fit$device)
-  H <- fit$H; W <- fit$W; T <- fit$schedule$T
+  H <- fit$H; W <- fit$W; n_steps <- fit$schedule$T
   if (is.null(conditioning) || fit$cond_dim == 0L) {
     cond_t <- NULL
   } else {
@@ -258,13 +258,13 @@
   # See Ho et al. (2020) sec. 3.3 and eq. 7.
   clip <- 4
   x <- torch::torch_randn(c(n_samples, 1L, H, W), device = dev)
-  for (t in seq(T, 1, by = -1L)) {
+  for (t in seq(n_steps, 1, by = -1L)) {
     at   <- fit$schedule$alphas[t]
     abt  <- fit$schedule$alphabar[t]
     abtm <- if (t > 1L) fit$schedule$alphabar[t - 1L] else 1
     beta_t <- fit$schedule$betas[t]
     sigma_t <- if (t > 1L) sqrt(beta_t * (1 - abtm) / (1 - abt)) else 0
-    t_norm <- torch::torch_tensor(t / T, dtype = torch::torch_float(),
+    t_norm <- torch::torch_tensor(t / n_steps, dtype = torch::torch_float(),
                                       device = dev)
     eps_hat <- torch::with_no_grad(fit$net(x, t_scalar = t_norm,
                                            cond = cond_t))

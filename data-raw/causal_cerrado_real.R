@@ -49,7 +49,7 @@ for (x in exposures) {
   # Identify adjustment set from the DAG.
   adj <- causal_adjustment_set(dag, exposure = x, outcome = outcome,
                                  type = "minimal", effect = "direct")
-  message(sprintf("  adjust = {%s}", paste(adj, collapse = ", ")))
+  message(sprintf("  adjust = {%s}", toString(adj)))
 
   # Linear backdoor estimator.
   fit_lm <- causal_estimate_effect(profiles, dag,

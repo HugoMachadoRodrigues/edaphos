@@ -291,9 +291,12 @@ temporal_piml_loss <- function(ode_fit, weight = 0.1) {
   # not recognise, so a wrong argument used to yield a loss built on
   # lambda0 = 0.01 and y_inf = 0 without a word.
   if (!inherits(ode_fit, c("edaphos_piml_profile", "edaphos_piml_bayes")))
-    .stopf("`ode_fit` must be an edaphos_piml_profile or edaphos_piml_bayes fit, not <%s>.",
+    .stopf(
+        paste0("`ode_fit` must be an edaphos_piml_profile or",
+               " edaphos_piml_bayes fit, not <%s>."),
            paste(class(ode_fit), collapse = "/"),
-           hint = "Fit one with piml_profile_fit() or piml_profile_fit_bayesian().")
+           hint = paste0("Fit one with piml_profile_fit() or",
+                         " piml_profile_fit_bayesian()."))
   stopifnot(is.numeric(weight), length(weight) == 1L, is.finite(weight))
   # Parameters are stored differently across the two ODE-fit classes:
   # `edaphos_piml_profile`  -> `ode_fit$params$lambda0` etc.

@@ -115,7 +115,7 @@ test_that("dm_fit training history matches a per-row reference within tol", {
       patches[i, r, c] <- mean(patches[i, (r-1):(r+1), (c-1):(c+1)])
     }
   }
-  fit <- dm_fit(patches, T = 8L, epochs = 20L, hidden = 8L,
+  fit <- dm_fit(patches, n_steps = 8L, epochs = 20L, hidden = 8L,
                   lr = 0.05, seed = 4L, backend = "r")
   expect_s3_class(fit, "edaphos_dm_fit")
   expect_lt(tail(fit$history, 1L), head(fit$history, 1L))

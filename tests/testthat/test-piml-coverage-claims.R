@@ -53,7 +53,9 @@ test_that("convergence is the minority, which is why both rates are reported", {
               sum(C$by_horizons$n), 0.60)
 })
 
-test_that("the interval score penalises misses, so coverage cannot be bought with width", {
+test_that(
+    paste0("the interval score penalises misses, so coverage cannot be bought",
+           " with width"), {
   C <- bundle_cov()
   skip_if_stripped("piml_coverage", "coverage")
   cg <- C$coverage

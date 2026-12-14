@@ -15,7 +15,8 @@
 # specifically rejects the combination that looks safe and is not.
 # ---------------------------------------------------------------------------
 
-test_that("every external script in _pkgdown.yml is version-pinned and hashed", {
+test_that("every external script in _pkgdown.yml is version-pinned and hashed",
+          {
   root <- NA_character_
   d <- normalizePath(".", mustWork = FALSE)
   for (i in 1:6) {

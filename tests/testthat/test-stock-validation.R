@@ -21,8 +21,10 @@ test_that("the stock is built from a MEASURED density, not a predicted one", {
   skip_if_stripped("piml_stock_validation", "stock")
   sv <- S$stock
   expect_false(is.null(sv))
-  expect_true(all(is.finite(sv$bd)), info = "a missing density means a gap-fill crept in")
-  expect_true(all(sv$bd > 0.1 & sv$bd < 2.5), info = "outside any real soil density")
+  expect_true(all(is.finite(sv$bd)),
+              info = "a missing density means a gap-fill crept in")
+  expect_true(all(sv$bd > 0.1 & sv$bd < 2.5),
+              info = "outside any real soil density")
 
   # The observation and the prediction must go through the SAME arithmetic --
   # otherwise the comparison scores the conversion rather than the model.
@@ -32,7 +34,8 @@ test_that("the stock is built from a MEASURED density, not a predicted one", {
                tolerance = 1e-6)
 })
 
-test_that("the held-out horizon is interior, which is what the caption claims", {
+test_that("the held-out horizon is interior, which is what the caption claims",
+          {
   S <- bundle_sv()
   # An interior holdout always leaves horizons on BOTH sides, so the training
   # set is larger than what a deepest-horizon split would leave.

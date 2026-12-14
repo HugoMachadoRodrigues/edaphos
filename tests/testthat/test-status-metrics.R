@@ -31,10 +31,12 @@ test_that("the libtorch CI claim is measured from the matrix, not asserted", {
 
   expect_false(is.null(f$ci$n_torch_legs))
 
-  wf <- testthat::test_path("..", "..", ".github", "workflows", "R-CMD-check.yaml")
+  wf <- testthat::test_path("..", "..", ".github", "workflows",
+                            "R-CMD-check.yaml")
   skip_if_not(file.exists(wf), "the workflow is not in this checkout")
   legs <- grep("^\\s*- \\{os:", readLines(wf, warn = FALSE), value = TRUE)
-  expect_identical(as.integer(f$ci$n_torch_legs), sum(grepl("torch:\\s*true", legs)))
+  expect_identical(as.integer(f$ci$n_torch_legs),
+                   sum(grepl("torch:\\s*true", legs)))
 
   # The specific regression: a leg exists that installs libtorch, so any
   # document stating that none does is wrong.
@@ -65,7 +67,8 @@ test_that("README and STATUS do not deny a libtorch leg that exists", {
   }
 })
 
-test_that("a tag that predates its NEWS entry is not counted as a release tag", {
+test_that("a tag that predates its NEWS entry is not counted as a release tag",
+          {
   skip_if_not(file.exists(facts_path), "facts.json is not in this checkout")
   skip_if_not_installed("jsonlite")
   f <- jsonlite::fromJSON(facts_path, simplifyVector = TRUE)

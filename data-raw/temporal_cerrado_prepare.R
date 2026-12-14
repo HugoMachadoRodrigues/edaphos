@@ -101,7 +101,9 @@ if (file.exists(precip_path) && file.exists(tavg_path)) {
       return(jsonlite::fromJSON(cache_path, simplifyVector = FALSE))
     }
     url <- sprintf(
-      "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=PRECTOTCORR,T2M&community=AG&longitude=%.4f&latitude=%.4f&start=%d&end=%d&format=JSON",
+      paste0("https://power.larc.nasa.gov/api/temporal/monthly/point?parameter",
+             "s=PRECTOTCORR,T2M&community=AG&longitude=%.4f&latitude=%.4f&star",
+             "t=%d&end=%d&format=JSON"),
       lon, lat, start_year, end_year
     )
     req <- httr2::request(url) |> httr2::req_retry(max_tries = 3L)
@@ -262,7 +264,7 @@ for (ch in seq_len(3L)) {
   for (r in seq_len(H)) {
     for (cc in seq_len(W)) {
       z <- cube[r, cc, , ch]
-      if (any(!is.finite(z))) {
+      if (!all(is.finite(z))) {
         ok <- which(is.finite(z))
         if (length(ok) >= 4L) {
           ix_all <- seq_along(z)
@@ -286,8 +288,10 @@ bundle <- list(
   bbox        = bbox,
   sources     = list(
     ndvi    = "MOD13Q1 250m 16-day NDVI (USGS / NASA LP DAAC)",
-    precip  = "NASA POWER (MERRA-2 bias-corrected), monthly mean daily precipitation scaled by days-in-month -- public domain",
-    tavg    = "NASA POWER T2M (MERRA-2 bias-corrected), monthly mean 2-m air temperature (year-specific) -- public domain"
+    precip  = paste0("NASA POWER (MERRA-2 bias-corrected), monthly mean daily",
+                     " precipitation scaled by days-in-month -- public domain"),
+    tavg    = paste0("NASA POWER T2M (MERRA-2 bias-corrected), monthly mean",
+                     " 2-m air temperature (year-specific) -- public domain")
   ),
   created_at  = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   edaphos_ver = as.character(packageVersion("edaphos"))

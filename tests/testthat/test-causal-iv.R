@@ -134,7 +134,8 @@ test_that("causal_iv_posterior: returns a valid edaphos_posterior", {
   data.frame(X = X, Y = 1.5 * X + stats::rnorm(n), Z = Z)
 }
 
-test_that("causal_iv_posterior: a clean bootstrap reports every replicate used", {
+test_that("causal_iv_posterior: a clean bootstrap reports every replicate used",
+          {
   set.seed(1L)
   n <- 200L
   Z1 <- stats::rnorm(n); X <- 0.8 * Z1 + stats::rnorm(n)
@@ -148,8 +149,10 @@ test_that("causal_iv_posterior: a clean bootstrap reports every replicate used",
   expect_null(m$B)
 })
 
-test_that("causal_iv_posterior: unidentified resamples are dropped with a warning", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+test_that(
+    "causal_iv_posterior: unidentified resamples are dropped with a warning", {
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   df <- .rare_iv_data()
   expect_warning(
     post <- causal_iv_posterior(df, "X", "Y", "Z", B = 200L, seed = 1L),
@@ -192,7 +195,8 @@ test_that("causal_iv_posterior: no identified replicate is an error, not a poste
              Zk = 1, Zw = 3 * W1)
 }
 
-test_that("causal_iv_fit_2sls refuses designs that do not identify the effect", {
+test_that("causal_iv_fit_2sls refuses designs that do not identify the effect",
+          {
   d <- .iv_design_data()
   expect_error(causal_iv_fit_2sls(d, "X", "Y", "Zk"),
                "not identified: the instrument carries no variation")
@@ -203,7 +207,8 @@ test_that("causal_iv_fit_2sls refuses designs that do not identify the effect", 
   d2 <- d; d2$X <- d2$W1
   expect_error(causal_iv_fit_2sls(d2, "X", "Y", "Zc", "W1"),
                "the exposure is a linear combination")
-  d3 <- d; d3$Zr <- stats::lm.fit(cbind(1, d$X), d$Zc)$residuals   # orthogonal to X
+  # orthogonal to X
+  d3 <- d; d3$Zr <- stats::lm.fit(cbind(1, d$X), d$Zc)$residuals
   d3$X <- d3$X - mean(d3$X)
   expect_error(causal_iv_fit_2sls(d3, "X", "Y", "Zr"),
                "explain none of the exposure")
@@ -228,7 +233,8 @@ test_that("redundant columns are dropped with a warning, and the fit is the clea
   expect_true(is.na(dup_z$sargan_df))
 
   two <- causal_iv_fit_2sls(d, "X", "Y", c("Zc", "Z3"), "W1")
-  expect_warning(with_flat <- causal_iv_fit_2sls(d, "X", "Y", c("Zc", "Zk", "Z3"), "W1"),
+  expect_warning(with_flat <- causal_iv_fit_2sls(d, "X", "Y",
+                                                 c("Zc", "Zk", "Z3"), "W1"),
                  "instrument 'Zk' is redundant")
   expect_equal(with_flat$effect, two$effect, tolerance = 1e-10)
   expect_identical(with_flat$sargan_df, two$sargan_df)
@@ -245,7 +251,8 @@ test_that("weak but identified instruments are reported, not refused", {
   expect_identical(f$dropped_instruments, character(0))
 })
 
-test_that("causal_iv_from_embeddings checks n_pcs after dropping constant columns", {
+test_that(
+    "causal_iv_from_embeddings checks n_pcs after dropping constant columns", {
   set.seed(2)
   n <- 60
   z <- rnorm(n); x <- z + rnorm(n); y <- x + rnorm(n)

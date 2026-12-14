@@ -99,7 +99,8 @@ test_that("llm_annotation_export: drops rejected and draft claims, preserves leg
   tmp_in2 <- tempfile(fileext = ".jsonl")
   on.exit(unlink(tmp_in2), add = TRUE)
   con <- file(tmp_in2, "w")
-  writeLines(jsonlite::toJSON(rec_legacy, dataframe = "rows", auto_unbox = TRUE), con)
+  writeLines(jsonlite::toJSON(rec_legacy, dataframe = "rows",
+                              auto_unbox = TRUE), con)
   close(con)
   out2 <- llm_annotation_export(tmp_in2, tempfile(fileext = ".jsonl"))
   expect_identical(nrow(out2[[1]]$claims), 2L)
@@ -184,7 +185,8 @@ test_that("the simulator restores the caller's random-number stream", {
   expect_identical(a, b)
 })
 
-test_that("llm_annotation_to_zenodo leaves unrelated files in output_dir alone", {
+test_that("llm_annotation_to_zenodo leaves unrelated files in output_dir alone",
+          {
   gs <- system.file("extdata", "cerrado_gold_standard_v1.jsonl",
                     package = "edaphos")
   skip_if(!nzchar(gs))

@@ -178,7 +178,8 @@ llm_benchmark_match <- function(predicted, gold,
         if (matched_g[j]) next
         is_match <- p$cause[i]  == g$cause[j] &&
                      p$effect[i] == g$effect[j]
-        if (!is_match && fuzzy && requireNamespace("stringdist", quietly = TRUE)) {
+        if (!is_match && fuzzy && requireNamespace("stringdist",
+                                                   quietly = TRUE)) {
           d1 <- stringdist::stringdist(p$cause[i],  g$cause[j],  method = "lv")
           d2 <- stringdist::stringdist(p$effect[i], g$effect[j], method = "lv")
           is_match <- (d1 + d2) <= fuzzy_threshold

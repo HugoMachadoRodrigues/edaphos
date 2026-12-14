@@ -127,7 +127,7 @@ foundation_tile_source_soilgrids <- function(variables = c("soc", "clay"),
                     "100-200cm" = 200L)
     if (!depth %in% names(depth_map)) {
       stop("Unknown depth string '", depth,
-           "'. Use one of: ", paste(names(depth_map), collapse = ", "),
+           "'. Use one of: ", toString(names(depth_map)),
            " (or an integer in c(5, 15, 30, 60, 100, 200)).",
            call. = FALSE)
     }
@@ -231,10 +231,10 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 
 #' Fetch an SRTM elevation raster over an AoI
 #'
-#' Wraps `geodata::elevation_30s()` (30 arc-second SRTM, downloaded
-#' per country and masked to that country's border) and crops it to
-#' the AoI, so cells of the AoI outside `country` come back `NA`. Optionally derives `slope` and `aspect` via
-#' `terra::terrain()`.
+#' Wraps `geodata::elevation_30s()` (30 arc-second SRTM, downloaded per country
+#' and masked to that country's border) and crops it to the AoI, so cells of the
+#' AoI outside `country` come back `NA`. Optionally derives `slope` and `aspect`
+#' via `terra::terrain()`.
 #'
 #' @param aoi See [foundation_tile_source_soilgrids()].
 #' @param derive Character vector of additional topographic layers to
@@ -282,7 +282,7 @@ foundation_tile_source_worldclim <- function(variables = c("prec", "tavg"),
 #' # Slope computed from that is a kilometre-scale gradient and will not
 #' # match a slope map derived from a fine LiDAR DEM over the same field.
 #' @export
-foundation_tile_source_srtm <- function(aoi, derive = c("slope"),
+foundation_tile_source_srtm <- function(aoi, derive = "slope",
                                           country = "BRA",
                                           path = tempdir()) {
   .tiles_require_terra()
@@ -462,9 +462,7 @@ foundation_tile_align <- function(sources, target_res = 0.005,
   )
   if (!is.null(aoi)) template <- terra::crop(template, .tiles_coerce_ext(aoi))
 
-  aligned <- lapply(sources, function(s) {
-    terra::project(s, template, method = method)
-  })
+  aligned <- lapply(sources, terra::project, template, method = method)
   # SpatRaster concatenation needs the S4 method; Reduce guarantees
   # the right `c` dispatch rather than falling through to base::c.
   out <- Reduce(function(a, b) c(a, b), aligned)
@@ -479,7 +477,7 @@ foundation_tile_align <- function(sources, target_res = 0.005,
     new <- make.unique(new, sep = "_")
     message("foundation_tile_align(): duplicated layer names across ",
             "sources; layers renamed to <source>_<layer>: ",
-            paste(new, collapse = ", "))
+            toString(new))
     names(out) <- new
   }
   out
@@ -714,6 +712,6 @@ print.edaphos_tile_dataset <- function(x, ...) {
   cat(sprintf("  patch_size  : %d x %d\n", x$patch_size, x$patch_size))
   cat(sprintf("  n_patches   : %d\n", x$n_patches))
   cat("  channels    : ",
-      paste(names(x$stack), collapse = ", "), "\n", sep = "")
+      toString(names(x$stack)), "\n", sep = "")
   invisible(x)
 }

@@ -27,7 +27,9 @@
   # length mismatch used to return a number computed on misaligned pairs --
   # with at most a warning, and none at all when one length divided the other.
   if (length(observed) != length(predicted))
-    stop(sprintf("`observed` (length %d) and `predicted` (length %d) must have the same length.",
+    stop(sprintf(
+        paste0("`observed` (length %d) and `predicted` (length %d) must have",
+               " the same length."),
                  length(observed), length(predicted)), call. = FALSE)
   ok <- is.finite(observed) & is.finite(predicted)
   list(obs = observed[ok], pred = predicted[ok], n = sum(ok))
@@ -275,7 +277,8 @@ edaphos_picp <- function(observed, lower, upper) {
 #' better) against calibration (penalising intervals that miss the
 #' observed value). Lower is better.
 #'
-#' \deqn{IS_\alpha = (u - \ell) + \frac{2}{\alpha}(\ell - y) \mathbb 1\{y < \ell\}
+#' \deqn{IS_\alpha = (u - \ell) + \frac{2}{\alpha}(\ell - y) \mathbb 1\{y <
+#' \ell\}
 #'                  + \frac{2}{\alpha}(y - u) \mathbb 1\{y > u\}.}
 #'
 #' @param observed,lower,upper Numeric vectors.

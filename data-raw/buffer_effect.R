@@ -54,7 +54,8 @@ message(sprintf("%d profiles, %d blocks; the buffer discards %d training rows",
                 nrow(prof), K, sum(SF$n_buffered)))
 
 fml <- stats::as.formula(paste("soc ~", paste(cov_cols, collapse = " + ")))
-QS  <- seq(0.01, 0.99, length.out = 99L)          # as benchmark_wosis_p4_p5_p7.R
+# as benchmark_wosis_p4_p5_p7.R
+QS  <- seq(0.01, 0.99, length.out = 99L)
 
 fit_p5 <- function(train, test) {
   rf <- ranger::ranger(fml, data = train, num.trees = 500L, quantreg = TRUE,
@@ -76,10 +77,12 @@ fit_p7 <- function(train, test) {
 }
 
 rows <- list()
+here <- environment()  # add() below appends to `rows` here
 for (cond in c("buffered", "unbuffered")) for (fd in seq_len(K)) {
   message(sprintf("  %s, fold %d/%d ...", cond, fd, K))
   test  <- prof[fold == fd, ]
-  train <- if (cond == "buffered") prof[SF$train[[fd]], ] else prof[fold != fd, ]
+  train <- if (cond == "buffered") prof[SF$train[[fd]],
+                                        ] else prof[fold != fd, ]
   bkm   <- if (cond == "buffered") SF$buffer_km else 0
   truth <- test$soc
   train_mean <- mean(train$soc)
@@ -92,7 +95,7 @@ for (cond in c("buffered", "unbuffered")) for (fd in seq_len(K)) {
     cal <- tryCatch(uncertainty_calibrate(post, truth = truth),
                     error = function(e) NULL)
     pt <- colMeans(post$samples)
-    rows[[length(rows) + 1L]] <<- data.frame(
+    here$rows[[length(rows) + 1L]] <- data.frame(
       condition = cond, fold = fd, method = label, n_train = nrow(train),
       rmse = sqrt(mean((pt - truth)^2)),
       nse  = edaphos_nse(truth, pt, null_prediction = train_mean),
@@ -128,7 +131,8 @@ for (cond in c("buffered", "unbuffered")) for (fd in seq_len(K)) {
 }
 
 # P4 needs the MoCo encoder and the covariate stack; it is scored in the
-# P4/P5/P7 harness (data-raw/benchmark_wosis_p4_p5_p7.R) rather than here. Reported as absent rather than omitted.
+# P4/P5/P7 harness (data-raw/benchmark_wosis_p4_p5_p7.R) rather than here.
+# Reported as absent rather than omitted.
 FT  <- do.call(rbind, rows)
 stopifnot(nrow(FT) == 2L * 5L * K)                 # every fit succeeded
 agg <- FT |>
@@ -155,7 +159,9 @@ cat(sprintf("\nlargest movement: %s (%+.3f)\n",
             cmp$method[which.max(abs(cmp$d_rmse))], max(abs(cmp$d_rmse))))
 others <- cmp$d_rmse[-which.max(abs(cmp$d_rmse))]
 cat(sprintf("every other method moved by at most %.3f\n", max(abs(others))))
-cat("\nNOTE: P4 (foundation embeddings) is scored in benchmark_wosis_p4_p5_p7.R and is\n")
+cat(
+    paste0("\nNOTE: P4 (foundation embeddings) is scored in",
+           " benchmark_wosis_p4_p5_p7.R and is\n"))
 cat("      not re-run here, so it is absent from this comparison.\n")
 
 saveRDS(list(fold_table = FT, aggregate = agg, comparison = cmp,

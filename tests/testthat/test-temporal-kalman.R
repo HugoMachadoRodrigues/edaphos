@@ -1,6 +1,7 @@
 # Pillar 3 v1.5.0 -- unit tests for temporal_kalman_update().
 
-test_that("temporal_kalman_update pulls the posterior mean toward the observation", {
+test_that(
+    "temporal_kalman_update pulls the posterior mean toward the observation", {
   set.seed(1L)
   # Ensemble of 50 flat-prior members (mean 0) over a 10x10 grid.
   fc <- array(stats::rnorm(50 * 10 * 10, mean = 0, sd = 1),
@@ -46,7 +47,8 @@ test_that("slack observation error leaves the forecast near-unchanged", {
   expect_lt(abs(out$analysis_mean[5L, 5L] - prior_mean), 0.5)
 })
 
-test_that("multiple observations produce a multi-cell posterior with correct shape", {
+test_that(
+    "multiple observations produce a multi-cell posterior with correct shape", {
   set.seed(1L)
   fc <- array(stats::rnorm(30 * 20 * 20), dim = c(30, 20, 20))
   out <- temporal_kalman_update(
@@ -123,7 +125,8 @@ test_that("Gaspari-Cohn localization zeros the update beyond 2R cells", {
   expect_lt(abs(out$analysis_mean[10L, 10L] - mean(fc[, 10L, 10L])), 1e-10)
 })
 
-test_that("single-member ensemble works but collapses to a deterministic nudge", {
+test_that("single-member ensemble works but collapses to a deterministic nudge",
+          {
   set.seed(1L)
   fc <- array(0, dim = c(1, 5, 5))
   out <- temporal_kalman_update(

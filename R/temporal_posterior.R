@@ -483,7 +483,9 @@ as_edaphos_posterior.edaphos_temporal_convlstm_ensemble <- function(x,
                                                                       time_step = NULL,
                                                                       units = NULL, ...) {
   if (is.null(past_sequence) || is.null(future_drivers)) {
-    stop("Supply `past_sequence` and `future_drivers` to roll the ensemble forward.",
+    stop(
+        paste0("Supply `past_sequence` and `future_drivers` to roll the",
+               " ensemble forward."),
          call. = FALSE)
   }
   rolls <- temporal_convlstm_ensemble_rollout(x,

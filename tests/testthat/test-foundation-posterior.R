@@ -32,7 +32,7 @@ test_that("foundation_finetune_ensemble() fits K regressor heads", {
   ens <- foundation_finetune_ensemble(
     enc, x = x, y = y, task = "regression",
     K_ens = 3L, base_seed = 301L,
-    epochs = 2L, batch_size = 8L, hidden = c(8L),
+    epochs = 2L, batch_size = 8L, hidden = 8L,
     dropout = 0.2, device = "cpu"
   )
   expect_s3_class(ens, "edaphos_foundation_ensemble")
@@ -73,14 +73,15 @@ test_that("as_edaphos_posterior.edaphos_foundation_ensemble wraps regression out
   expect_identical(dim(post$samples), c(3L, 10L))
 })
 
-test_that("foundation_mcdropout_predict() returns (n_draws, N) for regression", {
+test_that("foundation_mcdropout_predict() returns (n_draws, N) for regression",
+          {
   skip_if_no_torch()
   enc <- .ft_mock_encoder()
   x   <- .ft_fixture_patches(N = 40L, C = 4L, P = 8L, seed = 2L)
   y   <- stats::rnorm(40L)
   fit <- foundation_fit_regressor(
     enc, x = x, y = y,
-    head = "mlp", hidden = c(8L), dropout = 0.3,
+    head = "mlp", hidden = 8L, dropout = 0.3,
     epochs = 2L, batch_size = 8L, device = "cpu", seed = 1L
   )
   newx <- .ft_fixture_patches(N = 10L, C = 4L, P = 8L, seed = 10L)

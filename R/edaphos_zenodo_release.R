@@ -140,12 +140,15 @@ edaphos_zenodo_release <- function(
   if (dir.exists(output_dir) &&
       length(list.files(output_dir, all.files = TRUE, no.. = TRUE))) {
     is_bundle <- any(file.exists(file.path(output_dir,
-                                           c("manifest.csv", "ZENODO-README.md"))))
+                                           c("manifest.csv",
+                                             "ZENODO-README.md"))))
     if (!isTRUE(overwrite) || !is_bundle)
       stop(sprintf(paste0(
         "`output_dir` (%s) exists and is not empty. ",
-        if (is_bundle) "It holds a previous release bundle; pass overwrite = TRUE to replace it."
-        else "It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory."),
+        if (is_bundle) paste0("It holds a previous release bundle; pass",
+                              " overwrite = TRUE to replace it.")
+        else paste0("It does not hold a previous release bundle, so it is",
+                    " never deleted; choose a new or empty directory.")),
         output_dir), call. = FALSE)
     unlink(output_dir, recursive = TRUE)
   }
@@ -153,7 +156,8 @@ edaphos_zenodo_release <- function(
 
   pkg_version <- as.character(utils::packageVersion("edaphos"))
   if (is.null(title))
-    title <- sprintf("edaphos %s -- Disruptive algorithms for Digital Soil Mapping",
+    title <- sprintf(
+        "edaphos %s -- Disruptive algorithms for Digital Soil Mapping",
                       pkg_version)
   if (is.null(authors)) {
     authors <- data.frame(
@@ -203,9 +207,7 @@ edaphos_zenodo_release <- function(
   # Use getExportedValue() to keep devtools in Suggests-only.
   # R CMD check doesn't flag this as an undeclared `::` reach.
   if (isTRUE(include_tarball)) {
-    if (!requireNamespace("devtools", quietly = TRUE)) {
-      message("[zenodo] devtools not available; skipping tarball build.")
-    } else {
+    if (requireNamespace("devtools", quietly = TRUE)) {
       build_fn <- tryCatch(getExportedValue("devtools", "build"),
                              error = function(e) NULL)
       if (!is.null(build_fn)) {
@@ -217,6 +219,8 @@ edaphos_zenodo_release <- function(
           }
         )
       }
+    } else {
+      message("[zenodo] devtools not available; skipping tarball build.")
     }
   }
 
@@ -294,7 +298,9 @@ edaphos_zenodo_release <- function(
     "",
     "## How to cite",
     "",
-    sprintf("> Rodrigues, H. (%d). *edaphos* (Version %s) [Software]. Zenodo. DOI: [concept] 10.5281/zenodo.19683708",
+    sprintf(
+        paste0("> Rodrigues, H. (%d). *edaphos* (Version %s) [Software].",
+               " Zenodo. DOI: [concept] 10.5281/zenodo.19683708"),
             as.integer(format(Sys.Date(), "%Y")), pkg_version),
     ""
   )

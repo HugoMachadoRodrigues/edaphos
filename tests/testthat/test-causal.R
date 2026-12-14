@@ -10,7 +10,8 @@ test_that("causal_clorpt_dag and causal_cerrado_dag return dagitty objects", {
   expect_s3_class(g2, "dagitty")
 })
 
-test_that("causal_adjustment_set finds a valid backdoor adjustment on Cerrado DAG", {
+test_that(
+    "causal_adjustment_set finds a valid backdoor adjustment on Cerrado DAG", {
   skip_if_no_dagitty()
   g <- causal_cerrado_dag()
   adj <- causal_adjustment_set(g, exposure = "ndvi", outcome = "soc")
@@ -27,8 +28,8 @@ test_that("causal_estimate_effect produces adjusted and naive coefficients", {
   res <- causal_estimate_effect(br_cerrado, g,
                                  exposure = "ndvi", outcome = "soc")
   expect_s3_class(res, "edaphos_causal_effect")
-  expect_true(is.numeric(res$effect))
-  expect_true(is.numeric(res$effect_naive))
+  expect_type(res$effect, "double")
+  expect_type(res$effect_naive, "double")
   # For this synthetic DGP the naive effect is confounded upward via the
   # direct soil-wetness/erosion pathway; adjustment should change the
   # coefficient materially.
@@ -54,7 +55,9 @@ test_that("print.edaphos_causal_effect does not error", {
   expect_output(print(res), "causal_effect")
 })
 
-test_that("print.edaphos_causal_effect states the naive-adjusted difference, not a verdict", {
+test_that(
+    paste0("print.edaphos_causal_effect states the naive-adjusted difference,",
+           " not a verdict"), {
   # Adjustment that barely moves the estimate: the old print still called
   # the naive effect "likely confounded".
   x <- structure(list(estimator = "lm", adjustment = "slope",
@@ -74,7 +77,8 @@ test_that("print.edaphos_causal_effect states the naive-adjusted difference, not
                  spatial = NULL, n = 120L, n_tests = length(p),
                  n_rejected = sum(p < 0.05), n_rejected_spatial = NA_integer_,
                  max_abs_r = 0.1, alpha = 0.05,
-                 nodes_tested = c("a", "b", "c"), nodes_without_data = character(0)),
+                 nodes_tested = c("a", "b",
+                                  "c"), nodes_without_data = character(0)),
             class = "edaphos_dag_test")
 }
 
@@ -87,13 +91,15 @@ test_that("print.edaphos_dag_test rests its verdict on a Holm adjustment", {
   expect_match(out, "6 (3.3 expected if all hold)", fixed = TRUE)
   expect_match(out, "Holm FWER 5%     : 0", fixed = TRUE)
   expect_false(grepl("not compatible", out, fixed = TRUE))
-  expect_match(out, "No implied independence is rejected after a Holm", fixed = TRUE)
+  expect_match(out, "No implied independence is rejected after a Holm",
+               fixed = TRUE)
 
   # One test far beyond any multiplicity correction does reject the graph.
   p2 <- replace(p, 1L, 1e-10)
   stopifnot(sum(stats::p.adjust(p2, "holm") < 0.05) == 1L)
   out2 <- paste(utils::capture.output(print(.mk_dag_test(p2))), collapse = "\n")
-  expect_match(out2, "rejects 1 implied independency after a Holm", fixed = TRUE)
+  expect_match(out2, "rejects 1 implied independency after a Holm",
+               fixed = TRUE)
   expect_match(out2, "not compatible", fixed = TRUE)
 })
 
@@ -108,7 +114,9 @@ test_that("causal_dag_test records the Holm count it prints", {
   expect_true(is.na(tst$n_rejected_spatial_holm))
 })
 
-test_that("causal_dag_test marginalises an unmeasured common cause instead of deleting it", {
+test_that(
+    paste0("causal_dag_test marginalises an unmeasured common cause instead",
+           " of deleting it"), {
   skip_if_not_installed("dagitty")
   set.seed(3)
   n <- 400

@@ -79,7 +79,7 @@ al_update <- function(model, new_samples, ...) {
   missing <- setdiff(cols, names(new_samples))
   if (length(missing) > 0L) {
     stop("`new_samples` is missing columns: ",
-         paste(missing, collapse = ", "), call. = FALSE)
+         toString(missing), call. = FALSE)
   }
 
   # Uncertainty at the new samples under the pre-update model.

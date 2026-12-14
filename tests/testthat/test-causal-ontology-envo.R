@@ -78,7 +78,9 @@ with_hidden_libs <- function(code) {
   code
 }
 
-test_that("causal_ontology_envo() stops with an install hint when ontologyIndex is unavailable", {
+test_that(
+    paste0("causal_ontology_envo() stops with an install hint when",
+           " ontologyIndex is unavailable"), {
   skip_if("ontologyIndex" %in% loadedNamespaces(),
           "ontologyIndex is already loaded in this session")
 
@@ -86,7 +88,8 @@ test_that("causal_ontology_envo() stops with an install hint when ontologyIndex 
 
   err <- with_hidden_libs({
     skip_if(requireNamespace("ontologyIndex", quietly = TRUE),
-            "ontologyIndex lives in .Library; cannot hide it without uninstalling")
+            paste0("ontologyIndex lives in .Library; cannot hide it without",
+                   " uninstalling"))
     # Caught by hand rather than with expect_error(): testthat turns a
     # stray `packageNotFoundError` into a *skip*, so if the
     # requireNamespace() guard were deleted this test would quietly go
@@ -107,7 +110,8 @@ test_that("causal_ontology_envo() stops with an install hint when ontologyIndex 
 
 # ---- Shape of the returned frame -------------------------------------------
 
-test_that("causal_ontology_envo() returns one id/term/label row per [Term] stanza", {
+test_that(
+    "causal_ontology_envo() returns one id/term/label row per [Term] stanza", {
   skip_if_not_installed("ontologyIndex")
 
   obo <- write_envo_fixture()
@@ -143,7 +147,8 @@ test_that("causal_ontology_envo() keeps the raw OBO name in `label`", {
 
 # ---- The normalisation contract --------------------------------------------
 
-test_that("causal_ontology_envo() normalises labels to lower_snake_case terms", {
+test_that("causal_ontology_envo() normalises labels to lower_snake_case terms",
+          {
   skip_if_not_installed("ontologyIndex")
 
   obo <- write_envo_fixture()
@@ -209,7 +214,8 @@ test_that("causal_ontology_envo() refuses a path that does not exist", {
 # The SPARQL round trip cannot be tested offline, but the argument
 # checks run before any request object is built, so they can.
 
-test_that("causal_ontology_agrovoc() validates `query` before touching the network", {
+test_that(
+    "causal_ontology_agrovoc() validates `query` before touching the network", {
   # A non-character query would be pasted into the SPARQL FILTER as-is.
   expect_error(causal_ontology_agrovoc(42), "is\\.character\\(query\\)")
   # A vector would silently query only the first element.

@@ -12,7 +12,9 @@ test_that("quantum_krr_posterior is centred on predict(), not on zero", {
   expect_gt(min(post$mean), 20)
 })
 
-test_that("qf_krr_benchmark ignores rows outside train_ix / test_ix and centres the RBF ridge", {
+test_that(
+    paste0("qf_krr_benchmark ignores rows outside train_ix / test_ix and",
+           " centres the RBF ridge"), {
   set.seed(2)
   n <- 40L
   emb <- matrix(rnorm(n * 6L), n, 6L); colnames(emb) <- paste0("e", 1:6)
@@ -51,7 +53,9 @@ test_that("benchmark_fit_p6_quantum encodes each test row independently of the o
   expect_identical(p_small$samples, p_big$samples[, 1:5, drop = FALSE])
 })
 
-test_that("gain_row_norm is a per-cell H x W map that al_query_temporal ranks directly", {
+test_that(
+    paste0("gain_row_norm is a per-cell H x W map that al_query_temporal",
+           " ranks directly"), {
   set.seed(4)
   fc <- array(rnorm(12 * 5 * 6, 10), c(12L, 5L, 6L))
   ku <- temporal_kalman_update(fc, obs_value = c(11, 9), obs_row = c(2L, 4L),
@@ -69,7 +73,8 @@ test_that("gain_row_norm is a per-cell H x W map that al_query_temporal ranks di
   expect_true(all(g[cbind(c(2L, 4L), c(2L, 5L))] > stats::median(g)))
 })
 
-test_that("piml_prior_literature puts sigma_scale in the units of the fit's family", {
+test_that(
+    "piml_prior_literature puts sigma_scale in the units of the fit's family", {
   expect_identical(piml_prior_literature()$sigma_scale, 2 / sqrt(25 * 3))
   expect_identical(piml_prior_literature(family = "gaussian")$sigma_scale, 2)
   expect_identical(piml_prior_literature(family = "gamma")$sigma_scale,
@@ -81,7 +86,8 @@ test_that("piml_prior_literature puts sigma_scale in the units of the fit's fami
     prior = piml_prior_literature(), seed = 1), "built for family")
 })
 
-test_that("benchmark_fit_p10_gat passes its buffer to the inner residual-scale CV", {
+test_that(
+    "benchmark_fit_p10_gat passes its buffer to the inner residual-scale CV", {
   .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   seen <- NULL
   here <- environment()  # the mock below updates this test's variables

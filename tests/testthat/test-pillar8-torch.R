@@ -6,7 +6,8 @@ test_that("no_fno_fit(backend='torch'): fits and predicts with autograd", {
   n_obs <- 12L; n_depths <- 8L
   depths <- seq(5, 120, length.out = n_depths)
   cov_static <- matrix(stats::rnorm(n_obs * 2), n_obs, 2L)
-  make_prof <- function(ci, z) (10 + 5 * ci[1L]) * exp(-(0.02 + 0.005 * ci[2L]) * z)
+  make_prof <- function(ci, z)
+    (10 + 5 * ci[1L]) * exp(-(0.02 + 0.005 * ci[2L]) * z)
   targets <- t(apply(cov_static, 1L, make_prof, z = depths))
   cov_dep <- array(0, dim = c(n_obs, n_depths, 2L))
   for (i in 1:n_obs) for (c in 1:2) cov_dep[i, , c] <- cov_static[i, c]

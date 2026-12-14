@@ -111,8 +111,8 @@
 # tensors rather than mutating inputs.
 
 .moco_aug_flip <- function(x, flip_prob = 0.5) {
-  if (stats::runif(1) < flip_prob) x <- torch::torch_flip(x, dims = c(3L))
-  if (stats::runif(1) < flip_prob) x <- torch::torch_flip(x, dims = c(4L))
+  if (stats::runif(1) < flip_prob) x <- torch::torch_flip(x, dims = 3L)
+  if (stats::runif(1) < flip_prob) x <- torch::torch_flip(x, dims = 4L)
   x
 }
 

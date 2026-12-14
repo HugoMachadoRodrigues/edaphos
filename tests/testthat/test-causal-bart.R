@@ -38,7 +38,7 @@ test_that("BART effect has a valid posterior draw vector", {
     estimator = "bart",
     bart_kwargs = list(ndpost = 120L, nskip = 50L)
   )
-  expect_true(is.numeric(fit$posterior))
+  expect_type(fit$posterior, "double")
   expect_length(fit$posterior, 120L)
   expect_true(all(is.finite(fit$posterior)))
 })

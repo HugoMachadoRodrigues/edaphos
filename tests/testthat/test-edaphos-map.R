@@ -29,7 +29,8 @@ test_that("lm quantiles are the exact prediction interval", {
   g <- grid_df(); f <- lm_fit(g)
   out <- edaphos_map(f, g[1:20, ], probs = c(0.025, 0.975))
   pi <- stats::predict(f, g[1:20, ], interval = "prediction", level = 0.95)
-  expect_equal(out$q2.5, unname(pi[, "lwr"]))
+  expect_equal(out$q2.5, unname(pi[, "lwr"]),
+               tolerance = testthat::testthat_tolerance())
   expect_identical(out$q97.5, unname(pi[, "upr"]))
 })
 
@@ -49,8 +50,9 @@ test_that("a missing covariate column is named in the error", {
 
 test_that("chunking does not change the result", {
   g <- grid_df(); f <- lm_fit(g)
-  expect_identical(edaphos_map(f, g, chunk_size = 97L)$q95,
-               edaphos_map(f, g)$q95)
+  # Equal, not identical: BLAS may round a 97-row block differently.
+  expect_equal(edaphos_map(f, g, chunk_size = 97L)$q95,
+               edaphos_map(f, g)$q95, tolerance = 1e-12)
 })
 
 test_that("raster in, raster out, cell for cell", {

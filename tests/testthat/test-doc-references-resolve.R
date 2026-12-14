@@ -42,7 +42,7 @@ test_that("every vignette() reference in R/ and README resolves to a file", {
   missing <- setdiff(refs, have)
   expect_equal(missing, character(0),
                info = paste("vignette() references with no .Rmd:",
-                            paste(missing, collapse = ", ")))
+                            toString(missing)))
 })
 
 test_that("every [fn()] link in the roadmap and overview resolves", {
@@ -77,7 +77,7 @@ test_that("every [fn()] link in the roadmap and overview resolves", {
 
   expect_equal(dead, character(0),
                info = paste("cross-references that resolve to nothing:",
-                            paste(dead, collapse = ", ")))
+                            toString(dead)))
 })
 
 test_that("the ten-pillar claim is consistent across DESCRIPTION and docs", {
@@ -109,7 +109,7 @@ test_that("the ten-pillar claim is consistent across DESCRIPTION and docs", {
 
   expect_equal(basename(offenders), character(0),
                info = paste("still claims six pillars:",
-                            paste(basename(offenders), collapse = ", ")))
+                            toString(basename(offenders))))
 
   # Each of the ten pillars needs a vignette on disk.
   have <- list.files(file.path(root, "vignettes"), pattern = "\\.Rmd$")

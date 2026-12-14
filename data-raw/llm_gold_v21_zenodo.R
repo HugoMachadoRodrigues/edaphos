@@ -28,11 +28,15 @@ dir.create(dirname(OUT), recursive = TRUE, showWarnings = FALSE)
 llm_annotation_to_zenodo(
   reviewed_path = GOLD,
   output_dir    = OUT,
-  title         = "Cerrado soil-carbon causal claims: an expert-reviewed gold standard for LLM extraction (edaphos, v2.1)",
+  title         = paste0("Cerrado soil-carbon causal claims: an",
+                         " expert-reviewed gold standard for LLM extraction",
+                         " (edaphos, v2.1)"),
   authors       = data.frame(
     family_name = "Rodrigues", given_name = "Hugo",
     orcid       = "0000-0002-8070-8126",
-    affiliation = "Range Cattle Research and Education Center, Institute of Food and Agricultural Sciences, University of Florida"),
+    affiliation = paste0("Range Cattle Research and Education Center,",
+                         " Institute of Food and Agricultural Sciences,",
+                         " University of Florida")),
   description   = paste(
     "350 causal claims (cause, effect, polarity, evidence) on 260 open-licence",
     "abstracts about soil organic carbon in the Brazilian Cerrado, reviewed by",
@@ -68,19 +72,24 @@ writeLines(vapply(recs, function(r) as.character(jsonlite::toJSON(
 
 # extra files of v2.1
 file.copy("inst/extdata/cerrado_gold_v2_split.csv", file.path(OUT, "split.csv"))
-file.copy("data-raw/llm_gold_annotation_guide.md", file.path(OUT, "annotation_rules.md"))
-file.copy("data-raw/llm_gold_v2_issues.csv", file.path(OUT, "checks_issues.csv"))
-file.copy("inst/extdata/cerrado_gold_v2_review_audit.csv", file.path(OUT, "review_audit.csv"))
+file.copy("data-raw/llm_gold_annotation_guide.md",
+          file.path(OUT, "annotation_rules.md"))
+file.copy("data-raw/llm_gold_v2_issues.csv",
+          file.path(OUT, "checks_issues.csv"))
+file.copy("inst/extdata/cerrado_gold_v2_review_audit.csv",
+          file.path(OUT, "review_audit.csv"))
 gs <- readRDS("inst/extdata/llm_gold_v21_sensitivity.rds")
-utils::write.csv(gs$s1_flags, file.path(OUT, "sensitivity_flags.csv"), row.names = FALSE)
-utils::write.csv(gs$s2_noise, file.path(OUT, "sensitivity_noise.csv"), row.names = FALSE)
+utils::write.csv(gs$s1_flags, file.path(OUT, "sensitivity_flags.csv"),
+                 row.names = FALSE)
+utils::write.csv(gs$s2_noise, file.path(OUT, "sensitivity_noise.csv"),
+                 row.names = FALSE)
 
 rd <- file.path(OUT, "README.md")
 txt <- readLines(rd)
 cite <- if (nzchar(DOI)) sprintf("Zenodo. https://doi.org/%s", DOI) else
   "Zenodo. Version 2.1 of https://doi.org/10.5281/zenodo.25017084"
 txt <- sub("Zenodo.  [DOI to be assigned on deposit]", cite, txt, fixed = TRUE)
-stopifnot(!any(grepl("to be assigned", txt)))
+stopifnot(!any(grepl("to be assigned", txt, fixed = TRUE)))
 txt <- c(txt, "", "## What version 2.1 adds", "",
   "Every label (cause, effect, polarity, confidence, evidence text) is that of",
   "version 2. Each claim in `gold_standard.jsonl` now also carries:", "",
@@ -109,5 +118,6 @@ txt <- c(txt, "", "## What version 2.1 adds", "",
   "measured.")
 writeLines(txt, rd)
 unlink(paste0(OUT, ".zip"))
-utils::zip(paste0(OUT, ".zip"), list.files(OUT, full.names = TRUE), flags = "-jq")
+utils::zip(paste0(OUT, ".zip"), list.files(OUT, full.names = TRUE),
+           flags = "-jq")
 message("deposit ready in ", OUT)

@@ -21,7 +21,8 @@
 # For a graph with `n` nodes, `E` edges and a hidden width `d`, the
 # attention score matrix in a single-head GAT layer is computed as:
 #
-#     alpha_e = softmax_{src} ( LeakyReLU( a^top [W h_{src(e)} || W h_{dst(e)}] ) )
+#     alpha_e = softmax_{src} ( LeakyReLU( a^top [W h_{src(e)} || W h_{dst(e)}]
+#     ) )
 #
 # We build this as a dense (n x d_out) matrix multiplication and then
 # scatter-add via an edge-index lookup.  For small pedometric graphs
@@ -114,7 +115,8 @@
       # plain OLS. Concatenating the input makes the linear model a special case
       # of the GAT rather than a competitor to it -- the same fix the R backend
       # carries -- and is what lifts the torch GAT off its previous NSE < 0.
-      self$head <- torch::nn_linear(curr + if (readout_skip) d_in else 0L, d_out)
+      self$head <- torch::nn_linear(curr + if (readout_skip) d_in else 0L,
+                                    d_out)
       self$n_layers <- n_layers
     },
     # returns the GAT embedding (before the skip concat), for gnn_embed()
@@ -195,7 +197,8 @@
                max(1L, floor(val_frac * length(tr_all))) else 0L
   val_idx <- if (n_val > 0L) sort(sample(tr_all, n_val)) else integer(0)
   fit_idx <- setdiff(tr_all, val_idx)
-  fit_t <- torch::torch_tensor(fit_idx, dtype = torch::torch_long(), device = dev)
+  fit_t <- torch::torch_tensor(fit_idx, dtype = torch::torch_long(),
+                               device = dev)
   val_t <- if (length(val_idx))
              torch::torch_tensor(val_idx, dtype = torch::torch_long(),
                                  device = dev) else NULL
@@ -210,13 +213,15 @@
   history <- numeric(epochs); val_history <- rep(NA_real_, epochs)
   best <- list(loss = Inf, epoch = NA_integer_, state = NULL)
   patience <- max(20L, ceiling(epochs / 5)); since_improve <- 0L
-  clone_state <- function() lapply(mod$state_dict(), function(t) t$detach()$clone())
+  clone_state <- function() lapply(mod$state_dict(),
+                                   function(t) t$detach()$clone())
 
   ep_run <- 0L
   for (ep in seq_len(epochs)) {
     ep_run <- ep
     mod$train(); opt$zero_grad()
-    loss <- torch::nnf_mse_loss(mod(h_t, edge_idx_t, edge_w_t)[fit_t], y_t[fit_t])
+    loss <- torch::nnf_mse_loss(mod(h_t, edge_idx_t,
+                                    edge_w_t)[fit_t], y_t[fit_t])
     loss$backward(); opt$step()
     history[ep] <- as.numeric(loss$detach()$to(device = "cpu"))
     vloss <- if (!is.null(val_t)) {

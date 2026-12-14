@@ -153,7 +153,8 @@ test_that("validation rejects mismatched mean / truth lengths", {
                regexp = "length.*posterior mean")
 })
 
-# ---- review 2026-12 -----------------------------------------------------------
+# ---- review 2026-12
+# -----------------------------------------------------------
 
 test_that("a 1-D array of draws is a scalar posterior, like a bare vector", {
   set.seed(1)

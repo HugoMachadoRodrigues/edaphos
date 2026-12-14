@@ -81,10 +81,6 @@
   )
 }
 
-.piml_dydz <- function(z, y, parms) {
-  lambda <- parms$lambda0 * exp(-parms$mu * z)
-  list(-lambda * (y - parms$y_inf))
-}
 
 # Closed-form solution of dy/dz = -lambda0 e^{-mu z} (y - y_inf).
 #
@@ -134,7 +130,8 @@
   gl <- .piml_gauss_legendre(n_node)
   vapply(seq_along(zu), function(i) {
     a <- zu[i]; b <- zl[i]
-    if (!is.finite(a) || !is.finite(b) || b <= a) return(.piml_solution(a, params))
+    if (!is.finite(a) || !is.finite(b) || b <= a) return(.piml_solution(a,
+                                                                        params))
     zz <- 0.5 * (b - a) * gl$x + 0.5 * (a + b)
     sum(gl$w * .piml_solution(zz, params)) * 0.5
   }, numeric(1))
@@ -192,8 +189,8 @@
 #' @export
 piml_profile_predict <- function(params, depths) {
   stopifnot(is.list(params),
-            all(c("lambda0", "mu", "y_inf", "y0") %in% names(params)))
-  stopifnot(is.numeric(depths), all(depths >= 0))
+            all(c("lambda0", "mu", "y_inf", "y0") %in% names(params)),
+            is.numeric(depths), all(depths >= 0))
   # The ODE has a closed-form solution, so evaluate it directly. This used to
   # call deSolve::lsoda for every prediction, which was slower, less accurate
   # and made the depth-averaged operator impractical. `.piml_solution()` is
@@ -271,12 +268,19 @@ piml_profile_predict <- function(params, depths) {
 # lognormal would bias every layer downward by exp(sigma^2/2).
 .piml_families <- c("gaussian", "lognormal", "gamma")
 
+.piml_check_family <- function(family) {
+  if (!(length(family) == 1L && family %in% .piml_families))
+    stop("unknown family: ", family, call. = FALSE)
+  invisible(family)
+}
+
 # Negative log-likelihood. `sigma` is the SD in the property's units for
 # "gaussian", and the coefficient of variation for the other two.
 .piml_nll <- function(obs, pred, sigma, family = "gaussian") {
   n <- length(obs)
   if (!is.finite(sigma) || sigma <= 0) return(Inf)
   if (!all(is.finite(pred))) return(Inf)
+  .piml_check_family(family)
   switch(family,
     gaussian = 0.5 * n * log(2 * pi * sigma^2) +
                sum((obs - pred)^2) / (2 * sigma^2),
@@ -292,14 +296,14 @@ piml_profile_predict <- function(params, depths) {
       if (any(pred <= 0) || any(obs <= 0)) return(Inf)
       shape <- 1 / sigma^2                    # CV = 1/sqrt(shape)
       -sum(stats::dgamma(obs, shape = shape, rate = shape / pred, log = TRUE))
-    },
-    stop("unknown family: ", family, call. = FALSE))
+    })
 }
 
 # The discrepancy a point fit minimises: the family's deviance, which is the
 # negative log-likelihood with the scale profiled out.
 .piml_deviance <- function(obs, pred, family = "gaussian") {
   if (!all(is.finite(pred))) return(Inf)
+  .piml_check_family(family)
   switch(family,
     gaussian  = sum((obs - pred)^2),
     lognormal = {
@@ -309,8 +313,7 @@ piml_profile_predict <- function(params, depths) {
     gamma = {
       if (any(pred <= 0)) return(Inf)
       2 * sum(-log(obs / pred) + (obs - pred) / pred)
-    },
-    stop("unknown family: ", family, call. = FALSE))
+    })
 }
 
 .piml_loss <- function(theta, depths, obs, y_surface = NULL,
@@ -402,19 +405,19 @@ piml_profile_predict <- function(params, depths) {
 #' @param control List passed to `stats::optim`'s `control` argument
 #'   (default is `list(maxit = 2000)`).
 #'
-#' @section Parameterisation:
-#' The model is estimated in the identified, positive coordinates
-#' \eqn{(y_0, A, \kappa, \mu)}, where \eqn{A = y(\infty)} is the **attainable
-#' deep value** and \eqn{\kappa = \lambda_0/\mu} is the total relaxation. The
-#' familiar `lambda0` and `y_inf` are recovered for reporting. This matters
-#' because \eqn{y_\infty} is *not* the asymptote of the solution: since the rate
-#' decays with depth, the profile only traverses a fraction \eqn{1 - e^{-\kappa}}
-#' of the \eqn{y_0 \to y_\infty} gap. Estimating \eqn{A} directly also removes
-#' the near-collinearity of \eqn{\lambda_0} and \eqn{\mu} (the data constrain
-#' their ratio far better than either alone) and, because all four coordinates
-#' are exponentiated, it rules out the physically impossible fits the old
-#' free-sign parameterisation returned on real data: negative surface carbon and
-#' rates that *grow* exponentially with depth.
+#' @section Parameterisation: The model is estimated in the identified, positive
+#'   coordinates \eqn{(y_0, A, \kappa, \mu)}, where \eqn{A = y(\infty)} is the
+#'   **attainable deep value** and \eqn{\kappa = \lambda_0/\mu} is the total
+#'   relaxation. The familiar `lambda0` and `y_inf` are recovered for reporting.
+#'   This matters because \eqn{y_\infty} is *not* the asymptote of the solution:
+#'   since the rate decays with depth, the profile only traverses a fraction
+#'   \eqn{1 - e^{-\kappa}} of the \eqn{y_0 \to y_\infty} gap. Estimating \eqn{A}
+#'   directly also removes the near-collinearity of \eqn{\lambda_0} and
+#'   \eqn{\mu} (the data constrain their ratio far better than either alone)
+#'   and, because all four coordinates are exponentiated, it rules out the
+#'   physically impossible fits the old free-sign parameterisation returned on
+#'   real data: negative surface carbon and rates that *grow* exponentially with
+#'   depth.
 #'
 #' @return A `edaphos_piml_profile` object with components:
 #'   \describe{
@@ -490,9 +493,9 @@ piml_profile_fit <- function(depths, values, y_surface = NULL,
                         A_mult   = c(1, 0.5))
     lapply(seq_len(nrow(grid)), function(i) {
       mu0 <- grid$mu_scale[i]
-      th <- c(log_kappa  = log(max(lambda0_guess / mu0, 1e-6)),
-              log_mu     = log(mu0),
-              log_y_asym = log(max(A_guess * grid$A_mult[i], 1e-4)))
+      th <- log(c(log_kappa  = max(lambda0_guess / mu0, 1e-6),
+                  log_mu     = mu0,
+                  log_y_asym = max(A_guess * grid$A_mult[i], 1e-4)))
       if (is.null(y_surface)) c(th, log_y0 = log(max(y0_guess, 1e-4))) else th
     })
   }
@@ -562,16 +565,20 @@ print.edaphos_piml_profile <- function(x, ...) {
   pg <- x$progress %||% .piml_progress(x$params, x$depths)
   if (is.finite(pg) && pg < 0.5) {
     cat(sprintf(paste0("  NOTE: the deepest horizon (%g cm) has travelled only ",
-                       "%.0f%% of the\n        way to y(Inf), so the deep value ",
+                       paste0("%.0f%% of the\n        way to y(Inf), so the",
+                              " deep value "),
                        "is an extrapolation, not an\n        estimate. Do not ",
                        "read it as a parent-material value.\n"),
                 max(x$depths), 100 * pg))
   }
   sr <- x$surface_ratio %||% .piml_surface_ratio(x$params, x$values)
   if (is.finite(sr) && sr > 2) {
-    cat(sprintf(paste0("  NOTE: y0 is %.1fx the largest observation. A monotone ",
-                       "exponential can only\n        match a steep near-surface ",
-                       "drop by leaving z = 0 from far above the\n        data; ",
+    cat(sprintf(paste0(
+        "  NOTE: y0 is %.1fx the largest observation. A monotone ",
+                       paste0("exponential can only\n        match a steep",
+                              " near-surface "),
+                       paste0("drop by leaving z = 0 from far above the\n    ",
+                              "    data; "),
                        "y0 here is an extrapolation, not a measured surface ",
                        "value.\n"), sr))
   }
@@ -580,7 +587,8 @@ print.edaphos_piml_profile <- function(x, ...) {
     cat(paste0("  NOTE: the observations are not monotone in depth, and this ",
                "model is monotone\n        by construction (first-order ",
                "relaxation, lambda > 0). It cannot represent\n        an ",
-               "argillic bulge, an E horizon under an A, or a buried A. The fit ",
+               paste0("argillic bulge, an E horizon under an A, or a buried",
+                      " A. The fit "),
                "is a\n        least-squares compromise, not a description of ",
                "the profile.\n"))
   }

@@ -13,7 +13,8 @@
 # difference is a NaN turned into an NA.
 # ---------------------------------------------------------------------------
 
-test_that("trimming a loss history preserves NaN rather than flattening it to NA", {
+test_that(
+    "trimming a loss history preserves NaN rather than flattening it to NA", {
   h <- c(1.5, NaN, 0.8, 0, 0.3, 0)
 
   antiga  <- h[h > 0]
@@ -40,7 +41,8 @@ test_that("no fit path trims its history without the is.na guard", {
   }
   skip_if(is.na(root), "not running from a source checkout")
 
-  src <- unlist(lapply(list.files(file.path(root, "R"), "[.]R$", full.names = TRUE),
+  src <- unlist(lapply(list.files(file.path(root, "R"), "[.]R$",
+                                  full.names = TRUE),
                        readLines, warn = FALSE))
   # `history[history > 0]` with nothing after it: the unguarded form.
   offenders <- grep("history[history > 0]", src, value = TRUE, fixed = TRUE)

@@ -225,7 +225,8 @@ cost_table <- bind_rows(
                                     claims_per_abstract = cpa("GPT-4o-mini"))),
   as.data.frame(llm_benchmark_cost("anthropic", model = "claude-sonnet-4-5",
                                     n_abstracts = N_ABS,
-                                    claims_per_abstract = cpa("Claude Sonnet-4.5")))
+                                    claims_per_abstract = cpa(
+                                        "Claude Sonnet-4.5")))
 )
 
 # Fix backend column + add total cost for a 10k-abstract corpus scaling

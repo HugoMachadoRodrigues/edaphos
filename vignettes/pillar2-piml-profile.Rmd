@@ -15,12 +15,12 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  # dpi = 60, down from the 96 these vignettes used. The built vignettes are
-  # 4.4 MB of the package tarball and 83-92% of each is a base64 PNG, so
-  # this is where the room to approach CRAN's 5 MB comes from. Measured on
-  # a 3,000-point scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
-  # (fig.retina was checked first and is NOT the cause -- html_vignette
-  # does not apply the 2x doubling, so the figures were already at 1x.)
+  # dpi = 60, down from the 96 these vignettes used. The built vignettes are 4.4
+  # MB of the package tarball and 83-92% of each is a base64 PNG, so this is
+  # where the room to approach CRAN's 5 MB comes from. Measured on a 3,000-point
+  # scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
+  # (fig.retina was checked first and is NOT the cause -- html_vignette does not
+  # apply the 2x doubling, so the figures were already at 1x.)
   fig.retina = 1,
   dpi        = 60,
   collapse = TRUE, comment = "#>",
@@ -124,7 +124,8 @@ library(edaphos)
              isTRUE(tryCatch(torch::torch_is_installed(),
                              error = function(e) FALSE))
 if (!requireNamespace("aqp", quietly = TRUE)) {
-  knitr::knit_exit(paste("This vignette needs the `aqp` package and stops here without",
+  knitr::knit_exit(paste(
+      "This vignette needs the `aqp` package and stops here without",
           "it. What follows -- the depth-function fits and their",
           "diagnostics -- is missing, not empty. To read it in full:",
           "install.packages(\"aqp\"), then rebuild."))
@@ -259,9 +260,8 @@ the physical constraint, *not* from extra parameters.
 ```{r baseline}
 baseline_rmse <- function(sub, target) {
   y <- sub[[target]]
-  c(mean   = sqrt(mean((y - mean(y))^2)),
-    linear = sqrt(mean(stats::residuals(
-                     stats::lm(y ~ sub$depth))^2)))
+  sqrt(c(mean   = mean((y - mean(y))^2),
+         linear = mean(stats::residuals(stats::lm(y ~ sub$depth))^2)))
 }
 bench <- do.call(rbind, lapply(split(sp4, sp4$id), function(sub) {
   bl <- baseline_rmse(sub, "clay")

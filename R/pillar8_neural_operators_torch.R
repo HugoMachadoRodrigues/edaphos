@@ -68,7 +68,8 @@
         h_spatial  <- torch::torch_fft_irfft(h_spec_new,
                                                 n = self$n_depths,
                                                 dim = 3L)
-        h_new <- h_spatial$permute(c(1L, 3L, 2L))  # back to (batch, n_depths, width)
+        # back to (batch, n_depths, width)
+        h_new <- h_spatial$permute(c(1L, 3L, 2L))
         # Residual pointwise linear + leaky-ReLU
         h_lin <- self$Wblk[[i]](h)
         h <- torch::nnf_leaky_relu(h_new + h_lin, negative_slope = 0.1)

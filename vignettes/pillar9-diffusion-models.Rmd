@@ -15,12 +15,12 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  # dpi = 60, down from the 96 these vignettes used. The built vignettes are
-  # 4.4 MB of the package tarball and 83-92% of each is a base64 PNG, so
-  # this is where the room to approach CRAN's 5 MB comes from. Measured on
-  # a 3,000-point scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
-  # (fig.retina was checked first and is NOT the cause -- html_vignette
-  # does not apply the 2x doubling, so the figures were already at 1x.)
+  # dpi = 60, down from the 96 these vignettes used. The built vignettes are 4.4
+  # MB of the package tarball and 83-92% of each is a base64 PNG, so this is
+  # where the room to approach CRAN's 5 MB comes from. Measured on a 3,000-point
+  # scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
+  # (fig.retina was checked first and is NOT the cause -- html_vignette does not
+  # apply the 2x doubling, so the figures were already at 1x.)
   fig.retina = 1,
   dpi        = 60,
   collapse = TRUE, comment = "#>",
@@ -90,7 +90,7 @@ linear schedule destroys small patches too early and wastes most of the
 trajectory on pure noise.
 
 ```{r schedule}
-sch <- dm_cosine_schedule(T = 100L)
+sch <- dm_cosine_schedule(n_steps = 100L)
 
 str(sch, max.level = 1)
 
@@ -282,7 +282,7 @@ trains every layer by autograd, which is what is needed to learn a
 spatial score function:
 
 ```{r torch, eval = FALSE}
-fit_t <- dm_fit(stack, T = 200L, epochs = 1500L, hidden = 128L,
+fit_t <- dm_fit(stack, n_steps = 200L, epochs = 1500L, hidden = 128L,
                 lr = 1e-3, backend = "torch", device = "cpu", seed = 1L)
 gen_t <- dm_sample(fit_t, n_samples = 40L, seed = 99L)
 
@@ -312,7 +312,7 @@ for (i in seq_len(nrow(grid))) {
 }
 cond[, 1L] <- as.vector(scale(cond[, 1L]))
 
-fit_c <- dm_fit(stack, conditioning = cond, backend = "r", T = 100L,
+fit_c <- dm_fit(stack, conditioning = cond, backend = "r", n_steps = 100L,
                 epochs = 250L, hidden = 48L, lr = 0.02, seed = 1L)
 
 low  <- dm_sample(fit_c, n_samples = 12L,

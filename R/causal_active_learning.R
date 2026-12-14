@@ -134,7 +134,8 @@
 #'   # `expected_var_reduction` is 0.19 here, and the two top fives share
 #'   # a single site.
 #'   print(stats::cor(rank(q$leverage), rank(q$expected_var_reduction)))
-#'   print(length(intersect(top, utils::head(q$pool_index[order(-q$leverage)], 5))))
+#'   print(length(intersect(top,
+#'                          utils::head(q$pool_index[order(-q$leverage)], 5))))
 #'
 #'   # strategy = "bootstrap" re-bootstraps Var(beta_hat) once per
 #'   # candidate, adding it at its predicted outcome (its true value is
@@ -264,7 +265,7 @@ print.edaphos_causal_al_query <- function(x, ...) {
   cat(sprintf("  target effect : %s -> %s\n",
                attr(x, "exposure"), attr(x, "outcome")))
   cat(sprintf("  adjustment    : %s\n",
-               paste(attr(x, "adjustment"), collapse = ", ")))
+               toString(attr(x, "adjustment"))))
   cat(sprintf("  strategy      : %s\n", attr(x, "strategy")))
   cat(sprintf("  n_select      : %d\n", attr(x, "n_select")))
   cat(sprintf("  top-%d candidates:\n", attr(x, "n_select")))

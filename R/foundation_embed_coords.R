@@ -196,10 +196,10 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
     inherits(moco, "edaphos_foundation_moco"),
     inherits(stack, "SpatRaster"),
     is.list(dataset),
-    all(c("means", "sds", "n_channels", "patch_size") %in% names(dataset))
+    all(c("means", "sds", "n_channels", "patch_size") %in% names(dataset)),
+    is.numeric(max_na_share), length(max_na_share) == 1L,
+    max_na_share >= 0, max_na_share <= 1
   )
-  stopifnot(is.numeric(max_na_share), length(max_na_share) == 1L,
-            max_na_share >= 0, max_na_share <= 1)
   coords <- as.data.frame(coords)
   if (!all(c("lon", "lat") %in% names(coords)))
     stop("`coords` must contain columns `lon` and `lat`.", call. = FALSE)
@@ -221,10 +221,10 @@ foundation_embed_at_coords <- function(moco, coords, stack, dataset,
   # The encoder may have been trained on "mps"/"cuda", leaving its weights on
   # that device, while the patch tensors below are built on the CPU. Running a
   # CPU input through GPU-resident weights throws a device mismatch (surfacing
-  # on macOS as "Mismatched Tensor types in NNPack convolutionOutput"). Embedding
-  # is a one-shot forward pass, so move the encoder to the CPU for it and put it
-  # in eval mode; the returned embeddings are already `$cpu()` below. torch
-  # modules are reference objects, so both changes would otherwise outlive
+  # on macOS as "Mismatched Tensor types in NNPack convolutionOutput").
+  # Embedding is a one-shot forward pass, so move the encoder to the CPU for it
+  # and put it in eval mode; the returned embeddings are already `$cpu()` below.
+  # torch modules are reference objects, so both changes would otherwise outlive
   # this call and leak into the caller's `moco`: the original device and
   # training mode are restored on exit.
   if (inherits(enc, "nn_module")) {
@@ -770,8 +770,8 @@ foundation_build_cerrado_stack <- function(
       "  Missing: %s\n",
       "  Nothing has been cached. Re-run when every source is reachable, ",
       "or pass schema = \"minimal\" for the 10-channel stack."),
-      schema, expected, length(got), paste(got, collapse = ", "),
-      paste(setdiff(.stack_layer_names(schema), got), collapse = ", ")),
+      schema, expected, length(got), toString(got),
+      toString(setdiff(.stack_layer_names(schema), got))),
       call. = FALSE)
   }
 

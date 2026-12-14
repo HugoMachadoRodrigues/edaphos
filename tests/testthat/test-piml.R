@@ -28,7 +28,7 @@ test_that("piml_profile_fit handles a fixed y_surface", {
   fit <- piml_profile_fit(depths, values, y_surface = 28)
   expect_identical(fit$params$y0, 28)
   # Shouldn't include y0 in the free parameter vector
-  expect_true(!"y0" %in% names(fit$theta))
+  expect_false("y0" %in% names(fit$theta))
 })
 
 test_that("piml_profile_fit requires >= 2 observations", {

@@ -266,9 +266,8 @@ predict.edaphos_foundation_ensemble <- function(object, x, ...) {
     # out is (N, K_ens); return (K_ens, N).
     t(out)
   } else {
-    p_list <- lapply(object$members,
-                       function(m) stats::predict(m, x = x,
-                                                    type = "prob", ...))
+    p_list <- lapply(object$members, stats::predict, x = x,
+                     type = "prob", ...)
     arr <- array(unlist(p_list, use.names = FALSE),
                   dim = c(dim(p_list[[1L]]), length(p_list)))
     # arr is (N, n_classes, K_ens); permute to (K_ens, N, n_classes).
@@ -491,7 +490,9 @@ as_edaphos_posterior.edaphos_foundation_ensemble <- function(x,
                                                                units = NULL,
                                                                ...) {
   if (is.null(newx)) {
-    stop("Supply `newx = ...` (a 4-D patch tensor) to adapt a foundation ensemble.",
+    stop(
+        paste0("Supply `newx = ...` (a 4-D patch tensor) to adapt a",
+               " foundation ensemble."),
          call. = FALSE)
   }
   preds <- stats::predict(x, x = newx, ...)

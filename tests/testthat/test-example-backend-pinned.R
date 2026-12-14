@@ -19,7 +19,9 @@
 man_dir <- function() {
   d <- normalizePath(".", mustWork = FALSE)
   for (i in 1:6) {
-    if (file.exists(file.path(d, "DESCRIPTION")) && dir.exists(file.path(d, "man")))
+    if (file.exists(file.path(d,
+                              "DESCRIPTION")) && dir.exists(file.path(d,
+                                                                      "man")))
       return(file.path(d, "man"))
     up <- dirname(d)
     if (identical(up, d)) break
@@ -64,9 +66,11 @@ test_that("the two backends really do disagree, so the pin is load-bearing", {
 
   set.seed(1)
   stack <- array(stats::rnorm(16 * 8 * 8), dim = c(16L, 8L, 8L))
-  fr <- suppressWarnings(dm_fit(stack, T = 20L, epochs = 30L, hidden = 16L,
+  fr <- suppressWarnings(dm_fit(stack, n_steps = 20L, epochs = 30L,
+                                hidden = 16L,
                                 lr = 0.02, seed = 1L, backend = "r"))
-  ft <- suppressWarnings(dm_fit(stack, T = 20L, epochs = 30L, hidden = 16L,
+  ft <- suppressWarnings(dm_fit(stack, n_steps = 20L, epochs = 30L,
+                                hidden = 16L,
                                 lr = 0.02, seed = 1L, backend = "torch"))
   expect_false(isTRUE(all.equal(fr$history, ft$history)))
 })

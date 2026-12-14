@@ -21,7 +21,8 @@ better) against calibration (penalising intervals that miss the
 observed value). Lower is better.
 }
 \details{
-\deqn{IS_\alpha = (u - \ell) + \frac{2}{\alpha}(\ell - y) \mathbb 1\{y < \ell\}
+\deqn{IS_\alpha = (u - \ell) + \frac{2}{\alpha}(\ell - y) \mathbb 1\{y <
+\ell\}
                  + \frac{2}{\alpha}(y - u) \mathbb 1\{y > u\}.}
 }
 \examples{

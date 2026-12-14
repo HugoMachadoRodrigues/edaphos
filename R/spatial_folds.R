@@ -128,15 +128,16 @@ print.edaphos_spatial_folds <- function(x, ...) {
   cat("<edaphos_spatial_folds>\n")
   cat(sprintf("  %d rows, %d blocks, buffer %.0f km\n", x$n, x$k, x$buffer_km))
   cat(sprintf("  test rows per fold : %s\n",
-              paste(lengths(x$test), collapse = ", ")))
+              toString(lengths(x$test))))
   cat(sprintf("  training rows kept : %s\n",
-              paste(lengths(x$train), collapse = ", ")))
+              toString(lengths(x$train))))
   # A row is a candidate training row in every fold but its own, so the
   # denominator is sum(n - n_test) = (k - 1) * n, not n * k (which counted each
   # fold's test rows as if they could have been discarded).
   n_cand <- sum(x$n - lengths(x$test))
-  cat(sprintf("  discarded to buffer: %s (%.1f%% of %d candidate training rows)\n",
-              paste(x$n_buffered, collapse = ", "),
+  cat(sprintf(
+      "  discarded to buffer: %s (%.1f%% of %d candidate training rows)\n",
+              toString(x$n_buffered),
               100 * sum(x$n_buffered) / n_cand, n_cand))
   cat(sprintf("  realised min train-test distance: %.1f km\n",
               min(x$min_dist_km, na.rm = TRUE)))

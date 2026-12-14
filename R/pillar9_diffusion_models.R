@@ -38,12 +38,28 @@
 # Diffusion schedule
 # ---------------------------------------------------------------------------
 
+# `T` was the name of the step-count argument until 2.1.3. It still works, with
+# a warning, so that scripts written against earlier versions keep running. The
+# callers pass the alias as `environment()[["T"]]` rather than the bare symbol,
+# which linters would read as the `TRUE` shorthand.
+.dm_n_steps <- function(n_steps, alias, n_steps_missing) {
+  if (is.null(alias)) return(n_steps)
+  if (!n_steps_missing)
+    .stopf("Supply `n_steps` only; `T` is its deprecated alias.")
+  warning("`T` is deprecated; use `n_steps` instead.", call. = FALSE)
+  alias
+}
+
 #' Build a DDPM noise schedule
 #'
 #' Cosine schedule of Nichol & Dhariwal (2021).  Returns per-step
 #' `alphas`, `betas`, `alphabar`, `sqrt_alphabar`, `sqrt_one_minus_alphabar`.
-#' @param T Integer; number of diffusion steps.
-#' @param s Numeric; small offset to avoid alphabar = 0 at t = T.
+#' @param n_steps Integer; number of diffusion steps, written T in the DDPM
+#'   literature.
+#' @param s Numeric; small offset to avoid alphabar = 0 at the last step.
+#' @param T Deprecated alias of `n_steps`, kept so that existing calls still
+#'   run; it gives a warning. A bare `T` is also R's shorthand for `TRUE`, which
+#'   is why the argument was renamed.
 #' @return Named list.
 #'
 #' @references
@@ -51,7 +67,7 @@
 #' Probabilistic Models. *Proceedings of the 38th International
 #' Conference on Machine Learning* **139**, 8162-8171.
 #' @examples
-#' sch <- dm_cosine_schedule(T = 100L)
+#' sch <- dm_cosine_schedule(n_steps = 100L)
 #'
 #' # alphabar is the fraction of the original signal surviving to step
 #' # t: it starts near 1 and decays monotonically to ~0.
@@ -67,12 +83,13 @@
 #' # 1/sqrt(alpha_t) factor of the reverse step finite near t = T.
 #' max(sch$betas)
 #' @export
-dm_cosine_schedule <- function(T = 50L, s = 0.008) {
-  t <- seq(0, T)
-  f <- cos((t / T + s) / (1 + s) * pi / 2)^2
+dm_cosine_schedule <- function(n_steps = 50L, s = 0.008, T = NULL) {
+  n_steps <- .dm_n_steps(n_steps, environment()[["T"]], missing(n_steps))
+  t <- seq(0, n_steps)
+  f <- cos((t / n_steps + s) / (1 + s) * pi / 2)^2
   alphabar <- f / f[1]
   alphabar <- pmax(pmin(alphabar, 0.9999), 1e-8)
-  alphas <- alphabar[-1] / alphabar[-(T + 1)]
+  alphas <- alphabar[-1] / alphabar[-(n_steps + 1)]
 
   # Nichol and Dhariwal (2021), sec. 3.2: clip beta_t at 0.999 "to
   # prevent singularities near t = T".  Without it the cosine schedule
@@ -92,8 +109,10 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
   # alphabar_t == prod(alphas_1..t).
   alphabar_c <- cumprod(alphas)
 
+  # The element keeps the name `T`, so that fits saved by earlier versions read
+  # the same way.
   list(
-    T = as.integer(T),
+    T = as.integer(n_steps),
     alphas = alphas,
     betas  = betas,
     alphabar = alphabar_c,
@@ -197,7 +216,8 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #' @param conditioning Optional matrix of shape `(n_patches, cond_dim)`
 #'   giving a per-patch covariate summary fed to the denoising
 #'   network as conditioning.  Default `NULL`.
-#' @param T Integer; number of diffusion timesteps.
+#' @param n_steps Integer; number of diffusion timesteps.
+#' @param T Deprecated alias of `n_steps`; see [dm_cosine_schedule()].
 #' @param epochs Integer; training epochs.
 #' @param hidden Integer. For `backend = "r"`, the hidden width of the
 #'   two-layer denoising MLP. For `backend = "torch"` it is the width of the
@@ -272,7 +292,7 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #' # example go from 5.4x over-dispersed to 1.1x, and their lag-1
 #' # correlation from -0.06 to +0.61. An example whose narrative depends
 #' # on the machine rendering it is not an example.
-#' fit <- dm_fit(stack, T = 50L, epochs = 150L, hidden = 32L,
+#' fit <- dm_fit(stack, n_steps = 50L, epochs = 150L, hidden = 32L,
 #'               lr = 0.02, seed = 1L, backend = "r")
 #' fit
 #'
@@ -309,11 +329,12 @@ dm_cosine_schedule <- function(T = 50L, s = 0.008) {
 #' }
 #' @export
 dm_fit <- function(stack, conditioning = NULL,
-                     T = 50L, epochs = 100L,
+                     n_steps = 50L, epochs = 100L,
                      hidden = 32L, lr = 0.01, seed = NULL,
                      backend = c("auto", "r", "torch"),
                      device = c("cpu", "mps", "cuda"),
-                     batch_size = NULL) {
+                     batch_size = NULL, T = NULL) {
+  n_steps <- .dm_n_steps(n_steps, environment()[["T"]], missing(n_steps))
   device  <- match.arg(device)
   # Input validation is backend-independent: a bad `stack`/`conditioning` must
   # raise the same helpful error whether the torch or R path runs. (The torch
@@ -344,7 +365,8 @@ dm_fit <- function(stack, conditioning = NULL,
     if (nrow(conditioning) != n_patches) {
       .stopf("`conditioning` must have one row per patch (n=%d), got %d.",
               n_patches, nrow(conditioning),
-              hint = "The order of `conditioning` rows must match the first dim of `stack`.")
+              hint = paste0("The order of `conditioning` rows must match the",
+                            " first dim of `stack`."))
     }
     if (!all(is.finite(conditioning))) {
       .stopf("`conditioning` has %d missing or non-finite values.",
@@ -360,13 +382,13 @@ dm_fit <- function(stack, conditioning = NULL,
                     "(the default when libtorch is present) for coherent ",
                     "samples."))
   if (backend == "torch")
-    return(.torch_ddpm_fit(stack, conditioning, T, epochs, hidden,
+    return(.torch_ddpm_fit(stack, conditioning, n_steps, epochs, hidden,
                               lr, seed, device, batch_size = batch_size))
   cond_dim <- if (!is.null(conditioning)) ncol(conditioning) else 0L
   if (is.null(conditioning)) conditioning <- matrix(0, n_patches, 0L)
   if (!is.null(seed)) set.seed(seed)
 
-  sched <- dm_cosine_schedule(T = T)
+  sched <- dm_cosine_schedule(n_steps = n_steps)
   net   <- .dm_init_net(H, W, cond_dim = cond_dim, hidden = hidden)
 
   patches_flat <- matrix(stack, nrow = n_patches, ncol = H * W)
@@ -379,7 +401,7 @@ dm_fit <- function(stack, conditioning = NULL,
   for (ep in seq_len(epochs)) {
     loss_acc <- 0
     # Random t per patch
-    t_ix  <- sample.int(T, n_patches, replace = TRUE)
+    t_ix  <- sample.int(n_steps, n_patches, replace = TRUE)
     eps   <- matrix(stats::rnorm(n_patches * H * W),
                       n_patches, H * W)
     x_t   <- sweep(patches_z, 1L,
@@ -401,7 +423,7 @@ dm_fit <- function(stack, conditioning = NULL,
     fwd   <- .dm_forward_batch(net,
                                  X_flat    = x_t,
                                  Cond_flat = conditioning,
-                                 t_norms   = t_ix / T)
+                                 t_norms   = t_ix / n_steps)
     resid <- fwd$eps_hat - eps
     loss_acc <- sum(resid * resid) / H / W
     grad_W3  <- (2 / n_patches) * crossprod(fwd$h2, resid)
@@ -417,7 +439,7 @@ dm_fit <- function(stack, conditioning = NULL,
     H = H, W = W, n_patches = n_patches, cond_dim = cond_dim,
     mu = mu, sd = sd_,
     history = history,
-    T = T, hidden = hidden, lr = lr
+    T = n_steps, hidden = hidden, lr = lr
   ), class = "edaphos_dm_fit")
 }
 
@@ -461,7 +483,7 @@ dm_fit <- function(stack, conditioning = NULL,
 #' # torch one. Unpinned, this example printed 5.4x over-dispersion on a
 #' # machine without libtorch and 1.1x on a machine with it, under prose
 #' # that only matched the first.
-#' fit <- dm_fit(stack, T = 50L, epochs = 150L, hidden = 32L,
+#' fit <- dm_fit(stack, n_steps = 50L, epochs = 150L, hidden = 32L,
 #'               lr = 0.02, seed = 1L, backend = "r")
 #' gen <- dm_sample(fit, n_samples = 8L, seed = 7L)
 #' dim(gen)
@@ -503,7 +525,7 @@ dm_fit <- function(stack, conditioning = NULL,
 #' # mean by an eighth of the draw-to-draw spread, in the wrong
 #' # direction.  Read it as a demonstration of the interface, not of a
 #' # calibrated conditional simulator.
-#' fit_c <- dm_fit(stack, conditioning = cond, T = 50L, epochs = 150L,
+#' fit_c <- dm_fit(stack, conditioning = cond, n_steps = 50L, epochs = 150L,
 #'                 hidden = 32L, lr = 0.02, seed = 1L, backend = "r")
 #' lo <- dm_sample(fit_c, n_samples = 8L,
 #'                 conditioning = matrix(-1.5, 8L, 1L), seed = 3L)
@@ -522,7 +544,7 @@ dm_sample <- function(fit, n_samples = 4L,
   }
   if (!is.null(seed)) set.seed(seed)
   H <- fit$H; W <- fit$W
-  T <- fit$schedule$T
+  n_steps <- fit$schedule$T
   if (is.null(conditioning) || fit$cond_dim == 0L) {
     conditioning <- matrix(0, n_samples, fit$cond_dim)
   } else {
@@ -555,7 +577,7 @@ dm_sample <- function(fit, n_samples = 4L,
   # standard deviations of the training data.
   clip <- 4
   x <- matrix(stats::rnorm(n_samples * H * W), n_samples, H * W)
-  for (t in seq(T, 1, by = -1L)) {
+  for (t in seq(n_steps, 1, by = -1L)) {
     at   <- fit$schedule$alphas[t]
     abt  <- fit$schedule$alphabar[t]
     abtm <- if (t > 1L) fit$schedule$alphabar[t - 1L] else 1
@@ -567,7 +589,7 @@ dm_sample <- function(fit, n_samples = 4L,
       fwd <- .dm_forward(fit$net,
                           x_flat    = x[i, ],
                           cond_flat = conditioning[i, ],
-                          t_norm    = t / T)
+                          t_norm    = t / n_steps)
       x0 <- (x[i, ] - sqrt(1 - abt) * fwd$eps_hat) / sqrt(abt)
       x0 <- pmin(pmax(x0, -clip), clip)
 
@@ -584,7 +606,9 @@ dm_sample <- function(fit, n_samples = 4L,
 
 #' @export
 print.edaphos_dm_fit <- function(x, ...) {
-  cat("<edaphos_dm_fit>  (Pillar 9 -- Denoising Diffusion Probabilistic Model)\n")
+  cat(
+      paste0("<edaphos_dm_fit>  (Pillar 9 -- Denoising Diffusion",
+             " Probabilistic Model)\n"))
   cat(sprintf("  patch shape : %d x %d\n", x$H, x$W))
   cat(sprintf("  n_train     : %d   cond_dim = %d\n",
                x$n_patches, x$cond_dim))

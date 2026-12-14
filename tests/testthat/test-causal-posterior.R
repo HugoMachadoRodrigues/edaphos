@@ -14,7 +14,9 @@ skip_if_no_dagitty <- function() skip_if_not_installed("dagitty")
   data.frame(x = x, y = y, w = w, kmeans_cluster = cluster)
 }
 
-test_that("causal_effect_bootstrap() returns B draws and the sampling distribution covers the true slope", {
+test_that(
+    paste0("causal_effect_bootstrap() returns B draws and the sampling",
+           " distribution covers the true slope"), {
   skip_if_no_dagitty()
   d <- .toy_df(240L, seed = 1L)
   dag <- dagitty::dagitty("dag { x -> y ; w -> y ; w -> x }")
@@ -44,7 +46,9 @@ test_that("causal_effect_bootstrap() errors on missing cluster column", {
   )
 })
 
-test_that("causal_effect_posterior() with LM returns an `edaphos_posterior` of the right shape", {
+test_that(
+    paste0("causal_effect_posterior() with LM returns an `edaphos_posterior`",
+           " of the right shape"), {
   skip_if_no_dagitty()
   d   <- .toy_df(240L)
   dag <- dagitty::dagitty("dag { x -> y ; w -> y ; w -> x }")
@@ -69,7 +73,9 @@ test_that("causal_effect_posterior() with LM returns an `edaphos_posterior` of t
               as.numeric(post$quantiles$q05), 0.02)
 })
 
-test_that("as_edaphos_posterior.edaphos_causal_effect handles LM with pre-computed bootstrap", {
+test_that(
+    paste0("as_edaphos_posterior.edaphos_causal_effect handles LM with",
+           " pre-computed bootstrap"), {
   skip_if_no_dagitty()
   d   <- .toy_df(240L)
   dag <- dagitty::dagitty("dag { x -> y ; w -> y ; w -> x }")
@@ -84,7 +90,9 @@ test_that("as_edaphos_posterior.edaphos_causal_effect handles LM with pre-comput
   expect_identical(dim(post$samples)[1L], 100L)
 })
 
-test_that("as_edaphos_posterior.edaphos_causal_effect Gaussian-fallback for LM without bootstrap draws", {
+test_that(
+    paste0("as_edaphos_posterior.edaphos_causal_effect Gaussian-fallback for",
+           " LM without bootstrap draws"), {
   skip_if_no_dagitty()
   d   <- .toy_df(240L)
   dag <- dagitty::dagitty("dag { x -> y ; w -> y ; w -> x }")
@@ -100,7 +108,9 @@ test_that("as_edaphos_posterior.edaphos_causal_effect Gaussian-fallback for LM w
   expect_lt(abs(as.numeric(post$mean) - fit$effect), 1e-12)
 })
 
-test_that("causal_effect_posterior() errors loudly when the effect is not identifiable from the DAG", {
+test_that(
+    paste0("causal_effect_posterior() errors loudly when the effect is not",
+           " identifiable from the DAG"), {
   skip_if_no_dagitty()
   d   <- .toy_df(240L)
   # Unobserved confounder makes the effect non-identifiable.
@@ -130,6 +140,6 @@ test_that("calibration pipeline works on the Pillar 1 posterior (pseudo-PICP des
   calib <- uncertainty_calibrate(post,
                                    truth = as.numeric(point_fit$effect))
   expect_type(calib, "list")
-  expect_true(is.numeric(calib$crps))
+  expect_type(calib$crps, "double")
   expect_true(is.finite(calib$crps))
 })

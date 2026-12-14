@@ -111,7 +111,9 @@ test_that("causal_augment_dag rejects KG edges that would create a cycle", {
   expect_true(dagitty::isAcyclic(aug))
 })
 
-test_that("node normalisation transliterates accented letters instead of dropping them", {
+test_that(
+    paste0("node normalisation transliterates accented letters instead of",
+           " dropping them"), {
   x <- c("Matéria Orgânica", "saturação por bases",
          "soil-organic carbon")
   expect_identical(.normalise_node(x),
@@ -122,7 +124,8 @@ test_that("node normalisation transliterates accented letters instead of droppin
 test_that("causal_augment_dag keeps bidirected edges and latent declarations", {
   skip_if_not_installed("dagitty")
   skip_if_not_installed("igraph")
-  base <- dagitty::dagitty("dag { U [latent]  U -> x  U -> y  x -> y  x <-> z  z -> y }")
+  base <- dagitty::dagitty(
+      "dag { U [latent]  U -> x  U -> y  x -> y  x <-> z  z -> y }")
   kg <- causal_kg_add_edge(causal_kg_new(), "w", "y", confidence = 0.9)
   aug <- causal_augment_dag(base, kg)
   e <- dagitty::edges(aug)

@@ -18,7 +18,9 @@ toy <- function(n = 60L, seed = 1L) {
   z <- c(5, 15, 30, 60, 100)
   cov <- matrix(rnorm(n * 3), n, 3)
   tg <- outer(seq_len(n), z,
-              function(i, d) 25 * exp(-d / 60) + cov[i, 1] * 2 + rnorm(length(d), 0, 0.3))
+              function(i, d) 25 * exp(-d / 60) + cov[i,
+                                                     1] * 2 + rnorm(length(d),
+                                                                    0, 0.3))
   list(z = z, cov = cov, tg = tg)
 }
 
@@ -34,7 +36,8 @@ test_that("an NA target does not poison the loss", {
   expect_identical(dim(p), dim(tg))
 })
 
-test_that("the mask excludes the hidden cells from training, not from prediction", {
+test_that(
+    "the mask excludes the hidden cells from training, not from prediction", {
   d <- toy()
   tg <- d$tg
   hidden <- sample(length(tg), round(0.25 * length(tg)))

@@ -44,12 +44,13 @@ test_that("the IV bundle records honest provenance", {
   expect_true(b$normalisation_source %in% c("aoi", "training"))
   if (identical(b$normalisation_source, "aoi"))
     expect_match(b$normalisation_note, "never persisted|cannot be recovered")
-  # the encoder's own statistics are published, so a real-stack run must use them
+  # the encoder's own statistics are published, so a real-stack run must use
+  # them
   if (identical(b$stack_source, "real"))
     expect_identical(b$normalisation_source, "training")
 
   # channel contract and encoder grid
-  expect_equal(b$stack_nlyr, 31L)
+  expect_identical(b$stack_nlyr, 31)
   expect_equal(b$stack_res_deg, 0.01, tolerance = 1e-9)
 
   # the encoder was trained on a smaller region than this AoI
@@ -229,8 +230,10 @@ test_that("the GAT vs QRF figures in README match the tuning bundle", {
 
   # Values as published. Update these and the README together.
   # (December 2026 re-run: buffered folds, de-duplicated hybrid edges.)
-  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.111, tolerance = 0.002)
-  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.161, tolerance = 0.002)
+  expect_equal(round(gat$nse_vs_training_fold_mean, 3), 0.111,
+               tolerance = 0.002)
+  expect_equal(round(qrf$nse_vs_training_fold_mean, 3), 0.161,
+               tolerance = 0.002)
   expect_equal(round(gat$pooled_rmse, 3), 0.620, tolerance = 0.002)
   expect_equal(round(qrf$pooled_rmse, 3), 0.602, tolerance = 0.002)
 
@@ -306,7 +309,8 @@ test_that("README's six-pillar figures match the shipped bundle", {
   expect_true(all(p$pooled_rmse > 0.4 & p$pooled_rmse < 1.0))  # log1p scale
 })
 
-test_that("README does not re-publish the withdrawn raw-scale six-pillar table", {
+test_that("README does not re-publish the withdrawn raw-scale six-pillar table",
+          {
   skip_on_cran()
   b <- bundle("benchmark_wosis_6pillar.rds")
   skip_if(!identical(b$response_scale, "log1p"), "bundle is on the raw scale")
@@ -356,7 +360,9 @@ test_that("every git ref the README tells users to install actually resolves", {
                   stdout = FALSE, stderr = FALSE) == 0L
     expect_true(
       ok,
-      info = sprintf("README pins install_github(...@%s) but that ref does not exist in this repository", r)
+      info = sprintf(
+          paste0("README pins install_github(...@%s) but that ref does not",
+                 " exist in this repository"), r)
     )
   }
 })
@@ -399,12 +405,13 @@ test_that("no shipped source claims a version that was never released", {
     # release is a false positive -- this test fired on exactly that
     # (core_utils.R, on when base R gained `%||%`), and nobody saw it for
     # months because the block is skip_on_cran() and CI cannot reach NEWS.
-    ln <- gsub("\\bR \\(?(>= ?)?[0-9]+\\.[0-9]+\\.[0-9]+\\)?", "", ln, perl = TRUE)
+    ln <- gsub("\\bR \\(?(>= ?)?[0-9]+\\.[0-9]+\\.[0-9]+\\)?", "", ln,
+               perl = TRUE)
     v  <- unlist(regmatches(ln, gregexpr(
       "(?<![0-9.])[0-9]+\\.[0-9]+\\.[0-9]+(?![0-9.])", ln, perl = TRUE)))
     bad <- setdiff(v, known)
     if (length(bad)) sprintf("%s: %s", basename(f),
-                             paste(unique(bad), collapse = ", ")) else character()
+                             toString(unique(bad))) else character()
   }))
   expect_equal(
     phantom, character(0),
@@ -437,7 +444,8 @@ test_that("README robustness table matches causal_sensitivity_cerrado.rds", {
   expect_length(start, 1L)
   rows <- rl[start:length(rl)]
   rows <- grep("^\\| [^:|-]", rows, value = TRUE)[-1L]          # drop header
-  rows <- rows[seq_len(which(!grepl("%", rows, fixed = TRUE))[1] - 1L) %||% length(rows)]
+  rows <- rows[seq_len(which(!grepl("%", rows,
+                                    fixed = TRUE))[1] - 1L) %||% length(rows)]
   rows <- rows[grepl("%", rows, fixed = TRUE)]
   expect_length(rows, nrow(S))
   cells <- lapply(strsplit(rows, "|", fixed = TRUE), function(x) trimws(x[-1]))
@@ -445,7 +453,8 @@ test_that("README robustness table matches causal_sensitivity_cerrado.rds", {
   for (cl in cells) {
     r <- S[expo_key(S$exposure) == expo_key(cl[1]) & S$estimator == cl[2], ]
     expect_equal(nrow(r), 1L, info = paste(cl[1:2], collapse = " / "))
-    pct <- function(x) as.numeric(sub("%", "", gsub("*", "", x, fixed = TRUE)))
+    pct <- function(x) as.numeric(sub("%", "", gsub("*", "", x, fixed = TRUE),
+                                      fixed = TRUE))
     expect_equal(pct(cl[4]), round(100 * r$rv, 1), info = cl[2])
     expect_equal(pct(cl[5]), round(100 * r$rv_alpha, 1), info = cl[2])
     beta <- as.numeric(sub("−", "-", cl[3], fixed = TRUE))

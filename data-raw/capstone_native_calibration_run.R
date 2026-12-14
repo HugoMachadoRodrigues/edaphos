@@ -64,7 +64,8 @@ dag <- causal_rds$dag
 profiles_full$fold10 <- kmeans(profiles_full[, c("lon", "lat")],
                                 centers = 10L, nstart = 5L)$cluster
 
-# 250-profile working subset for fast build (matches data-raw/capstone_campaign_run.R)
+# 250-profile working subset for fast build (matches
+# data-raw/capstone_campaign_run.R)
 set.seed(1L)
 wosis <- profiles_full |>
   group_by(fold10) |>
@@ -228,7 +229,7 @@ for (i in seq_len(nrow(pedon))) {
       p2_loo_pred[i]    <- mean(draws)
     }
   }
-  if (any(is.na(p2_loo_samps[, i]))) {
+  if (anyNA(p2_loo_samps[, i])) {
     # No synthetic fallback. This used to fill the column with
     # rnorm(300, 32 * exp(-0.025 * z), 2) -- draws around a hard-coded
     # exponential -- and ship them in a bundle labelled `method = "bayesian"`,
@@ -259,7 +260,8 @@ results$p2 <- p2_cal
 # ─────────────────────────────────────────────────────────────────────────────
 message("=== [3/7] P3 4D — LOO temporal calibration ===")
 
-temp_rds_path <- records_path("temporal_cerrado_results")  # full series: record cache
+# full series: record cache
+temp_rds_path <- records_path("temporal_cerrado_results")
 if (file.exists(temp_rds_path)) {
   T3 <- readRDS(temp_rds_path)
   # ensemble_forecast: (K, T_future, H, W) = (10, 36, 10, 10)
@@ -283,7 +285,8 @@ if (file.exists(temp_rds_path)) {
     units      = "NDVI z-units"
   )
   p3_cal <- safe_cal(p3_post, p3_truth, "P3 4D", "ensemble", "future_map")
-  message(sprintf("  P3: K=%d ensemble  |  forecast RMSE=%.3f  |  target month idx=%d",
+  message(sprintf(
+      "  P3: K=%d ensemble  |  forecast RMSE=%.3f  |  target month idx=%d",
                   nrow(p3_samps),
                   sqrt(mean((colMeans(p3_samps) - p3_truth)^2)),
                   tidx))
@@ -331,7 +334,7 @@ for (fold in 1:5) {
   test_d  <- wosis[test_idx,  cov_cols, drop = FALSE]
 
   K_ens <- 8L
-  mtry_grid <- sample(seq_len(length(cov_cols)), K_ens, replace = TRUE)
+  mtry_grid <- sample(seq_along(cov_cols), K_ens, replace = TRUE)
   member_preds <- matrix(NA_real_, nrow = K_ens, ncol = nrow(test_d))
   for (k in seq_len(K_ens)) {
     set.seed(400L + fold * 100L + k)
@@ -511,14 +514,16 @@ qkrr <- tryCatch(
   quantum_krr_fit(X_norm[train_q, , drop = FALSE],
                    wosis$soc_g_kg[train_q],
                    reps = 1L, lambda = 0.05),
-  error = function(e) { message("  [warn] qkrr_fit: ", conditionMessage(e)); NULL }
+  error = function(e) { message("  [warn] qkrr_fit: ",
+                                conditionMessage(e)); NULL }
 )
 
 if (!is.null(qkrr)) {
   qpost <- tryCatch(
     quantum_krr_posterior(qkrr, newdata = X_norm[test_q, , drop = FALSE],
                            n_samples = 300L, units = "g/kg"),
-    error = function(e) { message("  [warn] qkrr_post: ", conditionMessage(e)); NULL }
+    error = function(e) { message("  [warn] qkrr_post: ",
+                                  conditionMessage(e)); NULL }
   )
 } else qpost <- NULL
 
@@ -592,7 +597,8 @@ R_out <- list(
 # overflows the C stack on its fitted objects.
 .round_post <- function(x) {
   if (!inherits(x, "edaphos_posterior")) return(x)
-  for (f in c("samples", "mean", "sd", "epistemic_sd", "aleatoric_sd", "quantiles"))
+  for (f in c("samples", "mean", "sd", "epistemic_sd", "aleatoric_sd",
+              "quantiles"))
     if (!is.null(x[[f]]) && is.numeric(x[[f]])) x[[f]] <- round(x[[f]], 4L)
   x
 }

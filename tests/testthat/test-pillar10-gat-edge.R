@@ -44,10 +44,12 @@ test_that("gnn_build_graph: rejects when no numeric feature columns exist", {
                     cat = letters[1:5])  # character column
   expect_error(gnn_build_graph(d, k = 2L,
                                    feature_cols = "cat"),
-                regexp = ".")  # accept any error (character features can't be numeric)
+                # accept any error (character features can't be numeric)
+                regexp = ".")
 })
 
-test_that("gnn_build_graph: identical-coordinate rows handled without Inf weights", {
+test_that(
+    "gnn_build_graph: identical-coordinate rows handled without Inf weights", {
   d <- .mk_net(n = 15L)
   d$lon[c(1, 5)] <- d$lon[2]
   d$lat[c(1, 5)] <- d$lat[2]
@@ -59,7 +61,8 @@ test_that("gnn_build_graph: identical-coordinate rows handled without Inf weight
   expect_true(all(abs(per_src - 1) < 1e-8))
 })
 
-test_that("gnn_fit: NA feature rows propagated as 0 via standardisation fallback", {
+test_that(
+    "gnn_fit: NA feature rows propagated as 0 via standardisation fallback", {
   d <- .mk_net(n = 20L)
   d$x1[c(3, 7)] <- NA
   g <- gnn_build_graph(d, k = 3L,

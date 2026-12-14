@@ -28,11 +28,14 @@ test_that("every rendered SVG matches the DOT source it records", {
     svg <- file.path(root, "vignettes", "figures",
                      sub("[.]gv$", ".svg", basename(gv)))
     expect_true(file.exists(svg), info = basename(gv))
-    src <- paste(readLines(gv, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    src <- paste(readLines(gv, warn = FALSE, encoding = "UTF-8"),
+                 collapse = "\n")
     want <- digest::digest(src, algo = "sha256", serialize = FALSE)
     head <- paste(readLines(svg, n = 3L, warn = FALSE), collapse = " ")
     expect_true(grepl(want, head, fixed = TRUE),
-                info = sprintf("%s was edited without re-running tools/render-vignette-diagrams.R",
+                info = sprintf(
+                    paste0("%s was edited without re-running",
+                           " tools/render-vignette-diagrams.R"),
                                basename(gv)))
   }
 })
@@ -47,5 +50,6 @@ test_that("no vignette embeds a JavaScript widget runtime", {
     l[!grepl("^\\s*#", l) & !grepl("`[^`]*grViz[^`]*`", l)]
   }))
   expect_false(any(grepl("\\bgrViz\\s*\\(", code)),
-               info = "render the diagram with tools/render-vignette-diagrams.R instead")
+               info = paste0("render the diagram with",
+                             " tools/render-vignette-diagrams.R instead"))
 })

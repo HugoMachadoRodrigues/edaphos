@@ -4,7 +4,8 @@
 ## single Cholesky of the precision matrix and 3 backsolves.
 
 test_that("fast-path bhs_fit: posterior mean of beta recovers the truth", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   set.seed(10L)
   n <- 120L
   dat <- data.frame(
@@ -76,7 +77,8 @@ test_that("fast-path bhs_fit: predict() produces finite summaries", {
   expect_true(all(pr$sd > 0))
 })
 
-test_that("fast-path bhs_fit: faster than a (hypothetical) dense-inverse path", {
+test_that("fast-path bhs_fit: faster than a (hypothetical) dense-inverse path",
+          {
   # Wall-clock assertion: skipped on CRAN, whose builders are shared, some
   # single-core, some under valgrind, so an absolute ceiling or an A < B
   # timing comparison flips for reasons unrelated to the code. It still runs

@@ -58,10 +58,10 @@
   out <- x$clone()
   for (i in seq_len(B)) {
     if (stats::runif(1) > 0.5) {
-      out[i, , , ] <- torch::torch_flip(out[i, , , ], dims = c(2L))
+      out[i, , , ] <- torch::torch_flip(out[i, , , ], dims = 2L)
     }
     if (stats::runif(1) > 0.5) {
-      out[i, , , ] <- torch::torch_flip(out[i, , , ], dims = c(3L))
+      out[i, , , ] <- torch::torch_flip(out[i, , , ], dims = 3L)
     }
     # Channel dropout (probability 0.2 per channel).
     if (C > 1L) {

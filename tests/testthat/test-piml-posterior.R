@@ -8,7 +8,9 @@
   )
 }
 
-test_that("piml_neural_ode_posterior() returns an edaphos_posterior with the right shape", {
+test_that(
+    paste0("piml_neural_ode_posterior() returns an edaphos_posterior with the",
+           " right shape"), {
   skip_if_no_torch()
   d <- .small_profile()
   ens <- piml_neural_ode_fit_ensemble(

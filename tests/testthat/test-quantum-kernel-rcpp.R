@@ -66,7 +66,8 @@ test_that("quantum_kernel rcpp provides measurable speedup", {
   X <- quantum_scale(matrix(stats::runif(120 * 3), ncol = 3))
   tm <- function(backend)
     stats::median(replicate(5L,
-      system.time(quantum_kernel(X, reps = 2L, backend = backend))[["elapsed"]]))
+      system.time(quantum_kernel(X, reps = 2L,
+                                 backend = backend))[["elapsed"]]))
   t_r   <- tm("r")
   t_cpp <- tm("rcpp")
 

@@ -31,7 +31,7 @@ test_that("whitelist and blacklist are honoured", {
   d <- .structure_fixture()
   wl <- data.frame(from = c("elev", "map_mm"),
                     to   = c("twi",  "soc"))
-  bl <- data.frame(from = c("soc"), to = c("elev"))
+  bl <- data.frame(from = "soc", to = "elev")
   kg <- causal_structure_learn(
     d,
     variables = c("elev", "slope", "twi", "map_mm", "soc"),

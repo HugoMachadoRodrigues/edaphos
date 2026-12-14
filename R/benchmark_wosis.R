@@ -23,13 +23,12 @@
 #
 # Predictive-posterior calibration helper.
 #
-# The bootstrap- and seed-ensemble posteriors of P1/P6/P10 carry only
-# EPISTEMIC uncertainty -- the spread of predictive MEANS under different
-# model fits -- and so under-cover an honest 90 % predictive interval
-# (PICP 0.07 - 0.25 in the original, epistemic-only head-to-head).  A predictive interval
-# needs the ALEATORIC term as well, so an estimate of the residual
-# standard deviation is convolved into the posterior.  That much is
-# standard and is not in question.
+# The bootstrap- and seed-ensemble posteriors of P1/P6/P10 carry only EPISTEMIC
+# uncertainty -- the spread of predictive MEANS under different model fits --
+# and so under-cover an honest 90 % predictive interval (PICP 0.07 - 0.25 in the
+# original, epistemic-only head-to-head). A predictive interval needs the
+# ALEATORIC term as well, so an estimate of the residual standard deviation is
+# convolved into the posterior. That much is standard and is not in question.
 #
 # HOW it is done matters.  The earlier implementation drew iid Gaussian
 # noise and added it to the posterior matrix.  The benchmark then reads
@@ -276,13 +275,7 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
     nodes <- names(dag)
     if (is.null(outcome))
       outcome <- if ("soc_topsoil_gkg" %in% nodes) "soc_topsoil_gkg" else "soc"
-    if (!outcome %in% nodes) {
-      warning(sprintf(paste("benchmark_fit_p1_causal(): the DAG has no node",
-                            "named '%s'; keeping all %d covariates. Name the",
-                            "outcome node with `outcome`."),
-                      outcome, length(cov_cols)), call. = FALSE)
-      dag_vars <- cov_cols
-    } else {
+    if (outcome %in% nodes) {
       dag_vars <- dagitty::parents(dag, outcome)
       if (!length(dag_vars)) {
         warning(sprintf(paste("benchmark_fit_p1_causal(): '%s' has no parents",
@@ -290,6 +283,12 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
                         outcome, length(cov_cols)), call. = FALSE)
         dag_vars <- cov_cols
       }
+    } else {
+      warning(sprintf(paste("benchmark_fit_p1_causal(): the DAG has no node",
+                            "named '%s'; keeping all %d covariates. Name the",
+                            "outcome node with `outcome`."),
+                      outcome, length(cov_cols)), call. = FALSE)
+      dag_vars <- cov_cols
     }
     # DAGs can be written with either the "friendly" WoSIS nickname
     # (e.g. `trees`) or the underlying SoilGrids / WorldClim variable
@@ -340,10 +339,10 @@ benchmark_fit_p1_causal <- function(train, test, cov_cols, dag = NULL,
 
 #' Benchmark wrapper: Pillar 6 -- bootstrap-ensembled quantum KRR
 #'
-#' PCA-reduces the covariate matrix to `n_pcs` components rescaled to
-#' `[-pi, pi]` (fitted on the training rows; the test rows are projected
-#' with the training rotation and range), then trains `n_boot` quantum-kernel ridge regressors
-#' on bootstrap resamples and aggregates their predictions into a
+#' PCA-reduces the covariate matrix to `n_pcs` components rescaled to `[-pi,
+#' pi]` (fitted on the training rows; the test rows are projected with the
+#' training rotation and range), then trains `n_boot` quantum-kernel ridge
+#' regressors on bootstrap resamples and aggregates their predictions into a
 #' predictive posterior.
 #'
 #' @param train,test Data frames with `soc` + `cov_cols`.

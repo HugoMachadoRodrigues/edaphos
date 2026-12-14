@@ -47,7 +47,8 @@ test_that("print.edaphos_temporal_convlstm works", {
   expect_output(print(fit), "temporal_convlstm")
 })
 
-test_that("multi-layer stack + seq2seq trains to lower loss than single-layer", {
+test_that("multi-layer stack + seq2seq trains to lower loss than single-layer",
+          {
   skip_if_no_torch()
   # Deterministic synthetic cube
   cube <- temporal_synth_soc_cube(H = 8L, W = 8L, T_total = 10L, seed = 1L)
@@ -100,7 +101,8 @@ test_that("temporal_synth_soc_cube is reproducible and keeps SOC in range", {
   expect_true(all(c1$precip >= 0))
 })
 
-test_that("physics_lambda activates mass-balance loss and records phys history", {
+test_that("physics_lambda activates mass-balance loss and records phys history",
+          {
   skip_if_no_torch()
   cube <- temporal_synth_soc_cube(H = 8L, W = 8L, T_total = 10L, seed = 3L)
   td   <- temporal_cube_to_tensor(cube)

@@ -124,7 +124,7 @@ covariate_cols <- setdiff(names(profiles),
                               "quadrant"))
 message(sprintf("[run] %d feature columns: %s ...",
                  length(covariate_cols),
-                 paste(utils::head(covariate_cols, 6L), collapse = ", ")))
+                 toString(utils::head(covariate_cols, 6L))))
 
 # (The back-transform that used to live here was dead code: defined,
 # never called. It existed only to make the false log1p header look
@@ -210,7 +210,8 @@ all_patches <- extract_patches(profiles, cov_stack_31,
                                  means = norm_ds$means,
                                  sds   = norm_ds$sds)
 if (!all(all_patches$keep)) {
-  message(sprintf("[run] %d profiles outside the raster margin were embed-skipped",
+  message(sprintf(
+      "[run] %d profiles outside the raster margin were embed-skipped",
                    sum(!all_patches$keep)))
 }
 emb_all <- foundation_moco_embed(
@@ -351,7 +352,8 @@ results <- rbind(
   edaphos_metrics_summary(obs, pred_e,
                             lower = pred_e_lo, upper = pred_e_hi,
                             method = sprintf("E  ranger + %s",
-                                               if (grepl("v2", moco_tag))
+                                               if (grepl("v2", moco_tag,
+                                                         fixed = TRUE))
                                                  "MoCo v2" else "MoCo v1"))
 )
 print(results, row.names = FALSE, digits = 4L)
@@ -374,7 +376,8 @@ print(results, row.names = FALSE, digits = 4L)
 # Both are recorded here rather than stripped from the .rds afterwards, so the
 # shipped artefact is what this script produces.
 aoi_slim <- tryCatch(
-  suppressWarnings(sf::st_simplify(b$aoi, dTolerance = 2000, preserveTopology = TRUE)),
+  suppressWarnings(sf::st_simplify(b$aoi, dTolerance = 2000,
+                                   preserveTopology = TRUE)),
   error = function(e) b$aoi)
 message(sprintf("[run] aoi simplified: %.0f KB -> %.0f KB",
                 as.numeric(object.size(b$aoi)) / 1024,

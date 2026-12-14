@@ -67,7 +67,8 @@ test_that("every bundle carrying provenance is consistent with its script", {
 })
 
 test_that("the provenance block has the shape the contract promises", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   root <- pkg_root()
   skip_if(is.na(root), "not running from a source checkout")
   n_with <- 0L
@@ -155,7 +156,7 @@ test_that("no bundle outside the legacy list ships without provenance", {
   expect_equal(offenders, character(0),
                info = paste("these bundles carry no provenance block and are",
                             "not on the legacy list:",
-                            paste(offenders, collapse = ", ")))
+                            toString(offenders)))
 })
 
 test_that("the legacy list does not name bundles that now carry provenance", {
@@ -170,9 +171,10 @@ test_that("the legacy list does not name bundles that now carry provenance", {
     b <- tryCatch(readRDS(f), error = function(e) NULL)
     is.list(b) && !is.null(b$provenance)
   }, TRUE)
-  stale_entries <- intersect(basename(bundles[provenanced]), LEGACY_UNPROVENANCED)
+  stale_entries <- intersect(basename(bundles[provenanced]),
+                             LEGACY_UNPROVENANCED)
 
   expect_equal(stale_entries, character(0),
                info = paste("remove from LEGACY_UNPROVENANCED:",
-                            paste(stale_entries, collapse = ", ")))
+                            toString(stale_entries)))
 })

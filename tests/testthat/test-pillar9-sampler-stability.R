@@ -35,7 +35,7 @@
 
 test_that("dm_cosine_schedule clips beta and stays self-consistent", {
   for (Tt in c(20L, 100L, 400L)) {
-    s <- dm_cosine_schedule(T = Tt)
+    s <- dm_cosine_schedule(n_steps = Tt)
 
     expect_lte(max(s$betas), 0.999 + 1e-12)
     expect_gte(min(s$alphas), 1 - 0.999 - 1e-12)
@@ -63,12 +63,13 @@ test_that("the unclipped schedule would have produced a singular final step", {
   raw_alphas <- ab[-1] / ab[-(Tt + 1)]
 
   expect_gt(1 / sqrt(min(raw_alphas)), 100)          # the singularity
-  expect_lt(1 / sqrt(min(dm_cosine_schedule(T = Tt)$alphas)), 35)
+  expect_lt(1 / sqrt(min(dm_cosine_schedule(n_steps = Tt)$alphas)), 35)
 })
 
 test_that("dm_sample stays on the scale of the training data", {
   stack <- .mk_field_patches()
-  fit   <- dm_fit(stack, backend = "r", T = 100L, epochs = 150L, hidden = 32L,
+  fit   <- dm_fit(stack, backend = "r", n_steps = 100L, epochs = 150L,
+                  hidden = 32L,
                   lr = 0.02, seed = 1L)
   s <- dm_sample(fit, n_samples = 12L, seed = 7L)
 
@@ -87,7 +88,8 @@ test_that("dm_sample does not blow up as the number of steps grows", {
   stack <- .mk_field_patches()
 
   scale_at <- function(Tt) {
-    fit <- dm_fit(stack, backend = "r", T = Tt, epochs = 120L, hidden = 32L,
+    fit <- dm_fit(stack, backend = "r", n_steps = Tt, epochs = 120L,
+                  hidden = 32L,
                   lr = 0.02, seed = 1L)
     mean(apply(dm_sample(fit, n_samples = 8L, seed = 7L), 1L, stats::sd))
   }
@@ -104,7 +106,8 @@ test_that("dm_sample does not blow up as the number of steps grows", {
 
 test_that("dm_sample respects the x_0 clip bound", {
   stack <- .mk_field_patches()
-  fit   <- dm_fit(stack, backend = "r", T = 100L, epochs = 100L, hidden = 32L,
+  fit   <- dm_fit(stack, backend = "r", n_steps = 100L, epochs = 100L,
+                  hidden = 32L,
                   lr = 0.02, seed = 1L)
   s <- dm_sample(fit, n_samples = 20L, seed = 5L)
 
@@ -128,7 +131,7 @@ test_that("the torch sampler is also bounded and keeps spatial structure", {
   }
 
   stack <- .mk_field_patches(n = 24L)
-  fit <- dm_fit(stack, T = 100L, epochs = 300L, hidden = 64L, lr = 1e-3,
+  fit <- dm_fit(stack, n_steps = 100L, epochs = 300L, hidden = 64L, lr = 1e-3,
                 backend = "torch", device = "cpu", seed = 1L)
   s <- dm_sample(fit, n_samples = 20L, seed = 99L)
 

@@ -48,7 +48,7 @@ parse_table <- function(md, header_regex, n_rows) {
   # makes the multibyte character invalid input to gsub(). Matching its UTF-8
   # bytes directly sidesteps the locale entirely.
   num <- function(s) {
-    s <- gsub("\xe2\x88\x92", "-", s, useBytes = TRUE)
+    s <- gsub("\xe2\x88\x92", "-", s, useBytes = TRUE, fixed = TRUE)
     as.numeric(gsub("[*+ ]", "", s, useBytes = TRUE))
   }
   list(method = vapply(cells, `[`, "", 1L), cells = cells, num = num)
@@ -56,8 +56,10 @@ parse_table <- function(md, header_regex, n_rows) {
 
 test_that("the README's pooled benchmark table matches the bundle", {
   rp <- readme_path(); skip_if(is.na(rp), "README.md not found")
-  f <- system.file("extdata", "benchmark_wosis_6pillar.rds", package = "edaphos")
-  if (!nzchar(f)) f <- file.path("inst", "extdata", "benchmark_wosis_6pillar.rds")
+  f <- system.file("extdata", "benchmark_wosis_6pillar.rds",
+                   package = "edaphos")
+  if (!nzchar(f)) f <- file.path("inst", "extdata",
+                                 "benchmark_wosis_6pillar.rds")
   skip_if_not(file.exists(f), "benchmark bundle not built")
 
   B <- readRDS(f)
@@ -117,8 +119,10 @@ test_that("the README's quantum-foundation table matches the rebuilt bundle", {
   # negatives: 17 of 20 fold-by-method values were below zero. Nothing
   # compared the table to the bundle, so nothing noticed.
   rp <- readme_path(); skip_if(is.na(rp), "README.md not found")
-  f <- system.file("extdata", "quantum_foundation_cerrado.rds", package = "edaphos")
-  if (!nzchar(f)) f <- file.path("inst", "extdata", "quantum_foundation_cerrado.rds")
+  f <- system.file("extdata", "quantum_foundation_cerrado.rds",
+                   package = "edaphos")
+  if (!nzchar(f)) f <- file.path("inst", "extdata",
+                                 "quantum_foundation_cerrado.rds")
   skip_if_not(file.exists(f), "quantum bundle not built")
 
   B <- readRDS(f)
@@ -143,17 +147,21 @@ test_that("the README's quantum-foundation table matches the rebuilt bundle", {
   # into one string: a failure here should print that line, not 110 kB of
   # README, and the whole-file form reports only that "something, somewhere,
   # does not match".
-  hdr <- grep("Cerrado profiles (synthetic-stack mode)", md, value = TRUE, fixed = TRUE)
+  hdr <- grep("Cerrado profiles (synthetic-stack mode)", md, value = TRUE,
+              fixed = TRUE)
   expect_length(hdr, 1L)
-  expect_true(grepl(format(B$n_profiles_used, big.mark = " "), hdr, fixed = TRUE))
+  expect_true(grepl(format(B$n_profiles_used, big.mark = " "), hdr,
+                    fixed = TRUE))
 })
 
 test_that("the quantum bundle carries no censored R-squared", {
   # The defect this whole section documents, asserted directly: a goodness-of
   # fit column with exact zeros in it is the signature of a floor. Negative
   # values are expected here and must survive into the artefact.
-  f <- system.file("extdata", "quantum_foundation_cerrado.rds", package = "edaphos")
-  if (!nzchar(f)) f <- file.path("inst", "extdata", "quantum_foundation_cerrado.rds")
+  f <- system.file("extdata", "quantum_foundation_cerrado.rds",
+                   package = "edaphos")
+  if (!nzchar(f)) f <- file.path("inst", "extdata",
+                                 "quantum_foundation_cerrado.rds")
   skip_if_not(file.exists(f), "quantum bundle not built")
 
   B <- readRDS(f)
@@ -190,7 +198,7 @@ test_that("the extdata inventory table's sizes match the files", {
   i <- hdr + 2L
   checked <- 0L
   while (i <= length(md) && grepl("^\\| `", md[i])) {
-    cells <- strsplit(md[i], "\\|", perl = TRUE)[[1]]
+    cells <- strsplit(md[i], "|", fixed = TRUE)[[1]]
     nm <- gsub("`| ", "", cells[2])
     p  <- file.path(ed, nm)
     expect_true(file.exists(p), info = paste("table lists a missing file:", nm))

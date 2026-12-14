@@ -139,7 +139,8 @@ test_that("causal_llm_ingest_corpus retries on malformed responses", {
     # Second attempt: valid JSON.
     httr2::response_json(body = list(
       message = list(content =
-        "{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"t\",\"confidence\":0.9}]}")
+        paste0("{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"",
+               "t\",\"confidence\":0.9}]}"))
     ))
   )
   idx <- 0L
@@ -171,7 +172,7 @@ test_that("causal_ontology_agrovoc_align returns NA for no-match terms", {
   ))
   out <- httr2::with_mocked_responses(
     mock = function(req) mock_empty,
-    causal_ontology_agrovoc_align(c("made_up_term_zzz"), verbose = FALSE)
+    causal_ontology_agrovoc_align("made_up_term_zzz", verbose = FALSE)
   )
   expect_identical(nrow(out), 1L)
   expect_true(is.na(out$uri))
@@ -190,10 +191,10 @@ test_that("causal_ontology_agrovoc_align picks the Levenshtein-nearest label", {
   ))
   out <- httr2::with_mocked_responses(
     mock = function(req) mock_resp,
-    causal_ontology_agrovoc_align(c("clay"))
+    causal_ontology_agrovoc_align("clay")
   )
   expect_identical(out$label, "clay")
-  expect_equal(out$distance, 0)
+  expect_equal(out$distance, 0, tolerance = testthat::testthat_tolerance())
 })
 
 test_that("causal_kg_alignment(vocab = 'agrovoc') plumbs the live path", {

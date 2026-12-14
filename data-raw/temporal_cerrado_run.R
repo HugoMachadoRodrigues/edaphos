@@ -81,7 +81,9 @@ for (t in seq_len(T_total)) {
 # Past = first 132 months (Jan 2010 -- Dec 2020), future = last 36.
 T_past   <- 132L
 T_future <- T_total - T_past
-message(sprintf("[pillar3-run] past = %d months (Jan 2010 - Dec 2020), future = %d months (Jan 2021 - Dec 2023)",
+message(sprintf(
+    paste0("[pillar3-run] past = %d months (Jan 2010 - Dec 2020), future = %d",
+           " months (Jan 2021 - Dec 2023)"),
                  T_past, T_future))
 
 past_seq     <- seq_arr[, 1L:T_past,            , , , drop = FALSE]
@@ -204,7 +206,8 @@ analysis_rmse <- sqrt(mean((analysis_mean - truth)^2))
 sd_reduction  <- mean(analysis_sd) / mean(prior_sd)
 message(sprintf("[pillar3-run] prior RMSE    = %.4f (NDVI z-units)",
                  prior_rmse))
-message(sprintf("[pillar3-run] analysis RMSE = %.4f (NDVI z-units)  (-%.1f%% vs prior)",
+message(sprintf(
+    "[pillar3-run] analysis RMSE = %.4f (NDVI z-units)  (-%.1f%% vs prior)",
                  analysis_rmse,
                  100 * (1 - analysis_rmse / prior_rmse)))
 message(sprintf("[pillar3-run] mean posterior SD / prior SD = %.3f",

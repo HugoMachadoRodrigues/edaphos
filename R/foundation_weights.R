@@ -51,8 +51,21 @@
       "edaphos-cerrado-moco-v2"
     ),
     description = c(
-      "MoCo v2 encoder pretrained on 50k 16x16 Cerrado tiles (SoilGrids 250m soc/clay/sand/phh2o/bdod + WorldClim 2.1 monthly prec/tavg + SRTM elev/slope), aligned to a 0.01-deg grid. 31 channels in, 64-dim feature embedding out. 20000 InfoNCE steps on an Apple M1 Max MPS; final InfoNCE loss ~1.64.",
-      "NOT PUBLISHED. Planned MoCo v2 encoder: same dataset and hyperparameters as v1 but 200000 InfoNCE steps, ten times v1's budget, to benchmark the contrastive representation against an undertrained baseline. 31 channels in, 64-dim out. This row exists so the plan is visible; its url, sha256, doi and published_at are NA and every accessor refuses with an explicit message. It previously quoted a final InfoNCE loss of ~0.4 beside v1's measured ~1.64, which reads as two numbers of equal standing when one is a measurement and the other is a hope; no loss is stated here until one is measured."
+      paste0("MoCo v2 encoder pretrained on 50k 16x16 Cerrado tiles",
+             " (SoilGrids 250m soc/clay/sand/phh2o/bdod + WorldClim 2.1",
+             " monthly prec/tavg + SRTM elev/slope), aligned to a 0.01-deg",
+             " grid. 31 channels in, 64-dim feature embedding out. 20000",
+             " InfoNCE steps on an Apple M1 Max MPS; final InfoNCE loss ~1.64."),
+      paste0("NOT PUBLISHED. Planned MoCo v2 encoder: same dataset and",
+             " hyperparameters as v1 but 200000 InfoNCE steps, ten times v1's",
+             " budget, to benchmark the contrastive representation against an",
+             " undertrained baseline. 31 channels in, 64-dim out. This row",
+             " exists so the plan is visible; its url, sha256, doi and",
+             " published_at are NA and every accessor refuses with an",
+             " explicit message. It previously quoted a final InfoNCE loss of",
+             " ~0.4 beside v1's measured ~1.64, which reads as two numbers of",
+             " equal standing when one is a measurement and the other is a",
+             " hope; no loss is stated here until one is measured.")
     ),
     n_channels  = c(31L, 31L),
     feature_dim = c(64L, 64L),
@@ -244,7 +257,8 @@ foundation_weights_list <- function(include_planned = FALSE) {
 #' # you want the file itself — to stage it on an offline machine, or
 #' # to pre-warm a shared cache_dir.
 #' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#'                                 cache_dir = file.path(tempdir(),
+#'                                                       "edaphos-cache"))
 #'
 #' # Check what you got before you trust it, and standardise your inputs
 #' # with the encoder's own training statistics.
@@ -380,11 +394,12 @@ foundation_weights_download <- function(name,
 #'   restored because it is only needed during training).
 #' @examples
 #' # The registry route needs a network download from Zenodo, so it only
-#' # runs in an interactive session. It fills the three shapes from the registry row, so
-#' # they are the one thing you do not have to pass.
+#' # runs in an interactive session. It fills the three shapes from the registry
+#' # row, so they are the one thing you do not have to pass.
 #' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
 #' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#'                                 cache_dir = file.path(tempdir(),
+#'                                                       "edaphos-cache"))
 #' # v1 expects 31 channels in the registry's band order; `patches`
 #' # must be a numeric (N, 31, 16, 16) array, standardised with the
 #' # encoder's training mean / sd (foundation_weights_norm_stats()).
@@ -520,7 +535,8 @@ foundation_weights_load <- function(source,
 #' # Needs network access to Zenodo; cached in the session's temporary
 #' # directory here.
 #' ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
-#'                                     cache_dir = file.path(tempdir(), "edaphos-cache"))
+#'                                     cache_dir = file.path(tempdir(),
+#'                                                           "edaphos-cache"))
 #' head(data.frame(layer = ns$layer_names, mean = ns$means, sd = ns$sds))
 foundation_weights_norm_stats <- function(source,
                                           cache_dir = NULL) {

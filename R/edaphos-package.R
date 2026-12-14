@@ -1,4 +1,5 @@
-#' edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods
+#' edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative
+#' Methods
 #'
 #' From Greek \eqn{\epsilon\delta\alpha\phi o\varsigma} — "soil, ground."
 #'
@@ -209,8 +210,10 @@
 #'   \item{`causal_`}{Causal inference and the LLM knowledge graph (Pillar 1).}
 #'   \item{`piml_`}{Physics-informed depth-profile models (Pillar 2).}
 #'   \item{`temporal_`}{4D pedometry: ConvLSTM, EnKF (Pillar 3).}
-#'   \item{`foundation_`}{Self-supervised encoders and their embeddings (Pillar 4).}
-#'   \item{`al_`}{Active learning: designs, acquisition policies, loops (Pillar 5).}
+#'   \item{`foundation_`}{Self-supervised encoders and their embeddings (Pillar
+#'   4).}
+#'   \item{`al_`}{Active learning: designs, acquisition policies, loops (Pillar
+#'   5).}
 #'   \item{`active_`}{One function, `active_learning_posterior()`, which is a
 #'     Pillar 5 posterior accessor. It predates the `al_` prefix and kept the
 #'     longer name; there is no second `active_` family.}

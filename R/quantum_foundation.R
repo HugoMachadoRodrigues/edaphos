@@ -353,7 +353,7 @@ predict.edaphos_qf_krr <- function(object, newdata, type = "numeric", ...) {
     missing_cols <- setdiff(kept, colnames(emb_new))
     if (length(missing_cols) > 0L)
       stop(sprintf("newdata is missing training columns: %s",
-                     paste(utils::head(missing_cols, 5), collapse = ", ")),
+                     toString(utils::head(missing_cols, 5))),
             call. = FALSE)
     emb_new <- emb_new[, kept, drop = FALSE]
   }
@@ -512,10 +512,7 @@ qf_krr_benchmark <- function(embeddings, covariates, y,
   out     <- list()
 
   # 1. ranger baseline on raw covariates
-  if (!requireNamespace("ranger", quietly = TRUE)) {
-    warning("qf_krr_benchmark(): `ranger` is not installed, so the ranger ",
-            "arm is omitted from the table.", call. = FALSE)
-  } else {
+  if (requireNamespace("ranger", quietly = TRUE)) {
     df_tr <- data.frame(y = y_num[train_ix],
                          as.data.frame(cov_mat[train_ix, , drop = FALSE]))
     rf <- ranger::ranger(y ~ ., data = df_tr, num.trees = 500L,
@@ -524,6 +521,9 @@ qf_krr_benchmark <- function(embeddings, covariates, y,
       data = as.data.frame(cov_mat[test_ix, , drop = FALSE]))$predictions
     out$rf <- metrics("ranger (raw covariates)",
                        pred_rf, y_num[test_ix])
+  } else {
+    warning("qf_krr_benchmark(): `ranger` is not installed, so the ranger ",
+            "arm is omitted from the table.", call. = FALSE)
   }
 
   # 2. RBF-KRR on foundation embedding PCs. The PCA and the [-pi, pi]

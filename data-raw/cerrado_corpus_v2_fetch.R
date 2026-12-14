@@ -122,7 +122,8 @@ records <- lapply(seq_len(nrow(quality)), function(i) {
 })
 
 # Write JSONL
-if (!dir.exists(dirname(OUT_PATH))) dir.create(dirname(OUT_PATH), recursive = TRUE)
+if (!dir.exists(dirname(OUT_PATH))) dir.create(dirname(OUT_PATH),
+                                               recursive = TRUE)
 con <- file(OUT_PATH, "w")
 on.exit(close(con), add = TRUE)
 for (r in records) {
@@ -138,17 +139,18 @@ source_tab <- sort(table(quality$source), decreasing = TRUE)
 message(sprintf("\n=== DONE | %s | %d abstracts | %.1f KB ===",
                 OUT_PATH, length(records), file.size(OUT_PATH) / 1024))
 message(sprintf("Years  : %s",
-                paste(sprintf("%s=%d", names(year_tab), year_tab),
-                      collapse = ", ")))
+                toString(sprintf("%s=%d", names(year_tab), year_tab))))
 message(sprintf("Sources: %s",
-                paste(sprintf("%s=%d", names(source_tab), source_tab),
-                      collapse = ", ")))
+                toString(sprintf("%s=%d", names(source_tab), source_tab))))
 message("")
 message("Next step:")
 message(sprintf("  edaphos::llm_preannotate('%s',", OUT_PATH))
 message("                            backend     = 'ollama',")
 message("                            model       = 'gemma4:latest',")
-message("                            output_path = 'inst/extdata/cerrado_gold_standard_v2_draft.jsonl',")
-message("                            cache_dir   = '~/.cache/edaphos_annotation')")
+message(
+    paste0("                            output_path =",
+           " 'inst/extdata/cerrado_gold_standard_v2_draft.jsonl',"))
+message(
+    "                            cache_dir   = '~/.cache/edaphos_annotation')")
 
 invisible(records)

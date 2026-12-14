@@ -1,7 +1,8 @@
 # Pillar 4 v1.2.0 tests: pretrained weights distribution.
 
 
-test_that("foundation_weights_list returns a data frame with required columns", {
+test_that("foundation_weights_list returns a data frame with required columns",
+          {
   reg <- foundation_weights_list()
   expect_s3_class(reg, "data.frame")
   for (col in c("name", "description", "n_channels", "feature_dim",
@@ -20,7 +21,8 @@ test_that("foundation_weights_download rejects an unknown name", {
   )
 })
 
-test_that("foundation_weights_load rejects a local path without shape metadata", {
+test_that("foundation_weights_load rejects a local path without shape metadata",
+          {
   f <- tempfile(fileext = ".pt")
   on.exit(unlink(f), add = TRUE)
   writeLines("stub", f)
@@ -71,7 +73,9 @@ test_that("foundation_weights_load roundtrips a locally saved encoder", {
   expect_equal(emb_original, emb_restored, tolerance = 1e-5)
 })
 
-test_that("foundation_weights_download surfaces a clear 'no URL yet' error when URL missing", {
+test_that(
+    paste0("foundation_weights_download surfaces a clear 'no URL yet' error",
+           " when URL missing"), {
   # Every row in the registry at release time may have NA urls (the
   # Zenodo upload happens once per release). Ensure we fail gracefully
   # instead of attempting an empty GET.
@@ -106,7 +110,8 @@ test_that("the default list offers only encoders that can be downloaded", {
   expect_error(foundation_weights_list(include_planned = NA))
 })
 
-test_that("an HTTP error is reported with its status and leaves nothing cached", {
+test_that("an HTTP error is reported with its status and leaves nothing cached",
+          {
   # httr2 turns every 4xx/5xx into an error by default, before the function's
   # own status check can run. That check was dead code, and the error body
   # could be left on disk under the weights' file name. The network call is
@@ -137,6 +142,8 @@ test_that("print() describes an encoder loaded from the registry", {
                       registry = NULL),
                  class = "edaphos_foundation_moco")
   out <- capture.output(print(x))
-  expect_true(any(grepl("pretrained encoder : edaphos-cerrado-moco-v1", out, fixed = TRUE)))
-  expect_true(any(grepl("n_channels = 31  feature_dim = 64  proj_dim = 32", out, fixed = TRUE)))
+  expect_true(any(grepl("pretrained encoder : edaphos-cerrado-moco-v1", out,
+                        fixed = TRUE)))
+  expect_true(any(grepl("n_channels = 31  feature_dim = 64  proj_dim = 32", out,
+                        fixed = TRUE)))
 })

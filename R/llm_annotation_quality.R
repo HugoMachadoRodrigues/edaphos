@@ -57,7 +57,8 @@ llm_evidence_span <- function(evidence, text) {
   cl <- do.call(rbind, lapply(recs, function(r) {
     c0 <- r$claims
     if (!NROW(c0) || !is.data.frame(c0)) return(NULL)
-    st <- if ("status" %in% names(c0)) c0$status else rep(NA_character_, nrow(c0))
+    st <- if ("status" %in% names(c0)) c0$status else rep(NA_character_,
+                                                          nrow(c0))
     c0 <- c0[st %in% keep_status | (is.na(st) & anyNA(keep_status)), ,
              drop = FALSE]
     if (!nrow(c0)) return(NULL)
@@ -128,15 +129,17 @@ llm_evidence_span <- function(evidence, text) {
 #' llm_annotation_agreement(a, b, n_boot = 200)$summary
 #' @export
 llm_annotation_agreement <- function(a, b, ids = NULL,
-                                     keep_status_a = c("accepted", "edited", "added", NA),
-                                     keep_status_b = c("accepted", "edited", "added", NA),
+                                     keep_status_a = c("accepted", "edited",
+                                                       "added", NA),
+                                     keep_status_b = c("accepted", "edited",
+                                                       "added", NA),
                                      n_boot = 2000L, seed = 1L) {
   A <- .agreement_claims(a, keep_status_a)
   B <- .agreement_claims(b, keep_status_b)
   if (is.null(ids)) ids <- intersect(A$ids, B$ids)
   miss <- setdiff(ids, intersect(A$ids, B$ids))
   if (length(miss))
-    stop("Not annotated in both: ", paste(miss, collapse = ", "), call. = FALSE)
+    stop("Not annotated in both: ", toString(miss), call. = FALSE)
   if (!length(ids)) stop("No abstract is annotated in both.", call. = FALSE)
   ca <- A$claims[A$claims$abstract_id %in% ids, ]
   cb <- B$claims[B$claims$abstract_id %in% ids, ]

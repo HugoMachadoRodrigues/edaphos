@@ -83,19 +83,19 @@ model itself} — the fit can never produce a profile that violates the
 prescribed exponential-asymptote dynamics.
 }
 \section{Parameterisation}{
-
-The model is estimated in the identified, positive coordinates
-\eqn{(y_0, A, \kappa, \mu)}, where \eqn{A = y(\infty)} is the \strong{attainable
-deep value} and \eqn{\kappa = \lambda_0/\mu} is the total relaxation. The
-familiar \code{lambda0} and \code{y_inf} are recovered for reporting. This matters
-because \eqn{y_\infty} is \emph{not} the asymptote of the solution: since the rate
-decays with depth, the profile only traverses a fraction \eqn{1 - e^{-\kappa}}
-of the \eqn{y_0 \to y_\infty} gap. Estimating \eqn{A} directly also removes
-the near-collinearity of \eqn{\lambda_0} and \eqn{\mu} (the data constrain
-their ratio far better than either alone) and, because all four coordinates
-are exponentiated, it rules out the physically impossible fits the old
-free-sign parameterisation returned on real data: negative surface carbon and
-rates that \emph{grow} exponentially with depth.
+ The model is estimated in the identified, positive
+coordinates \eqn{(y_0, A, \kappa, \mu)}, where \eqn{A = y(\infty)} is the
+\strong{attainable deep value} and \eqn{\kappa = \lambda_0/\mu} is the total
+relaxation. The familiar \code{lambda0} and \code{y_inf} are recovered for reporting.
+This matters because \eqn{y_\infty} is \emph{not} the asymptote of the solution:
+since the rate decays with depth, the profile only traverses a fraction
+\eqn{1 - e^{-\kappa}} of the \eqn{y_0 \to y_\infty} gap. Estimating \eqn{A}
+directly also removes the near-collinearity of \eqn{\lambda_0} and
+\eqn{\mu} (the data constrain their ratio far better than either alone)
+and, because all four coordinates are exponentiated, it rules out the
+physically impossible fits the old free-sign parameterisation returned on
+real data: negative surface carbon and rates that \emph{grow} exponentially with
+depth.
 }
 
 \examples{

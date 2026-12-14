@@ -7,8 +7,9 @@
 # are written (to $EDAPHOS_REAL_CACHE/iv_results.rds, which the causal rebuild
 # then folds into the bundle).
 #
-# The encoder is a 7-channel real Cerrado covariate stack (WorldClim MAT/MAP/elev
-# + SoilGrids clay/sand/bdod + Copernicus tree cover), MoCo-v2 on MPS. We report
+# The encoder is a 7-channel real Cerrado covariate stack (WorldClim
+# MAT/MAP/elev + SoilGrids clay/sand/bdod + Copernicus tree cover), MoCo-v2 on
+# MPS. We report
 # the TRUE configuration achieved, not a target. The IV result is negative:
 # PCs of the encoder embedding are STRONG instruments for MAP (first-stage
 # F ~ 4600) but FAIL the Sargan over-identification test (p ~ 0) -- they encode
@@ -34,21 +35,27 @@ lyr <- list(
   clay = rd("soil_world/clay_0-5cm_mean_30s.tif"),
   sand = rd("soil_world/sand_0-5cm_mean_30s.tif"),
   bdod = rd("soil_world/bdod_0-5cm_mean_30s.tif"),
-  trees = terra::rast(list.files(file.path(CACHE, "landuse"), "trees.*tif$", full.names = TRUE)[1]))
+  trees = terra::rast(list.files(file.path(CACHE, "landuse"), "trees.*tif$",
+                                 full.names = TRUE)[1]))
 templ <- terra::crop(lyr$trees, win)
 stk <- scale(terra::rast(lapply(lyr, function(r) terra::resample(terra::crop(r, win), templ, "bilinear"))))
 names(stk) <- names(lyr)
 ds <- foundation_tile_dataset(stk, patch_size = 24L, n_patches = 12000L,
-                              valid_mask = !any(is.na(stk)), seed = 1L)
+                              # A per-cell raster mask: anyNA() would collapse
+                              # it to one value.
+                              valid_mask = !any(is.na(stk)), # nolint: any_is_na_linter.
+                              seed = 1L)
 
 moco <- foundation_moco_pretrain_tiles(ds, feature_dim = 128L, proj_dim = 64L,
   queue_size = 4096L, momentum = 0.999, temperature = 0.2, batch_size = 256L,
   epochs = 3000L, lr = 3e-4, device = dev, seed = 1L, verbose = FALSE)
 h <- moco$loss_history
-message(sprintf("[enc] %s: InfoNCE %.3f -> %.3f (min %.3f)", dev, h[1], utils::tail(h, 1), min(h)))
+message(sprintf("[enc] %s: InfoNCE %.3f -> %.3f (min %.3f)", dev, h[1],
+                utils::tail(h, 1), min(h)))
 
 d <- read_records("causal_cerrado_real_v2")$profiles
-emb <- foundation_embed_at_coords(moco, coords = as.matrix(d[, c("lon", "lat")]),
+emb <- foundation_embed_at_coords(moco,
+                                  coords = as.matrix(d[, c("lon", "lat")]),
                                   stack = stk, dataset = ds, patch_size = 24L, projection = FALSE)
 keep <- stats::complete.cases(emb) & is.finite(d$map) & is.finite(d$soc)
 emb <- emb[keep, , drop = FALSE]; dk <- d[keep, ]

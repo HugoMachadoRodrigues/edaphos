@@ -4,7 +4,8 @@
 \name{edaphos-package}
 \alias{edaphos}
 \alias{edaphos-package}
-\title{edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods}
+\title{edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative
+Methods}
 \description{
 \code{edaphos} is a research-oriented R package that implements frontier
 algorithms for Digital Soil Mapping (DSM) beyond the regression-tree
@@ -218,8 +219,10 @@ organise the functions.
 \item{\code{causal_}}{Causal inference and the LLM knowledge graph (Pillar 1).}
 \item{\code{piml_}}{Physics-informed depth-profile models (Pillar 2).}
 \item{\code{temporal_}}{4D pedometry: ConvLSTM, EnKF (Pillar 3).}
-\item{\code{foundation_}}{Self-supervised encoders and their embeddings (Pillar 4).}
-\item{\code{al_}}{Active learning: designs, acquisition policies, loops (Pillar 5).}
+\item{\code{foundation_}}{Self-supervised encoders and their embeddings (Pillar
+4).}
+\item{\code{al_}}{Active learning: designs, acquisition policies, loops (Pillar
+5).}
 \item{\code{active_}}{One function, \code{active_learning_posterior()}, which is a
 Pillar 5 posterior accessor. It predates the \code{al_} prefix and kept the
 longer name; there is no second \code{active_} family.}

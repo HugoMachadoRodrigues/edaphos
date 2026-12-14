@@ -18,7 +18,8 @@ test_that("piml_profile_fit_bayesian(method='laplace') returns a posterior", {
   # Posterior summary carries the four natural parameters, the two identified
   # coordinates the model is estimated in, and the noise scale.
   expect_setequal(fit$summary$parameter,
-                   c("lambda0", "mu", "y_inf", "y0", "kappa", "y_asym", "sigma"))
+                   c("lambda0", "mu", "y_inf", "y0", "kappa",
+                     "y_asym", "sigma"))
   # sigma has a posterior of its own, with strictly positive support.
   sg <- fit$summary[fit$summary$parameter == "sigma", ]
   expect_gt(sg$q2.5, 0)
@@ -64,7 +65,9 @@ test_that("predict.edaphos_piml_bayes gives a credible interval", {
   pp <- predict(fit, newdepths = c(10, 20, 40, 80),
                  interval = 0.95, seed = 1L)
   expect_s3_class(pp, "data.frame")
-  expect_setequal(names(pp), c("depth", "mean", "sd", "lower", "upper", "lower_sim", "upper_sim"))
+  expect_setequal(names(pp),
+                  c("depth", "mean", "sd", "lower", "upper", "lower_sim",
+                    "upper_sim"))
   expect_identical(nrow(pp), 4L)
   # Lower <= mean <= upper for every row.
   expect_true(all(pp$lower <= pp$mean))
@@ -121,7 +124,9 @@ test_that("print + summary methods dispatch on edaphos_piml_bayes", {
   expect_identical(nrow(s), 7L)
 })
 
-test_that("print labels sigma as the MAP, with its family's scale, outside the draw summary", {
+test_that(
+    paste0("print labels sigma as the MAP, with its family's scale, outside",
+           " the draw summary"), {
   # A short MCMC run: the MAP sigma sits outside the 95% interval of the
   # sigma draws, which the old "sigma (noise)" line beside a "posterior
   # summary (natural scale)" heading did not let a reader see.
@@ -143,7 +148,8 @@ test_that("print labels sigma as the MAP, with its family's scale, outside the d
 
   ga <- piml_profile_fit_bayesian(.depths_fixture, .values_fixture,
                                   family = "gaussian", seed = 1L)
-  expect_output(print(ga), "gaussian (sigma = noise SD, in the units of `values`)",
+  expect_output(print(ga),
+                "gaussian (sigma = noise SD, in the units of `values`)",
                 fixed = TRUE)
 })
 

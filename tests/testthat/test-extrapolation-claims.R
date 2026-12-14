@@ -35,7 +35,9 @@ test_that("the extrapolation bundle has the shape the manuscript reads", {
   expect_gte(min(E$by_distance$d_km_mid), E$buffer_km)
 })
 
-test_that("the geostatistical interval widens with distance and the graph one does not", {
+test_that(
+    paste0("the geostatistical interval widens with distance and the graph",
+           " one does not"), {
   E <- bundle_extra()
   g <- function(m, col) E$summary[[col]][E$summary$method == m]
 
@@ -70,9 +72,13 @@ test_that("the graph network's error does grow with extrapolation distance", {
   expect_gt(g("P7", "error_p"), 0.05)
 })
 
-test_that("the six-pillar bundle still supports the ranking claims after the interval fixes", {
-  p <- system.file("extdata", "benchmark_wosis_6pillar.rds", package = "edaphos")
-  if (!nzchar(p)) p <- file.path("inst", "extdata", "benchmark_wosis_6pillar.rds")
+test_that(
+    paste0("the six-pillar bundle still supports the ranking claims after the",
+           " interval fixes"), {
+  p <- system.file("extdata", "benchmark_wosis_6pillar.rds",
+                   package = "edaphos")
+  if (!nzchar(p)) p <- file.path("inst", "extdata",
+                                 "benchmark_wosis_6pillar.rds")
   skip_if_not(file.exists(p))
   a <- readRDS(p)$cv_aggregate
   pick <- function(m) a[a$method == m, ]

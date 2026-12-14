@@ -31,7 +31,8 @@ columns; all values lie in \verb{[0, 1]}.
 \description{
 Computes the Havlicek-et-al. quantum kernel
 \deqn{K(\mathbf{x}_i, \mathbf{x}_j) \;=\;
-       \bigl|\langle \phi(\mathbf{x}_j) \mid \phi(\mathbf{x}_i)\rangle\bigr|^2}
+       \bigl|\langle \phi(\mathbf{x}_j) \mid
+       \phi(\mathbf{x}_i)\rangle\bigr|^2}
 over one or two datasets whose rows are feature vectors in
 \verb{[0, pi]} (see \code{\link[=quantum_scale]{quantum_scale()}}). The result is a positive
 semi-definite matrix with ones on the diagonal.

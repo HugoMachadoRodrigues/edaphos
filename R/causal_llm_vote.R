@@ -148,7 +148,7 @@
     weighted     = out$weighted_confidence >= threshold,
     intersection = out$n_backends == N_backends
   )
-  out[keep %in% TRUE, , drop = FALSE]
+  out[which(keep), , drop = FALSE]     # NA support drops the row
 }
 
 # ---- public entry points ---------------------------------------------------
@@ -246,7 +246,7 @@ causal_llm_vote <- function(abstract,
   backend_ids <- vapply(cfgs, function(c) c$id, character(1L))
   if (anyDuplicated(backend_ids)) {
     stop("Backend ids must be unique, but these appear more than once: ",
-         paste(unique(backend_ids[duplicated(backend_ids)]), collapse = ", "),
+         toString(unique(backend_ids[duplicated(backend_ids)])),
          ". Two entries with the same backend and model would be counted ",
          "as one vote; give each a distinct `id`.", call. = FALSE)
   }
@@ -334,7 +334,8 @@ causal_llm_ingest_abstract_voted <- function(kg,
                                                abstract,
                                                source,
                                                backends,
-                                               voting      = c("weighted", "majority",
+                                               voting      = c("weighted",
+                                                               "majority",
                                                                "intersection"),
                                                min_support = NULL,
                                                threshold   = NULL,
@@ -354,7 +355,7 @@ causal_llm_ingest_abstract_voted <- function(kg,
     if (is.null(weights)) {
       message("No calibrated weight for every backend's model (the ",
               "benchmark covers ",
-              paste(rownames(.llm_vote_benchmark_table()), collapse = ", "),
+              toString(rownames(.llm_vote_benchmark_table())),
               "); voting by majority instead. Pass `weights` to weight ",
               "the backends yourself.")
       voting <- "majority"
@@ -425,9 +426,9 @@ causal_llm_vote_weights <- function(models = NULL) {
   miss <- setdiff(models, rownames(tab))
   if (length(miss) || anyNA(models)) {
     stop("No calibrated weight for: ",
-         paste(unique(c(miss[!is.na(miss)], if (anyNA(models)) "<model not given>")),
-               collapse = ", "),
-         ". The benchmark covers ", paste(rownames(tab), collapse = ", "), ".",
+         toString(unique(c(miss[!is.na(miss)],
+                           if (anyNA(models)) "<model not given>"))),
+         ". The benchmark covers ", toString(rownames(tab)), ".",
          call. = FALSE)
   }
   stats::setNames(tab[models, "precision"], models)

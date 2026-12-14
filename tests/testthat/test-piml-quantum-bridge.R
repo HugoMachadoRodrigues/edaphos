@@ -49,7 +49,7 @@ test_that("piml_qkrr_fit + predict round-trips without error", {
                  newdepths = p$z[test],
                  newy       = p$y[test])
   expect_length(pr, 10L)
-  expect_true(is.numeric(pr))
+  expect_type(pr, "double")
   # On the smooth pedon trajectory, we should at least be in the
   # right ballpark (within 10 g/kg of the true response).
   expect_lt(mean(abs(pr - p$y[test])), 10)

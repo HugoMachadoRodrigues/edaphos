@@ -15,12 +15,12 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  # dpi = 60, down from the 96 these vignettes used. The built vignettes are
-  # 4.4 MB of the package tarball and 83-92% of each is a base64 PNG, so
-  # this is where the room to approach CRAN's 5 MB comes from. Measured on
-  # a 3,000-point scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
-  # (fig.retina was checked first and is NOT the cause -- html_vignette
-  # does not apply the 2x doubling, so the figures were already at 1x.)
+  # dpi = 60, down from the 96 these vignettes used. The built vignettes are 4.4
+  # MB of the package tarball and 83-92% of each is a base64 PNG, so this is
+  # where the room to approach CRAN's 5 MB comes from. Measured on a 3,000-point
+  # scatter at 7.5 x 4.8 in: 270 KB at 96 dpi, 184 KB at 72, 139 KB at 60.
+  # (fig.retina was checked first and is NOT the cause -- html_vignette does not
+  # apply the 2x doubling, so the figures were already at 1x.)
   fig.retina = 1,
   dpi        = 60,
   collapse = TRUE, comment = "#>",
@@ -203,7 +203,7 @@ if (!skip_p4) {
     enc, x = patches, y = y_reg, task = "regression",
     K_ens = 3L, base_seed = 301L,
     epochs = 10L, batch_size = 8L,
-    hidden = c(8L), dropout = 0.3, device = "cpu"
+    hidden = 8L, dropout = 0.3, device = "cpu"
   )
   newx4 <- array(stats::rnorm(10L * C * P * P), dim = c(10L, C, P, P))
   post_p4 <- as_edaphos_posterior(fit4, newx = newx4, units = "y-units")
@@ -274,14 +274,19 @@ calib_row <- function(label, method, n, calib) {
 }
 rows <- list(
   if (!skip_p1) calib_row("P1 causal",          "bootstrap", 1L,  calib_p1),
-  if (!skip_p2) calib_row("P2 PIML neural-ODE", "ensemble",  length(values), calib_p2),
+  if (!skip_p2) calib_row("P2 PIML neural-ODE", "ensemble",
+                          length(values), calib_p2),
   if (!skip_p4) calib_row("P4 foundation fit",  "ensemble",  10L, calib_p4),
-  if (!skip_p5) calib_row("P5 AL / QRF",        "ensemble",  sum(!split), calib_p5),
+  if (!skip_p5) calib_row("P5 AL / QRF",        "ensemble",
+                          sum(!split), calib_p5),
   calib_row("P6 quantum KRR",   "analytic",  12L, calib_p6)
 )
 
 tbl <- do.call(rbind, rows)
-knitr::kable(tbl, row.names = FALSE, caption = "Unified calibration of the pillars fitted in this vignette (Pillar 3 is reported in Section 3.3).")
+knitr::kable(tbl, row.names = FALSE,
+             caption = paste0("Unified calibration of the pillars fitted in",
+                              " this vignette (Pillar 3 is reported in",
+                              " Section 3.3)."))
 ```
 
 ```{r reliability-panel, eval = .full_run && requireNamespace("ggplot2", quietly = TRUE), fig.height = 5.2}

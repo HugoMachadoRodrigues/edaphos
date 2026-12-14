@@ -114,8 +114,9 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   missing_lonlat <- setdiff(c("lon", "lat"), names(profiles))
   if (length(missing_lonlat) > 0L) {
     .stopf("`profiles` is missing coordinate column(s): %s.",
-            paste(missing_lonlat, collapse = ", "),
-            hint = "Rename your coords to 'lon'/'lat' before calling gnn_build_graph().")
+            toString(missing_lonlat),
+            hint = paste0("Rename your coords to 'lon'/'lat' before calling",
+                          " gnn_build_graph()."))
   }
   if (!is.numeric(k) || length(k) != 1L || k < 1L) {
     .stopf("`k` must be a positive integer scalar, got %s of length %d.",
@@ -127,7 +128,8 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   if (anyNA(coords)) {
     .stopf("`profiles` has %d row(s) with missing lon/lat.",
             sum(!stats::complete.cases(coords)),
-            hint = "Drop or impute those rows first: a node without coordinates has no spatial neighbours.")
+            hint = paste0("Drop or impute those rows first: a node without",
+                          " coordinates has no spatial neighbours."))
   }
   if (is.null(feature_cols)) {
     numeric_cols <- names(profiles)[vapply(profiles, is.numeric, logical(1L))]
@@ -135,7 +137,9 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   }
   if (length(feature_cols) == 0L) {
     .stopf("No numeric feature columns found in `profiles`.",
-            hint = "Either pass `feature_cols = c(\"col1\", ...)` explicitly, or convert at least one covariate column to numeric.")
+            hint = paste0("Either pass `feature_cols = c(\"col1\", ...)`",
+                          " explicitly, or convert at least one covariate",
+                          " column to numeric."))
   }
   feats <- as.matrix(profiles[, feature_cols, drop = FALSE])
   # Standardise features
@@ -232,63 +236,6 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
 }
 
 # ---------------------------------------------------------------------------
-# GAT layer (pure R, vectorised)
-# ---------------------------------------------------------------------------
-
-# Vectorised, sparse-matrix GAT layer.  Replaces the original
-# per-node `for (i in seq_len(n))` softmax loop with a single
-# group-wise softmax on the edge vector + a sparse matrix multiply.
-#
-# Equivalent to the original per-node implementation up to floating-point
-# round-off (verified in tests/testthat/test-pillar10-gat-sparse.R).
-# Performance: ~10-30x faster on n in [100, 1000] thanks to one
-# `Matrix::sparseMatrix` build + one `A %*% Wh` matmul per layer
-# instead of n linear scans through `edge_idx`.
-.gnn_gat_layer <- function(h_in, edge_idx, edge_w, W, a_l, a_r,
-                             leaky_slope = 0.2) {
-  # h_in : (n x d_in)
-  # W    : (d_in x d_out)
-  # a_l, a_r : attention vectors, each length d_out
-  n   <- nrow(h_in)
-  Wh  <- h_in %*% W                      # (n x d_out)
-  s_l <- as.numeric(Wh %*% a_l)
-  s_r <- as.numeric(Wh %*% a_r)
-
-  src <- edge_idx[, 1L]
-  dst <- edge_idx[, 2L]
-  e   <- s_l[src] + s_r[dst]
-  e   <- pmax(e, leaky_slope * e)        # leaky-ReLU
-
-  # Group-wise softmax over edges sharing a source node.  Match the
-  # original per-node ordering: edge_w (the inverse-distance prior) MULTIPLIES
-  # the score INSIDE the exponent, not the post-softmax alpha.
-  scores     <- e * edge_w
-  scores_max <- stats::ave(scores, src, FUN = max)
-  e_exp      <- exp(scores - scores_max)
-  e_sum      <- stats::ave(e_exp, src, FUN = sum)
-  alpha      <- e_exp / pmax(e_sum, .Machine$double.eps)
-
-  # Sparse aggregation: A[i, j] = alpha_{ij}.  Out = A %*% Wh.
-  if (requireNamespace("Matrix", quietly = TRUE)) {
-    A <- Matrix::sparseMatrix(i = src, j = dst, x = alpha,
-                                dims = c(n, n))
-    out <- as.matrix(A %*% Wh)
-  } else {
-    # Dense fallback when `Matrix` is not available (defensive --
-    # `Matrix` ships with R-recommended).
-    A <- matrix(0, n, n)
-    A[cbind(src, dst)] <- alpha
-    out <- A %*% Wh
-  }
-
-  # Isolated nodes (no outgoing edges) keep their pre-aggregation Wh.
-  has_edge <- tabulate(src, nbins = n) > 0L
-  if (!all(has_edge)) out[!has_edge, ] <- Wh[!has_edge, , drop = FALSE]
-  out
-}
-
-
-# ---------------------------------------------------------------------------
 # GAT training engine (pure R, analytic gradients)
 # ---------------------------------------------------------------------------
 #
@@ -303,12 +250,11 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
 # requiring libtorch.  Every gradient is checked against central finite
 # differences in tests/testthat/test-pillar10-gat-grad.R.
 #
-# Layer forward (one head), matching .gnn_gat_layer():
-#   Wh    = h %*% W
-#   pre_e = (Wh %*% a_l)[src] + (Wh %*% a_r)[dst]
-#   e     = leaky(pre_e)                       (slope 0.2)
-#   alpha = softmax_over_src(e * edge_w)
-#   out_i = sum_j alpha_ij Wh_j                (isolated nodes keep Wh_i)
+# Layer forward (one head), matching the sparse reference .gnn_gat_layer() in
+# tests/testthat/helper-reference-implementations.R: Wh = h %*% W pre_e = (Wh
+# %*% a_l)[src] + (Wh %*% a_r)[dst] e = leaky(pre_e) (slope 0.2) alpha =
+# softmax_over_src(e * edge_w) out_i = sum_j alpha_ij Wh_j (isolated nodes keep
+# Wh_i)
 
 .gat_leaky <- function(x, slope = 0.2) pmax(x, slope * x)
 .gat_dleaky <- function(x, slope = 0.2) ifelse(x > 0, 1, slope)
@@ -352,7 +298,8 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
   if (any(iso)) g_out_e[iso, ] <- 0
 
   # d/d alpha_e and the aggregation path into Wh[dst]
-  g_alpha <- rowSums(g_out_e[src, , drop = FALSE] * cache$Wh[dst, , drop = FALSE])
+  g_alpha <- rowSums(g_out_e[src, , drop = FALSE] * cache$Wh[dst, ,
+                                                             drop = FALSE])
   contrib <- alpha * g_out_e[src, , drop = FALSE]
   acc <- rowsum(contrib, group = dst, reorder = FALSE)
   g_Wh[as.integer(rownames(acc)), ] <- g_Wh[as.integer(rownames(acc)), ] + acc
@@ -426,7 +373,8 @@ gnn_build_graph <- function(profiles, k = 8L, feature_cols = NULL,
       g_h <- matrix(0, nrow(cc$h_in), ncol(cc$h_in))
       for (hh in seq_len(n_heads)) {
         g_head <- if (isTRUE(cc$averaged)) g / n_heads
-                  else g[, ((hh - 1L) * hidden + 1L):(hh * hidden), drop = FALSE]
+                  else g[, ((hh - 1L) * hidden + 1L):(hh * hidden),
+                         drop = FALSE]
         b <- .gat_layer_backward(cc$heads[[hh]], g_head)
         g_W[[l]][[hh]] <- b$g_W
         g_a[[l]][[hh]] <- list(a_l = b$g_a_l, a_r = b$g_a_r)
@@ -622,7 +570,8 @@ gnn_fit <- function(graph, targets, train_mask = NULL,
     curr_dim <- if (l == n_layers && isTRUE(average_heads)) hidden
                 else hidden * n_heads
   }
-  # Final node embedding dim: averaged heads -> hidden, concatenated -> hidden*n_heads
+  # Final node embedding dim: averaged heads -> hidden, concatenated ->
+  # hidden*n_heads
   emb_dim <- if (isTRUE(average_heads)) hidden else hidden * n_heads
   # Readout skip: hand the raw node features to the head alongside the
   # aggregated embedding.
@@ -720,7 +669,8 @@ gnn_fit <- function(graph, targets, train_mask = NULL,
     # exactly what happened: W_head came back identically zero while a ridge
     # fitted on the SAME embedding scored NSE +0.30.
     Xf <- cbind(1, emb[fit_sel, , drop = FALSE])
-    P  <- diag(ncol(Xf)) * lam; P[1, 1] <- 0        # never penalise the intercept
+    # never penalise the intercept
+    P  <- diag(ncol(Xf)) * lam; P[1, 1] <- 0
     beta <- tryCatch(solve(crossprod(Xf) + P, crossprod(Xf, y_z_fit)),
                      error = function(e) NULL)
     if (is.null(beta)) break
@@ -878,7 +828,8 @@ gnn_fit_ensemble <- function(graph, targets, train_mask = NULL,
     stop("`n_ensemble` must be a positive integer.", call. = FALSE)
   # seed = NULL means "not reproducible", as everywhere else in R; it used
   # to mean seed 0, so two NULL-seed ensembles were silently identical.
-  base_seed <- if (is.null(seed)) sample.int(.Machine$integer.max - n_ensemble, 1L)
+  base_seed <- if (is.null(seed)) sample.int(.Machine$integer.max - n_ensemble,
+                                             1L)
                else as.integer(seed)
   members <- lapply(seq_len(n_ensemble), function(b)
     gnn_fit(graph, targets, train_mask = train_mask,
@@ -1016,7 +967,8 @@ print.edaphos_gnn_gat <- function(x, ...) {
   .gat_print_columns(x, "  embedding: ")
   n_val <- x$n_val %||% NA_integer_
   if (!is.na(n_val))
-    cat(sprintf("  labelled : %d nodes (%d fitted, %d held out for early stopping)\n",
+    cat(sprintf(
+        "  labelled : %d nodes (%d fitted, %d held out for early stopping)\n",
                 x$n_train, x$n_train - n_val, n_val))
   n_run <- length(x$history)
   if (n_run > 0L) {
@@ -1025,7 +977,9 @@ print.edaphos_gnn_gat <- function(x, ...) {
     crit  <- if (!is.na(n_val) && n_val > 0L) "lowest validation MSE"
              else "lowest training loss; no validation split"
     if (is.na(be)) {
-      cat(sprintf("  epochs   : %d run; weights are the last iterate (no epoch gave a finite selection loss)\n",
+      cat(sprintf(
+          paste0("  epochs   : %d run; weights are the last iterate (no epoch",
+                 " gave a finite selection loss)\n"),
                   n_run))
     } else {
       cat(sprintf("  epochs   : %d run, weights from epoch %d (%s)\n",
@@ -1046,7 +1000,8 @@ print.edaphos_gnn_gat <- function(x, ...) {
       } else if (is.finite(vl) && !is.na(n_val) && n_val > 0L) {
         cat(sprintf("  epoch %d, standardised y: val MSE %.4g\n", be, vl))
       } else {
-        cat(sprintf("  epoch %d, standardised y: train MSE %.4g (before its step)\n",
+        cat(sprintf(
+            "  epoch %d, standardised y: train MSE %.4g (before its step)\n",
                     be, x$history[be]))
       }
     }
@@ -1074,6 +1029,6 @@ print.edaphos_gnn_graph <- function(x, ...) {
                x$n, x$k, nrow(x$edge_index)))
   cat(sprintf("  features (%d) : %s\n",
                length(x$feature_names),
-               paste(utils::head(x$feature_names, 6L), collapse = ", ")))
+               toString(utils::head(x$feature_names, 6L))))
   invisible(x)
 }

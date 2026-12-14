@@ -225,13 +225,13 @@ quantum_ibmq_least_busy <- function(simulator = FALSE,
 # because (a) it is roughly an order of magnitude slower than ZNE and
 # (b) the IBM Runtime API is still iterating on its stability.
 .ibmq_resilience_level <- function(mitigation) {
-  switch(tolower(mitigation),
-         none = 0L,
-         m3   = 1L,
-         zne  = 2L,
-         stop("Unknown `mitigation` = '", mitigation,
-              "'. Expected one of 'none', 'm3', 'zne'.",
-              call. = FALSE))
+  levels <- c(none = 0L, m3 = 1L, zne = 2L)
+  key <- tolower(mitigation)
+  if (!(length(key) == 1L && key %in% names(levels)))
+    stop("Unknown `mitigation` = '", mitigation,
+         "'. Expected one of 'none', 'm3', 'zne'.",
+         call. = FALSE)
+  unname(levels[key])
 }
 
 # Build an IBM Quantum Runtime EstimatorV2 inside a fresh Session on

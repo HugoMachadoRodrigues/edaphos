@@ -40,10 +40,9 @@ An \code{edaphos_posterior} with
 \code{method = "ensemble"}, \code{query_type = "map"}.
 }
 \description{
-PCA-reduces the covariate matrix to \code{n_pcs} components rescaled to
-\verb{[-pi, pi]} (fitted on the training rows; the test rows are projected
-with the training rotation and range), then trains \code{n_boot} quantum-kernel ridge regressors
-on bootstrap resamples and aggregates their predictions into a
+PCA-reduces the covariate matrix to \code{n_pcs} components rescaled to \verb{[-pi, pi]} (fitted on the training rows; the test rows are projected with the
+training rotation and range), then trains \code{n_boot} quantum-kernel ridge
+regressors on bootstrap resamples and aggregates their predictions into a
 predictive posterior.
 }
 \examples{

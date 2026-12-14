@@ -600,9 +600,8 @@ causal_ontology_agrovoc_align_batch <- function(terms,
 
   attempts <- 0L
   while (length(todo) > 0L && attempts <= max_retries) {
-    reqs <- lapply(todo, function(tm)
-      .agrovoc_build_request(tm, endpoint, timeout_sec, max_per_term)
-    )
+    reqs <- lapply(todo, .agrovoc_build_request, endpoint, timeout_sec,
+                   max_per_term)
     # Dispatch: parallel (via httr2::req_perform_parallel) when the
     # user asked for concurrency, sequential (via httr2::req_perform)
     # when max_active <= 1. The sequential path exists because

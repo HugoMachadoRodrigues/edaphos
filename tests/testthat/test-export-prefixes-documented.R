@@ -13,7 +13,8 @@
 # ratchet nobody would maintain. A prefix is the unit a reader navigates by.
 # ---------------------------------------------------------------------------
 
-test_that("every exported prefix is documented in the package-level Rd or README", {
+test_that(
+    "every exported prefix is documented in the package-level Rd or README", {
   # A SOURCE checkout is recognised by man/, not by NAMESPACE + DESCRIPTION.
   # An installed package has those two as well, and covr runs the tests from
   # inside one (<lib>/edaphos/edaphos-tests), so walking up used to stop at the
@@ -35,7 +36,8 @@ test_that("every exported prefix is documented in the package-level Rd or README
   ns  <- readLines(file.path(root, "NAMESPACE"), warn = FALSE)
   exp <- gsub('^export\\(|\\)$|"', "", grep("^export\\(", ns, value = TRUE))
   skip_if(!length(exp), "no exports")
-  prefixes <- unique(sub("_.*$", "", grep("_", exp, value = TRUE, fixed = TRUE)))
+  prefixes <- unique(sub("_.*$", "",
+                         grep("_", exp, value = TRUE, fixed = TRUE)))
   expect_gt(length(prefixes), 10L)
 
   where <- c(file.path(root, "man", "edaphos-package.Rd"),
@@ -45,9 +47,10 @@ test_that("every exported prefix is documented in the package-level Rd or README
   text <- paste(unlist(lapply(where, readLines, warn = FALSE)), collapse = " ")
 
   undocumented <- prefixes[!vapply(prefixes,
-                                   function(p) grepl(paste0(p, "_"), text, fixed = TRUE),
+                                   function(p) grepl(paste0(p, "_"), text,
+                                                     fixed = TRUE),
                                    TRUE)]
   expect_equal(undocumented, character(0),
                info = paste("exported prefixes a reader cannot look up:",
-                            paste(paste0(undocumented, "_"), collapse = ", ")))
+                            toString(paste0(undocumented, "_"))))
 })

@@ -20,7 +20,8 @@ suppressMessages(pkgload::load_all(".", quiet = TRUE))
 source("data-raw/records.R")  # record-level inputs, not shipped
 CAP <- "inst/extdata/capstone_campaign_results.rds"
 R   <- readRDS(CAP)
-v2  <- read_records("causal_cerrado_real_v2")  # needs $profiles, removed from the shipped bundle
+# needs $profiles, removed from the shipped bundle
+v2  <- read_records("causal_cerrado_real_v2")
 d   <- v2$profiles
 dag <- v2$dag
 
@@ -48,7 +49,8 @@ if (llm_reused) {
   claims <- R$llm_claims
 }
 claims <- claims[order(-claims$confidence), ]
-claims <- claims[!duplicated(paste(tolower(claims$cause), tolower(claims$effect))), ]
+claims <- claims[!duplicated(paste(tolower(claims$cause),
+                                   tolower(claims$effect))), ]
 
 ## ---- real backdoor effects (mapped to the capstone's display columns) ------
 lbl <- c(wc_bio_12 = "MAP (mm/a)", wc_bio_01 = "MAT (°C)",
@@ -62,7 +64,8 @@ causal_effects <- data.frame(
 ## ---- real block-bootstrap posteriors ---------------------------------------
 d$soc_topsoil_gkg <- d$soc; d$wc_bio_01 <- d$mat; d$wc_bio_12 <- d$map
 d$wc_landcover_trees <- d$trees; d$soilgrids_clay <- d$clay
-set.seed(1); cl <- stats::kmeans(scale(d[, c("lon", "lat")]), 20L, iter.max = 50L)$cluster
+set.seed(1); cl <- stats::kmeans(scale(d[, c("lon", "lat")]), 20L,
+                                 iter.max = 50L)$cluster
 adj <- c(wc_bio_12 = "slope + wc_bio_01", wc_bio_01 = "slope + wc_bio_12",
          wc_landcover_trees = "wc_bio_01 + wc_bio_12", soilgrids_clay = "slope")
 units <- c(wc_bio_12 = "g/kg per mm", wc_bio_01 = "g/kg per °C",
@@ -71,7 +74,8 @@ units <- c(wc_bio_12 = "g/kg per mm", wc_bio_01 = "g/kg per °C",
 causal_posteriors <- setNames(lapply(names(adj), function(ex) {
   f <- stats::as.formula(sprintf("soc_topsoil_gkg ~ %s + %s", ex, adj[[ex]]))
   s <- vapply(1:500, function(b) {
-    idx <- unlist(lapply(sample(unique(cl), replace = TRUE), function(k) which(cl == k)))
+    idx <- unlist(lapply(sample(unique(cl), replace = TRUE),
+                         function(k) which(cl == k)))
     unname(tryCatch(coef(lm(f, d[idx, ]))[ex], error = function(e) NA_real_))
   }, numeric(1))
   # An edaphos_posterior, like every other posterior in the bundle: the
@@ -82,7 +86,8 @@ causal_posteriors <- setNames(lapply(names(adj), function(ex) {
     samples = matrix(s, ncol = 1L), method = "bootstrap", query_type = "effect",
     units = units[[ex]],
     metadata = list(exposure = ex, outcome = "soc_topsoil_gkg",
-                    adjustment = trimws(strsplit(adj[[ex]], "+", fixed = TRUE)[[1]]),
+                    adjustment = trimws(strsplit(adj[[ex]], "+",
+                                                 fixed = TRUE)[[1]]),
                     estimator = "lm", cluster = "kmeans_20_lonlat", B = 500L,
                     n_finite = length(s), seed = 1L))
 }), unname(lbl[names(adj)]))
@@ -100,7 +105,8 @@ syn <- c(soc = "soc_topsoil_gkg", topsoil_soc = "soc_topsoil_gkg",
          tree_cover = "wc_landcover_trees", woody_cover = "wc_landcover_trees",
          elevation = "elev", elev = "elev", slope = "slope")
 norm <- function(x) gsub("[^a-z0-9]", "", tolower(x))
-nn <- norm(nodes); names(syn) <- norm(names(syn)); syn <- setNames(norm(syn), names(syn))
+nn <- norm(nodes); names(syn) <- norm(names(syn)); syn <- setNames(norm(syn),
+                                                                   names(syn))
 map_node <- function(term) {
   t <- norm(term)
   if (t %in% nn) return(nodes[match(t, nn)])
@@ -120,12 +126,20 @@ R$dag_info <- list(
   n_nodes = length(nodes),
   n_edges = length(base_edges) + length(setdiff(llm_edges, base_edges)),
   base_edges = base_edges, llm_edges = llm_edges,
-  edges_df = data.frame(from = with(dagitty::edges(dag), v), to = with(dagitty::edges(dag), w)),
+  edges_df = data.frame(from = with(dagitty::edges(dag), v),
+                        to = with(dagitty::edges(dag), w)),
   n_llm_claims_total = nrow(claims), n_llm_claims_on_dag = nrow(on_dag))
-R$causal_provenance <- list(n_profiles = v2$n_profiles, source = "causal_cerrado_real_v2.rds",
-  llm = sprintf("Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG%s",
+R$causal_provenance <- list(n_profiles = v2$n_profiles,
+                            source = "causal_cerrado_real_v2.rds",
+  llm = sprintf(
+      "Gemma-4 over %d real abstracts: %d edges, %d expressible in the DAG%s",
                 length(abs), nrow(claims), nrow(on_dag),
-                if (llm_reused) " (claims carried over from the previous extraction; the profile sample changed, the abstracts did not)" else ""))
+                if (llm_reused) paste0(" (claims carried over from the",
+                                       " previous extraction; the profile",
+                                       " sample changed, the abstracts did",
+                                       " not)") else ""))
 saveRDS(R, CAP, compress = "xz")
-message(sprintf("patched capstone causal slots: %d LLM edges (%d on DAG), effects on %d profiles",
+message(sprintf(
+    paste0("patched capstone causal slots: %d LLM edges (%d on DAG), effects",
+           " on %d profiles"),
                 nrow(claims), nrow(on_dag), v2$n_profiles))

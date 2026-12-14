@@ -16,7 +16,8 @@
   D   <- as.matrix(stats::dist(cbind(lon, lat)))
   R   <- exp(-2 * D); diag(R) <- diag(R) + 1e-8
   w   <- as.numeric(t(chol(R)) %*% stats::rnorm(n))
-  data.frame(y = 2 * x + w + stats::rnorm(n, 0, 0.3), x = x, lon = lon, lat = lat)
+  data.frame(y = 2 * x + w + stats::rnorm(n, 0, 0.3), x = x,
+             lon = lon, lat = lat)
 }
 
 test_that("spBayes fits carry the fields every method reads", {
@@ -26,7 +27,8 @@ test_that("spBayes fits carry the fields every method reads", {
   expect_no_warning(
     s <- bhs_fit(d, y ~ x, c("lon", "lat"), backend = "spBayes",
                  nmcmc = 1500L, burn = 750L, seed = 1L, phi_range = c(0.1, 10)))
-  for (k in c("w_post_mean", "phi_hat", "phi_draws", "spatial", "nmcmc", "burn"))
+  for (k in c("w_post_mean", "phi_hat", "phi_draws", "spatial",
+              "nmcmc", "burn"))
     expect_false(is.null(s[[k]]), info = k)
   expect_identical(s$phi_method, "posterior median")
   expect_identical(s$phi_hat, stats::median(s$phi_draws))

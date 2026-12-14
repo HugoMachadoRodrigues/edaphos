@@ -511,7 +511,7 @@ print.edaphos_causal_effect <- function(x, ...) {
               x$exposure, x$outcome, est))
   cat("  adjustment set : {",
       if (length(x$adjustment) == 0) "(empty)" else
-        paste(x$adjustment, collapse = ", "),
+        toString(x$adjustment),
       "}\n", sep = "")
   ci_label <- if (est == "bart") "95% credible" else "95% CI"
   # Report the estimand that was actually requested. `effect_type` is absent
@@ -526,7 +526,8 @@ print.edaphos_causal_effect <- function(x, ...) {
   # State the comparison, not a conclusion about it: "likely confounded" was
   # printed unconditionally, including when adjustment moved the estimate by
   # less than 1%.
-  cat(sprintf("  naive effect   : %.4g   (un-adjusted lm; adjusted - naive = %.4g)\n",
+  cat(sprintf(
+      "  naive effect   : %.4g   (un-adjusted lm; adjusted - naive = %.4g)\n",
               x$effect_naive, x$effect - x$effect_naive))
   if (est == "bart") {
     cat(sprintf("  delta (finite diff) : %.4g\n", x$delta))

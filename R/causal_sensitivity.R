@@ -115,7 +115,10 @@ causal_sensitivity_summary <- function(effect, se, df,
   rv_alpha <- .cinelli_rv(t_stat, df, q = q_alpha)
 
   verbal <- sprintf(
-    "An unobserved confounder explaining %.1f%% of the residual variance in BOTH X and Y would suffice to zero out the estimate. At the %d%% significance threshold, %.1f%% is enough to make the result statistically insignificant.",
+    paste0("An unobserved confounder explaining %.1f%% of the residual",
+           " variance in BOTH X and Y would suffice to zero out the estimate.",
+           " At the %d%% significance threshold, %.1f%% is enough to make the",
+           " result statistically insignificant."),
     rv * 100, round((1 - alpha) * 100), rv_alpha * 100
   )
   list(

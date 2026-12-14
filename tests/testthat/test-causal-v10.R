@@ -52,7 +52,8 @@ test_that("causal_kg_save writes a self-describing payload", {
   expect_identical(payload$format_version, "edaphos_causal_kg/1")
   expect_true(grepl("\\d{4}-\\d{2}-\\d{2}", payload$saved_at))
   expect_s3_class(payload$edges, "data.frame")
-  expect_identical(nrow(payload$edges), 3L)  # duplicate precipitation->soc merges
+  # duplicate precipitation->soc merges
+  expect_identical(nrow(payload$edges), 3L)
 })
 
 test_that("causal_kg_load rejects a non-edaphos RDS", {
@@ -152,9 +153,10 @@ test_that("summary.edaphos_causal_kg counts nodes, edges, sources", {
   kg <- make_toy_kg()
   s <- summary(kg)
   expect_s3_class(s, "edaphos_causal_kg_summary")
-  expect_equal(s$n_nodes, 5L)     # precipitation, soc, slope, clay, cec
-  expect_equal(s$n_edges, 3L)     # after precipitation->soc merge
-  expect_identical(s$n_sources, 4L)   # Jenny (twice, dedup'd), Minasny, Ferreira, Random
+  expect_identical(s$n_nodes, 5)     # precipitation, soc, slope, clay, cec
+  expect_identical(s$n_edges, 3)     # after precipitation->soc merge
+  # Jenny (twice, dedup'd), Minasny, Ferreira, Random
+  expect_identical(s$n_sources, 4L)
   expect_true(s$dag)
   out <- utils::capture.output(print(s))
   expect_true(any(grepl("^<edaphos_causal_kg_summary>", out)))

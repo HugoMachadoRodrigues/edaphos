@@ -91,7 +91,8 @@ test_that("foundation_embed_at_coords: out-of-extent coords produce NA rows", {
   expect_true(all(is.na(emb[2, ])))
 })
 
-test_that("foundation_embed_at_coords: patch_size = NULL falls back to dataset", {
+test_that("foundation_embed_at_coords: patch_size = NULL falls back to dataset",
+          {
   .skip_if_no_torch()
   skip_if_not_installed("terra")
   suppressMessages({ library(torch); library(terra) })
@@ -125,7 +126,9 @@ test_that("foundation_embed_at_coords: patch_size = NULL falls back to dataset",
   expect_false(all(is.na(emb)))
 })
 
-test_that("foundation_embed_at_coords: errors on NULL patch_size without dataset fallback", {
+test_that(
+    paste0("foundation_embed_at_coords: errors on NULL patch_size without",
+           " dataset fallback"), {
   .skip_if_no_torch()
   skip_if_not_installed("terra")
   suppressMessages({ library(torch); library(terra) })
@@ -211,7 +214,8 @@ test_that("the weights registry records whether normalisation stats exist", {
 # ---------------------------------------------------------------------------
 
 test_that("a truncated or mislabelled cache entry is rejected", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   skip_if_not_installed("terra")
 
   dir <- withr::local_tempdir()
@@ -254,7 +258,8 @@ test_that("a truncated or mislabelled cache entry is rejected", {
 })
 
 
-test_that("foundation_build_cerrado_stack() checks for digest before touching disk", {
+test_that(
+    "foundation_build_cerrado_stack() checks for digest before touching disk", {
   # digest is a Suggests and names the cache file. Without it the function
   # used to pass the terra/geodata install hints, create the cache directory,
   # and only then fail with base R's "there is no package called 'digest'".
@@ -280,7 +285,8 @@ test_that("foundation_build_cerrado_stack() checks for digest before touching di
     # Only the cache directory trips the alarm: testthat itself calls
     # dir.create() internally, so every other path is passed through.
     dir.create = function(path, ...) {
-      if (identical(path, cache)) stop("reached the disk before the digest check")
+      if (identical(path,
+                    cache)) stop("reached the disk before the digest check")
       real_dir_create(path, ...)
     },
     .package = "base"
@@ -391,5 +397,6 @@ test_that("v1's published training statistics match its training stack", {
                                       cache_dir = withr::local_tempdir())
   expect_length(ns$means, 31L)
   expect_identical(ns$layer_names[1], "soilgrids_soc")
-  expect_equal(ns$aoi, c(-53, -43, -23, -10))
+  expect_equal(ns$aoi, c(-53, -43, -23, -10),
+               tolerance = testthat::testthat_tolerance())
 })

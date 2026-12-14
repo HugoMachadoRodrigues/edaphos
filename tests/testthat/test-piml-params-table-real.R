@@ -11,7 +11,8 @@
 ## summary from a fabricated one.
 
 test_that("the shipped PIML parameter table names the model's actual parameters", {
-  f <- system.file("extdata", "capstone_campaign_results.rds", package = "edaphos")
+  f <- system.file("extdata", "capstone_campaign_results.rds",
+                   package = "edaphos")
   skip_if(f == "", "capstone bundle not installed")
   tab <- readRDS(f)$piml_params_table
   expect_s3_class(tab, "data.frame")
@@ -33,7 +34,8 @@ test_that("the shipped PIML parameter table names the model's actual parameters"
 })
 
 test_that("its intervals are posterior quantiles, not the mean times a constant", {
-  f <- system.file("extdata", "capstone_campaign_results.rds", package = "edaphos")
+  f <- system.file("extdata", "capstone_campaign_results.rds",
+                   package = "edaphos")
   skip_if(f == "", "capstone bundle not installed")
   tab <- readRDS(f)$piml_params_table
 
@@ -45,12 +47,16 @@ test_that("its intervals are posterior quantiles, not the mean times a constant"
   # the parameters are not equally well identified.
   r_lo <- tab$ci_lo / tab$mean
   expect_gt(stats::sd(r_lo), 0.01)
-  expect_false(isTRUE(all.equal(r_lo, rep(0.75, length(r_lo)), tolerance = 1e-6)))
+  expect_false(isTRUE(all.equal(r_lo, rep(0.75, length(r_lo)),
+                                tolerance = 1e-6)))
 })
 
-test_that("the table reproduces a live fit of the shipped pedon, by the method it declares", {
+test_that(
+    paste0("the table reproduces a live fit of the shipped pedon, by the",
+           " method it declares"), {
   skip_on_cran()
-  f <- system.file("extdata", "capstone_campaign_results.rds", package = "edaphos")
+  f <- system.file("extdata", "capstone_campaign_results.rds",
+                   package = "edaphos")
   skip_if(f == "", "capstone bundle not installed")
   B <- readRDS(f)
   p <- B$piml_profile_obs
@@ -78,7 +84,8 @@ test_that("the table reproduces a live fit of the shipped pedon, by the method i
 })
 
 test_that("the reported path is MCMC and carries its convergence diagnostics", {
-  f <- system.file("extdata", "capstone_campaign_results.rds", package = "edaphos")
+  f <- system.file("extdata", "capstone_campaign_results.rds",
+                   package = "edaphos")
   skip_if(f == "", "capstone bundle not installed")
   B <- readRDS(f)
   skip_if(is.null(B$piml_params_table), "params table not in bundle")

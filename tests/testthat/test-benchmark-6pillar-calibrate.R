@@ -1,14 +1,11 @@
-## Calibration tests for the P1/P6/P10 benchmark wrappers
-## wrappers.  The contract is:
-##
-##   1. With `calibrate = TRUE` (default), an aleatoric residual-noise
-##      term is injected on every (sample, test-row) entry of the
-##      posterior, raising per-row SD by sqrt(eps_sd^2 + sigma_resid^2)
-##      and lifting PICP_90 toward nominal coverage.
-##   2. With `calibrate = FALSE`, behaviour is identical to the uncalibrated wrappers
-##      (epistemic-only spread).
-##   3. The estimated `sigma_resid` is exposed in the posterior
-##      metadata for downstream introspection.
+## Calibration tests for the P1/P6/P10 benchmark wrappers # wrappers. The
+#contract is: # # 1. With `calibrate = TRUE` (default), an aleatoric
+#residual-noise # term is injected on every (sample, test-row) entry of the #
+#posterior, raising per-row SD by sqrt(eps_sd^2 + sigma_resid^2) # and lifting
+#PICP_90 toward nominal coverage. # 2. With `calibrate = FALSE`, behaviour is
+#identical to the uncalibrated wrappers # (epistemic-only spread). # 3. The
+#estimated `sigma_resid` is exposed in the posterior # metadata for downstream
+#introspection.
 
 .mk_mini_wosis <- function(n = 60L, seed = 1L) {
   set.seed(seed)
@@ -38,7 +35,8 @@
 # P1
 # ---------------------------------------------------------------------------
 
-test_that("benchmark_fit_p1_causal: calibrated posterior covers more variance", {
+test_that("benchmark_fit_p1_causal: calibrated posterior covers more variance",
+          {
   dat <- .mk_mini_wosis(n = 90L, seed = 1L)
   tr  <- dat[1:60, ]; te <- dat[61:90, ]
   cal <- benchmark_fit_p1_causal(tr, te, .cov_cols,
@@ -56,8 +54,10 @@ test_that("benchmark_fit_p1_causal: calibrated posterior covers more variance", 
   expect_identical(raw$metadata$sigma_resid, 0)
 })
 
-test_that("benchmark_fit_p1_causal: PICP_90 of calibrated posterior is closer to 0.9", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+test_that(
+    "benchmark_fit_p1_causal: PICP_90 of calibrated posterior is closer to 0.9", {
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   dat <- .mk_mini_wosis(n = 120L, seed = 2L)
   tr  <- dat[1:80, ]; te <- dat[81:120, ]
   cal <- benchmark_fit_p1_causal(tr, te, .cov_cols,
@@ -97,7 +97,8 @@ test_that("benchmark_fit_p6_quantum: calibrated SD strictly larger than raw", {
 # P10
 # ---------------------------------------------------------------------------
 
-test_that("benchmark_fit_p10_gat: calibration targets a total, and never narrows", {
+test_that(
+    "benchmark_fit_p10_gat: calibration targets a total, and never narrows", {
   # The contract changed when the residual scale stopped double-counting the
   # ensemble. The interval is (member spread) + (injected noise), and the
   # injected part is only what the spread does not already carry. So
@@ -138,7 +139,8 @@ test_that("benchmark_fit_p10_gat: calibration targets a total, and never narrows
     "inner blocked CV could not run")
 })
 
-test_that("benchmark_fit_p10_gat: the injection widens when the ensemble is narrow", {
+test_that(
+    "benchmark_fit_p10_gat: the injection widens when the ensemble is narrow", {
   # The complementary regime, so the widening path is covered too: more
   # members and more epochs bring them into agreement, and the injected term
   # then carries most of the interval.

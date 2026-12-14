@@ -208,7 +208,10 @@ show <- data.frame(
   `Time (s)` = fmt(tb$elapsed_sum, 1),
   check.names = FALSE)
 knitr::kable(show, align = "lrrrrrr",
-  caption = sprintf("Matched cross-pillar benchmark on %s WoSIS Cerrado profiles (%s spatially blocked folds, %s scale). RMSE and CRPS lower is better; NSE, R2 and PICP near 0.90 better. Sorted by RMSE.",
+  caption = sprintf(
+      paste0("Matched cross-pillar benchmark on %s WoSIS Cerrado profiles (%s",
+             " spatially blocked folds, %s scale). RMSE and CRPS lower is",
+             " better; NSE, R2 and PICP near 0.90 better. Sorted by RMSE."),
                     B6$n_profiles, length(unique(B6$folds)), B6$response_scale))
 ```
 
@@ -219,7 +222,7 @@ plot(tb$rmse_mean, tb$nse_mean, type = "n",
      xlab = "RMSE (log1p g/kg, lower better)",
      ylab = "NSE vs training-fold mean")
 abline(h = 0, lty = 3, col = "grey60")
-pch <- ifelse(grepl("OLS", tb$method), 19, 21)
+pch <- ifelse(grepl("OLS", tb$method, fixed = TRUE), 19, 21)
 points(tb$rmse_mean, tb$nse_mean, pch = pch, cex = 1.6, bg = "white",
        col = "#2c3e50", lwd = 1.5)
 text(tb$rmse_mean, tb$nse_mean, sub(" .*", "", tb$method), pos = 4, cex = 0.8)
@@ -276,7 +279,8 @@ with its robustness value.
 
 ```{r causal-table, echo = FALSE}
 e <- CAU$effects
-lab <- c(wc_bio_12 = "Precipitation (per mm)", wc_bio_01 = "Temperature (per degC)",
+lab <- c(wc_bio_12 = "Precipitation (per mm)",
+         wc_bio_01 = "Temperature (per degC)",
          wc_landcover_trees = "Tree cover (per 0-1)", soilgrids_clay = "Clay (per %)")
 show <- data.frame(
   Exposure = lab[e$exposure],
@@ -286,7 +290,10 @@ show <- data.frame(
   Significant = ifelse(e$signif, "yes", "no"),
   RV = fmt(e$RV, 2), check.names = FALSE)
 knitr::kable(show, align = "lrrccr",
-  caption = sprintf("Backdoor-adjusted associations on %s WoSIS Cerrado profiles, in g/kg of topsoil carbon per unit exposure. RV is the Cinelli-Hazlett robustness value.", CAU$n_profiles))
+  caption = sprintf(
+      paste0("Backdoor-adjusted associations on %s WoSIS Cerrado profiles, in",
+             " g/kg of topsoil carbon per unit exposure. RV is the",
+             " Cinelli-Hazlett robustness value."), CAU$n_profiles))
 ```
 
 Two associations are robust and mechanistically sensible: **precipitation** and

@@ -50,7 +50,8 @@ test_that("al_query_batchbald uses the physics_gate when supplied", {
 })
 
 test_that("al_query_batchbald chooses a batch different from hybrid", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   ff  <- .batchbald_fixture()
   fit <- al_fit(ff$labeled, target = "soc", covariates = ff$covs)
   bb  <- al_query_batchbald(fit, ff$pool, n = 8L)

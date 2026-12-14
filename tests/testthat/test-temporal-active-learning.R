@@ -69,7 +69,8 @@ test_that("print.edaphos_temporal_al_query: header counts the rows it prints", {
                   class = "edaphos_temporal_kalman")
   q <- al_query_temporal(ku, n_select = 12L, combine = "gain")
   out <- utils::capture.output(print(q))
-  expect_true(any(grepl("first 10 of the 12 selected cells", out, fixed = TRUE)))
+  expect_true(any(grepl("first 10 of the 12 selected cells", out,
+                        fixed = TRUE)))
   expect_false(any(grepl("top-12", out, fixed = TRUE)))
   hdr <- grep("row col", out, fixed = TRUE)
   expect_length(out, hdr + 10L)          # exactly 10 data rows follow

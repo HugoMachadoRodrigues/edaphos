@@ -27,7 +27,8 @@ test_that("every vignette citation key resolves against references.bib", {
   bibf <- file.path(root, "vignettes", "references.bib")
   skip_if_not(file.exists(bibf), "references.bib not present")
   bib  <- readLines(bibf, warn = FALSE)
-  keys <- trimws(gsub("^@[a-zA-Z]+\\{([^,]+),.*$", "\\1", grep("^@", bib, value = TRUE)))
+  keys <- trimws(gsub("^@[a-zA-Z]+\\{([^,]+),.*$", "\\1",
+                      grep("^@", bib, value = TRUE)))
   expect_gt(length(keys), 50L)
 
   rmds <- list.files(file.path(root, "vignettes"), "[.]Rmd$",
@@ -43,17 +44,20 @@ test_that("every vignette citation key resolves against references.bib", {
     one <- paste(x, collapse = " ")
     # A key follows "[", ";" or whitespace and ends on an alphanumeric, so
     # trailing punctuation ("@Key." at the end of a sentence) is not captured.
-    used <- regmatches(one, gregexpr("(?<=\\[|\\s|;)@[A-Za-z][A-Za-z0-9_-]*[A-Za-z0-9]",
+    used <- regmatches(one,
+                       gregexpr(
+                           "(?<=\\[|\\s|;)@[A-Za-z][A-Za-z0-9_-]*[A-Za-z0-9]",
                                      one, perl = TRUE))[[1]]
     used <- unique(sub("^@", "", used))
     miss <- setdiff(used, keys)
     if (length(miss))
       unresolved <- c(unresolved,
-                      sprintf("%s: %s", basename(f), paste(miss, collapse = ", ")))
+                      sprintf("%s: %s", basename(f), toString(miss)))
   }
 
   expect_equal(unresolved, character(0),
                info = paste("citation keys with no bib entry —",
-                            "the vignette still renders and the reader gets [?]:",
+                            paste0("the vignette still renders and the reader",
+                                   " gets [?]:"),
                             paste(unresolved, collapse = "; ")))
 })

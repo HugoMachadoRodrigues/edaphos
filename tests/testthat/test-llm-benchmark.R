@@ -43,7 +43,8 @@ test_that("llm_benchmark_match: missing gold claims become false negatives", {
   expect_identical(sum(m$status == "fn"), 1L)  # precip->soc missed
 })
 
-test_that("llm_benchmark_match: vocabulary canonicalisation collapses synonyms", {
+test_that("llm_benchmark_match: vocabulary canonicalisation collapses synonyms",
+          {
   predicted <- data.frame(
     abstract_id = "A", cause = "MAP", effect = "soc",
     stringsAsFactors = FALSE
@@ -70,7 +71,8 @@ test_that("llm_benchmark_metrics: P/R/F1 arithmetic is correct", {
     stringsAsFactors = FALSE
   )
   m <- llm_benchmark_metrics(match_df)
-  expect_identical(m$tp, 2L); expect_identical(m$fp, 1L); expect_identical(m$fn, 1L)
+  expect_identical(m$tp, 2L); expect_identical(m$fp,
+                                               1L); expect_identical(m$fn, 1L)
   expect_equal(m$precision, 2 / 3, tolerance = 1e-10)
   expect_equal(m$recall,    2 / 3, tolerance = 1e-10)
   expect_equal(m$f1,        2 / 3, tolerance = 1e-10)
@@ -92,7 +94,9 @@ test_that("llm_benchmark_metrics: empty match_df handled gracefully", {
 # ─────────────────────────────────────────────────────────────────────────────
 # llm_benchmark_kappa
 # ─────────────────────────────────────────────────────────────────────────────
-test_that("llm_benchmark_kappa: returns a square symmetric matrix with ones on diagonal", {
+test_that(
+    paste0("llm_benchmark_kappa: returns a square symmetric matrix with ones",
+           " on diagonal"), {
   set.seed(1L)
   n_abs <- 10L
   back1 <- do.call(rbind, lapply(seq_len(n_abs), function(i) {
@@ -121,7 +125,9 @@ test_that("llm_benchmark_kappa: returns a square symmetric matrix with ones on d
   expect_identical(K[1, 2], K[2, 1])
 })
 
-test_that("llm_benchmark_kappa: gold-standard as rater produces positive off-diagonal kappa", {
+test_that(
+    paste0("llm_benchmark_kappa: gold-standard as rater produces positive",
+           " off-diagonal kappa"), {
   # When gold is included as a third rater, the universe contains
   # edges where both backends correctly agree "no" (true negatives),
   # which is the regime where kappa is informative.
@@ -151,7 +157,8 @@ test_that("llm_benchmark_kappa: gold-standard as rater produces positive off-dia
   expect_false(is.na(K["back2", "gold"]))
 })
 
-test_that("llm_benchmark_kappa: two disjoint backends => kappa near 0 or negative", {
+test_that(
+    "llm_benchmark_kappa: two disjoint backends => kappa near 0 or negative", {
   a <- data.frame(abstract_id = "A", cause = "x", effect = "y",
                    stringsAsFactors = FALSE)
   b <- data.frame(abstract_id = "A", cause = "u", effect = "v",
@@ -180,7 +187,8 @@ test_that("llm_benchmark_cost: GPT-4o-mini is cheaper than Claude Sonnet", {
 # ─────────────────────────────────────────────────────────────────────────────
 # llm_benchmark_simulate
 # ─────────────────────────────────────────────────────────────────────────────
-test_that("llm_benchmark_simulate: recall/precision targets are approximately met", {
+test_that(
+    "llm_benchmark_simulate: recall/precision targets are approximately met", {
   set.seed(1L)
   gold <- data.frame(
     abstract_id = rep(paste0("A", 1:50), each = 3),

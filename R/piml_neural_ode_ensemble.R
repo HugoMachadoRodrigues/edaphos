@@ -192,9 +192,8 @@ predict.edaphos_piml_neural_ode_ensemble <- function(object, newdepths,
                                                        ...) {
   stopifnot(inherits(object, "edaphos_piml_neural_ode_ensemble"),
             is.numeric(newdepths), all(newdepths >= 0))
-  pred <- do.call(rbind, lapply(object$members, function(m)
-    piml_neural_ode_predict(m, newdepths)
-  ))
+  pred <- do.call(rbind, lapply(object$members, piml_neural_ode_predict,
+                                newdepths))
   if (isTRUE(include_obs_noise)) {
     if (!is.null(seed)) set.seed(seed)
     # Pooled member-wise residual SD; conservative (overestimates) if

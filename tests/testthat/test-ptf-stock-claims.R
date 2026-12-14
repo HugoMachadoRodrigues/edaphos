@@ -55,7 +55,8 @@ test_that("the PTF's application error exceeds its cross-validated error", {
   # basin understates the error in application by more than a factor of two.
   expect_gt(applied, 2 * S$ptf$blocked_rel_rmse)
   # and the miss is mostly bias, not scatter
-  expect_gt(abs(mean(pr$bd_ptf - pr$bd)), 0.5 * sqrt(mean((pr$bd_ptf - pr$bd)^2)))
+  expect_gt(abs(mean(pr$bd_ptf - pr$bd)),
+            0.5 * sqrt(mean((pr$bd_ptf - pr$bd)^2)))
 })
 
 test_that("the ranking survives the change of units at scale", {

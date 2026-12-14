@@ -37,7 +37,7 @@ message(sprintf("  [ok] WorldClim stack: %d layers (monthly prec + tavg)",
 message("[prep] 3/4  SRTM elev + slope")
 sr <- foundation_tile_source_srtm(
   aoi     = aoi,
-  derive  = c("slope"),
+  derive  = "slope",
   country = "BRA",
   path    = "tools/pretrain/geodata_cache"
 )
@@ -56,7 +56,7 @@ message(sprintf("  [ok] aligned stack: %d layers, %d rows x %d cols",
 
 # Persist the aligned stack so pretraining doesn't re-download.
 tif <- "tools/pretrain/cerrado_stack.tif"
-writeRaster(aligned, tif, overwrite = TRUE, gdal = c("COMPRESS=DEFLATE"))
+writeRaster(aligned, tif, overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
 message(sprintf("  [ok] wrote aligned stack to %s (%.1f MB)",
                  tif, file.info(tif)$size / 1024^2))
 

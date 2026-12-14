@@ -8,7 +8,8 @@ test_that("discarded-to-buffer percentage is over candidate training rows", {
   # each fold's candidates are the rows outside its test block
   n_cand <- sum(f$n - lengths(f$test))
   expect_identical(n_cand, (f$k - 1L) * f$n)
-  expect_equal(n_cand, sum(lengths(f$train)) + sum(f$n_buffered))
+  expect_equal(n_cand, sum(lengths(f$train)) + sum(f$n_buffered),
+               tolerance = testthat::testthat_tolerance())
   out <- paste(utils::capture.output(print(f)), collapse = "\n")
   expect_match(out, sprintf("(%.1f%% of %d candidate training rows)",
                             100 * sum(f$n_buffered) / n_cand, n_cand),

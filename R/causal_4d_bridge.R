@@ -11,7 +11,7 @@
 # may drift on inter-annual scales.  Causal 4D estimates a
 # trajectory
 #
-#     beta_hat(t) = argmin_beta  sum_{i in W_t} ( y_i - beta x_i - theta' z_i )^2
+#     beta_hat(t) = argmin_beta sum_{i in W_t} ( y_i - beta x_i - theta' z_i )^2
 #
 # on a sliding window W_t of width `window` time-slices and stride
 # `step`, where (x, y, z) come from the 4D cube of Pillar 3.  The
@@ -157,7 +157,7 @@ causal_effect_time_varying <- function(frame, dag,
   miss <- setdiff(cols_needed, names(frame))
   if (length(miss) > 0L)
     stop(sprintf("Columns not found in frame: %s",
-                   paste(miss, collapse = ", ")), call. = FALSE)
+                   toString(miss)), call. = FALSE)
 
   t_vec <- sort(unique(frame$t))
   if (length(t_vec) < window)
@@ -311,7 +311,7 @@ print.edaphos_causal_4d <- function(x, ...) {
                attr(x, "exposure"), attr(x, "outcome")))
   adj <- attr(x, "adjustment")
   cat(sprintf("  adjustment    : %s\n",
-               if (length(adj) == 0L) "<none>" else paste(adj, collapse = ", ")))
+               if (length(adj) == 0L) "<none>" else toString(adj)))
   cat(sprintf("  window / step : %d / %d\n",
                attr(x, "window"), attr(x, "step")))
   cat(sprintf("  n windows     : %d\n", nrow(x)))

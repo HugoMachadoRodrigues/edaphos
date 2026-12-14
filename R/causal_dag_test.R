@@ -116,10 +116,7 @@ causal_dag_test <- function(dag, data, alpha = 0.05, coords = NULL, k = 100L) {
 
   spatial <- NULL
   if (!is.null(coords)) {
-    if (!requireNamespace("mgcv", quietly = TRUE)) {
-      warning("`coords` was supplied but `mgcv` is not installed; ",
-              "skipping the spatial test.", call. = FALSE)
-    } else {
+    if (requireNamespace("mgcv", quietly = TRUE)) {
       LL <- data[ok, coords, drop = FALSE]
       names(LL) <- c(".lon", ".lat")
       # Residualise each variable on position. What survives is the variation
@@ -137,6 +134,9 @@ causal_dag_test <- function(dag, data, alpha = 0.05, coords = NULL, k = 100L) {
         # charge the smoother its degrees of freedom rather than pretending
         # the residuals carry the full n
         sample.nobs = max(nrow(X) - as.integer(k), 10L), type = "cis")
+    } else {
+      warning("`coords` was supplied but `mgcv` is not installed; ",
+              "skipping the spatial test.", call. = FALSE)
     }
   }
 
@@ -171,7 +171,7 @@ print.edaphos_dag_test <- function(x, ...) {
               x$n, length(x$nodes_tested),
               length(x$nodes_tested) + length(x$nodes_without_data)))
   if (length(x$nodes_without_data)) {
-    cat("  no column for: ", paste(x$nodes_without_data, collapse = ", "),
+    cat("  no column for: ", toString(x$nodes_without_data),
         "\n", sep = "")
   }
   # Recomputed from the p-values, so objects built before the Holm fields
@@ -197,16 +197,26 @@ print.edaphos_dag_test <- function(x, ...) {
   # rejection among dozens of tests is what a TRUE graph produces at this
   # alpha, so "any p < alpha" called nearly every graph incompatible.
   if (holm > 0L) {
-    cat(sprintf("\n  The pooled test rejects %d implied independenc%s after a Holm\n",
+    cat(sprintf(
+        "\n  The pooled test rejects %d implied independenc%s after a Holm\n",
                 holm, if (holm == 1L) "y" else "ies"),
-        sprintf("  adjustment (family-wise %g%%): the graph is not compatible with\n", pct),
+        sprintf(
+            paste0("  adjustment (family-wise %g%%): the graph is not",
+                   " compatible with\n"), pct),
         "  the covariance structure of these data. Any adjustment set derived\n",
-        "  from it is minimal and sufficient only relative to a graph the data\n",
-        "  reject, so effects estimated with it should be reported as adjusted\n",
-        "  associations with sensitivity bounds, not as identified causal effects.\n",
+        paste0("  from it is minimal and sufficient only relative to a graph",
+               " the data\n"),
+        paste0("  reject, so effects estimated with it should be reported as",
+               " adjusted\n"),
+        paste0("  associations with sensitivity bounds, not as identified",
+               " causal effects.\n"),
         sep = "")
   } else if (x$n_rejected > 0L) {
-    cat(sprintf("\n  No implied independence is rejected after a Holm adjustment\n  (family-wise %g%%). The unadjusted rejections are within what chance\n  produces; this does not show the graph is correct.\n",
+    cat(sprintf(
+        paste0("\n  No implied independence is rejected after a Holm",
+               " adjustment\n  (family-wise %g%%). The unadjusted rejections",
+               " are within what chance\n  produces; this does not show the",
+               " graph is correct.\n"),
                 pct))
   }
   invisible(x)

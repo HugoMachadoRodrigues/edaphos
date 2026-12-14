@@ -15,7 +15,7 @@
   torch::nn_module(
     "HierarchicalNeuralODE",
     initialize = function(n_covs, hidden = c(32L, 16L),
-                          y0_hidden = c(16L)) {
+                          y0_hidden = 16L) {
       self$n_covs  <- as.integer(n_covs)
       self$f_mlp   <- .piml_mlp(hidden, input_dim = 2L + self$n_covs)
       # y_0 covariate model
@@ -32,16 +32,16 @@
     dydz = function(z, y, covs) {
       inp <- torch::torch_cat(list(z, y, covs), dim = 1L)$reshape(
         c(1L, 2L + self$n_covs))
-      self$f_mlp(inp)$reshape(c(1L))
+      self$f_mlp(inp)$reshape(1L)
     },
     y0 = function(covs) {
-      self$y0_mlp(covs$reshape(c(1L, self$n_covs)))$reshape(c(1L))
+      self$y0_mlp(covs$reshape(c(1L, self$n_covs)))$reshape(1L)
     },
     forward = function(depths_num, covs, n_steps = 4L) {
       # depths_num: R numeric vector (unnormalised-to-model? here they
       # arrive already normalised by caller). covs: 1-D torch tensor.
       y <- self$y0(covs)
-      z <- torch::torch_tensor(c(0.0))
+      z <- torch::torch_tensor(0.0)
       ord <- order(depths_num)
       sorted <- depths_num[ord]
       preds <- vector("list", length(sorted))
@@ -189,7 +189,7 @@ piml_hierarchical_fit <- function(pedons,
                                   id_col, depth_col, value_col,
                                   covariate_cols,
                                   hidden    = c(32L, 16L),
-                                  y0_hidden = c(16L),
+                                  y0_hidden = 16L,
                                   n_steps   = 4L,
                                   epochs    = 500L, lr = 0.01,
                                   seed = NULL, verbose = FALSE) {
@@ -206,7 +206,7 @@ piml_hierarchical_fit <- function(pedons,
                 logical(1L))
   if (any(bad)) {
     stop("piml_hierarchical_fit(): missing or non-finite values in ",
-         paste(names(bad)[bad], collapse = ", "),
+         toString(names(bad)[bad]),
          "; drop or impute those rows first.", call. = FALSE)
   }
   if (!is.null(seed)) torch::torch_manual_seed(seed)
@@ -422,7 +422,7 @@ piml_hierarchical_predict <- function(object, new_covariates, newdepths,
 print.edaphos_piml_hierarchical <- function(x, ...) {
   cat("<edaphos_piml_hierarchical>\n")
   cat("  n pedons   :", x$n_pedons, "\n")
-  cat("  covariates :", paste(x$covariate_cols, collapse = ", "), "\n")
+  cat("  covariates :", toString(x$covariate_cols), "\n")
   cat(sprintf("  final loss : %.4g  (epochs = %d)\n",
               x$final_loss, length(x$loss_history)))
   invisible(x)

@@ -2,8 +2,11 @@
 
 # ---- Pillar 5 --------------------------------------------------------------
 
-test_that("active_learning_posterior() returns a sample posterior with QRF quantile grid", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+test_that(
+    paste0("active_learning_posterior() returns a sample posterior with QRF",
+           " quantile grid"), {
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   skip_if_not_installed("ranger")
   set.seed(1L)
   n <- 60L
@@ -84,7 +87,9 @@ test_that("calibrate works on the AL posterior", {
 
 # ---- Pillar 6 --------------------------------------------------------------
 
-test_that("quantum_krr_posterior() returns mean + epistemic + aleatoric sd of the right shape", {
+test_that(
+    paste0("quantum_krr_posterior() returns mean + epistemic + aleatoric sd",
+           " of the right shape"), {
   set.seed(3L)
   # Tiny scalable regression with n_qubits = 3 to keep the quantum-
   # kernel Gram matrix small.
@@ -116,7 +121,9 @@ test_that("as_edaphos_posterior.edaphos_quantum_krr requires newdata", {
   expect_error(as_edaphos_posterior(fit), regexp = "newdata")
 })
 
-test_that("the Quantum-KRR GP posterior is at least as good as the point estimate in RMSE", {
+test_that(
+    paste0("the Quantum-KRR GP posterior is at least as good as the point",
+           " estimate in RMSE"), {
   set.seed(5L)
   n <- 30L
   X <- matrix(stats::runif(n * 3L, 0, pi), ncol = 3L)

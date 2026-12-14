@@ -112,9 +112,11 @@ FP$beta <- vapply(seq_len(nrow(FP)), function(i) {
 bd_ok <- D$profiles$profile_id[D$profiles$has_bd]
 bd_cmp <- NULL
 if (length(bd_ok) >= 3L) {
-  bd_cmp <- do.call(rbind, lapply(intersect(bd_ok, FP$profile_id), function(pid) {
+  bd_cmp <- do.call(rbind,
+                    lapply(intersect(bd_ok, FP$profile_id), function(pid) {
     s <- H[H$profile_id == pid, ]; s <- s[order(s$top), ]
-    f <- piml_profile_fit(s$depth_mid, s$soc_g_kg, top = s$top, bottom = s$bottom)
+    f <- piml_profile_fit(s$depth_mid, s$soc_g_kg, top = s$top,
+                          bottom = s$bottom)
     # step density from the horizons, held constant within each
     rho_fun <- function(z) {
       i <- findInterval(z, s$top, rightmost.closed = TRUE)
@@ -158,11 +160,16 @@ sp1 <- suppressWarnings(stats::cor.test(A1$fines, A1$A, method = "spearman"))
 # the same interpretation.
 m1b <- stats::lm(log(y_asym) ~ fines, data = A1[A1$y_asym > 0, ])
 
-cat("\n=== ANCHOR 1: Hassink -- does the mineral-associated floor rise with clay+silt? ===\n")
-cat(sprintf("n = %d monotone profiles with a covariate match within 5 km\n", nrow(A1)))
-cat(sprintf("  log(A) ~ clay+silt : slope %+.5f per %% (SE %.5f), t = %+.2f, p = %.3g\n",
+cat(
+    paste0("\n=== ANCHOR 1: Hassink -- does the mineral-associated floor rise",
+           " with clay+silt? ===\n"))
+cat(sprintf("n = %d monotone profiles with a covariate match within 5 km\n",
+            nrow(A1)))
+cat(sprintf(
+    "  log(A) ~ clay+silt : slope %+.5f per %% (SE %.5f), t = %+.2f, p = %.3g\n",
             ct1[2, 1], ct1[2, 2], ct1[2, 3], ct1[2, 4]))
-cat(sprintf("  Spearman rho       : %+.3f (p = %.3g)\n", sp1$estimate, sp1$p.value))
+cat(sprintf("  Spearman rho       : %+.3f (p = %.3g)\n", sp1$estimate,
+            sp1$p.value))
 cat(sprintf("  same test on y(Inf): slope %+.5f, p = %.3g\n",
             summary(m1b)$coefficients[2, 1], summary(m1b)$coefficients[2, 4]))
 cat(sprintf("  R-squared          : %.4f\n", summary(m1)$r.squared))
@@ -177,7 +184,9 @@ A2c <- A2[A2$cov_ok, ]
 m2 <- stats::lm(beta ~ trees, data = A2c)
 ct2 <- summary(m2)$coefficients
 
-cat("\n=== ANCHOR 2: Jobbagy-Jackson -- the implied depth-distribution beta ===\n")
+cat(
+    paste0("\n=== ANCHOR 2: Jobbagy-Jackson -- the implied depth-distribution",
+           " beta ===\n"))
 cat(sprintf("n = %d monotone profiles\n", nrow(A2)))
 cat(sprintf("  beta quantiles 5/25/50/75/95: %s\n",
             paste(sprintf("%.4f", qb), collapse = "  ")))

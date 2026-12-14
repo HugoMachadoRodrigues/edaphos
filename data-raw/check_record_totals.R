@@ -12,15 +12,14 @@
 # themselves, with the filter of the script that uses them, not read from a
 # bundle's own summary:
 #
-#   benchmark  1,095  topsoil profiles of tools/case_cerrado/case_cerrado_bundle.rds
-#                     (step 1) with the response, coordinates and the ten
-#                     benchmark covariates observed, the filter of
-#                     benchmark_wosis_6pillar.R
-#   causal     1,096  profiles of the record causal_cerrado_real_v2 (step 2)
-#   depth        281  profiles of the record piml_wosis_cerrado (step 3)
-#   monotone     239  of those whose horizons above the deepest are
-#                     non-increasing in carbon, at least three of them, the
-#                     validity-domain rule of piml_depth_benchmark.R
+#   benchmark 1,095 topsoil profiles of
+#   tools/case_cerrado/case_cerrado_bundle.rds (step 1) with the response,
+#   coordinates and the ten benchmark covariates observed, the filter of
+#   benchmark_wosis_6pillar.R causal 1,096 profiles of the record
+#   causal_cerrado_real_v2 (step 2) depth 281 profiles of the record
+#   piml_wosis_cerrado (step 3) monotone 239 of those whose horizons above the
+#   deepest are non-increasing in carbon, at least three of them, the
+#   validity-domain rule of piml_depth_benchmark.R
 #
 # Each line reports one of three outcomes: "ok"; "missing", when the file it
 # is counted from does not exist, so the step that writes it has not been
@@ -41,7 +40,8 @@
 
 source("data-raw/records.R")
 
-expected <- c(benchmark = 1095L, causal = 1096L, depth = 281L, depth_monotone = 239L)
+expected <- c(benchmark = 1095L, causal = 1096L, depth = 281L,
+              depth_monotone = 239L)
 
 step1 <- file.path("tools", "case_cerrado", "case_cerrado_bundle.rds")
 src <- c(benchmark      = step1,
@@ -88,20 +88,22 @@ shipped <- c(
   depth          = as.integer(ext("piml_depth_benchmark")$n_profiles),
   depth_monotone = as.integer(ext("piml_depth_benchmark")$n_monotone))
 
-status <- ifelse(is.na(observed), "missing",
-                 ifelse(observed == expected, "ok", "different sample"))
+status <- rep("different sample", length(observed))
+status[which(observed == expected)] <- "ok"
+status[is.na(observed)] <- "missing"
 status[shipped != expected] <- paste(status[shipped != expected],
                                      "(shipped aggregate differs)")
 
 tab <- data.frame(sample = names(expected), expected = expected,
                   counted = observed, shipped = shipped, status = status,
-                  counted_from = sub("^\\./", "", unname(src)), row.names = NULL)
+                  counted_from = sub("^\\./", "",
+                                     unname(src)), row.names = NULL)
 print(tab, row.names = FALSE)
 
 if (any(status == "missing"))
   message("\n'missing': the step that writes that file has not been run. ",
           "Follow RUN-ORDER.md, \"Rebuilding the record-level samples\".")
-if (any(grepl("different sample", status)))
+if (any(grepl("different sample", status, fixed = TRUE)))
   message("\n'different sample': the file exists but holds another sample, ",
           "most likely because WoSIS has changed since the extract of April ",
           "2026. The record-level tables will not reproduce exactly; the ",

@@ -39,17 +39,24 @@ SPLIT <- "inst/extdata/cerrado_gold_v2_split.csv"
 OUT   <- "inst/extdata/cerrado_gold_standard_v2.1.jsonl"
 MIN_OVERLAP <- 0.5
 
-UP   <- "\\b(increas\\w*|higher|greater|rais\\w*|rose|enhanc\\w*|improv\\w*|promot\\w*|accumulat\\w*|gain\\w*|more|boost\\w*|stimulat\\w*|favou?r\\w*|elevat\\w*)\\b"
-DOWN <- "\\b(decreas\\w*|lower\\w*|reduc\\w*|declin\\w*|loss\\w*|lost|los(e|ing)|deplet\\w*|less|diminish\\w*|degrad\\w*|suppress\\w*|drop\\w*|fell|inhibit\\w*|limit\\w*|smaller)\\b"
+UP   <- paste0("\\b(increas\\w*|higher|greater|rais\\w*|rose|enhanc\\w*|improv",
+               "\\w*|promot\\w*|accumulat\\w*|gain\\w*|more|boost\\w*|stimulat",
+               "\\w*|favou?r\\w*|elevat\\w*)\\b")
+DOWN <- paste0("\\b(decreas\\w*|lower\\w*|reduc\\w*|declin\\w*|loss\\w*|lost|l",
+               "os(e|ing)|deplet\\w*|less|diminish\\w*|degrad\\w*|suppress\\w*",
+               "|drop\\w*|fell|inhibit\\w*|limit\\w*|smaller)\\b")
 
 gold  <- .jsonl_read(GOLD)
 split <- utils::read.csv(SPLIT, stringsAsFactors = FALSE)
 stopifnot(setequal(split$abstract_id, vapply(gold, `[[`, "", "abstract_id")))
 
-words <- function(x) { w <- strsplit(tolower(gsub("[^[:alnum:]]+", " ", x)), " ")[[1]]
+words <- function(x) { w <- strsplit(tolower(gsub("[^[:alnum:]]+", " ", x)),
+                                     " ", fixed = TRUE)[[1]]
   unique(w[nzchar(w)]) }
 jacc <- function(a, b) { a <- words(a); b <- words(b)
-  if (!length(a) || !length(b)) 0 else length(intersect(a, b)) / length(union(a, b)) }
+  if (!length(a) || !length(b)) 0 else length(intersect(a,
+                                                        b)) / length(union(a,
+                                                                           b)) }
 
 out <- lapply(gold, function(r) {
   r$split <- split$split[split$abstract_id == r$abstract_id]
@@ -60,7 +67,8 @@ out <- lapply(gold, function(r) {
   sp <- llm_evidence_span(as.character(cl$rationale), txt)
   src <- ifelse(is.na(sp$start), NA_character_, "verbatim")
   for (i in which(is.na(sp$start))) {
-    sents <- trimws(strsplit(txt, "(?<=[.!?])\\s+(?=[[:upper:](])", perl = TRUE)[[1]])
+    sents <- trimws(strsplit(txt, "(?<=[.!?])\\s+(?=[[:upper:](])",
+                             perl = TRUE)[[1]])
     sc <- vapply(sents, jacc, 0, b = cl$rationale[i])
     if (max(sc) >= MIN_OVERLAP) {
       s1 <- llm_evidence_span(sents[which.max(sc)], txt)

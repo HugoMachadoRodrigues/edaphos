@@ -106,7 +106,8 @@ test_that("NA values are dropped pairwise", {
   expect_equal(edaphos_mae(y, yh),  0, tolerance = 1e-10)
 })
 
-test_that("edaphos_metrics_summary returns NA for interval fields when none given", {
+test_that(
+    "edaphos_metrics_summary returns NA for interval fields when none given", {
   row <- edaphos_metrics_summary(c(1, 2, 3), c(1, 2, 3),
                                    method = "no-intervals")
   expect_true(is.na(row$picp))
@@ -114,7 +115,8 @@ test_that("edaphos_metrics_summary returns NA for interval fields when none give
   expect_identical(row$n, 3L)
 })
 
-test_that("point metrics refuse vectors of different lengths (review 2026-12)", {
+test_that("point metrics refuse vectors of different lengths (review 2026-12)",
+          {
   # A length mismatch used to be recycled: c(1,2,3,4) against c(1,2) scored
   # the pairs (3,1) and (4,2) and returned a number without a warning.
   y <- c(1, 2, 3, 4); yh <- c(1, 2)

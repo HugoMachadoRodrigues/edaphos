@@ -179,7 +179,7 @@ causal_structure_learn <- function(data,
   missing <- setdiff(variables, names(data))
   if (length(missing) > 0L) {
     stop("Requested variables not present in `data`: ",
-         paste(missing, collapse = ", "), ".", call. = FALSE)
+         toString(missing), ".", call. = FALSE)
   }
   df <- data[, variables, drop = FALSE]
   df <- df[stats::complete.cases(df), , drop = FALSE]
@@ -203,24 +203,7 @@ causal_structure_learn <- function(data,
   }
 
   # --- single-fit path -------------------------------------------------
-  if (!isTRUE(bootstrap)) {
-    bn <- .causal_structure_run(df, method, wl, bl, score, alpha, verbose)
-    # Promote CPDAG to DAG if needed (pc-stable returns a partially
-    # directed graph; hc/tabu/mmhc already return a DAG).
-    if (bnlearn::directed(bn)) {
-      arcs <- bnlearn::arcs(bn)
-    } else {
-      bn <- bnlearn::cextend(bn)
-      arcs <- bnlearn::arcs(bn)
-    }
-    edges <- data.frame(
-      from       = arcs[, "from"],
-      to         = arcs[, "to"],
-      strength   = 1,
-      direction  = 1,
-      stringsAsFactors = FALSE
-    )
-  } else {
+  if (isTRUE(bootstrap)) {
     # --- bootstrap edge strength -----------------------------------------
     if (!is.null(seed)) set.seed(seed)
     boot <- bnlearn::boot.strength(
@@ -241,6 +224,23 @@ causal_structure_learn <- function(data,
     edges$strength  <- edges$strength
     edges$direction <- edges$direction
     edges <- edges[, c("from", "to", "strength", "direction")]
+  } else {
+    bn <- .causal_structure_run(df, method, wl, bl, score, alpha, verbose)
+    # Promote CPDAG to DAG if needed (pc-stable returns a partially directed
+    # graph; hc/tabu/mmhc already return a DAG).
+    if (bnlearn::directed(bn)) {
+      arcs <- bnlearn::arcs(bn)
+    } else {
+      bn <- bnlearn::cextend(bn)
+      arcs <- bnlearn::arcs(bn)
+    }
+    edges <- data.frame(
+      from       = arcs[, "from"],
+      to         = arcs[, "to"],
+      strength   = 1,
+      direction  = 1,
+      stringsAsFactors = FALSE
+    )
   }
 
   # Assemble the KG ------------------------------------------------------

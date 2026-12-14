@@ -79,7 +79,8 @@ orgc <- orgc[keep, ]
 bd <- NULL
 if (file.exists(BDFIOD_GML)) {
   message("reading ", BDFIOD_GML)
-  bd <- sf::st_drop_geometry(suppressWarnings(sf::st_read(BDFIOD_GML, quiet = TRUE)))
+  bd <- sf::st_drop_geometry(suppressWarnings(sf::st_read(BDFIOD_GML,
+                                                          quiet = TRUE)))
   bd$upper_depth <- num(bd$upper_depth)
   bd$lower_depth <- num(bd$lower_depth)
   bd$value_avg   <- num(bd$value_avg)
@@ -217,7 +218,9 @@ out <- list(
   horizons = d,
   profiles = sp,
   meta = list(
-    source = "ISRIC WoSIS latest (wosis_latest_orgc, wosis_latest_bdfiod), clipped to the IBGE Cerrado biome polygon (2019)",
+    source = paste0("ISRIC WoSIS latest (wosis_latest_orgc,",
+                    " wosis_latest_bdfiod), clipped to the IBGE Cerrado biome",
+                    " polygon (2019)"),
     domain = "IBGE Cerrado biome polygon, 2019 edition, via geobr",
     n_profiles_bbox_all_horizons = n_bbox_profiles,
     duplicate_profiles_removed = dup_ids,
@@ -226,7 +229,8 @@ out <- list(
     n_profiles = nrow(sp),
     n_horizons = nrow(d),
     min_horizons_per_profile = 4L,
-    units = c(soc = "g/kg", bd = "g/cm3", stock = "Mg/ha fine earth", depth = "cm"),
+    units = c(soc = "g/kg", bd = "g/cm3", stock = "Mg/ha fine earth",
+              depth = "cm"),
     note = paste("All horizons retained. Earlier package code kept only the",
                  "shallowest horizon per profile, which is why Pillar 2 had no",
                  "real depth data to fit.")

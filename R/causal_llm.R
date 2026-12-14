@@ -198,13 +198,12 @@ voc_lines, "\n",
 }
 
 .causal_llm_default_model <- function(backend) {
-  switch(
-    backend,
-    ollama    = "gemma4:latest",
-    openai    = "gpt-4o-mini",
-    anthropic = "claude-sonnet-4-5",
+  models <- c(ollama    = "gemma4:latest",
+              openai    = "gpt-4o-mini",
+              anthropic = "claude-sonnet-4-5")
+  if (!(length(backend) == 1L && backend %in% names(models)))
     stop("Unknown backend: ", backend, call. = FALSE)
-  )
+  unname(models[backend])
 }
 
 #' Extract causal claims from text via an LLM backend
@@ -381,7 +380,7 @@ causal_llm_ingest_abstract <- function(kg, abstract, source,
 .llm_drop_normalised_self_loops <- function(claims) {
   if (is.null(claims) || nrow(claims) == 0L) return(claims)
   loop <- .normalise_node(claims$cause) == .normalise_node(claims$effect)
-  claims[!loop %in% TRUE, , drop = FALSE]
+  claims[is.na(loop) | !loop, , drop = FALSE]   # an NA node is not a loop
 }
 
 .cache_fallback_key <- function(source, abstract) {

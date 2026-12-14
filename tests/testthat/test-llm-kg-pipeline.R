@@ -62,7 +62,8 @@ test_that("llm_kg_pipeline_run: missing corpus errors helpfully", {
                  "Corpus file not found|JSONL")
 })
 
-test_that("llm_kg_pipeline_run: skips Ollama check when corpus + mocked extract OK", {
+test_that(
+    "llm_kg_pipeline_run: skips Ollama check when corpus + mocked extract OK", {
   skip_if_not_installed("igraph")
   corpus <- .mk_corpus(5L)
   out_path <- tempfile(fileext = ".jsonl")
@@ -191,7 +192,8 @@ test_that("llm_kg_pipeline_run: max_abstracts caps the run", {
 .ok_check <- function(...) list(reachable = TRUE, model_present = TRUE,
                                  models_available = "mock")
 
-test_that("llm_kg_pipeline_run: a resumed run returns the graph of the whole job", {
+test_that(
+    "llm_kg_pipeline_run: a resumed run returns the graph of the whole job", {
   skip_if_not_installed("igraph")
   corpus <- .mk_corpus(2L)
   out_path <- tempfile(fileext = ".jsonl")
@@ -236,7 +238,9 @@ test_that("llm_kg_pipeline_run: claims with NA confidence are not written", {
   expect_false(any(grepl('"cause":"NA"|"cause":null', lines)))
 })
 
-test_that("llm_kg_pipeline_run: an unparseable reply is retried and logged, not marked done", {
+test_that(
+    paste0("llm_kg_pipeline_run: an unparseable reply is retried and logged,",
+           " not marked done"), {
   skip_if_not_installed("igraph")
   corpus <- .mk_corpus(1L)
   out_path <- tempfile(fileext = ".jsonl")

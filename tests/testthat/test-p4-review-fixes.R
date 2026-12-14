@@ -124,7 +124,9 @@ test_that("foundation_tile_align makes duplicated layer names unique", {
   expect_named(ok, c("soc", "clay"))
 })
 
-test_that("embedding at coordinates and over a raster leaves the encoder's mode as found", {
+test_that(
+    paste0("embedding at coordinates and over a raster leaves the encoder's",
+           " mode as found"), {
   .p4_skip_torch()
   skip_if_not_installed("terra")
   r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 2, ymin = 0,
@@ -147,7 +149,8 @@ test_that("embedding at coordinates and over a raster leaves the encoder's mode 
   expect_true(moco$encoder_q$training)
 })
 
-test_that("resuming with epochs below the checkpoint epoch does not count down", {
+test_that("resuming with epochs below the checkpoint epoch does not count down",
+          {
   .p4_skip_torch()
   skip_if_not_installed("terra")
   r <- terra::rast(nrows = 12, ncols = 12, xmin = 0, xmax = 1, ymin = 0,

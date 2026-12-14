@@ -158,8 +158,9 @@ CONCEPT_TO_WOSIS <- c(
 unknown_targets <- setdiff(unname(CONCEPT_TO_WOSIS), names(profiles))
 if (length(unknown_targets))
   stop(sprintf(
-    "CONCEPT_TO_WOSIS maps onto columns that do not exist in the profile frame: %s",
-    paste(unknown_targets, collapse = ", ")), call. = FALSE)
+    paste0("CONCEPT_TO_WOSIS maps onto columns that do not exist in the",
+           " profile frame: %s"),
+    toString(unknown_targets)), call. = FALSE)
 
 claims_path <- system.file("extdata", "cerrado_claims.jsonl",
                             package = "edaphos")
@@ -181,11 +182,14 @@ llm_extra_edges <- unique(
   mapped[!is.na(mapped$from) & !is.na(mapped$to) & mapped$from != mapped$to,
          c("from", "to", "confidence")])
 message(sprintf(
-  "  mapped %d of %d claims onto WoSIS columns (%d dropped: endpoint outside the covariate set); %d distinct edges",
+  paste0("  mapped %d of %d claims onto WoSIS columns (%d dropped: endpoint",
+         " outside the covariate set); %d distinct edges"),
   nrow(claims_raw) - n_unmapped, nrow(claims_raw), n_unmapped,
   nrow(llm_extra_edges)))
 if (nrow(llm_extra_edges) == 0L)
-  stop("no claim mapped onto a WoSIS column -- refusing to present an empty edge set as an LLM-derived DAG",
+  stop(
+      paste0("no claim mapped onto a WoSIS column -- refusing to present an",
+             " empty edge set as an LLM-derived DAG"),
        call. = FALSE)
 
 # Augmented edge set = expert ∪ LLM-high-confidence (keep expert direction
@@ -202,7 +206,9 @@ augmented_edges <- rbind(
 dag_B <- tryCatch(edges_to_dagitty(augmented_edges),
                   error = function(e) {
                     warning(sprintf(
-                      "augmented DAG could not be built (%s); Method B falls back to the expert DAG and is NOT an augmented result",
+                      paste0("augmented DAG could not be built (%s); Method B",
+                             " falls back to the expert DAG and is NOT an",
+                             " augmented result"),
                       conditionMessage(e)), call. = FALSE)
                     expert_dag
                   })
@@ -382,7 +388,7 @@ adj_table <- data.frame(
   adj_size    = vapply(adj_sets, length, integer(1L)),
   adj_set     = vapply(adj_sets, function(x)
                           if (length(x) == 0L) "∅"
-                          else paste(x, collapse = ", "),
+                          else toString(x),
                         character(1L)),
   stringsAsFactors = FALSE
 )

@@ -339,13 +339,13 @@ llm_kg_pipeline_run <- function(corpus_path,
                                   timeout_sec = 2)
     if (!chk$reachable)
       .stopf("Ollama is not reachable at %s.", host,
-              hint = "Start the server with `ollama serve` (or pass `host = ...`) before calling this function.")
+              hint = paste0("Start the server with `ollama serve` (or pass",
+                            " `host = ...`) before calling this function."))
     if (!is.null(model) && isFALSE(chk$model_present))
       .stopf("Model '%s' is not present on the Ollama server.", model,
               hint = sprintf("Pull it with `ollama pull %s` or pick from %s.",
                               model,
-                              paste(utils::head(chk$models_available, 6),
-                                    collapse = ", ")))
+                              toString(utils::head(chk$models_available, 6))))
   }
 
   # Resume bookkeeping
@@ -423,7 +423,8 @@ llm_kg_pipeline_run <- function(corpus_path,
       }
       if (attempt <= max_retries) {
         if (verbose)
-          message(sprintf("[llm_kg_pipeline] [%s] attempt %d failed; retrying in %.0fs...",
+          message(sprintf(
+              "[llm_kg_pipeline] [%s] attempt %d failed; retrying in %.0fs...",
                             src, attempt, delay))
         Sys.sleep(delay); delay <- delay * 2
       } else {
@@ -440,7 +441,8 @@ llm_kg_pipeline_run <- function(corpus_path,
   }
 
   if (verbose)
-    message(sprintf("[llm_kg_pipeline] done -- processed=%d, skipped=%d, errors=%d.",
+    message(sprintf(
+        "[llm_kg_pipeline] done -- processed=%d, skipped=%d, errors=%d.",
                      n_processed, n_skipped, n_errors))
   invisible(list(
     n_processed = n_processed,

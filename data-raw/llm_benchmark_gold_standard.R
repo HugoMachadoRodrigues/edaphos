@@ -455,72 +455,111 @@ abs_list[[20]] <- mk(
 # Blocks 4-6: fill up to 30 abstracts quickly with additional claim sets
 extra_templates <- list(
   list("CER_21", "Soil texture as mediator of nitrogen cycling",
-       "A 250-profile dataset showed that clay and silt content jointly explained 58% of variation in total soil nitrogen in Cerrado topsoils, with sand acting as a negative predictor.",
+       paste0("A 250-profile dataset showed that clay and silt content",
+              " jointly explained 58% of variation in total soil nitrogen in",
+              " Cerrado topsoils, with sand acting as a negative predictor."),
        2020, "nutrient",
        list(
-         list(cause="clay", effect="soc", polarity="+", confidence=0.82, rationale="N cycling proxy for SOC"),
-         list(cause="sand", effect="soc", polarity="-", confidence=0.78, rationale="low retention"),
-         list(cause="clay", effect="cec", polarity="+", confidence=0.86, rationale="surface area")
+         list(cause="clay", effect="soc", polarity="+", confidence=0.82,
+              rationale="N cycling proxy for SOC"),
+         list(cause="sand", effect="soc", polarity="-", confidence=0.78,
+              rationale="low retention"),
+         list(cause="clay", effect="cec", polarity="+", confidence=0.86,
+              rationale="surface area")
        )),
   list("CER_22", "Forest-to-pasture conversion halves topsoil N",
-       "A chronosequence of pastures converted from Cerradão forest showed topsoil N halved within 15 years, with concomitant SOC losses of 32%.",
+       paste0("A chronosequence of pastures converted from Cerradão forest",
+              " showed topsoil N halved within 15 years, with concomitant SOC",
+              " losses of 32%."),
        2019, "land_use",
        list(
-         list(cause="land_use", effect="soc", polarity="-", confidence=0.90, rationale="15-year study"),
-         list(cause="vegetation", effect="soc", polarity="+", confidence=0.78, rationale="forest > pasture")
+         list(cause="land_use", effect="soc", polarity="-", confidence=0.90,
+              rationale="15-year study"),
+         list(cause="vegetation", effect="soc", polarity="+", confidence=0.78,
+              rationale="forest > pasture")
        )),
   list("CER_23", "Termite activity and soil aggregation",
-       "Termite galleries were associated with 20% higher macro-aggregate stability and 9% higher topsoil SOC in undisturbed Cerrado, through bioturbation-driven organic matter burial.",
+       paste0("Termite galleries were associated with 20% higher",
+              " macro-aggregate stability and 9% higher topsoil SOC in",
+              " undisturbed Cerrado, through bioturbation-driven organic",
+              " matter burial."),
        2021, "biological",
        list(
-         list(cause="vegetation", effect="soc", polarity="+", confidence=0.64, rationale="bioturbation indirect")
+         list(cause="vegetation", effect="soc", polarity="+", confidence=0.64,
+              rationale="bioturbation indirect")
        )),
   list("CER_24", "Biochar amendments in Cerrado soils",
-       "Single applications of 20 Mg/ha biochar increased topsoil SOC by 35% within three years, with no significant change in pH or CEC.",
+       paste0("Single applications of 20 Mg/ha biochar increased topsoil SOC",
+              " by 35% within three years, with no significant change in pH",
+              " or CEC."),
        2023, "management",
        list(
-         list(cause="land_use", effect="soc", polarity="+", confidence=0.90, rationale="direct C input")
+         list(cause="land_use", effect="soc", polarity="+", confidence=0.90,
+              rationale="direct C input")
        )),
   list("CER_25", "Post-fire recovery of soil physical properties",
-       "Five years after an unplanned fire, bulk density returned to pre-fire values and SOC recovered 85% of pre-fire levels through vegetation regrowth.",
+       paste0("Five years after an unplanned fire, bulk density returned to",
+              " pre-fire values and SOC recovered 85% of pre-fire levels",
+              " through vegetation regrowth."),
        2020, "disturbance",
        list(
-         list(cause="fire_frequency", effect="bulk_density", polarity="+", confidence=0.60, rationale="transient compaction"),
-         list(cause="vegetation", effect="soc", polarity="+", confidence=0.80, rationale="regrowth input")
+         list(cause="fire_frequency", effect="bulk_density", polarity="+",
+              confidence=0.60, rationale="transient compaction"),
+         list(cause="vegetation", effect="soc", polarity="+", confidence=0.80,
+              rationale="regrowth input")
        )),
   list("CER_26", "Soil moisture and CEC interactions",
-       "Dry-season soil moisture positively correlates with CEC in clay-rich Latosols (r=0.48), through moisture-mediated organo-mineral complexation.",
+       paste0("Dry-season soil moisture positively correlates with CEC in",
+              " clay-rich Latosols (r=0.48), through moisture-mediated",
+              " organo-mineral complexation."),
        2018, "soil_chemistry",
        list(
-         list(cause="precipitation", effect="cec", polarity="+", confidence=0.70, rationale="moisture"),
-         list(cause="clay", effect="cec", polarity="+", confidence=0.85, rationale="direct control")
+         list(cause="precipitation", effect="cec", polarity="+",
+              confidence=0.70, rationale="moisture"),
+         list(cause="clay", effect="cec", polarity="+", confidence=0.85,
+              rationale="direct control")
        )),
   list("CER_27", "Topographic wetness index and soil formation",
-       "High-TWI valleys accumulated an additional 8 cm of A-horizon over 10 000 years relative to ridgetops, via lateral translocation of fine particles and organic matter.",
+       paste0("High-TWI valleys accumulated an additional 8 cm of A-horizon",
+              " over 10 000 years relative to ridgetops, via lateral",
+              " translocation of fine particles and organic matter."),
        2021, "topography",
        list(
-         list(cause="twi", effect="soc", polarity="+", confidence=0.82, rationale="accumulation zone"),
-         list(cause="twi", effect="clay", polarity="+", confidence=0.74, rationale="deposition")
+         list(cause="twi", effect="soc", polarity="+", confidence=0.82,
+              rationale="accumulation zone"),
+         list(cause="twi", effect="clay", polarity="+", confidence=0.74,
+              rationale="deposition")
        )),
   list("CER_28", "Atmospheric N deposition in urban Cerrado",
-       "Within 50 km of Brasília, atmospheric N deposition (8-12 kg N/ha/yr) increased topsoil N by 15% over 10 years without altering SOC stocks.",
+       paste0("Within 50 km of Brasília, atmospheric N deposition (8-12 kg",
+              " N/ha/yr) increased topsoil N by 15% over 10 years without",
+              " altering SOC stocks."),
        2022, "nutrient",
        list(
-         list(cause="land_use", effect="soc", polarity="+", confidence=0.55, rationale="weak N->SOC coupling")
+         list(cause="land_use", effect="soc", polarity="+", confidence=0.55,
+              rationale="weak N->SOC coupling")
        )),
   list("CER_29", "Termite mound-derived clay enrichment",
-       "Termite mounds concentrate clay by a factor of 1.6 relative to surrounding soil, creating local microsites with higher SOC and CEC.",
+       paste0("Termite mounds concentrate clay by a factor of 1.6 relative to",
+              " surrounding soil, creating local microsites with higher SOC",
+              " and CEC."),
        2020, "biological",
        list(
-         list(cause="clay", effect="soc", polarity="+", confidence=0.78, rationale="microsite"),
-         list(cause="clay", effect="cec", polarity="+", confidence=0.88, rationale="surface area")
+         list(cause="clay", effect="soc", polarity="+", confidence=0.78,
+              rationale="microsite"),
+         list(cause="clay", effect="cec", polarity="+", confidence=0.88,
+              rationale="surface area")
        )),
   list("CER_30", "Seasonal flooding in Vereda wetlands",
-       "Seasonally flooded Veredas of the Cerrado accumulate organic-rich Histic horizons; topsoil SOC reaches 8-12% (by mass), 3-4x the upland Cerrado average.",
+       paste0("Seasonally flooded Veredas of the Cerrado accumulate",
+              " organic-rich Histic horizons; topsoil SOC reaches 8-12% (by",
+              " mass), 3-4x the upland Cerrado average."),
        2019, "hydrology",
        list(
-         list(cause="twi", effect="soc", polarity="+", confidence=0.92, rationale="waterlogged accumulation"),
-         list(cause="precipitation", effect="soc", polarity="+", confidence=0.76, rationale="floodwater input")
+         list(cause="twi", effect="soc", polarity="+", confidence=0.92,
+              rationale="waterlogged accumulation"),
+         list(cause="precipitation", effect="soc", polarity="+",
+              confidence=0.76, rationale="floodwater input")
        ))
 )
 
@@ -535,7 +574,8 @@ cat(sprintf("Total claims:    %d\n",
 # ─────────────────────────────────────────────────────────────────────────────
 # Write JSONL
 # ─────────────────────────────────────────────────────────────────────────────
-if (!dir.exists(dirname(OUT_PATH))) dir.create(dirname(OUT_PATH), recursive = TRUE)
+if (!dir.exists(dirname(OUT_PATH))) dir.create(dirname(OUT_PATH),
+                                               recursive = TRUE)
 con <- file(OUT_PATH, "w")
 on.exit(close(con), add = TRUE)
 for (a in abs_list) {

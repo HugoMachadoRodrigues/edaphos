@@ -53,9 +53,10 @@ claims <- do.call(rbind, lapply(gold, function(r) {
 }))
 
 issues <- list()
+here <- environment()  # flag() below appends to `issues` here
 flag <- function(rows, check, detail = "") {
   if (!NROW(rows)) return(invisible())
-  issues[[length(issues) + 1L]] <<- data.frame(
+  here$issues[[length(issues) + 1L]] <- data.frame(
     check = check, abstract_id = rows$abstract_id,
     claim = rows$claim %||% NA_integer_,
     cause = rows$cause %||% NA_character_,
@@ -69,7 +70,8 @@ ab  <- squash(claims$abstract_text)
 ev  <- squash(claims$rationale)
 has_ev <- !is.na(ev) & nzchar(ev)
 exact  <- has_ev & mapply(function(e, a) grepl(e, a, fixed = TRUE), ev, ab)
-nocase <- has_ev & mapply(function(e, a) grepl(tolower(e), tolower(a), fixed = TRUE), ev, ab)
+nocase <- has_ev & mapply(function(e, a) grepl(tolower(e), tolower(a),
+                                               fixed = TRUE), ev, ab)
 flag(claims[!has_ev, ], "evidence_missing")
 flag(claims[has_ev & !exact & nocase, ], "evidence_case_only")
 miss <- claims[has_ev & !nocase, ]

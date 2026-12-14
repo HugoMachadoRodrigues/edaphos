@@ -52,7 +52,8 @@
 # skip_if() fire and quietly disabled the assertions that prove detection
 # works at all.
 .provenance_root <- function(start = ".") {
-  d <- tryCatch(normalizePath(start, mustWork = FALSE), error = function(e) start)
+  d <- tryCatch(normalizePath(start, mustWork = FALSE),
+                error = function(e) start)
   for (i in 1:6) {
     if (file.exists(file.path(d, "DESCRIPTION")) && dir.exists(file.path(d, "data-raw")))
       return(d)
@@ -103,7 +104,8 @@ edaphos_provenance <- function(script = NULL, ...) {
       script <- tryCatch(normalizePath(script, mustWork = FALSE),
                          error = function(e) script)
       # store it repo-relative, so the record means the same in any clone
-      root <- tryCatch(normalizePath(".", mustWork = FALSE), error = function(e) "")
+      root <- tryCatch(normalizePath(".", mustWork = FALSE),
+                       error = function(e) "")
       if (nzchar(root) && startsWith(script, root))
         script <- sub("^/", "", substr(script, nchar(root) + 1L, nchar(script)))
     }

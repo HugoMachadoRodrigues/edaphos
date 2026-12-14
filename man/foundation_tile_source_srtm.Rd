@@ -6,7 +6,7 @@
 \usage{
 foundation_tile_source_srtm(
   aoi,
-  derive = c("slope"),
+  derive = "slope",
   country = "BRA",
   path = tempdir()
 )
@@ -28,10 +28,10 @@ A \code{terra::SpatRaster} with layer \code{elev} plus any derived
 layers.
 }
 \description{
-Wraps \code{geodata::elevation_30s()} (30 arc-second SRTM, downloaded
-per country and masked to that country's border) and crops it to
-the AoI, so cells of the AoI outside \code{country} come back \code{NA}. Optionally derives \code{slope} and \code{aspect} via
-\code{terra::terrain()}.
+Wraps \code{geodata::elevation_30s()} (30 arc-second SRTM, downloaded per country
+and masked to that country's border) and crops it to the AoI, so cells of the
+AoI outside \code{country} come back \code{NA}. Optionally derives \code{slope} and \code{aspect}
+via \code{terra::terrain()}.
 }
 \examples{
 \dontshow{if (interactive() && requireNamespace("geodata", quietly = TRUE)) withAutoprint(\{ # examplesIf}

@@ -11,14 +11,15 @@ test_that("al_physics_gate_piml builds a function from a parametric fit", {
   pf <- piml_profile_fit(depths = c(5, 15, 30, 60, 100),
                          values = c(25, 18, 12, 8, 6.5))
   g <- al_physics_gate_piml(pf, safety_factor = 1.2)
-  expect_true(is.function(g))
+  expect_type(g, "closure")
   # Values inside envelope pass, well outside do not.
   cand <- data.frame(dummy = rep(1, 4))
   mask <- g(cand, c(10, 20, 500, -100))
   expect_identical(mask, c(TRUE, TRUE, FALSE, FALSE))
 })
 
-test_that("al_query applies a physics gate and never picks infeasible candidates", {
+test_that(
+    "al_query applies a physics gate and never picks infeasible candidates", {
   d <- make_fake_soil()
   m <- al_fit(d[1:20, ], "lead",
               covariates = c("dist", "elev"),
@@ -53,7 +54,8 @@ test_that("al_query errors cleanly when the gate rejects everything", {
 })
 
 test_that("al_loop forwards physics_gate to al_query and decreases RMSE", {
-  skip_on_cran()  # loads clhs, whose sf/raster/ggplot2 imports take 6-8 s on CRAN's builders
+  # loads clhs, whose sf/raster/ggplot2 imports take 6-8 s on CRAN's builders
+  skip_on_cran()
   d <- make_fake_soil(n = 120, seed = 6L)
   set.seed(6)
   seed_idx <- al_initial_design(d, c("dist", "elev"), n = 12, iter = 200)

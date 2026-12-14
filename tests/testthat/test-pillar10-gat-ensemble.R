@@ -5,13 +5,16 @@
 
 .ens_graph <- function(n = 36L, seed = 3L) {
   set.seed(seed)
-  d <- data.frame(lon = stats::runif(n, -50, -48), lat = stats::runif(n, -16, -14),
+  d <- data.frame(lon = stats::runif(n, -50, -48),
+                  lat = stats::runif(n, -16, -14),
                   x1 = stats::rnorm(n), x2 = stats::rnorm(n))
   d$y <- 1.5 * d$x1 - d$x2 + stats::rnorm(n, 0, 0.3)
   list(g = gnn_build_graph(d, k = 4L, feature_cols = c("x1", "x2")), y = d$y)
 }
 
-test_that("members are gnn_fit() with seed = base + index, and the summary is their mean and sd", {
+test_that(
+    paste0("members are gnn_fit() with seed = base + index, and the summary",
+           " is their mean and sd"), {
   s <- .ens_graph()
   args <- list(hidden = 4L, n_heads = 1L, n_layers = 1L, epochs = 15L,
                backend = "r")

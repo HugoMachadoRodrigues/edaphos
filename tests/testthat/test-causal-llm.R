@@ -33,7 +33,9 @@ test_that(".causal_llm_parse_claims handles an empty claims array", {
 })
 
 test_that(".causal_llm_parse_claims survives markdown fences and prose", {
-  raw <- "Here is the JSON:\n```json\n{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"x\",\"confidence\":0.7}]}\n```"
+  raw <- paste0("Here is the",
+                " JSON:\n```json\n{\"claims\":[{\"cause\":\"a\",\"effect\":\"b",
+                "\",\"evidence\":\"x\",\"confidence\":0.7}]}\n```")
   out <- .causal_llm_parse_claims(raw)
   expect_identical(nrow(out), 1L)
   expect_identical(out$cause, "a")
@@ -118,9 +120,11 @@ test_that("causal_llm_ingest_corpus iterates over a data frame", {
   skip_if_not_installed("igraph")
   responses <- list(
     list(message = list(role = "assistant", content =
-      "{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"t\",\"confidence\":0.9}]}")),
+      paste0("{\"claims\":[{\"cause\":\"a\",\"effect\":\"b\",\"evidence\":\"t",
+             "\",\"confidence\":0.9}]}"))),
     list(message = list(role = "assistant", content =
-      "{\"claims\":[{\"cause\":\"b\",\"effect\":\"c\",\"evidence\":\"t\",\"confidence\":0.9}]}"))
+      paste0("{\"claims\":[{\"cause\":\"b\",\"effect\":\"c\",\"evidence\":\"t",
+             "\",\"confidence\":0.9}]}")))
   )
   idx <- 0L
   here <- environment()  # the mock below updates this test's variables
@@ -159,7 +163,8 @@ test_that(".causal_llm_parse_claims keeps polarity and never invents one", {
 
 test_that("the extraction prompt lists every vocabulary term", {
   p <- .causal_llm_prompt()
-  for (t in llm_annotation_vocabulary()) expect_match(p, paste0("  ", t, ": "), fixed = TRUE)
+  for (t in llm_annotation_vocabulary()) expect_match(p, paste0("  ", t, ": "),
+                                                      fixed = TRUE)
 })
 
 .claims_df <- function(cause, effect, conf = 0.9) {

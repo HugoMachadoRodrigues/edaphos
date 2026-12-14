@@ -299,7 +299,7 @@ message(sprintf("  [ok] bdfiod QC-clean: %d measurements across %d profiles",
   nums <- regmatches(s, gregexpr("[0-9]+\\.?[0-9]*", s))
   for (i in seq_along(s)) {
     n <- as.numeric(nums[[i]])
-    if (length(n) == 0L || any(is.na(n))) next
+    if (length(n) == 0L || anyNA(n)) next
     u <- max(n)                              # upper bound
     if (has_km[i]) u <- u * 1000
     out[i] <- u
@@ -352,7 +352,8 @@ profiles_stock <- profiles_stock[!is.na(profiles_stock$pos_unc_m) &
                                    profiles_stock$pos_unc_m <= 2000, ,
                                    drop = FALSE]
 message(sprintf(
-  "  [ok] shallowest 0-cm-starting WoSIS horizon (<= 30 cm), pos_unc <= 2 km: %d profiles",
+  paste0("  [ok] shallowest 0-cm-starting WoSIS horizon (<= 30 cm), pos_unc",
+         " <= 2 km: %d profiles"),
   nrow(profiles_stock)
 ))
 
@@ -387,7 +388,7 @@ sr <- foundation_tile_source_srtm(
   # applied to patches sampled from the *31-channel subset* of this
   # stack. See Zenodo deposit 10.5281/zenodo.19701276 for the v1
   # training spec and the matching v2 deposit (set after publish).
-  aoi = aoi_ext, derive = c("slope"),
+  aoi = aoi_ext, derive = "slope",
   country = "BRA", path = cache_dir
 )
 
@@ -519,8 +520,10 @@ saveRDS(
     edaphos_ver = as.character(packageVersion("edaphos")),
     sources = list(
       aoi        = "IBGE Biomes via geobr (Pereira & Goncalves 2019)",
-      soc        = paste0("WoSIS latest, ISRIC WFS (maps.isric.org), fetched live; ",
-                          "procedures per Batjes et al. 2024. Licences per profile, ",
+      soc        = paste0(
+          "WoSIS latest, ISRIC WFS (maps.isric.org), fetched live; ",
+                          paste0("procedures per Batjes et al. 2024. Licences",
+                                 " per profile, "),
                           "as recorded by WoSIS"),
       soilgrids  = "SoilGrids 250m (Hengl et al. 2017), CC-BY-4.0, ISRIC",
       worldclim  = "WorldClim 2.1 (Fick & Hijmans 2017)",

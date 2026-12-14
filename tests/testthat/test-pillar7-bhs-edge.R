@@ -59,7 +59,8 @@ test_that("bhs_fit: handles duplicate coordinates without Cholesky failure", {
   expect_true(all(fit$tau2_draws > 0))
 })
 
-test_that("bhs_fit: a constant covariate is rejected by name, not by Cholesky", {
+test_that("bhs_fit: a constant covariate is rejected by name, not by Cholesky",
+          {
   # This test used to accept ANY outcome -- `expect_true(is.null(fit) ||
   # inherits(fit, "edaphos_bhs"))` is true whether the function works, returns
   # nonsense, or crashes.  What actually happened was the worst of the three:
@@ -115,7 +116,9 @@ test_that("bhs_fit: large prior_var_beta approximates flat prior", {
   expect_lt(abs(weak_x - 2), abs(tight_x - 2) + 0.1)
 })
 
-test_that("predict.edaphos_bhs: out-of-extent points produce valid but uncertain predictions", {
+test_that(
+    paste0("predict.edaphos_bhs: out-of-extent points produce valid but",
+           " uncertain predictions"), {
   d <- .mk_spatial(n = 50L)
   fit <- bhs_fit(d, y ~ x, c("lon", "lat"),
                    nmcmc = 200L, burn = 100L, seed = 1L)
@@ -136,7 +139,8 @@ test_that("predict.edaphos_bhs: rejects newdata missing covariates", {
   fit <- bhs_fit(d, y ~ x, c("lon", "lat"),
                    nmcmc = 100L, burn = 50L, seed = 1L)
   bad <- data.frame(lon = 1, lat = 2)   # no x
-  expect_error(predict(fit, bad), regexp = "[Ee]rror|[Nn]ot found|object|lacks column")
+  expect_error(predict(fit, bad),
+               regexp = "[Ee]rror|[Nn]ot found|object|lacks column")
 })
 
 test_that("bhs_fit: extreme phi_range still returns valid posterior", {
@@ -151,7 +155,7 @@ test_that("bhs_fit: extreme phi_range still returns valid posterior", {
     "profile-MLE of phi"
   )
   # The posterior must still be well-formed despite the pinned phi.
-  expect_true(is.numeric(fit$phi_hat))
+  expect_type(fit$phi_hat, "double")
   expect_gte(fit$phi_hat, 1e-4)
   expect_lte(fit$phi_hat, 1e4)
   expect_true(all(fit$sigma2_draws > 0))

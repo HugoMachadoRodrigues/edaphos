@@ -27,7 +27,8 @@ ID_NAMES    <- c("profile_id", "pedon_key", "point_id", "profile_code",
 # Endpoint-shaped only. An earlier version matched bare service names and
 # fired on DAG node labels like "soilgrids_clay", which are column names, not
 # payload.
-SERVICE_RX  <- "https?://|\\.isric\\.org|\\.openalex\\.org|dataverse.*/api|mapserv|/graphql"
+SERVICE_RX  <- paste0("https?://|\\.isric\\.org|\\.openalex\\.org|dataverse.*/",
+                      "api|mapserv|/graphql")
 
 # Upstream WoSIS ids are 6-8 digit integers. Fixture ids are strings like
 # "SYN_001", which is the point of giving them that shape.
@@ -81,7 +82,8 @@ scan_object <- function(x, path = "$", depth = 0L, seen = 0L) {
 
   # -- model objects re-serialise the data their author thought they dropped
   if (inherits(x, c("lm", "glm", "nls"))) {
-    for (slot in c("model", "residuals", "fitted.values", "effects", "qr", "y")) {
+    for (slot in c("model", "residuals", "fitted.values", "effects",
+                   "qr", "y")) {
       if (!is.null(x[[slot]]))
         out <- c(out, scan_object(x[[slot]], paste0(path, "$", slot),
                                   depth + 1L))
@@ -254,7 +256,8 @@ test_that("the allowlisted grids are still complete regular lattices", {
     e <- new.env(parent = emptyenv())
     utils::data(list = nm, package = "edaphos", envir = e)
     expect_true(is_complete_lattice(get(nm, envir = e)),
-                info = sprintf("%s is no longer a complete regular lattice", nm))
+                info = sprintf("%s is no longer a complete regular lattice",
+                               nm))
   }
 })
 

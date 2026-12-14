@@ -69,7 +69,8 @@
 # ---------------------------------------------------------------------------
 
 test_that("al_query_neural_operator: returns a well-formed query frame", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   d <- .mk_no_dataset(n_obs = 12L, n_depths = 8L, p_in = 3L, seed = 1L)
   no <- no_deeponet_fit(d$depths, d$targets, d$covariates,
                           branch_hidden = 8L, trunk_hidden = 8L,
@@ -135,7 +136,7 @@ test_that("al_query_neural_operator: print emits a header", {
 
 test_that("al_query_diffusion: ranks candidate cells by posterior SD", {
   p <- .mk_soil_patches(n = 6L, H = 6L, W = 6L, seed = 1L)
-  fit <- dm_fit(p, T = 6L, epochs = 3L, hidden = 8L, lr = 0.05, seed = 1L)
+  fit <- dm_fit(p, n_steps = 6L, epochs = 3L, hidden = 8L, lr = 0.05, seed = 1L)
   q <- al_query_diffusion(fit, n_samples = 5L, n_select = 4L,
                              combine = "sd", seed = 1L)
   expect_s3_class(q, "edaphos_al_diffusion_query")
@@ -149,7 +150,7 @@ test_that("al_query_diffusion: ranks candidate cells by posterior SD", {
 
 test_that("al_query_diffusion: sd_x_mean_abs scoring differs from sd alone", {
   p <- .mk_soil_patches(n = 6L, H = 5L, W = 5L, seed = 2L)
-  fit <- dm_fit(p, T = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 2L)
+  fit <- dm_fit(p, n_steps = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 2L)
   q_sd   <- al_query_diffusion(fit, n_samples = 5L, n_select = 3L,
                                   combine = "sd", seed = 1L)
   q_comb <- al_query_diffusion(fit, n_samples = 5L, n_select = 3L,
@@ -163,7 +164,7 @@ test_that("al_query_diffusion: sd_x_mean_abs scoring differs from sd alone", {
 
 test_that("al_query_diffusion: accepts explicit candidate_cells", {
   p <- .mk_soil_patches(n = 6L, H = 5L, W = 5L, seed = 3L)
-  fit <- dm_fit(p, T = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 3L)
+  fit <- dm_fit(p, n_steps = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 3L)
   cand <- data.frame(row = c(1L, 2L, 3L), col = c(1L, 2L, 3L))
   q <- al_query_diffusion(fit, n_samples = 4L, candidate_cells = cand,
                              n_select = 2L, seed = 1L)
@@ -301,7 +302,7 @@ test_that("temporal_piml_loss: returns a callable closure with correct env", {
     params = list(lambda0 = 0.03, mu = 0, y_inf = 2, y0 = 20)
   ), class = "edaphos_piml_profile")
   loss <- temporal_piml_loss(ode, weight = 0.2)
-  expect_true(is.function(loss))
+  expect_type(loss, "closure")
   # The closure's environment should hold the frozen parameters
   env_vars <- ls(environment(loss))
   expect_true(all(c("lambda0", "mu", "yi", "weight") %in% env_vars))
@@ -319,7 +320,7 @@ test_that("temporal_piml_loss: R-matrix branch returns a non-negative scalar", {
   y_pred <- array(stats::rnorm(5 * 4 * 4, mean = 10), dim = c(5L, 4L, 4L))
   y_true <- y_pred + stats::rnorm(80, 0, 0.1)
   v <- loss(y_pred, y_true, NULL)
-  expect_true(is.numeric(v))
+  expect_type(v, "double")
   expect_length(v, 1L)
   expect_gte(v, 0)
 })
@@ -398,7 +399,8 @@ test_that("qf_krr_on_gat_embeddings: print method emits bridge tag", {
   expect_true(any(grepl("Pillar 6 x Pillar 10", out, fixed = TRUE)))
 })
 
-# ---- review 2026-12 -----------------------------------------------------------
+# ---- review 2026-12
+# -----------------------------------------------------------
 
 test_that("temporal_piml_loss() refuses an object that is not an ODE fit", {
   # .piml_extract_params() defaults every rate it cannot find, so a wrong
@@ -416,7 +418,8 @@ test_that("gnn_causal_discovery() never points a feature at an embedding", {
   names(sub)[names(sub) == "x"] <- "lon"
   names(sub)[names(sub) == "y"] <- "lat"
   g <- gnn_build_graph(sub, k = 5L,
-                       feature_cols = c("elev", "slope", "twi", "map_mm", "ndvi"))
+                       feature_cols = c("elev", "slope", "twi",
+                                        "map_mm", "ndvi"))
   gat <- gnn_fit(g, sub$soc, hidden = 4L, n_heads = 1L, n_layers = 1L,
                  epochs = 10L, seed = 1L)
   feats <- sub[, c("elev", "slope", "twi", "map_mm", "ndvi", "soc")]
@@ -427,7 +430,9 @@ test_that("gnn_causal_discovery() never points a feature at an embedding", {
   expect_false(any(into_emb))
 })
 
-test_that("al_query_neural_operator uses the posterior-mean curve of a Bayesian ODE fit", {
+test_that(
+    paste0("al_query_neural_operator uses the posterior-mean curve of a",
+           " Bayesian ODE fit"), {
   d <- .mk_no_dataset(n_obs = 8L, n_depths = 5L, p_in = 2L, seed = 4L)
   no <- no_deeponet_fit(d$depths, d$targets, d$covariates,
                         branch_hidden = 4L, trunk_hidden = 4L,
@@ -446,7 +451,7 @@ test_that("al_query_neural_operator uses the posterior-mean curve of a Bayesian 
 
 test_that("al_query_diffusion accepts candidate_cells as an integer matrix", {
   p <- .mk_soil_patches(n = 6L, H = 5L, W = 5L, seed = 3L)
-  fit <- dm_fit(p, T = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 3L)
+  fit <- dm_fit(p, n_steps = 6L, epochs = 3L, hidden = 6L, lr = 0.05, seed = 3L)
   cm <- cbind(row = 1:3, col = 1:3)
   qm <- al_query_diffusion(fit, n_samples = 4L, candidate_cells = cm,
                            n_select = 2L, seed = 1L)

@@ -9,7 +9,8 @@ test_that("quantum_scale keeps a one-row input as a 1-row matrix", {
   expect_identical(colnames(out), c("a", "b", "c"))
 })
 
-test_that("qf_krr predict maps unnamed newdata through the training column order", {
+test_that(
+    "qf_krr predict maps unnamed newdata through the training column order", {
   set.seed(1)
   n <- 30L
   emb <- matrix(rnorm(n * 6L), n, 6L)

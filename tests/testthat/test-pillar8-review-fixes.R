@@ -39,7 +39,7 @@ test_that("the R spectral multiplier keeps the inverse transform real", {
   for (c in 1:2) spec[, , c] <- t(apply(v[, , c, drop = FALSE], 1L, stats::fft))
   R <- matrix(stats::rnorm(3 * 2), 3L, 2L)
   out <- .no_fno_spectral(spec, R, n_modes = 3L)
-  back <- apply(out, c(1L, 3L), function(z) stats::fft(z, inverse = TRUE))
+  back <- apply(out, c(1L, 3L), stats::fft, inverse = TRUE)
   expect_lt(max(abs(Im(back))), 1e-10)
   # Frequencies 3 and 4 (columns 4, 5 and the mirror 6) are zeroed.
   expect_true(all(out[, 4:6, ] == 0))

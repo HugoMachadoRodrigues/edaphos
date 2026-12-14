@@ -37,7 +37,8 @@ DOI  <- "doi:10.60502/SoilData/QN7OBM"
 BASE <- "https://repositorio.soildata.mapbiomas.org"
 DEST <- file.path(tempdir(), "ctb0017.xlsx")
 
-num <- function(v) suppressWarnings(as.numeric(gsub(",", ".", as.character(v))))
+num <- function(v) suppressWarnings(as.numeric(gsub(",", ".", as.character(v),
+                                                    fixed = TRUE)))
 
 # --- 1. fetch --------------------------------------------------------------
 message("querying SoilData for ", DOI, " ...")
@@ -119,10 +120,12 @@ if (any(bad)) {
 }
 
 cat(sprintf("\n=== ctb0017, Bacia do Rio Uberaba (MG) ===\n"))
-cat(sprintf("%d horizons over %d profiles\n", nrow(H), length(unique(H$profile_id))))
+cat(sprintf("%d horizons over %d profiles\n", nrow(H),
+            length(unique(H$profile_id))))
 cat(sprintf("lon %.2f to %.2f | lat %.2f to %.2f\n",
             min(H$lon), max(H$lon), min(H$lat), max(H$lat)))
-cat(sprintf("depth to %g cm | bulk density %.2f-%.2f g/cm3 | carbon %.1f-%.1f g/kg\n",
+cat(sprintf(
+    "depth to %g cm | bulk density %.2f-%.2f g/cm3 | carbon %.1f-%.1f g/kg\n",
             max(H$bottom), min(H$bd_g_cm3), max(H$bd_g_cm3),
             min(H$soc_g_kg), max(H$soc_g_kg)))
 cat(sprintf("clay %.0f-%.0f%% | fine earth on %d of %d horizons\n",

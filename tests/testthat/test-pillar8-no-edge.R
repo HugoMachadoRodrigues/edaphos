@@ -37,7 +37,9 @@ test_that("no_deeponet_fit: very small n still trains without NaN", {
   expect_s3_class(fit, "edaphos_no_deeponet")
 })
 
-test_that("no_deeponet predict: column count mismatch still returns result or informative error", {
+test_that(
+    paste0("no_deeponet predict: column count mismatch still returns result",
+           " or informative error"), {
   d <- .mk_op_data(n = 12L, nd = 8L, p = 3L)
   fit <- no_deeponet_fit(d$depths, d$targets, d$covariates,
                             branch_hidden = 4L, trunk_hidden = 4L,
@@ -79,7 +81,8 @@ test_that("no_fno_fit: n_modes capped at n_depths/2", {
   expect_lte(fit$n_modes, 4L)  # capped internally
 })
 
-test_that("no_deeponet_fit: trunk accepts arbitrary depth grids without crashing", {
+test_that(
+    "no_deeponet_fit: trunk accepts arbitrary depth grids without crashing", {
   d <- .mk_op_data(n = 10L, nd = 6L, p = 2L)
   fit <- no_deeponet_fit(d$depths, d$targets, d$covariates,
                             branch_hidden = 4L, trunk_hidden = 4L,
@@ -97,7 +100,8 @@ test_that("no_deeponet_fit: trunk accepts arbitrary depth grids without crashing
   # extrapolation); contract is "returns a matrix of the right shape".
 })
 
-test_that("no_fno_fit(backend='torch'): reproducibility with torch_manual_seed", {
+test_that("no_fno_fit(backend='torch'): reproducibility with torch_manual_seed",
+          {
   .skip_if_no_torch()
   d <- .mk_op_data(n = 8L, nd = 8L, p = 1L)
   cov3 <- array(d$covariates, dim = c(8L, 8L, 1L))

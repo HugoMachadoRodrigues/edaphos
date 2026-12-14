@@ -13,7 +13,8 @@
 }
 
 test_that("gnn_build_graph: constructs a well-formed edaphos_gnn_graph", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   dat <- .mk_profile_network(n = 30L)
   g <- gnn_build_graph(dat, k = 5L,
                          feature_cols = c("x1", "x2", "x3"))
@@ -79,7 +80,8 @@ test_that("gnn_fit: training MSE decreases", {
              fit$history[1L] * 0.9)
 })
 
-test_that("predict.edaphos_gnn_gat: returns a length-n vector on native scale", {
+test_that("predict.edaphos_gnn_gat: returns a length-n vector on native scale",
+          {
   dat <- .mk_profile_network(n = 30L)
   g <- gnn_build_graph(dat, k = 5L,
                          feature_cols = c("x1", "x2", "x3"))
@@ -125,7 +127,8 @@ test_that("print(fit) reports the epoch whose weights were returned, not the las
                             length(fit$history), be), fixed = TRUE)
   # the loss printed is the one recorded for the returned epoch, labelled
   # with its scale and the penalty it includes
-  expect_match(out, sprintf("epoch %d, standardised y: train %.4g (MSE + ridge)",
+  expect_match(out,
+               sprintf("epoch %d, standardised y: train %.4g (MSE + ridge)",
                             be, fit$history[be]), fixed = TRUE)
   expect_match(out, sprintf("val MSE %.4g", fit$val_history[be]), fixed = TRUE)
   expect_match(out, sprintf("%d fitted, %d held out", fit$n_train - fit$n_val,
@@ -139,16 +142,21 @@ test_that("print(fit) and print(qf_krr_on_gat_embeddings(fit)) count the same co
                  epochs = 5L, seed = 1L)
   n_learned <- ncol(gnn_embed(fit))
   o_fit <- paste(utils::capture.output(print(fit)), collapse = "\n")
-  expect_match(o_fit, sprintf("%d learned + 3 raw-feature skip = %d head columns",
+  expect_match(o_fit,
+               sprintf("%d learned + 3 raw-feature skip = %d head columns",
                               n_learned, fit$emb_dim), fixed = TRUE)
   qk <- qf_krr_on_gat_embeddings(fit, dat$y, n_pcs = 2L, reps = 1L)
   o_qk <- paste(utils::capture.output(print(qk)), collapse = "\n")
-  expect_match(o_qk, sprintf("%d learned columns (excludes the 3 raw-feature skip)",
+  expect_match(o_qk,
+               sprintf("%d learned columns (excludes the 3 raw-feature skip)",
                              n_learned), fixed = TRUE)
   # no bare "emb_dim" figure left to contradict the other print
-  expect_false(grepl("emb_dim", o_fit, fixed = TRUE)); expect_false(grepl("emb_dim", o_qk, fixed = TRUE))
+  expect_false(grepl("emb_dim", o_fit,
+                     fixed = TRUE)); expect_false(grepl("emb_dim", o_qk,
+                                                        fixed = TRUE))
 
   fit0 <- gnn_fit(g, dat$y, hidden = 4L, n_heads = 1L, n_layers = 1L,
                   epochs = 5L, seed = 1L, readout_skip = FALSE)
-  expect_output(print(fit0), "4 learned columns (no readout skip)", fixed = TRUE)
+  expect_output(print(fit0), "4 learned columns (no readout skip)",
+                fixed = TRUE)
 })

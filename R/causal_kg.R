@@ -166,10 +166,12 @@ causal_kg_add_edge <- function(kg, cause, effect,
     g <- igraph::set_edge_attr(g, "confidence", eid,
                                 max(old_conf, confidence, na.rm = TRUE))
     g <- igraph::set_edge_attr(g, "evidence", eid,
-                                paste(stats::na.omit(unique(c(old_ev, evidence))),
+                                paste(stats::na.omit(unique(c(old_ev,
+                                                              evidence))),
                                       collapse = " | "))
     g <- igraph::set_edge_attr(g, "source", eid,
-                                paste(stats::na.omit(unique(c(old_src, source))),
+                                paste(stats::na.omit(unique(c(old_src,
+                                                              source))),
                                       collapse = " | "))
     g <- igraph::set_edge_attr(g, "timestamp", eid, timestamp)
   } else {

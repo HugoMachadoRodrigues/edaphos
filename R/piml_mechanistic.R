@@ -240,7 +240,7 @@ piml_profile_fit_mechanistic <- function(depths, values, y_surface = NULL,
   # k/v ratio over three orders of magnitude.
   grid <- expand.grid(zr = c(15, 35, 80), lam = c(0.005, 0.03, 0.15))
   starts <- lapply(seq_len(nrow(grid)), function(i) {
-    th <- c(log(Ag), log(Bg), log(grid$lam[i]), log(grid$zr[i]))
+    th <- log(c(Ag, Bg, grid$lam[i], grid$zr[i]))
     if (is.null(y_surface)) c(th, log(max(y0g, 1e-4))) else th
   })
 

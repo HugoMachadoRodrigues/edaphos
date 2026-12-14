@@ -66,7 +66,8 @@ test_that(".no_unstandardise_targets rejects a grid/constant mismatch", {
   )
 })
 
-test_that("no_deeponet_fit predicts on the response scale, not the topsoil scale", {
+test_that(
+    "no_deeponet_fit predicts on the response scale, not the topsoil scale", {
   d  <- .mk_profiles()
   tr <- 1:60; te <- 61:90
 
@@ -91,7 +92,8 @@ test_that("no_deeponet_fit predicts on the response scale, not the topsoil scale
 })
 
 test_that("no_fno_fit predicts on the response scale", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   d  <- .mk_profiles(n = 60L, n_depths = 12L)
   tr <- 1:40; te <- 41:60
 

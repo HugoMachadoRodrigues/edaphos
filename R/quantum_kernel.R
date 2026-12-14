@@ -80,7 +80,7 @@
       "`reps` must be a single whole number >= 1 (the number of times the",
       "encoding circuit is applied); got %s. reps = 0 would leave every",
       "state at |0...0> and return an all-ones kernel."),
-      paste(format(reps), collapse = ", ")), call. = FALSE)
+      toString(format(reps))), call. = FALSE)
   as.integer(reps)
 }
 
@@ -164,7 +164,8 @@ quantum_feature_map <- function(x, reps = 2L) {
 #'
 #' Computes the Havlicek-et-al. quantum kernel
 #' \deqn{K(\mathbf{x}_i, \mathbf{x}_j) \;=\;
-#'        \bigl|\langle \phi(\mathbf{x}_j) \mid \phi(\mathbf{x}_i)\rangle\bigr|^2}
+#'        \bigl|\langle \phi(\mathbf{x}_j) \mid
+#'        \phi(\mathbf{x}_i)\rangle\bigr|^2}
 #' over one or two datasets whose rows are feature vectors in
 #' `[0, pi]` (see [quantum_scale()]). The result is a positive
 #' semi-definite matrix with ones on the diagonal.

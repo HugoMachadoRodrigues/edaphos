@@ -91,7 +91,8 @@ test_that("a healthy chain still passes, so the encoding is not just strict", {
   expect_true(all(is.finite(dg$rhat)))
   expect_lt(max(dg$rhat), 1.01)
   expect_gt(min(dg$ess), 400)
-  expect_true(all(dg$status == "ok" | grepl("upper bound", dg$status, fixed = TRUE)))
+  expect_true(all(dg$status == "ok" | grepl("upper bound", dg$status,
+                                            fixed = TRUE)))
 })
 
 test_that("piml_bayes_converged reports the acceptance rate in its own right", {
@@ -107,7 +108,8 @@ test_that("piml_bayes_converged reports the acceptance rate in its own right", {
   expect_true(any(grepl("acceptance rate", v$reasons, fixed = TRUE)))
 })
 
-test_that("the fit object carries the verdict and a real pedon still converges", {
+test_that("the fit object carries the verdict and a real pedon still converges",
+          {
   skip_on_cran()
   f <- system.file("extdata", "piml_wosis_cerrado.rds", package = "edaphos")
   if (!nzchar(f)) f <- file.path("inst", "extdata", "piml_wosis_cerrado.rds")

@@ -6,16 +6,17 @@
 # fails -- it does not quietly evaluate to FALSE and skip. The failure lands
 # on whoever builds the package, not on whoever wrote the vignette.
 #
-# vignettes/pillar4-simclr-embeddings.Rmd had:
-#   eval = requireNamespace("torch", ...) && reticulate::py_available() || .torch_ok
-# On a machine with torch and without reticulate that raises rather than
-# skips. It was also pointless twice over: `&&` binds tighter than `||`, so
-# the reticulate clause could only change the answer in the case where it
-# crashes, and the chunk trains a MoCo encoder -- pure torch, no Python.
+# vignettes/pillar4-simclr-embeddings.Rmd had: eval = requireNamespace("torch",
+#   ...) && reticulate::py_available() || .torch_ok On a machine with torch and
+#   without reticulate that raises rather than skips. It was also pointless
+#   twice over: `&&` binds tighter than `||`, so the reticulate clause could
+#   only change the answer in the case where it crashes, and the chunk trains a
+#   MoCo encoder -- pure torch, no Python.
 #
 # vignettes/pillar6-quantum.Rmd shows the correct idiom in six places:
-# requireNamespace("reticulate", quietly = TRUE) && reticulate::py_module_available(...)
-# -- the guard first, and && short-circuits. This test encodes that idiom.
+# requireNamespace("reticulate", quietly = TRUE) &&
+# reticulate::py_module_available(...) -- the guard first, and &&
+# short-circuits. This test encodes that idiom.
 # ---------------------------------------------------------------------------
 
 test_that("no chunk option calls a package before checking it is installed", {
@@ -45,7 +46,8 @@ test_that("no chunk option calls a package before checking it is installed", {
         i_use <- regexpr(sprintf("%s::", p), h)
         if (i_req == -1L || i_req > i_use)
           offenders <- c(offenders,
-                         sprintf("%s: %s", basename(f), substr(trimws(h), 1L, 90L)))
+                         sprintf("%s: %s", basename(f),
+                                 substr(trimws(h), 1L, 90L)))
       }
     }
   }

@@ -108,9 +108,10 @@ Outcome: `soc_topsoil_gkg`.
 
 ```{r show-bio12}
 e <- R$effects$wc_bio_12
-cat("Adjustment set:", paste(e$adjustment, collapse = ", "), "\n")
+cat("Adjustment set:", toString(e$adjustment), "\n")
 cat(sprintf("  LM  naive = %+.4f g/kg per mm\n", e$lm$effect_naive))
-cat(sprintf("  LM  direct = %+.4f  CI95 = [%+.4f, %+.4f]  boot = [%+.4f, %+.4f]\n",
+cat(sprintf(
+    "  LM  direct = %+.4f  CI95 = [%+.4f, %+.4f]  boot = [%+.4f, %+.4f]\n",
             e$lm$effect, e$lm$effect_ci[1L], e$lm$effect_ci[2L],
             e$lm$effect_boot_ci[1L], e$lm$effect_boot_ci[2L]))
 cat(sprintf("  BART direct (at +IQR/2) = %+.4f  CI95 = [%+.4f, %+.4f]\n",
@@ -133,8 +134,10 @@ Exposure: **`wc_landcover_trees`** (% tree cover from ESA WorldCover
 
 ```{r show-trees}
 e <- R$effects$wc_landcover_trees
-cat("Adjustment set:", paste(e$adjustment, collapse = ", "), "\n")
-cat(sprintf("  LM  naive = %+.4f g/kg per %%   -> direct = %+.4f  boot = [%+.4f, %+.4f]\n",
+cat("Adjustment set:", toString(e$adjustment), "\n")
+cat(sprintf(
+    paste0("  LM  naive = %+.4f g/kg per %%   -> direct = %+.4f  boot =",
+           " [%+.4f, %+.4f]\n"),
             e$lm$effect_naive, e$lm$effect,
             e$lm$effect_boot_ci[1L], e$lm$effect_boot_ci[2L]))
 cat(sprintf("  BART direct (at +IQR/2) = %+.4f  CI95 = [%+.4f, %+.4f]\n",
@@ -160,8 +163,10 @@ Exposure: **`soilgrids_clay`** (% clay, 0–5 cm mean from SoilGrids
 
 ```{r show-clay}
 e <- R$effects$soilgrids_clay
-cat("Adjustment set:", paste(e$adjustment, collapse = ", "), "\n")
-cat(sprintf("  LM  naive = %+.4f g/kg per %%   -> direct = %+.4f  boot = [%+.4f, %+.4f]\n",
+cat("Adjustment set:", toString(e$adjustment), "\n")
+cat(sprintf(
+    paste0("  LM  naive = %+.4f g/kg per %%   -> direct = %+.4f  boot =",
+           " [%+.4f, %+.4f]\n"),
             e$lm$effect_naive, e$lm$effect,
             e$lm$effect_boot_ci[1L], e$lm$effect_boot_ci[2L]))
 cat(sprintf("  BART direct (at +IQR/2) = %+.4f  CI95 = [%+.4f, %+.4f]\n",
@@ -183,7 +188,7 @@ relationship is essentially linear in the Cerrado topsoil range.
 rows <- lapply(R$effects, function(e) {
   data.frame(
     exposure      = e$exposure,
-    adjustment    = paste(e$adjustment, collapse = ", "),
+    adjustment    = toString(e$adjustment),
     naive         = e$lm$effect_naive,
     direct_lm     = e$lm$effect,
     direct_bart   = if (!is.null(e$bart)) e$bart$effect else NA_real_,

@@ -188,8 +188,8 @@ causal_kg_load <- function(path) {
 .ttl_escape <- function(s) {
   s <- as.character(s)
   s[is.na(s)] <- ""
-  s <- gsub("\\\\", "\\\\\\\\", s)
-  s <- gsub("\"", "\\\\\"", s)
+  s <- gsub("\\", "\\\\", s, fixed = TRUE)
+  s <- gsub("\"", "\\\"", s, fixed = TRUE)
   s <- gsub("\t", "\\\\t", s, fixed = TRUE)
   s
 }
@@ -393,7 +393,8 @@ causal_kg_to_turtle <- function(kg, path = NULL,
         # `source` may be a " | "-separated multi-source string
         # (multiple papers support the same edge). Emit one eds:source
         # triple per source so downstream SPARQL can COUNT them.
-        sources <- trimws(unlist(strsplit(edges$source[i], " | ", fixed = TRUE)))
+        sources <- trimws(unlist(strsplit(edges$source[i], " | ",
+                                          fixed = TRUE)))
         sources <- sources[nzchar(sources)]
         if (length(sources) > 0L) {
           source_block <- paste0("  eds:source ",
@@ -418,7 +419,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
   }
 
   # ---- Document metadata --------------------------------------------------
-  meta_block <- if (!isTRUE(include_metadata)) character(0) else {
+  meta_block <- if (isTRUE(include_metadata)) {
     pkg_ver <- tryCatch(
       as.character(utils::packageVersion("edaphos")),
       error = function(e) "unknown"
@@ -431,7 +432,7 @@ causal_kg_to_turtle <- function(kg, path = NULL,
       sprintf("  dct:creator \"edaphos %s\" .", pkg_ver),
       ""
     )
-  }
+  } else character(0)
 
   ttl <- paste(c(preamble, schema, node_block, edge_block, meta_block),
                 collapse = "\n")
@@ -514,7 +515,8 @@ print.edaphos_causal_kg_summary <- function(x, ...) {
   cat(sprintf("  sources    : %d unique\n", x$n_sources))
   cat(sprintf("  DAG        : %s\n", if (x$dag) "yes" else "cyclic"))
   if (!is.na(x$confidence$median)) {
-    cat(sprintf("  confidence : min=%.2f  q25=%.2f  med=%.2f  q75=%.2f  max=%.2f\n",
+    cat(sprintf(
+        "  confidence : min=%.2f  q25=%.2f  med=%.2f  q75=%.2f  max=%.2f\n",
                 x$confidence$min, x$confidence$q25, x$confidence$median,
                 x$confidence$q75, x$confidence$max))
   }

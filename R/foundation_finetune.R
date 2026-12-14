@@ -283,7 +283,8 @@
 #' # The loaded object carries the shapes the encoder was trained
 #' # with: 31 standardised channels of 16 x 16 patches for v1.
 #' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#'                                 cache_dir = file.path(tempdir(),
+#'                                                       "edaphos-cache"))
 #' n_ch <- moco$n_channels
 #'
 #' # SYNTHETIC PATCHES, NOT A SOIL SURVEY. The patches below are
@@ -400,7 +401,8 @@ foundation_fit_classifier <- function(encoder, x, y,
   # Convert to tensors and move to the target device.
   xt <- torch::torch_tensor(x_train)$to(dtype = torch::torch_float(),
                                           device = dev)
-  yt <- torch::torch_tensor(y_train, dtype = torch::torch_long())$to(device = dev)
+  yt <- torch::torch_tensor(y_train,
+                            dtype = torch::torch_long())$to(device = dev)
 
   loss_history <- numeric(epochs)
   val_acc_history <- rep(NA_real_, epochs)
@@ -470,8 +472,7 @@ foundation_fit_classifier <- function(encoder, x, y,
 print.edaphos_foundation_classifier <- function(x, ...) {
   cat("<edaphos_foundation_classifier>\n")
   cat(sprintf("  n classes     : %d  (%s)\n",
-              length(x$classes), paste(utils::head(x$classes, 5L),
-                                        collapse = ", ")))
+              length(x$classes), toString(utils::head(x$classes, 5L))))
   cat(sprintf("  feature_dim   : %d   head: %s\n",
               x$feature_dim, x$head_type))
   cat(sprintf("  regime        : %s\n",
@@ -568,7 +569,8 @@ predict.edaphos_foundation_classifier <- function(object, x,
 #' @seealso [predict.edaphos_foundation_regressor()].
 #' @examplesIf interactive() && requireNamespace("torch", quietly = TRUE) && torch::torch_is_installed()
 #' moco <- foundation_weights_load("edaphos-cerrado-moco-v1",
-#'                                 cache_dir = file.path(tempdir(), "edaphos-cache"))
+#'                                 cache_dir = file.path(tempdir(),
+#'                                                       "edaphos-cache"))
 #' n_ch <- moco$n_channels
 #'
 #' # SYNTHETIC PATCHES, NOT A SOIL SURVEY -- as in
@@ -677,7 +679,8 @@ foundation_fit_regressor <- function(encoder, x, y,
 
   xt <- torch::torch_tensor(x_train)$to(dtype = torch::torch_float(),
                                           device = dev)
-  yt <- torch::torch_tensor(y_train, dtype = torch::torch_float())$to(device = dev)
+  yt <- torch::torch_tensor(y_train,
+                            dtype = torch::torch_float())$to(device = dev)
 
   loss_history     <- numeric(epochs)
   val_rmse_history <- rep(NA_real_, epochs)
@@ -804,7 +807,8 @@ predict.edaphos_foundation_regressor <- function(object, x,
   xt <- torch::torch_tensor(x)$to(dtype = torch::torch_float(),
                                     device = dev)
   pred_n <- torch::with_no_grad({
-    as.numeric(.ft_forward(object$encoder, object$head, xt)$squeeze(-1L)$to(device = "cpu"))
+    as.numeric(.ft_forward(object$encoder, object$head,
+                           xt)$squeeze(-1L)$to(device = "cpu"))
   })
   pred_n * object$y_sd + object$y_mean
 }

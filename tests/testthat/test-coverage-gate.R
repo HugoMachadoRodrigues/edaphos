@@ -47,7 +47,8 @@ test_that("a codecov configuration exists and gates something", {
   expect_false(is.null(st$patch))
 })
 
-test_that("the coverage job installs libtorch, like the check job's torch leg", {
+test_that("the coverage job installs libtorch, like the check job's torch leg",
+          {
   root <- repo_root()
   skip_if(is.na(root), "not running from a source checkout")
   cov <- file.path(root, ".github", "workflows", "test-coverage.yaml")
@@ -65,7 +66,7 @@ test_that("the coverage job installs libtorch, like the check job's torch leg", 
   key_of <- function(f) {
     x <- readLines(f, warn = FALSE)
     i <- grep("^\\s*key:\\s*libtorch-", x)
-    if (!length(i)) NA_character_ else trimws(sub(".*key:", "", x[i[1]]))
+    if (length(i)) trimws(sub(".*key:", "", x[i[1]])) else NA_character_
   }
   expect_identical(key_of(cov), key_of(chk))
 })

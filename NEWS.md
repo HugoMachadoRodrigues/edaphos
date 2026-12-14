@@ -25,8 +25,6 @@ result:
   `edaphos:::`, and their mocks update a counter through an explicit
   environment instead of `<<-`. The vignettes and the scripts in `tools/` no
   longer use `<<-` either, and six vignettes no longer set `dpi` twice.
-* The argument `T` of `dm_cosine_schedule()` and `dm_fit()` keeps its name,
-  because renaming it would break existing calls.
 * Literal patterns are matched with `fixed = TRUE`, and the two release-bundle
   writers share one helper that zips from the parent directory and restores
   the working directory on exit.
@@ -35,6 +33,26 @@ result:
   integer or with floating-point arithmetic keep `expect_equal()`),
   `expect_length()`, `expect_named()`, `expect_type()`, `expect_s3_class()`,
   `expect_gt()` and its relatives, and one condition per expectation.
+
+Further lint fixes:
+
+* The number of diffusion steps in `dm_cosine_schedule()` and `dm_fit()` is
+  now `n_steps`. `T` still works, with a deprecation warning, so existing
+  calls keep running; a fitted model stores the step count where it did, so
+  saved fits load unchanged.
+* `switch()` statements whose default called `stop()` now check their input
+  first, and the two internal functions that only the tests used
+  (`.gnn_gat_layer()` and `.piml_dydz()`) moved to a test helper.
+* Fewer anonymous functions where the function can be passed directly,
+  `toString()` for `paste(x, collapse = ", ")`, `file.path()` for paths,
+  no `c()` around a single value, and no `if (!x) a else b`.
+* Consecutive `stopifnot()` calls are merged, and `log()` and `sqrt()` are
+  applied once to a vector rather than to each element.
+* The tests compare doubles with `expect_equal()` and an explicit tolerance,
+  and integers with `expect_identical()`. A map predicted in chunks is
+  compared with the whole map within the rounding a BLAS may introduce.
+* Lines are at most 80 characters, except roxygen tables, `@examplesIf`
+  conditions, test titles and long strings.
 
 # edaphos 2.1.3
 

@@ -142,7 +142,8 @@
 .no_fno_newcovariates <- function(object, newcovariates) {
   if (is.matrix(newcovariates))
     newcovariates <- array(newcovariates,
-                           dim = c(nrow(newcovariates), ncol(newcovariates), 1L))
+                           dim = c(nrow(newcovariates),
+                                   ncol(newcovariates), 1L))
   if (!is.array(newcovariates) || length(dim(newcovariates)) != 3L ||
       dim(newcovariates)[2L] != object$n_depths ||
       dim(newcovariates)[3L] != object$C_in)
@@ -397,7 +398,9 @@ no_fno_fit <- function(depths, targets, covariates,
       v_lin <- array(0, dim = dim(v))
       for (c_out in seq_len(width)) {
         for (c_in in seq_len(width)) {
-          v_lin[, , c_out] <- v_lin[, , c_out] + v[, , c_in] * W_list[[l]][c_in, c_out]
+          v_lin[, , c_out] <- v_lin[, , c_out] + v[, ,
+                                                   c_in] * W_list[[l]][c_in,
+                                                                       c_out]
         }
         v_lin[, , c_out] <- v_lin[, , c_out] + b_list[[l]][c_out]
       }
@@ -414,8 +417,8 @@ no_fno_fit <- function(depths, targets, covariates,
   }
 
   # Simple SGD with numerical gradient. The torch backend
-  # (R/pillar8_neural_operators_torch.R) is the one to train; for a small demo (n_obs <= 30,
-  # n_depths <= 20, width=8, n_blocks=2) 200 epochs run in ~2s.
+  # (R/pillar8_neural_operators_torch.R) is the one to train; for a small demo
+  # (n_obs <= 30, n_depths <= 20, width=8, n_blocks=2) 200 epochs run in ~2s.
   loss <- function() {
     y_hat <- forward()
     mean((y_hat - tgt_z)^2)
@@ -726,7 +729,8 @@ no_deeponet_fit <- function(depths, targets, covariates,
                   class(depths)[1L])
   .assert_type(is.matrix(targets), "targets", "a matrix",
                   class(targets)[1L],
-                  hint = "Each row is one observation; each column is one depth.")
+                  hint = paste0("Each row is one observation; each column is",
+                                " one depth."))
   if (ncol(targets) != length(depths)) {
     .stopf("`targets` has %d columns but `depths` has %d entries.",
             ncol(targets), length(depths),
@@ -742,11 +746,15 @@ no_deeponet_fit <- function(depths, targets, covariates,
   if (n_missing > 0L) {
     obs_row <- rowSums(is.finite(targets)); obs_col <- colSums(is.finite(targets))
     if (any(obs_row == 0L))
-      .stopf("%d observations have no measured depth at all.", sum(obs_row == 0L),
-             hint = "Drop them before fitting; the branch cannot be trained on them.")
+      .stopf("%d observations have no measured depth at all.",
+             sum(obs_row == 0L),
+             hint = paste0("Drop them before fitting; the branch cannot be",
+                           " trained on them."))
     if (any(obs_col == 0L))
-      .stopf("%d depth nodes are unmeasured in every observation.", sum(obs_col == 0L),
-             hint = "Drop those columns of `targets` and their entries in `depths`.")
+      .stopf("%d depth nodes are unmeasured in every observation.",
+             sum(obs_col == 0L),
+             hint = paste0("Drop those columns of `targets` and their entries",
+                           " in `depths`."))
   }
   .assert_type(is.matrix(covariates), "covariates", "a matrix",
                   class(covariates)[1L],
@@ -805,12 +813,14 @@ no_deeponet_fit <- function(depths, targets, covariates,
 
   forward <- function(cov_z, z_mat) {
     # Branch
-    h_b <- tanh(cov_std$X %*% W_b1 + matrix(b_b1, nrow = n_obs, ncol = branch_hidden,
+    h_b <- tanh(cov_std$X %*% W_b1 + matrix(b_b1, nrow = n_obs,
+                                            ncol = branch_hidden,
                                                byrow = TRUE))
     b_out <- h_b %*% W_b2 + matrix(b_b2, nrow = n_obs, ncol = output_dim,
                                        byrow = TRUE)
     # Trunk: z_mat is (n_depths x 1)
-    h_t <- tanh(z_mat %*% W_t1 + matrix(b_t1, nrow = n_depths, ncol = trunk_hidden,
+    h_t <- tanh(z_mat %*% W_t1 + matrix(b_t1, nrow = n_depths,
+                                        ncol = trunk_hidden,
                                            byrow = TRUE))
     t_out <- h_t %*% W_t2 + matrix(b_t2, nrow = n_depths, ncol = output_dim,
                                        byrow = TRUE)

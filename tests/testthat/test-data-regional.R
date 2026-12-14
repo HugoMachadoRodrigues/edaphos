@@ -35,7 +35,8 @@ test_that("br_amazon: every numeric column is finite and in plausible ranges", {
   expect_true(all(br_amazon$slope <= 8))
 })
 
-test_that("br_pantanal: every numeric column is finite and in plausible ranges", {
+test_that("br_pantanal: every numeric column is finite and in plausible ranges",
+          {
   for (cc in c("x", "y", "elev", "slope", "twi", "map_mm", "ndvi", "soc")) {
     expect_true(all(is.finite(br_pantanal[[cc]])),
                   info = sprintf("non-finite in %s", cc))

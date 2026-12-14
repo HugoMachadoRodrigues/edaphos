@@ -17,7 +17,7 @@
 }
 
 test_that("dm_cosine_schedule: returns well-formed arrays", {
-  sch <- dm_cosine_schedule(T = 20L)
+  sch <- dm_cosine_schedule(n_steps = 20L)
   expect_identical(sch$T, 20L)
   expect_length(sch$alphas,   20L)
   expect_length(sch$betas,    20L)
@@ -31,7 +31,7 @@ test_that("dm_cosine_schedule: returns well-formed arrays", {
 
 test_that("dm_fit: produces a fitted object with the expected schema", {
   p <- .mk_soil_patches(n = 6L, H = 6L, W = 6L)
-  fit <- dm_fit(p, T = 10L, epochs = 5L, hidden = 8L,
+  fit <- dm_fit(p, n_steps = 10L, epochs = 5L, hidden = 8L,
                   lr = 0.05, seed = 1L)
   expect_s3_class(fit, "edaphos_dm_fit")
   expect_identical(fit$H, 6L); expect_identical(fit$W, 6L)
@@ -42,7 +42,7 @@ test_that("dm_fit: produces a fitted object with the expected schema", {
 
 test_that("dm_sample: returns an array of the expected shape", {
   p <- .mk_soil_patches(n = 6L, H = 6L, W = 6L)
-  fit <- dm_fit(p, T = 8L, epochs = 3L, hidden = 8L,
+  fit <- dm_fit(p, n_steps = 8L, epochs = 3L, hidden = 8L,
                   lr = 0.05, seed = 1L)
   out <- dm_sample(fit, n_samples = 4L, seed = 1L)
   expect_true(is.array(out))
@@ -54,7 +54,7 @@ test_that("dm_fit: conditioning vector of correct dim is accepted", {
   p <- .mk_soil_patches(n = 8L, H = 4L, W = 4L)
   cond <- matrix(stats::rnorm(8 * 3), 8L, 3L)
   fit <- dm_fit(p, conditioning = cond,
-                  T = 6L, epochs = 3L, hidden = 8L,
+                  n_steps = 6L, epochs = 3L, hidden = 8L,
                   lr = 0.05, seed = 1L)
   expect_identical(fit$cond_dim, 3L)
   new_cond <- matrix(stats::rnorm(2 * 3), 2L, 3L)
@@ -65,7 +65,7 @@ test_that("dm_fit: conditioning vector of correct dim is accepted", {
 
 test_that("dm_fit: print method emits a readable header", {
   p <- .mk_soil_patches(n = 4L, H = 4L, W = 4L)
-  fit <- dm_fit(p, T = 6L, epochs = 2L, hidden = 8L, seed = 1L)
+  fit <- dm_fit(p, n_steps = 6L, epochs = 2L, hidden = 8L, seed = 1L)
   out <- utils::capture.output(print(fit))
   expect_true(any(grepl("edaphos_dm_fit", out, fixed = TRUE)))
   expect_true(any(grepl("Pillar 9", out, fixed = TRUE)))

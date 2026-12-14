@@ -38,7 +38,8 @@ test_that("the submission self-report agrees with the measured facts", {
   skip_if_not(file.exists(fp), "facts.json not built")
 
   f  <- jsonlite::fromJSON(fp, simplifyVector = TRUE)
-  md <- readLines(file.path(root, "inst", "rosc", "submission.md"), warn = FALSE)
+  md <- readLines(file.path(root, "inst", "rosc", "submission.md"),
+                  warn = FALSE)
 
   # The generated region must exist. Its absence means someone replaced the
   # block by hand, which is the failure this file is here to catch.
@@ -73,7 +74,8 @@ test_that("the submission self-report agrees with the measured facts", {
 test_that("the submission document states the package's actual version", {
   root <- pkg_root_sub()
   skip_if(is.na(root), "not running from a source checkout")
-  md  <- readLines(file.path(root, "inst", "rosc", "submission.md"), warn = FALSE)
+  md  <- readLines(file.path(root, "inst", "rosc", "submission.md"),
+                   warn = FALSE)
   ver <- read.dcf(file.path(root, "DESCRIPTION"), "Version")[1, 1]
 
   hdr <- grep("^# rOpenSci pre-submission inquiry", md, value = TRUE)
@@ -104,7 +106,6 @@ test_that("maintainer documentation does not install into the user library", {
                            "matches source-root-relative paths, so a bare",
                            "`^rosc$` never fires"))
   # The specific file this was written for.
-  expect_true(any(vapply(pats,
-                         function(p) grepl(p, "inst/rosc/submission.md", perl = TRUE),
-                         TRUE)))
+  expect_true(any(vapply(pats, grepl, TRUE, x = "inst/rosc/submission.md",
+                         perl = TRUE)))
 })

@@ -106,15 +106,17 @@ one <- function(v, label) {
       tryCatch(gstat::fit.variogram(vg, init), error = function(e) NULL),
       warning = function(w) invokeRestart("muffleWarning"))
     if (is.null(fm) || nrow(fm) < 2) next
-    ok <- isTRUE(attr(fm, "singular") == FALSE) &&
-          !isTRUE(grepl("No convergence", attr(fm, "fit.message") %||% ""))
+    ok <- isFALSE(attr(fm, "singular")) &&
+          !isTRUE(grepl("No convergence", attr(fm, "fit.message") %||% "",
+                        fixed = TRUE))
     sse <- attr(fm, "SSErr")
     if (is.null(best) || (is.finite(sse) && sse < attr(best, "SSErr"))) {
       best <- fm; conv <- ok
     }
   }
   if (is.null(best)) {
-    return(list(name = v, label = label, vg = vg, model = NULL, converged = FALSE,
+    return(list(name = v, label = label, vg = vg, model = NULL,
+                converged = FALSE,
                 nugget = NA_real_, psill = NA_real_, range = NA_real_,
                 nugget_ratio = NA_real_))
   }
@@ -180,14 +182,17 @@ resid_one <- function(v, label) {
   best <- NULL; conv <- FALSE
   v0 <- stats::var(stats::residuals(m))
   for (r0 in CUTOFF * c(0.05, 0.15, 0.3, 0.6)) {
-    init <- gstat::vgm(psill = 0.5 * v0, model = "Exp", range = r0, nugget = 0.5 * v0)
+    init <- gstat::vgm(psill = 0.5 * v0, model = "Exp", range = r0,
+                       nugget = 0.5 * v0)
     fm <- withCallingHandlers(
       tryCatch(gstat::fit.variogram(vg, init), error = function(e) NULL),
       warning = function(w) invokeRestart("muffleWarning"))
     if (is.null(fm) || nrow(fm) < 2) next
-    ok <- isTRUE(attr(fm, "singular") == FALSE) &&
-          !isTRUE(grepl("No convergence", attr(fm, "fit.message") %||% ""))
-    if (is.null(best) || attr(fm, "SSErr") < attr(best, "SSErr")) { best <- fm; conv <- ok }
+    ok <- isFALSE(attr(fm, "singular")) &&
+          !isTRUE(grepl("No convergence", attr(fm, "fit.message") %||% "",
+                        fixed = TRUE))
+    if (is.null(best) || attr(fm, "SSErr") < attr(best,
+                                                  "SSErr")) { best <- fm; conv <- ok }
   }
   nug <- if (is.null(best)) NA_real_ else best$psill[best$model == "Nug"]
   psl <- if (is.null(best)) NA_real_ else best$psill[best$model != "Nug"]
@@ -216,12 +221,16 @@ cat("\n=== Is the fitted depth function mappable? ===\n")
 cat(sprintf("cutoff %.0f km, %s point pairs.\n", CUTOFF,
             format(.npairs, big.mark = ",")))
 cat("nugget_ratio = nugget / (nugget + partial sill).\n")
-cat("Cambardella et al. (1994): <0.25 strong, 0.25-0.75 moderate, >0.75 weak.\n\n")
+cat(
+    paste0("Cambardella et al. (1994): <0.25 strong, 0.25-0.75 moderate,",
+           " >0.75 weak.\n\n"))
 print(tab, row.names = FALSE, digits = 3)
 
 nr <- tab$nugget_ratio[is.finite(tab$nugget_ratio)]
-cat(sprintf("\nparameters with an identified variogram (converged, range inside\n"))
-cat(sprintf("  the cutoff): %d of %d\n", sum(tab$converged & tab$range_in_window),
+cat(sprintf(
+    "\nparameters with an identified variogram (converged, range inside\n"))
+cat(sprintf("  the cutoff): %d of %d\n",
+            sum(tab$converged & tab$range_in_window),
             nrow(tab)))
 if (length(nr)) {
   cat(sprintf("  of those, median nugget ratio %.2f; weak (>0.75): %d\n",

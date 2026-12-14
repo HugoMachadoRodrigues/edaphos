@@ -17,7 +17,7 @@
 test_that("dm_fit(backend='torch'): fits U-Net and returns valid schema", {
   .skip_if_no_torch()
   stack <- .mk_torch_patches(n = 4L, H = 8L, W = 8L)
-  fit <- dm_fit(stack, T = 10L, epochs = 3L, hidden = 8L,
+  fit <- dm_fit(stack, n_steps = 10L, epochs = 3L, hidden = 8L,
                   lr = 0.01, seed = 1L,
                   backend = "torch", device = "cpu")
   expect_s3_class(fit, "edaphos_dm_fit")
@@ -30,7 +30,7 @@ test_that("dm_fit(backend='torch'): fits U-Net and returns valid schema", {
 test_that("dm_sample(backend='torch'): returns the expected shape", {
   .skip_if_no_torch()
   stack <- .mk_torch_patches(n = 4L, H = 8L, W = 8L)
-  fit <- dm_fit(stack, T = 6L, epochs = 2L, hidden = 8L,
+  fit <- dm_fit(stack, n_steps = 6L, epochs = 2L, hidden = 8L,
                   lr = 0.01, seed = 1L, backend = "torch")
   out <- dm_sample(fit, n_samples = 2L, seed = 1L)
   expect_identical(dim(out), c(2L, 8L, 8L))
@@ -42,7 +42,7 @@ test_that("torch DDPM: conditioning vector is accepted end-to-end", {
   stack <- .mk_torch_patches(n = 4L, H = 8L, W = 8L)
   cond <- matrix(stats::rnorm(4 * 3), 4L, 3L)
   fit <- dm_fit(stack, conditioning = cond,
-                  T = 6L, epochs = 2L, hidden = 8L,
+                  n_steps = 6L, epochs = 2L, hidden = 8L,
                   lr = 0.01, seed = 1L, backend = "torch")
   expect_identical(fit$cond_dim, 3L)
   out <- dm_sample(fit, n_samples = 2L,

@@ -20,9 +20,9 @@ new_active_soil_model <- function(labeled, model, config, history,
 print.edaphos_al_model <- function(x, ...) {
   cat("<edaphos_al_model>\n")
   cat("  target     :", x$target, "\n")
-  cat("  covariates :", paste(x$covariates, collapse = ", "), "\n")
+  cat("  covariates :", toString(x$covariates), "\n")
   cat("  coords     :", if (is.null(x$coords)) "<none>"
-                         else paste(x$coords, collapse = ", "), "\n")
+                         else toString(x$coords), "\n")
   cat("  n labeled  :", nrow(x$labeled), "\n")
   cat("  iterations :", max(0L, length(x$history) - 1L), "\n")
   if (length(x$history) > 0L) {

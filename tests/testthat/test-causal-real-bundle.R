@@ -5,13 +5,15 @@
 ## number cannot pass review. (Guards against a recurrence of finding F862881,
 ## where the published betas matched nothing in the shipped artefact.)
 
-bpath <- system.file("extdata", "causal_cerrado_real_v2.rds", package = "edaphos")
+bpath <- system.file("extdata", "causal_cerrado_real_v2.rds",
+                     package = "edaphos")
 
 test_that("the real causal bundle is present and well-formed", {
   skip_if(bpath == "", "causal_cerrado_real_v2.rds not installed")
   b <- readRDS(bpath)
   expect_identical(b$schema_version, 3L)
-  expect_gt(b$n_profiles, 1000L)   # WoSIS topsoil profiles inside the IBGE Cerrado polygon
+  # WoSIS topsoil profiles inside the IBGE Cerrado polygon
+  expect_gt(b$n_profiles, 1000L)
   # $profiles itself is no longer shipped -- it was the pull.
   expect_null(b$profiles)
   expect_true(all(c("effects", "iv", "simpson", "encoder") %in% names(b)))
@@ -30,7 +32,8 @@ test_that("shipped backdoor betas are reproduced from the shipped profiles", {
   for (i in seq_len(nrow(b$effects))) {
     ex   <- b$effects$exposure[i]
     aset <- trimws(strsplit(b$effects$adjustment[i], ",", fixed = TRUE)[[1]])
-    fit  <- stats::lm(stats::reformulate(c(ex, aset), "soc_topsoil_gkg"), data = d)
+    fit  <- stats::lm(stats::reformulate(c(ex, aset),
+                                         "soc_topsoil_gkg"), data = d)
     # point estimate must match the shipped table to 4 dp (deterministic)
     expect_equal(unname(coef(fit)[ex]), b$effects$beta_adj[i], tolerance = 1e-4,
                  info = sprintf("adjusted beta for %s", ex))
@@ -41,7 +44,9 @@ test_that("shipped backdoor betas are reproduced from the shipped profiles", {
   }
 })
 
-test_that("MAP and clay are the significant, robust associations; tree cover is not distinguishable from zero", {
+test_that(
+    paste0("MAP and clay are the significant, robust associations; tree cover",
+           " is not distinguishable from zero"), {
   skip_if(bpath == "", "bundle not installed")
   e <- readRDS(bpath)$effects
   sig <- e$exposure[e$signif]

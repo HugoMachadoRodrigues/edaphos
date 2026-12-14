@@ -54,22 +54,26 @@ message(sprintf("  %d horizons with every predictor present", nrow(H)))
 prof <- unique(H[, c("profile_id", "lon", "lat")])
 SF <- spatial_block_folds(as.matrix(prof[, c("lon", "lat")]), k = 5L,
                           buffer_km = 5, seed = 23L)
-message(sprintf("  %d spatially blocked folds over %d profiles; %d profiles buffered out",
+message(sprintf(
+    "  %d spatially blocked folds over %d profiles; %d profiles buffered out",
                 length(SF$test), nrow(prof), sum(SF$n_buffered)))
 
 MODELS <- list(
-  `constant (profile-set mean)` = function(tr, te) rep(mean(tr$bd_g_cm3), nrow(te)),
+  `constant (profile-set mean)` = function(tr,
+                                           te) rep(mean(tr$bd_g_cm3), nrow(te)),
   `carbon only (log-linear)` = function(tr, te) {
     m <- stats::lm(bd_g_cm3 ~ log_soc, data = tr)
     as.numeric(stats::predict(m, te))
   },
   `carbon + depth + texture` = function(tr, te) {
-    m <- stats::lm(stats::as.formula(paste("bd_g_cm3 ~", paste(PRED, collapse = " + "))),
+    m <- stats::lm(stats::as.formula(paste("bd_g_cm3 ~",
+                                           paste(PRED, collapse = " + "))),
                    data = tr)
     as.numeric(stats::predict(m, te))
   },
   `random forest` = function(tr, te) {
-    m <- ranger::ranger(stats::as.formula(paste("bd_g_cm3 ~", paste(PRED, collapse = " + "))),
+    m <- ranger::ranger(stats::as.formula(paste("bd_g_cm3 ~",
+                                                paste(PRED, collapse = " + "))),
                         data = tr, num.trees = 500L, seed = 23L)
     as.numeric(stats::predict(m, data = te)$predictions)
   }
@@ -124,15 +128,17 @@ if (agg$skill_vs_constant[1] <= 0)
       "  arithmetic below should say so.\n", sep = "")
 
 # --- the fitted PTF, on everything -----------------------------------------
-fit_full <- if (grepl("forest", best)) {
-  ranger::ranger(stats::as.formula(paste("bd_g_cm3 ~", paste(PRED, collapse = " + "))),
+fit_full <- if (grepl("forest", best, fixed = TRUE)) {
+  ranger::ranger(stats::as.formula(paste("bd_g_cm3 ~", paste(PRED,
+                                                             collapse = " + "))),
                  data = H, num.trees = 500L, seed = 23L)
-} else if (grepl("carbon only", best)) {
+} else if (grepl("carbon only", best, fixed = TRUE)) {
   stats::lm(bd_g_cm3 ~ log_soc, data = H)
-} else if (grepl("constant", best)) {
+} else if (grepl("constant", best, fixed = TRUE)) {
   structure(list(mean = mean(H$bd_g_cm3)), class = "ptf_constant")
 } else {
-  stats::lm(stats::as.formula(paste("bd_g_cm3 ~", paste(PRED, collapse = " + "))),
+  stats::lm(stats::as.formula(paste("bd_g_cm3 ~",
+                                    paste(PRED, collapse = " + "))),
             data = H)
 }
 
@@ -154,21 +160,27 @@ ptf_predict <- local({
     as.numeric(stats::predict(.fit, nd))
   }
 })
-stopifnot(is.finite(ptf_predict(data.frame(soc_g_kg = c(1, 20), depth_mid = c(10, 100),
-                                           clay = c(30, 30), sand = c(40, 40)))))
+stopifnot(is.finite(ptf_predict(data.frame(soc_g_kg = c(1, 20),
+                                           depth_mid = c(10, 100),
+                                           clay = c(30,
+                                                    30), sand = c(40, 40)))))
 
 cat("\n=== where the PTF is being asked to work ===\n")
 W <- readRDS(records_path("piml_wosis_cerrado"))$horizons
-cat(sprintf("calibration: carbon %.1f-%.1f g/kg, depth %g-%g cm, clay %.0f-%.0f%%\n",
+cat(sprintf(
+    "calibration: carbon %.1f-%.1f g/kg, depth %g-%g cm, clay %.0f-%.0f%%\n",
             min(H$soc_g_kg), max(H$soc_g_kg), min(H$depth_mid), max(H$depth_mid),
             min(H$clay), max(H$clay)))
 cat(sprintf("application: carbon %.1f-%.1f g/kg, depth %g-%g cm\n",
             min(W$soc_g_kg, na.rm = TRUE), max(W$soc_g_kg, na.rm = TRUE),
             min(W$depth_mid, na.rm = TRUE), max(W$depth_mid, na.rm = TRUE)))
-out_c <- mean(W$soc_g_kg > max(H$soc_g_kg) | W$soc_g_kg < min(H$soc_g_kg), na.rm = TRUE)
+out_c <- mean(W$soc_g_kg > max(H$soc_g_kg) | W$soc_g_kg < min(H$soc_g_kg),
+              na.rm = TRUE)
 out_d <- mean(W$depth_mid > max(H$depth_mid), na.rm = TRUE)
-cat(sprintf("WoSIS horizons outside the calibrated carbon range: %.1f%%\n", 100 * out_c))
-cat(sprintf("WoSIS horizons deeper than any calibration horizon: %.1f%%\n", 100 * out_d))
+cat(sprintf("WoSIS horizons outside the calibrated carbon range: %.1f%%\n",
+            100 * out_c))
+cat(sprintf("WoSIS horizons deeper than any calibration horizon: %.1f%%\n",
+            100 * out_d))
 
 saveRDS(list(
              # Binds this bundle to the script that made it: see R/provenance.R.
@@ -176,10 +188,12 @@ saveRDS(list(
              cv = R, aggregate = agg, best = best,
              blocked_rmse = agg$RMSE[1], blocked_rel_rmse = agg$rel_RMSE[1],
              fit = fit_full, predict = ptf_predict, predictors = PRED,
-             calibration = list(n = nrow(H), n_profiles = length(unique(H$profile_id)),
+             calibration = list(n = nrow(H),
+                                n_profiles = length(unique(H$profile_id)),
                                 soc = range(H$soc_g_kg), depth = range(H$depth_mid),
                                 clay = range(H$clay), bd = range(H$bd_g_cm3)),
-             extrapolation = list(frac_carbon_outside = out_c, frac_deeper = out_d),
+             extrapolation = list(frac_carbon_outside = out_c,
+                                  frac_deeper = out_d),
              source = U$dataset, doi = U$doi,
              built_by = "data-raw/piml_ptf_bulk_density.R"),
         records_path("piml_ptf_bulk_density"))

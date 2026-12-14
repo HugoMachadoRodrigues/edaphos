@@ -1,6 +1,7 @@
 ## Regression tests for the Pillar 2 (PIML) review fixes.
 
-test_that("bridge: a Bayesian ode_fit is evaluated at its MAP, one value per depth", {
+test_that(
+    "bridge: a Bayesian ode_fit is evaluated at its MAP, one value per depth", {
   depths <- c(5, 15, 30, 60, 100)
   values <- c(25, 18, 12, 8, 6.5)
   fb <- piml_profile_fit_bayesian(depths, values, seed = 1)
@@ -31,7 +32,8 @@ test_that("bridge: predict.edaphos_piml_qkrr needs one depth per new row", {
   expect_length(predict(fit, X[1:3, ], newdepths = z[1:3]), 3L)
 })
 
-test_that("Bayesian fit: a partial custom prior is completed from the default", {
+test_that("Bayesian fit: a partial custom prior is completed from the default",
+          {
   depths <- c(5, 15, 30, 60, 100)
   values <- c(25, 18, 12, 8, 6.5)
   # Before the fix `sigma_scale` came back NULL and the fit failed.
@@ -44,7 +46,9 @@ test_that("Bayesian fit: a partial custom prior is completed from the default", 
                "unknown")
 })
 
-test_that("piml_hierarchical_fit refuses missing values instead of training a NaN model", {
+test_that(
+    paste0("piml_hierarchical_fit refuses missing values instead of training",
+           " a NaN model"), {
   .skip_if_no_torch()   # skips on CRAN; see helper-torch.R
   pedons <- data.frame(pedon = rep(c("A", "B"), each = 3),
                        depth = rep(c(5, 20, 50), 2),

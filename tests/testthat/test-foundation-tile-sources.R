@@ -10,13 +10,13 @@
 # _era5().
 #
 # Their only worked examples run in interactive sessions alone (they download),
-# so to R CMD check they are documentation: it never runs them, and nothing verified
-# that the behaviour it describes still holds. Those examples make specific,
-# falsifiable claims -- that "0-5cm" and the integer 5 are the same request,
-# that an unknown depth is rejected "before a single byte is downloaded", that
-# `res` is ignored while `country` is non-NULL, that WorldClim layers come back
-# named wc_prec_01, that derived terrain layers are in degrees. Each of those
-# is asserted below.
+# so to R CMD check they are documentation: it never runs them, and nothing
+# verified that the behaviour it describes still holds. Those examples make
+# specific, falsifiable claims -- that "0-5cm" and the integer 5 are the same
+# request, that an unknown depth is rejected "before a single byte is
+# downloaded", that `res` is ignored while `country` is non-NULL, that WorldClim
+# layers come back named wc_prec_01, that derived terrain layers are in degrees.
+# Each of those is asserted below.
 #
 # NOTHING HERE TOUCHES THE NETWORK
 # --------------------------------
@@ -103,7 +103,8 @@ test_that("a malformed AoI is rejected before any download is attempted", {
   for (a in bad) {
     for (call_it in list(
       function(x) foundation_tile_source_soilgrids("soc", aoi = x),
-      function(x) foundation_tile_source_worldclim("prec", country = "BRA", aoi = x),
+      function(x) foundation_tile_source_worldclim("prec",
+                                                   country = "BRA", aoi = x),
       function(x) foundation_tile_source_srtm(aoi = x)
     )) {
       msg <- conditionMessage(err_of(call_it(a)))
@@ -116,7 +117,8 @@ test_that("a malformed AoI is rejected before any download is attempted", {
 })
 
 test_that("the numeric, SpatExtent and sf-bbox spellings of an AoI agree", {
-  skip_on_cran()  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  # over 0.5 s on a Windows runner; runs on every GitHub Actions leg
+  skip_on_cran()
   skip_tiles()
   skip_if_not_installed("sf")
   local_geodata(soil_world = function(...) fake_stack(1L))
@@ -140,13 +142,15 @@ test_that("the numeric, SpatExtent and sf-bbox spellings of an AoI agree", {
   # 6 x 6 degree span, so a no-op crop would leave a much bigger extent.
   # fake_stack() is 60 x 60 over 6 degrees, so 0.1-degree cell edges fall
   # exactly on the AoI and terra::crop() has nothing to snap outward to.
-  expect_identical(unname(as.vector(terra::ext(by_numeric))), c(-50, -48, -16, -14))
+  expect_identical(unname(as.vector(terra::ext(by_numeric))),
+                   c(-50, -48, -16, -14))
 })
 
 
 # ---- SoilGrids: depth normalisation -----------------------------------------
 
-test_that("every documented depth string maps to geodata's integer upper bound", {
+test_that("every documented depth string maps to geodata's integer upper bound",
+          {
   skip_tiles()
   # An off-by-one or copy-paste slip in depth_map is invisible at runtime --
   # it just downloads the wrong horizon -- so pin all six pairs.
@@ -208,11 +212,13 @@ test_that("an unknown depth is rejected before the AoI is even evaluated", {
 
   # The message enumerates all six intervals -- the docs promise it "names all
   # six", and a hand-written list drifts from depth_map the moment one changes.
-  for (nm in c("0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm")) {
+  for (nm in c("0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm",
+               "100-200cm")) {
     expect_match(msg, nm, fixed = TRUE)
   }
   # ...and points at the integer alternative.
-  expect_match(msg, "(or an integer in c(5, 15, 30, 60, 100, 200))", fixed = TRUE)
+  expect_match(msg, "(or an integer in c(5, 15, 30, 60, 100, 200))",
+               fixed = TRUE)
 })
 
 test_that("depths outside the six standard intervals are all rejected", {
@@ -228,7 +234,8 @@ test_that("depths outside the six standard intervals are all rejected", {
 
 # ---- SoilGrids: request pass-through and layer naming -----------------------
 
-test_that("soilgrids forwards var/stat/path unchanged and prefixes each layer", {
+test_that("soilgrids forwards var/stat/path unchanged and prefixes each layer",
+          {
   skip_tiles()
   seen <- new.env(parent = emptyenv())
   seen$calls <- list()
@@ -307,7 +314,7 @@ test_that("country = NULL uses worldclim_global and forwards res", {
   expect_null(seen$args$country)
   # bio is not monthly: the naming must follow the layer count, not a
   # hard-coded 12.
-  expect_equal(terra::nlyr(out), 19L)
+  expect_identical(terra::nlyr(out), 19)
   expect_identical(names(out)[c(1L, 19L)], c("wc_bio_01", "wc_bio_19"))
 })
 
@@ -320,7 +327,7 @@ test_that("worldclim names layers wc_<var>_<nn> with a zero-padded index", {
 
   # Two monthly variables are 24 channels, not 2 -- the count the encoder's
   # first convolution has to match.
-  expect_equal(terra::nlyr(out), 24L)
+  expect_identical(terra::nlyr(out), 24)
   expect_named(out,
                c(paste0("wc_prec_", sprintf("%02d", 1:12)),
                  paste0("wc_tavg_", sprintf("%02d", 1:12))))
@@ -336,7 +343,7 @@ test_that("a single-band worldclim product still gets a _01 suffix", {
 
   out <- foundation_tile_source_worldclim("elev", country = "BRA",
                                           aoi = aoi_cerrado)
-  expect_equal(terra::nlyr(out), 1L)
+  expect_identical(terra::nlyr(out), 1)
   expect_named(out, "wc_elev_01")
 })
 
@@ -372,7 +379,7 @@ test_that("srtm forwards country and stacks elev first, then derived layers in o
   expect_identical(seen$args$country, "KEN")
   expect_identical(seen$args$path, tempdir())
 
-  expect_equal(terra::nlyr(out), 4L)
+  expect_identical(terra::nlyr(out), 4)
   expect_named(out, c("elev", "slope", "TPI", "roughness"))
 })
 
@@ -381,7 +388,7 @@ test_that("srtm with an empty derive returns elevation alone", {
   local_geodata(elevation_30s = function(...) fake_elev())
 
   out <- foundation_tile_source_srtm(aoi = aoi_cerrado, derive = character(0))
-  expect_equal(terra::nlyr(out), 1L)
+  expect_identical(terra::nlyr(out), 1)
   expect_named(out, "elev")
 })
 
@@ -411,7 +418,7 @@ test_that("srtm crops to the AoI before deriving terrain", {
   # The fake tile spans 6 x 6 degrees; the AoI is 2 x 2. A missing crop would
   # leave the full national tile and blow up memory on a real download.
   expect_identical(unname(as.vector(terra::ext(out))), c(-50, -48, -16, -14))
-  expect_equal(dim(out)[1:2], c(20L, 20L))
+  expect_identical(dim(out)[1:2], c(20, 20))
 })
 
 
@@ -429,7 +436,8 @@ test_that("each geodata-backed source names its own product in the install hint"
     "Install `geodata` to fetch SoilGrids", fixed = TRUE)
 
   expect_match(conditionMessage(err_of(
-    foundation_tile_source_worldclim("prec", country = "BRA", aoi = aoi_cerrado))),
+    foundation_tile_source_worldclim("prec", country = "BRA",
+                                     aoi = aoi_cerrado))),
     "Install `geodata` for WorldClim", fixed = TRUE)
 
   expect_match(conditionMessage(err_of(
@@ -437,7 +445,8 @@ test_that("each geodata-backed source names its own product in the install hint"
     "Install `geodata` for SRTM", fixed = TRUE)
 })
 
-test_that("the geodata guard fires before the AoI is coerced or anything downloads", {
+test_that(
+    "the geodata guard fires before the AoI is coerced or anything downloads", {
   skip_tiles()
   local_geodata()
   local_pkg_absent("geodata")

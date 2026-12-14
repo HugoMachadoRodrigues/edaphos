@@ -58,7 +58,8 @@ test_that("causal_kg_rename collapses synonymous nodes and merges edges", {
   expect_equal(edges$confidence, 0.9)
 })
 
-test_that("AGROVOC align does not cache a failed request and folds case first", {
+test_that("AGROVOC align does not cache a failed request and folds case first",
+          {
   cache <- tempfile(fileext = ".rds")
   on.exit(unlink(cache), add = TRUE)
   calls <- 0L

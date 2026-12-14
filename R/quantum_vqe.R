@@ -147,7 +147,7 @@ quantum_hamiltonian <- function(pauli_terms, n_qubits = NULL) {
   ok <- vapply(strings, .qk_is_valid_pauli, logical(1L), n = n_qubits)
   if (!all(ok)) {
     bad <- strings[!ok]
-    stop("Invalid Pauli string(s): ", paste(bad, collapse = ", "),
+    stop("Invalid Pauli string(s): ", toString(bad),
          " (expected ", n_qubits,
          " characters from {I,X,Y,Z}).", call. = FALSE)
   }
@@ -476,13 +476,15 @@ quantum_vqe_exact <- function(hamiltonian) {
 
 .qk_optimizer <- function(name, max_iter) {
   name <- toupper(name)
+  if (!(length(name) == 1L &&
+        name %in% c("COBYLA", "SPSA", "SLSQP", "L-BFGS-B")))
+    stop("Unknown optimizer: ", name, call. = FALSE)
   switch(
     name,
     COBYLA = .qk_env$qo$COBYLA(maxiter = as.integer(max_iter)),
     SPSA   = .qk_env$qo$SPSA(maxiter  = as.integer(max_iter)),
     SLSQP  = .qk_env$qo$SLSQP(maxiter = as.integer(max_iter)),
-    `L-BFGS-B` = .qk_env$qo$L_BFGS_B(maxiter = as.integer(max_iter)),
-    stop("Unknown optimizer: ", name, call. = FALSE)
+    `L-BFGS-B` = .qk_env$qo$L_BFGS_B(maxiter = as.integer(max_iter))
   )
 }
 
