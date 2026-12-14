@@ -1,3 +1,22 @@
+# edaphos (development version)
+
+## Reproduction
+
+* The RUN-ORDER rebuild section now covers the encoder rows of Table 13 and
+  Table 14: the training of the two encoders, the two extra runs of
+  `benchmark_wosis_p4_p5_p7.R` with `EDAPHOS_ENCODER` and `EDAPHOS_P457_OUT`,
+  `p4_encoder_variants.R`, and `buffer_effect.R`.
+* RUN-ORDER marks scripts that read intermediate results from
+  `data-raw/build/` as `local outputs`; `p4_encoder_variants.R` was listed as
+  `shipped data only`.
+
+## Manuscript
+
+* The advantage of least squares is stated for RMSE only, as in the Results:
+  the encoder without the carbon channel has the highest mean NSE.
+* The conclusion describes the tree-cover over-identification test as a
+  failure to reject, not as a pass.
+
 # edaphos 2.1.2
 
 This is the version the manuscript submitted to Environmental Data Science

@@ -93,6 +93,15 @@ for (i in seq_along(scripts)) {
   if (grepl("torch::|torch_is_installed", txt)) n <- c(n, "torch")
   if (grepl("ollama|causal_llm_extract", txt)) n <- c(n, "local LLM")
   if (grepl("records_path\\(|read_records\\(|records_dir\\(", txt)) n <- c(n, "record cache")
+  # Intermediate results another script left in data-raw/build/ (not shipped,
+  # not in git). p4_encoder_variants.R reads its three benchmark runs from
+  # there through a vector of paths, which the readRDS scan above cannot see,
+  # and was listed as "shipped data only".
+  build_rds <- unique(basename(regmatches(code, gregexpr(
+    '["\']data-raw/build/[^"\'/]+\\.rds["\']', code))[[1]]))
+  build_rds <- gsub('["\']', "", build_rds)
+  if (length(setdiff(build_rds, writes[[i]])) && !identical(basename(scripts[i]), "records.R"))
+    n <- c(n, "local outputs")
   needs[[i]] <- n
 }
 
@@ -137,6 +146,10 @@ lines <- c(
   "against the bundles in `inst/extdata/` and reproduces offline, while one",
   "marked `network` re-downloads from WoSIS, SoilData or Copernicus and will",
   "differ if those archives have changed.",
+  "",
+  "A script marked `local outputs` reads results that another script wrote",
+  "into `data-raw/build/`, which is neither shipped nor in git; run that script",
+  "first (the section below names it for the benchmark variants).",
   "",
   "A script marked `record cache` reads soil-profile records that the package",
   "does not ship, because they are third-party measurements under per-record",
@@ -210,7 +223,31 @@ lines <- c(
   "   `benchmark_wosis_6pillar.R`, which writes",
   "   `inst/extdata/benchmark_wosis_6pillar.rds`; then",
   "   `interval_width_vs_extrapolation.R` followed by `publish_bundle.R",
-  "   interval_width_vs_extrapolation data-raw/interval_width_vs_extrapolation.R`.",
+  "   interval_width_vs_extrapolation data-raw/interval_width_vs_extrapolation.R`;",
+  "   then `buffer_effect.R`, which reruns the benchmark with and without the",
+  "   68 km buffer and writes `inst/extdata/buffer_effect.rds` (Table 14).",
+  "   The encoder rows of Table 13 need two more encoders and two more runs of",
+  "   the Pillar-4 benchmark. `pretrain_cerrado_train_nosoc.R` trains the",
+  "   encoder without the carbon channel into",
+  "   `tools/pretrain/edaphos-cerrado-moco-nosoc/`, and",
+  "   `pretrain_cerrado_train_v2.R` the 200,000-step encoder into",
+  "   `tools/pretrain/edaphos-cerrado-moco-v2/` (both torch). Each is then",
+  "   scored by `benchmark_wosis_p4_p5_p7.R`, with the encoder folder and the",
+  "   output named in the environment:",
+  "",
+  "   ```sh",
+  "   EDAPHOS_ENCODER=tools/pretrain/edaphos-cerrado-moco-nosoc \\",
+  "     EDAPHOS_P457_OUT=data-raw/build/benchmark_wosis_p4_p5_p7_nosoc.rds \\",
+  "     Rscript data-raw/benchmark_wosis_p4_p5_p7.R",
+  "   EDAPHOS_ENCODER=tools/pretrain/edaphos-cerrado-moco-v2 \\",
+  "     EDAPHOS_P457_OUT=data-raw/build/benchmark_wosis_p4_p5_p7_v2.rds \\",
+  "     Rscript data-raw/benchmark_wosis_p4_p5_p7.R",
+  "   ```",
+  "",
+  "   `p4_encoder_variants.R` then reads the three runs in `data-raw/build/`",
+  "   (the default one above and these two) and writes",
+  "   `inst/extdata/p4_encoder_variants.rds`; a run that is missing is left",
+  "   out of that file, and the default run is required.",
   "6. Depth (Tables 2 to 11). `piml_depth_benchmark.R`, `piml_coverage.R` and",
   "   `piml_stock_validation.R`, each followed by `publish_bundle.R` with its",
   "   bundle name; `soildata_uberaba_bd.R` (network) and",
