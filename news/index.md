@@ -25,6 +25,31 @@ Changes from the rOpenSci pre-submission check (`pkgcheck`):
   and the great-circle test measures against `sf` on the WGS84 ellipsoid
   (through `lwgeom`, now suggested).
 
+Changes from the `jarl` and `goodpractice` lints, none of which alters a
+result:
+
+- Idioms: `!all(x)` for `any(!x)`,
+  [`lengths()`](https://rdrr.io/r/base/lengths.html) for
+  `vapply(x, length, 0L)`,
+  [`colMeans()`](https://rspatial.github.io/terra/reference/rowSums.html)
+  and
+  [`rowMeans()`](https://rspatial.github.io/terra/reference/rowSums.html)
+  for `apply(x, k, mean)`, [`anyNA()`](https://rdrr.io/r/base/NA.html)
+  for `any(is.na(x))`, and no
+  [`sprintf()`](https://rdrr.io/r/base/sprintf.html) around constant
+  strings.
+- The unused internal `.gat_group_sum()` is removed.
+- The tests call internal functions directly instead of through
+  `edaphos:::`, and their mocks update a counter through an explicit
+  environment instead of `<<-`. The vignettes and the scripts in
+  `tools/` no longer use `<<-` either, and six vignettes no longer set
+  `dpi` twice.
+- The argument `T` of
+  [`dm_cosine_schedule()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_cosine_schedule.md)
+  and
+  [`dm_fit()`](https://hugomachadorodrigues.github.io/edaphos/reference/dm_fit.md)
+  keeps its name, because renaming it would break existing calls.
+
 ## edaphos 2.1.3
 
 This is the version the manuscript submitted to Environmental Data

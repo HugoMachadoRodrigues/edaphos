@@ -261,7 +261,7 @@ Pillar 1 where there is no observable “true” causal effect).
 |:-------------------|:----------|----:|--------:|----------:|----------:|---------:|
 | P1 causal          | bootstrap |   1 | 0.00632 |     1.000 |     0.111 | 0.000242 |
 | P2 PIML neural-ODE | ensemble  |   5 | 0.42500 |     0.200 |     0.196 | 0.611000 |
-| P4 foundation fit  | ensemble  |  10 | 2.98000 |     1.000 |    13.800 | 0.000000 |
+| P4 foundation fit  | ensemble  |  10 | 2.97000 |     1.000 |    13.700 | 0.000000 |
 | P5 AL / QRF        | ensemble  |  38 | 0.28800 |     0.947 |     2.510 | 0.469000 |
 | P6 quantum KRR     | analytic  |  12 | 0.32500 |     1.000 |     3.630 | 0.502000 |
 
@@ -270,19 +270,23 @@ reported in Section 3.3). {.table}
 
 ``` r
 
-panels <- list()
-add_panel <- function(label, calib) {
-  if (is.null(calib)) return(invisible())
+reliability_panel <- function(label, calib) {
+  if (is.null(calib)) return(NULL)
   df <- calib$reliability_df
   df$pillar <- label
-  panels[[length(panels) + 1L]] <<- df
+  df
 }
-if (!skip_p2) add_panel("P2 PIML",           calib_p2)
-if (!skip_p3) add_panel("P3 4D NDVI",
-                        list(reliability_df = N3$reliability_list[["P3 4D"]]))
-if (!skip_p4) add_panel("P4 foundation",     calib_p4)
-if (!skip_p5) add_panel("P5 AL / QRF",       calib_p5)
-add_panel("P6 quantum KRR",  calib_p6)
+panels <- list(
+  if (!skip_p2) reliability_panel("P2 PIML",           calib_p2),
+  if (!skip_p3) reliability_panel("P3 4D NDVI",
+                  list(reliability_df = N3$reliability_list[["P3 4D"]])),
+  if (!skip_p4) reliability_panel("P4 foundation",     calib_p4),
+  if (!skip_p5) reliability_panel("P5 AL / QRF",       calib_p5),
+  reliability_panel("P6 quantum KRR",  calib_p6)
+)
+# a skipped pillar leaves NULL, which do.call(rbind, ...) ignores but
+# length() would count
+panels <- Filter(Negate(is.null), panels)
 if (length(panels) > 0L) {
   big <- do.call(rbind, panels)
   ggplot(big, aes(x = nominal, y = empirical)) +
