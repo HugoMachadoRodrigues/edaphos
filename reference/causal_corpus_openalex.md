@@ -55,9 +55,15 @@ before the failure are returned.
 # \donttest{
 oa <- causal_corpus_openalex("Cerrado soil organic carbon",
                               max_results = 5L, timeout_sec = 10)
-#> Warning: OpenAlex could not be reached (HTTP 429 Too Many Requests.); returning the 0 record(s) fetched so far. This is a network failure, not an empty search result.
 head(oa[, c("source", "title", "year")])
-#> [1] source title  year  
-#> <0 rows> (or 0-length row.names)
+#>                             source
+#> 1 https://openalex.org/W1986038864
+#> 2 https://openalex.org/W2083590264
+#>                                                                                                title
+#> 1 Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Texture and Mineralogy
+#> 2         Edaphic Controls on Soil Organic Carbon Retention in the Brazilian Cerrado: Soil Structure
+#>   year
+#> 1 2007
+#> 2 2007
 # }
 ```
