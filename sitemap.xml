@@ -116,6 +116,7 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos-package.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos-roadmap.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_bias.html</loc></url>
+<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_block_folds.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_ece.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_interval_score.html</loc></url>
@@ -220,7 +221,6 @@
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/quantum_scale.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/quantum_vqe_exact.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/quantum_vqe_fit.html</loc></url>
-<url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/spatial_block_folds.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/summary.edaphos_causal_kg.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/temporal_convlstm_cell.html</loc></url>
 <url><loc>https://hugomachadorodrigues.github.io/edaphos/reference/temporal_convlstm_ensemble_fit.html</loc></url>

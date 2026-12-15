@@ -570,6 +570,9 @@ Common edaphos_posterior class + single calibration diagnostic.
 - [`edaphos_bias()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_bias.md)
   : Mean bias (observed minus predicted)
 
+- [`edaphos_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_block_folds.md)
+  : Spatially blocked cross-validation folds with a buffer
+
 - [`edaphos_ece()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_ece.md)
   : Expected calibration error (ECE) for predictive quantiles
 
@@ -621,7 +624,7 @@ the other methods are scored by the data-raw benchmark scripts.
   bootstrap
 - [`benchmark_fit_p6_quantum()`](https://hugomachadorodrigues.github.io/edaphos/reference/benchmark_fit_p6_quantum.md)
   : Benchmark wrapper: Pillar 6 – bootstrap-ensembled quantum KRR
-- [`spatial_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/spatial_block_folds.md)
+- [`edaphos_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_block_folds.md)
   : Spatially blocked cross-validation folds with a buffer
 
 ## LLM-KG production pipeline

@@ -336,20 +336,16 @@ organise the functions.
 
   Thin wrappers used by the cross-pillar benchmark.
 
-- `spatial_`:
-
-  One function,
-  [`spatial_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/spatial_block_folds.md):
-  buffered spatially blocked cross-validation folds, used by every
-  benchmark in the package.
-
 - `llm_`:
 
   Large-language-model extraction and annotation tooling.
 
 - `edaphos_`:
 
-  Package-level utilities: metrics, provenance, release helpers.
+  Package-level utilities: metrics, provenance, release helpers, and
+  [`edaphos_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_block_folds.md),
+  the buffered spatially blocked cross-validation folds used by every
+  benchmark in the package.
 
 ## Names and language
 

@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,9 +98,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="edaphos-development-version">edaphos (development version)<a class="anchor" aria-label="anchor" href="#edaphos-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="2.1.4" id="edaphos-214">edaphos 2.1.4<a class="anchor" aria-label="anchor" href="#edaphos-214"></a></h2>
+<p>This is the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.3. It renames <code>spatial_block_folds()</code> to <code><a href="../reference/edaphos_block_folds.html">edaphos_block_folds()</a></code>, names the diffusion step count <code>n_steps</code>, builds the vignettes without suggested packages, and applies the fixes from the rOpenSci package checks and the <code>goodpractice</code> and <code>jarl</code> lints.</p>
 <p>Changes from the rOpenSci pre-submission check (<code>pkgcheck</code>):</p>
-<ul><li>Six S3 methods gained examples: <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> for <code>edaphos_posterior</code>, <code><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict()</a></code> for the foundation classifier, regressor and ensemble and for the neural-ODE ensemble, and <code><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary()</a></code> for <code>edaphos_causal_kg</code>.</li>
+<ul><li>Breaking change: <code>spatial_block_folds()</code> is now <code><a href="../reference/edaphos_block_folds.html">edaphos_block_folds()</a></code>, because <code>spatialcvR</code> exports a function of the same name. The old name is no longer exported. It stays as an internal alias so that the producer scripts in <code>data-raw/</code> whose SHA-256 is recorded in the result bundles still re-run unchanged through <code>load_all()</code>.</li>
+<li>Six S3 methods gained examples: <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> for <code>edaphos_posterior</code>, <code><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict()</a></code> for the foundation classifier, regressor and ensemble and for the neural-ODE ensemble, and <code><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary()</a></code> for <code>edaphos_causal_kg</code>.</li>
 <li>The package no longer uses <code>&lt;&lt;-</code>: <code><a href="../reference/causal_ontology_agrovoc_align.html">causal_ontology_agrovoc_align()</a></code> fills its cache in a loop, and the patch reader and the LLM annotation loop return the error condition from <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> instead of assigning to the parent frame.</li>
 <li>
 <code>sp</code> is no longer suggested. The active-learning examples use the shipped <code>br_cerrado</code> grid, the active-learning vignette reads the 155 <code>meuse</code> samples from <code><a href="https://r-spatial.github.io/gstat/reference/meuse.all.html" class="external-link">gstat::meuse.all</a></code>, and the great-circle test measures against <code>sf</code> on the WGS84 ellipsoid (through <code>lwgeom</code>, now suggested).</li>
