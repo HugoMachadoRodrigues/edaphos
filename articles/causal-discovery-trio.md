@@ -10,7 +10,6 @@
 
 library(edaphos)
 library(ggplot2)
-library(dplyr)
 theme_set(theme_bw(base_size = 11))
 ```
 
@@ -280,9 +279,7 @@ edges_consensus <- edges_consensus[order(-edges_consensus$n_method), ]
 
 ``` r
 
-top_consensus <- edges_consensus |>
-  filter(n_method >= 4L) |>
-  head(15L)
+top_consensus <- head(edges_consensus[edges_consensus$n_method >= 4L, ], 15L)
 knitr::kable(
   top_consensus[, c("edge", "n_method")],
   col.names = c("Edge", "Number of methods containing it"),

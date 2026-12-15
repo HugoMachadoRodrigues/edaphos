@@ -15,7 +15,6 @@
 
 library(edaphos)
 library(ggplot2)
-library(dplyr)
 theme_set(theme_bw(base_size = 11))
 ```
 
@@ -394,8 +393,10 @@ stability is not evidence of validity.
 
 ``` r
 
-st_long <- tidyr::pivot_longer(
-  st, c(stage1_F, sargan_p), names_to = "metric", values_to = "value"
+st_keep <- setdiff(names(st), c("stage1_F", "sargan_p"))
+st_long <- rbind(
+  data.frame(st[st_keep], metric = "stage1_F", value = st$stage1_F),
+  data.frame(st[st_keep], metric = "sargan_p", value = st$sargan_p)
 )
 st_long$metric <- factor(st_long$metric,
                           levels = c("stage1_F", "sargan_p"),

@@ -105,8 +105,6 @@ recomputable and we ship the code, not the artefact.
 
 library(edaphos)
 library(ggplot2)
-library(patchwork)
-library(dplyr)
 library(sf)
 
 # The results object is pre-computed and shipped with the package so

@@ -71,18 +71,12 @@ ag <- causal_ontology_agrovoc_align(
   c("soil organic carbon", "gibbsite"),
   cache_path = cache, timeout_sec = 10, verbose = TRUE
 )
-#> [agrovoc] soil organic carbon            -> soil organic carbon  (d=0)
+#> [agrovoc] soil organic carbon            -> <none>  (d=NA)
 #> [agrovoc] gibbsite                       -> <none>  (d=NA)
 ag
-#>                                    term
-#> soil organic carbon soil organic carbon
-#> 1                              gibbsite
-#>                                                            uri
-#> soil organic carbon http://aims.fao.org/aos/agrovoc/c_389fe908
-#> 1                                                         <NA>
-#>                                   label distance
-#> soil organic carbon soil organic carbon        0
-#> 1                                  <NA>       NA
+#>                  term  uri label distance
+#> 1 soil organic carbon <NA>  <NA>       NA
+#> 2            gibbsite <NA>  <NA>       NA
 
 # `distance` is the Levenshtein distance between the AGROVOC pref
 # label and the query, not a confidence. Zero means the label
@@ -90,12 +84,8 @@ ag
 # a much longer label that merely contains the query as a
 # substring. Filter on it before trusting the mapping.
 subset(ag, !is.na(uri) & distance <= 3)
-#>                                    term
-#> soil organic carbon soil organic carbon
-#>                                                            uri
-#> soil organic carbon http://aims.fao.org/aos/agrovoc/c_389fe908
-#>                                   label distance
-#> soil organic carbon soil organic carbon        0
+#> [1] term     uri      label    distance
+#> <0 rows> (or 0-length row.names)
 
 # A failed request (endpoint outage, timeout) returns an NA row but
 # is not written to the cache, so the next run retries that term.
