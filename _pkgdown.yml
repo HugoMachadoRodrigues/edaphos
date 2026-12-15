@@ -1,13 +1,16 @@
 url: https://hugomachadorodrigues.github.io/edaphos
 
 template:
+  light-switch: true
   bootstrap: 5
   bootswatch: flatly
   bslib:
     primary: "#2ECC71"
-    navbar-bg: "#27AE60"
+    navbar-bg: "#1B7A43"   # darker shade so white navbar text keeps 4.5:1 contrast
+    navbar-light-bg: "#1B7A43"
   includes:
     in_header: |
+      <meta name="darkreader-lock">
       <!-- SUBRESOURCE INTEGRITY, and a version that cannot move under it.
            This read `mermaid@11` with no integrity attribute: a floating major
            tag, so the bytes the CDN serves change whenever upstream publishes,
@@ -78,7 +81,7 @@ authors:
 navbar:
   structure:
     left:  [intro, reference, articles, cheatsheets, news]
-    right: [search, github]
+    right: [search, github, lightswitch]
   components:
     # The cheatsheets are Markdown in the repository, outside the tarball
     # (.Rbuildignore) and outside what pkgdown renders. This entry links to
