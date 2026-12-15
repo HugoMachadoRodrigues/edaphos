@@ -144,10 +144,10 @@ test_that("print.edaphos_causal_al_query", {
 test_that("print.edaphos_spatial_folds", {
   data(br_cerrado, package = "edaphos", envir = environment())
   xy <- br_cerrado[seq(1, nrow(br_cerrado), by = 25), c("x", "y")]
-  buffered <- .quiet(spatial_block_folds(xy, k = 5, buffer_km = 10, seed = 1))
+  buffered <- .quiet(edaphos_block_folds(xy, k = 5, buffer_km = 10, seed = 1))
   expect_snapshot(print(buffered))
   # buffer_km = 0 adds the unbuffered-blocking NOTE
-  unbuffered <- .quiet(spatial_block_folds(xy, k = 5, buffer_km = 0, seed = 1))
+  unbuffered <- .quiet(edaphos_block_folds(xy, k = 5, buffer_km = 0, seed = 1))
   expect_snapshot(print(unbuffered))
 })
 

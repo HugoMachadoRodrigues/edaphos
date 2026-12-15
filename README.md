@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/LICENSE.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19683708.svg)](https://doi.org/10.5281/zenodo.19683708)
 [![GitHub release](https://img.shields.io/github/v/release/HugoMachadoRodrigues/edaphos?color=blue)](https://github.com/HugoMachadoRodrigues/edaphos/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.1.3-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
+[![Version](https://img.shields.io/badge/version-2.1.4-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
 [![Pillars](https://img.shields.io/badge/pillars-10%2F10%20shipped-success)](#the-ten-pillars-at-a-glance)
 [![Vignettes](https://img.shields.io/badge/vignettes-20-9cf)](#vignettes)
 [![Tests](https://img.shields.io/badge/tests-4603%20pass-brightgreen)](#testing-and-continuous-integration)
@@ -2317,7 +2317,9 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.1.3** (2026-12-14), the version the manuscript submitted to Environmental Data Science describes. It changes no code and no result of 2.1.0; it completes the guide to rebuilding the benchmark and states two results of the manuscript more exactly, and `NEWS.md` lists the changes. It is archived on Zenodo under [10.5281/zenodo.25202437](https://doi.org/10.5281/zenodo.25202437).
+**The current release is 2.1.4** (2026-12-15), the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.3: it renames `spatial_block_folds()` to `edaphos_block_folds()`, names the diffusion step count `n_steps`, builds the vignettes without suggested packages and applies the fixes from the rOpenSci package checks, and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+
+**2.1.3** (2026-12-14, [10.5281/zenodo.25202437](https://doi.org/10.5281/zenodo.25202437)). It completed the guide to rebuilding the benchmark and stated two results of the manuscript more exactly.
 
 **2.1.2** (2026-12-12, [10.5281/zenodo.25143050](https://doi.org/10.5281/zenodo.25143050)). It corrected the guide to rebuilding the record-level samples.
 
@@ -2362,12 +2364,12 @@ mistaken for a release:
 
 ## Citation
 
-The current release is 2.1.3. To cite it:
+The current release is 2.1.4. To cite it:
 
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
-> Physics-Informed and Generative Methods* (version 2.1.3)
+> Physics-Informed and Generative Methods* (version 2.1.4)
 > [Software]. <https://github.com/HugoMachadoRodrigues/edaphos>.
-> <https://doi.org/10.5281/zenodo.25202437>
+> <https://doi.org/10.5281/zenodo.19683708>
 
 ```bibtex
 @software{Rodrigues_edaphos_2026,
@@ -2375,14 +2377,14 @@ The current release is 2.1.3. To cite it:
   title     = {edaphos: Digital Soil Mapping with Causal, Physics-Informed
                and Generative Methods},
   year      = {2026},
-  version   = {2.1.3},
-  doi       = {10.5281/zenodo.25202437},
+  version   = {2.1.4},
+  doi       = {10.5281/zenodo.19683708},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }
 ```
 
-The DOI above is the version DOI of 2.1.3. The concept DOI,
-[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), covers
+The DOI above is the concept DOI,
+[10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708), which covers
 every version and always resolves to the latest; cite it when the version
 does not matter.
 

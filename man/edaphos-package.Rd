@@ -235,12 +235,10 @@ longer name; there is no second \code{active_} family.}
 foundation embeddings.}
 \item{\code{uncertainty_}}{The shared calibration API across pillars.}
 \item{\code{benchmark_}}{Thin wrappers used by the cross-pillar benchmark.}
-\item{\code{spatial_}}{One function, \code{spatial_block_folds()}: buffered
-spatially blocked cross-validation folds, used by every benchmark in
-the package.}
 \item{\code{llm_}}{Large-language-model extraction and annotation tooling.}
 \item{\code{edaphos_}}{Package-level utilities: metrics, provenance, release
-helpers.}
+helpers, and \code{edaphos_block_folds()}, the buffered spatially blocked
+cross-validation folds used by every benchmark in the package.}
 }
 }
 

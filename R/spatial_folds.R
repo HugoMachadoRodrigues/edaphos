@@ -65,20 +65,20 @@
 #' # grid whose widest separation is about 47 km, so the 68 km default -- set
 #' # for the Cerrado-wide WoSIS extract -- would empty a fold, and the function
 #' # says so rather than returning one silently.
-#' try(spatial_block_folds(xy, k = 5, buffer_km = 68, seed = 1))
+#' try(edaphos_block_folds(xy, k = 5, buffer_km = 68, seed = 1))
 #'
 #' # Without a buffer, the nearest training neighbour of a test row can be
 #' # arbitrarily close to it.
-#' f0 <- spatial_block_folds(xy, k = 5, buffer_km = 0, seed = 1)
+#' f0 <- edaphos_block_folds(xy, k = 5, buffer_km = 0, seed = 1)
 #' round(min(f0$min_dist_km), 2)
 #'
 #' # With one, no training row is closer than the buffer, and the cost in
 #' # discarded training data is reported rather than hidden.
-#' f1 <- spatial_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
+#' f1 <- edaphos_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
 #' round(min(f1$min_dist_km), 2)
 #' f1$n_buffered
 #' f1
-spatial_block_folds <- function(coords, k = 5L, buffer_km = 68, seed = NULL) {
+edaphos_block_folds <- function(coords, k = 5L, buffer_km = 68, seed = NULL) {
   coords <- as.matrix(coords[, 1:2, drop = FALSE])
   storage.mode(coords) <- "double"
   stopifnot(nrow(coords) >= k, all(is.finite(coords)),
@@ -122,6 +122,13 @@ spatial_block_folds <- function(coords, k = 5L, buffer_km = 68, seed = NULL) {
                  k = k, buffer_km = buffer_km, n = nrow(coords)),
             class = "edaphos_spatial_folds")
 }
+
+# The name this function had up to 2.1.3. It is no longer exported (it
+# clashed with spatialcvR::spatial_block_folds), but the producer scripts in
+# data-raw/ whose SHA-256 is recorded in the shipped result bundles call it
+# under that name through load_all(), and editing them would break the
+# recorded provenance. Keeping it internal lets them re-run unchanged.
+spatial_block_folds <- edaphos_block_folds
 
 #' @export
 print.edaphos_spatial_folds <- function(x, ...) {

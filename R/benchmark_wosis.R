@@ -473,7 +473,7 @@ benchmark_fit_p6_quantum <- function(train, test, cov_cols,
                                 epochs, lr, n_ensemble, seed,
                                 n_inner = 3L, buffer_km = 68) {
   co <- cbind(train$lon, train$lat)
-  SF <- tryCatch(spatial_block_folds(co, k = n_inner, buffer_km = buffer_km,
+  SF <- tryCatch(edaphos_block_folds(co, k = n_inner, buffer_km = buffer_km,
                                         seed = seed),
                    error = function(e) NULL)
   if (is.null(SF)) return(NA_real_)

@@ -90,7 +90,7 @@ message("=== [2/7] Building 5 buffered spatial folds ===")
 # the fitted depth-function parameters are still correlated
 # (data-raw/piml_parameter_variograms.R). Blocking without a buffer
 # under-states generalisation error (Roberts et al. 2017).
-SF <- spatial_block_folds(profiles[, c("lon", "lat")], k = 5L,
+SF <- edaphos_block_folds(profiles[, c("lon", "lat")], k = 5L,
                           buffer_km = 68, seed = 1L)
 folds <- SF$fold
 profiles$fold5 <- folds

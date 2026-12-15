@@ -52,7 +52,7 @@ message(sprintf("  %d horizons with every predictor present", nrow(H)))
 # Blocking on profiles, not horizons: two horizons of one pedon are not two
 # independent observations, and splitting them across folds would leak.
 prof <- unique(H[, c("profile_id", "lon", "lat")])
-SF <- spatial_block_folds(as.matrix(prof[, c("lon", "lat")]), k = 5L,
+SF <- edaphos_block_folds(as.matrix(prof[, c("lon", "lat")]), k = 5L,
                           buffer_km = 5, seed = 23L)
 message(sprintf(
     "  %d spatially blocked folds over %d profiles; %d profiles buffered out",

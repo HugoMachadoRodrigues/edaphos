@@ -231,10 +231,9 @@ reference:
   desc: "Wrappers that put Pillars 1, 6 and 10 into the WoSIS Cerrado benchmark; the other methods are scored by the data-raw benchmark scripts."
   contents:
   - starts_with("benchmark_fit_")
-  # spatial_block_folds was exported without being indexed, which aborts
-  # pkgdown's reference build outright -- so the site could not be built at
-  # all while a checklist claimed "pkgdown builds cleanly locally".
-  - spatial_block_folds
+  # The folds function (spatial_block_folds up to 2.1.3) was once exported
+  # without being indexed, which aborts pkgdown's reference build outright.
+  - edaphos_block_folds
 
 - title: "LLM-KG production pipeline"
   desc: "Resumable 10k+ abstract orchestrator + Ollama pre-flight."

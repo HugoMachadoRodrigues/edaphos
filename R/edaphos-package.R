@@ -226,12 +226,10 @@
 #'     foundation embeddings.}
 #'   \item{`uncertainty_`}{The shared calibration API across pillars.}
 #'   \item{`benchmark_`}{Thin wrappers used by the cross-pillar benchmark.}
-#'   \item{`spatial_`}{One function, `spatial_block_folds()`: buffered
-#'     spatially blocked cross-validation folds, used by every benchmark in
-#'     the package.}
 #'   \item{`llm_`}{Large-language-model extraction and annotation tooling.}
 #'   \item{`edaphos_`}{Package-level utilities: metrics, provenance, release
-#'     helpers.}
+#'     helpers, and `edaphos_block_folds()`, the buffered spatially blocked
+#'     cross-validation folds used by every benchmark in the package.}
 #' }
 #'
 #' @section Names and language:

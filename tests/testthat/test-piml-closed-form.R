@@ -369,14 +369,14 @@ test_that("edaphos_nse refuses to guess the null, and the two nulls differ", {
   expect_error(edaphos_nse(obs, pred, c(1, 2)), "length 1 or")
 })
 
-test_that("spatial_block_folds actually enforces its buffer", {
+test_that("edaphos_block_folds actually enforces its buffer", {
   data(br_cerrado, envir = environment())
   # br_cerrado is a 0.3-degree demonstration grid whose maximum separation is
   # ~47 km, so the buffer has to be scaled to it. The package default of 68 km
   # is set for the Cerrado-wide WoSIS extract, not for this grid.
   xy <- br_cerrado[seq(1, nrow(br_cerrado), by = 25), c("x", "y")]
-  f0 <- spatial_block_folds(xy, k = 5, buffer_km = 0,  seed = 1)
-  f1 <- spatial_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
+  f0 <- edaphos_block_folds(xy, k = 5, buffer_km = 0,  seed = 1)
+  f1 <- edaphos_block_folds(xy, k = 5, buffer_km = 10, seed = 1)
   expect_s3_class(f1, "edaphos_spatial_folds")
   # The blocks themselves are identical; only the training sets differ.
   expect_identical(f0$fold, f1$fold)
@@ -392,7 +392,7 @@ test_that("spatial_block_folds actually enforces its buffer", {
   for (i in seq_len(5)) expect_length(intersect(f1$train[[i]],
                                                 f1$test[[i]]), 0L)
   # An impossible buffer is an error, not a silently empty fold.
-  expect_error(spatial_block_folds(xy, k = 5, buffer_km = 1e5, seed = 1),
+  expect_error(edaphos_block_folds(xy, k = 5, buffer_km = 1e5, seed = 1),
                "fewer than two training rows")
 })
 

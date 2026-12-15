@@ -1,7 +1,18 @@
-# edaphos (development version)
+# edaphos 2.1.4
+
+This is the version the manuscript submitted to Environmental Data Science
+describes. It changes no result of 2.1.3. It renames `spatial_block_folds()`
+to `edaphos_block_folds()`, names the diffusion step count `n_steps`, builds
+the vignettes without suggested packages, and applies the fixes from the
+rOpenSci package checks and the `goodpractice` and `jarl` lints.
 
 Changes from the rOpenSci pre-submission check (`pkgcheck`):
 
+* Breaking change: `spatial_block_folds()` is now `edaphos_block_folds()`,
+  because `spatialcvR` exports a function of the same name. The old name is
+  no longer exported. It stays as an internal alias so that the producer
+  scripts in `data-raw/` whose SHA-256 is recorded in the result bundles
+  still re-run unchanged through `load_all()`.
 * Six S3 methods gained examples: `autoplot()` for `edaphos_posterior`,
   `predict()` for the foundation classifier, regressor and ensemble and for
   the neural-ODE ensemble, and `summary()` for `edaphos_causal_kg`.

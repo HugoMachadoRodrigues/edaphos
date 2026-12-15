@@ -2,7 +2,7 @@
 # Every exported prefix must be explained where a user would look.
 #
 # The API is organised by domain prefix -- causal_, piml_, foundation_ and so
-# on -- and a reader meeting `spatial_block_folds()` or
+# on -- and a reader meeting `edaphos_block_folds()` or
 # `active_learning_posterior()` in the index had nowhere to learn what family
 # those belong to. Both were absent from the README and from the package-level
 # Rd; the finding that raised this claimed five such prefixes, and measuring
