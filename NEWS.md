@@ -13,6 +13,13 @@ Changes from the rOpenSci pre-submission check (`pkgcheck`):
   `br_cerrado` grid, the active-learning vignette reads the 155 `meuse`
   samples from `gstat::meuse.all`, and the great-circle test measures
   against `sf` on the WGS84 ellipsoid (through `lwgeom`, now suggested).
+* The vignettes build when suggested packages are missing, which is how the
+  editor's check failed (`dagitty` was not installed). The time-varying
+  effect chunks of `bridges` run only when `dagitty` is available, the
+  case-study vignettes use base R instead of `dplyr` and `tidyr`, and the
+  two-panel figure of the end-to-end case falls back to two plots without
+  `patchwork`. With every suggested package installed the vignettes render
+  the same output as before. `tidyr` is no longer suggested.
 
 Changes from the `jarl` and `goodpractice` lints, none of which alters a
 result:

@@ -49,7 +49,6 @@ knitr::opts_chunk$set(
 ```{r libs, message = FALSE}
 library(edaphos)
 library(ggplot2)
-library(dplyr)
 theme_set(theme_bw(base_size = 11))
 ```
 
@@ -359,8 +358,10 @@ ggplot(st, aes(x = factor(n_pcs), y = beta_iv)) +
 ```
 
 ```{r sargan-vs-k, fig.cap = "More components do not resolve the exclusion problem: the first-stage F stays large and the Sargan p stays near zero for every k. That is the signature of instruments that are structurally invalid, not weak."}
-st_long <- tidyr::pivot_longer(
-  st, c(stage1_F, sargan_p), names_to = "metric", values_to = "value"
+st_keep <- setdiff(names(st), c("stage1_F", "sargan_p"))
+st_long <- rbind(
+  data.frame(st[st_keep], metric = "stage1_F", value = st$stage1_F),
+  data.frame(st[st_keep], metric = "sargan_p", value = st$sargan_p)
 )
 st_long$metric <- factor(st_long$metric,
                           levels = c("stage1_F", "sargan_p"),

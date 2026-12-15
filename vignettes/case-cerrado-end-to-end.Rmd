@@ -133,8 +133,6 @@ is recomputable and we ship the code, not the artefact.
 ```{r load-results, message = FALSE}
 library(edaphos)
 library(ggplot2)
-library(patchwork)
-library(dplyr)
 library(sf)
 
 # The results object is pre-computed and shipped with the package so
@@ -270,7 +268,13 @@ p2 <- ggplot(pic_df, aes(method, width, fill = method)) +
   labs(y = "mean 95 % interval width (g/kg)", x = NULL) +
   theme_minimal(base_size = 11) +
   theme(axis.text.x = element_text(angle = 15, hjust = 1))
-p1 + p2
+# patchwork (Suggests) puts the panels side by side; without it, one by one.
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  patchwork::wrap_plots(p1, p2)
+} else {
+  print(p1)
+  print(p2)
+}
 ```
 
 ### 4.4 Residual geography

@@ -51,7 +51,6 @@ knitr::opts_chunk$set(
 ```{r libs, message = FALSE}
 library(edaphos)
 library(ggplot2)
-library(dplyr)
 
 theme_set(theme_bw(base_size = 11))
 set.seed(20260423L)
@@ -387,7 +386,7 @@ knitr::kable(
 post_list <- R$causal_posteriors
 
 # Build a data.frame of draws for ggplot
-draws_df <- bind_rows(lapply(names(post_list), function(nm) {
+draws_df <- do.call(rbind, lapply(names(post_list), function(nm) {
   s <- as.numeric(post_list[[nm]]$samples)
   data.frame(exposure = to_en(nm), draw = s, stringsAsFactors = FALSE)
 }))
@@ -578,15 +577,12 @@ lon_seq <- seq(-50, -48, length.out = 10)
 lat_seq <- seq(-16, -14, length.out = 10)
 grid_df <- expand.grid(lon = lon_seq, lat = lat_seq)
 
-plot_df <- data.frame(
-  lon      = grid_df$lon,
-  lat      = grid_df$lat,
-  prior    = as.numeric(prior_field),
-  analysis = as.numeric(analysis_field)
-) |>
-  tidyr::pivot_longer(c(prior, analysis),
-                      names_to  = "field",
-                      values_to = "ndvi_z")
+plot_df <- rbind(
+  data.frame(lon = grid_df$lon, lat = grid_df$lat, field = "prior",
+             ndvi_z = as.numeric(prior_field)),
+  data.frame(lon = grid_df$lon, lat = grid_df$lat, field = "analysis",
+             ndvi_z = as.numeric(analysis_field))
+)
 
 plot_df$field <- factor(plot_df$field,
                         levels = c("prior", "analysis"),
@@ -776,7 +772,7 @@ al_posts <- R$al_posteriors  # list of edaphos_posterior, one per candidate
 # in the decision matrix), not the grid order of `sel_df`.
 site_xy <- R$final_selection
 
-posts_df <- bind_rows(lapply(seq_along(al_posts), function(i) {
+posts_df <- do.call(rbind, lapply(seq_along(al_posts), function(i) {
   s <- as.numeric(al_posts[[i]]$samples)
   data.frame(
     site = paste0("Site ", i, "\n(",
@@ -819,14 +815,12 @@ grid.
 # lon, lat, mean_pred, epistemic_sd, aleatoric_sd, total_sd
 qkrr_df <- R$qkrr_df
 
-qkrr_long <- tidyr::pivot_longer(
-  qkrr_df,
-  cols = c(epistemic_sd, aleatoric_sd),
-  names_to  = "component",
-  values_to = "sd"
-)
-qkrr_long$component <- ifelse(
-  qkrr_long$component == "epistemic_sd", "Epistemic", "Aleatoric"
+keep_cols <- setdiff(names(qkrr_df), c("epistemic_sd", "aleatoric_sd"))
+qkrr_long <- rbind(
+  data.frame(qkrr_df[keep_cols], component = "Epistemic",
+             sd = qkrr_df$epistemic_sd),
+  data.frame(qkrr_df[keep_cols], component = "Aleatoric",
+             sd = qkrr_df$aleatoric_sd)
 )
 
 ggplot(qkrr_long, aes(x = lon, y = lat, fill = sd)) +
@@ -1000,7 +994,7 @@ if (!is.null(N)) {
 
 ```{r reliability-plot-native, fig.height = 5.5, fig.cap = paste0("Reliability curves for the **native** calibration (each pillar in its own domain). The diagonal is perfect calibration. Largest gap from the diagonal per pillar: ", paste(names(rel_gap), f2(rel_gap), sep = " = ", collapse = "; "), ".")}
 if (!is.null(N) && length(N$reliability_list) > 0L) {
-  rel_df_nat <- bind_rows(lapply(names(N$reliability_list), function(nm) {
+  rel_df_nat <- do.call(rbind, lapply(names(N$reliability_list), function(nm) {
     d <- N$reliability_list[[nm]]
     if (is.null(d)) return(NULL)
     cov_col <- if ("coverage"  %in% names(d)) d$coverage else

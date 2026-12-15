@@ -70,7 +70,6 @@ Suggests:
     stringdist,
     terra,
     testthat (>= 3.0.0),
-    tidyr,
     torch,
     withr,
     yaml

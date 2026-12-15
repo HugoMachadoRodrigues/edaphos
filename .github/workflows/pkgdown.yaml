@@ -46,7 +46,6 @@ jobs:
             any::ggnewscale
             any::patchwork
             any::scales
-            any::tidyr
             any::dplyr
             local::.
           needs: website

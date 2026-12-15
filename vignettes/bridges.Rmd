@@ -268,7 +268,7 @@ adjusted estimate in sliding windows to give a trajectory β(t),
 confounds a rainfall anomaly and topsoil carbon, and the true effect
 of the anomaly decays over 36 time slices.
 
-```{r causal-4d}
+```{r causal-4d, eval = requireNamespace("dagitty", quietly = TRUE)}
 set.seed(11)
 panel <- expand.grid(site = 1:10, t = 1:36)
 elev  <- runif(10, 400, 1100)
@@ -293,7 +293,7 @@ the test returns `p_value = NA` and direction `"none"`, which is
 silence rather than evidence of a stable effect. A finer, overlapping
 trajectory is fine for a picture:
 
-```{r causal-4d-plot, eval = requireNamespace("ggplot2", quietly = TRUE)}
+```{r causal-4d-plot, eval = requireNamespace("dagitty", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)}
 bt_fine <- causal_effect_time_varying(panel, dag, "map_anom", "soc",
                                       window = 12L, step = 3L,
                                       B = 100L, seed = 42)
