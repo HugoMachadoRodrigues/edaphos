@@ -50,7 +50,10 @@ test_that("benchmark_fit_p6_quantum encodes each test row independently of the o
   p_big   <- benchmark_fit_p6_quantum(train, sub[41:60, ], covs, n_pcs = 2L,
                                       reps = 1L, n_boot = 2L, seed = 1L,
                                       calibrate = FALSE)
-  expect_identical(p_small$samples, p_big$samples[, 1:5, drop = FALSE])
+  # Equal, not identical: with a different number of test rows the BLAS can
+  # round the kernel products differently in the last bits.
+  expect_equal(p_small$samples, p_big$samples[, 1:5, drop = FALSE],
+               tolerance = 1e-12)
 })
 
 test_that(

@@ -393,8 +393,17 @@ test_that("foundation_weights_norm_stats reads a local encoder directory", {
 
 test_that("v1's published training statistics match its training stack", {
   skip_on_cran(); skip_if_offline()
-  ns <- foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
-                                      cache_dir = withr::local_tempdir())
+  # skip_if_offline() only probes general connectivity; skip as well when
+  # Zenodo itself is unreachable, so a Zenodo outage does not fail the suite.
+  ns <- tryCatch(
+    foundation_weights_norm_stats("edaphos-cerrado-moco-v1",
+                                  cache_dir = withr::local_tempdir()),
+    error = function(e) {
+      if (grepl("could not download", conditionMessage(e), fixed = TRUE)) {
+        skip(paste("Zenodo unreachable:", conditionMessage(e)))
+      }
+      stop(e)
+    })
   expect_length(ns$means, 31L)
   expect_identical(ns$layer_names[1], "soilgrids_soc")
   expect_equal(ns$aoi, c(-53, -43, -23, -10),
