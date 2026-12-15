@@ -66,11 +66,12 @@ for (i in seq_along(scripts)) {
     out <- character(0)
     for (p0 in pos) {
       call_txt <- substr(txt, p0, min(nchar(txt), p0 + 300L))
-      for (nm in names(var_of))
+      for (nm in names(var_of)) {
         # perl = TRUE: R's default engine is POSIX extended, where \\b is not a
         # word boundary and this silently never matches.
         if (grepl(paste0("\\b", nm, "\\b"), call_txt, perl = TRUE))
           out <- c(out, var_of[[nm]])
+      }
     }
     unique(out)
   }

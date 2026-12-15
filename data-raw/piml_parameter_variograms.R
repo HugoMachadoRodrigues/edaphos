@@ -227,8 +227,7 @@ cat(
 print(tab, row.names = FALSE, digits = 3)
 
 nr <- tab$nugget_ratio[is.finite(tab$nugget_ratio)]
-cat(sprintf(
-    "\nparameters with an identified variogram (converged, range inside\n"))
+cat("\nparameters with an identified variogram (converged, range inside\n")
 cat(sprintf("  the cutoff): %d of %d\n",
             sum(tab$converged & tab$range_in_window),
             nrow(tab)))

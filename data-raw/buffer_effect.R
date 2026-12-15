@@ -103,30 +103,39 @@ for (cond in c("buffered", "unbuffered")) for (fd in seq_len(K)) {
       elapsed = unname(secs), stringsAsFactors = FALSE)
   }
   set.seed(1000L + fd)
-  t1 <- system.time(p1 <- tryCatch(
-    benchmark_fit_p1_causal(train, test, cov_cols, dag = causal_rds$dag,
-                            n_boot = 300L),
-    error = function(e) NULL))["elapsed"]
+  t1 <- system.time({
+    p1 <- tryCatch(
+      benchmark_fit_p1_causal(train, test, cov_cols, dag = causal_rds$dag,
+                              n_boot = 300L),
+      error = function(e) NULL)
+  })["elapsed"]
   add("P1 OLS (DAG-selected covariates)", p1, t1)
   set.seed(2000L + fd)
-  t5 <- system.time(p5 <- fit_p5(train, test))["elapsed"]
+  t5 <- system.time({
+    p5 <- fit_p5(train, test)
+  })["elapsed"]
   add("P5 QRF", p5, t5)
   set.seed(3000L + fd)
-  t7 <- system.time(p7 <- tryCatch(fit_p7(train, test),
-                                   error = function(e) NULL))["elapsed"]
+  t7 <- system.time({
+    p7 <- tryCatch(fit_p7(train, test), error = function(e) NULL)
+  })["elapsed"]
   add("P7 BHS", p7, t7)
   set.seed(4000L + fd)
-  t6 <- system.time(p6 <- tryCatch(
-    benchmark_fit_p6_quantum(train, test, cov_cols, n_pcs = 6L, reps = 1L,
-                             lambda = 0.5, n_boot = 100L),
-    error = function(e) NULL))["elapsed"]
+  t6 <- system.time({
+    p6 <- tryCatch(
+      benchmark_fit_p6_quantum(train, test, cov_cols, n_pcs = 6L, reps = 1L,
+                               lambda = 0.5, n_boot = 100L),
+      error = function(e) NULL)
+  })["elapsed"]
   add("P6 Quantum KRR", p6, t6)
   set.seed(5000L + fd)
-  t10 <- system.time(p10 <- tryCatch(
-    benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
-                          n_heads = 2L, n_layers = 2L, epochs = 80L,
-                          lr = 0.03, n_ensemble = 8L, buffer_km = bkm),
-    error = function(e) NULL))["elapsed"]
+  t10 <- system.time({
+    p10 <- tryCatch(
+      benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
+                            n_heads = 2L, n_layers = 2L, epochs = 80L,
+                            lr = 0.03, n_ensemble = 8L, buffer_km = bkm),
+      error = function(e) NULL)
+  })["elapsed"]
   add("P10 GAT (trained attention)", p10, t10)
 }
 

@@ -197,7 +197,7 @@ create_draft <- function() {
   preview_url <- sprintf("%s/uploads/%s", ui_base, deposit_id)
   message("")
   message("  ================================================================")
-  message(sprintf("  DRAFT CREATED (NOT PUBLISHED)"))
+  message("  DRAFT CREATED (NOT PUBLISHED)")
   message(sprintf("  deposit id: %s", deposit_id))
   message(sprintf("  preview   : %s", preview_url))
   message("  ================================================================")
@@ -230,7 +230,7 @@ publish_draft <- function(deposit_id) {
   } else NA_character_
   message("")
   message("  ================================================================")
-  message(sprintf("  PUBLISHED"))
+  message("  PUBLISHED")
   message(sprintf("  DOI        : %s", doi))
   message(sprintf("  record     : %s", record_url))
   message(sprintf("  encoder_q  : %s", encoder_url))

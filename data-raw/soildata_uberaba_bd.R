@@ -119,7 +119,7 @@ if (any(bad)) {
   H <- H[!bad, ]
 }
 
-cat(sprintf("\n=== ctb0017, Bacia do Rio Uberaba (MG) ===\n"))
+cat("\n=== ctb0017, Bacia do Rio Uberaba (MG) ===\n")
 cat(sprintf("%d horizons over %d profiles\n", nrow(H),
             length(unique(H$profile_id))))
 cat(sprintf("lon %.2f to %.2f | lat %.2f to %.2f\n",

@@ -95,8 +95,9 @@ strings_of <- function(x, depth = 0L, acc = character()) {
   if (depth > 6L || is.null(x)) return(acc)
   if (is.character(x)) acc <- c(acc, x)
   nm <- names(x); if (!is.null(nm)) acc <- c(acc, nm)
-  if (is.list(x) && length(x))
+  if (is.list(x) && length(x)) {
     for (k in seq_along(x)) acc <- strings_of(x[[k]], depth + 1L, acc)
+  }
   acc
 }
 

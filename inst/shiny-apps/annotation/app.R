@@ -71,11 +71,13 @@ coerce_claims <- function(cl) {
     return(empty_claims())
   }
   for (col in c("cause", "effect", "polarity", "rationale", "status",
-                "certainty"))
+                "certainty")) {
     if (!col %in% names(df)) df[[col]] <- NA_character_
+  }
   if (!"confidence" %in% names(df)) df$confidence <- 0.7
-  for (col in c("evidence_start", "evidence_end"))
+  for (col in c("evidence_start", "evidence_end")) {
     if (!col %in% names(df)) df[[col]] <- NA_integer_
+  }
   df$status[is.na(df$status) | df$status == ""] <- "draft"
   df$certainty[is.na(df$certainty)] <- ""
   df[, CLAIM_COLS]

@@ -31,6 +31,7 @@ lyr <- list(mat = rd("climate/wc2.1_2.5m/wc2.1_2.5m_bio_1.tif"),
 templ <- terra::crop(lyr$trees, win)
 stk <- scale(terra::rast(lapply(lyr, function(r) terra::resample(terra::crop(r, win), templ, "bilinear"))))
 names(stk) <- names(lyr)
+# jarl-ignore any_is_na: valid_mask is a per-cell raster mask.
 ds <- foundation_tile_dataset(stk, patch_size = 24L, n_patches = 12000L,
                               # A per-cell raster mask: anyNA() would collapse
                               # it to one value.

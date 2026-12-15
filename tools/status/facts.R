@@ -364,7 +364,7 @@ rd_portability <- safe({
   non_latin1 <- scan_files(rd_files, "[^\\x00-\\xFF]")
   chars <- if (NROW(non_latin1)) {
     cp <- unlist(strsplit(paste(non_latin1$text, collapse = ""), ""))
-    cp <- cp[utf8ToInt2 <- vapply(cp, function(ch)
+    cp <- cp[vapply(cp, function(ch)
       utf8ToInt(ch) > 255L, logical(1))]
     tb <- sort(table(cp), decreasing = TRUE)
     ch <- names(tb); Encoding(ch) <- "UTF-8"

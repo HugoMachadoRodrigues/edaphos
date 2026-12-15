@@ -598,8 +598,9 @@ R_out <- list(
 .round_post <- function(x) {
   if (!inherits(x, "edaphos_posterior")) return(x)
   for (f in c("samples", "mean", "sd", "epistemic_sd", "aleatoric_sd",
-              "quantiles"))
+              "quantiles")) {
     if (!is.null(x[[f]]) && is.numeric(x[[f]])) x[[f]] <- round(x[[f]], 4L)
+  }
   x
 }
 for (.p in c("p1", "p2", "p3", "p4", "p5", "p6")) {

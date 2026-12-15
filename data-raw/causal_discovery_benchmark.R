@@ -50,7 +50,9 @@ message(sprintf("  Expert edges : %d", nrow(expert_edges)))
 # Clean, numeric-complete subset (bnlearn needs complete cases)
 vars_use <- intersect(DAG_NODES, names(profiles))
 df <- profiles[, vars_use, drop = FALSE]
-for (j in seq_along(df)) if (!is.numeric(df[[j]])) df[[j]] <- as.numeric(df[[j]])
+for (j in seq_along(df)) {
+  if (!is.numeric(df[[j]])) df[[j]] <- as.numeric(df[[j]])
+}
 df <- df[complete.cases(df), , drop = FALSE]
 message(sprintf("  Complete rows : %d / %d", nrow(df), nrow(profiles)))
 
@@ -385,7 +387,7 @@ adj_sets <- list(
 
 adj_table <- data.frame(
   method      = names(adj_sets),
-  adj_size    = vapply(adj_sets, length, integer(1L)),
+  adj_size    = lengths(adj_sets),
   adj_set     = vapply(adj_sets, function(x)
                           if (length(x) == 0L) "∅"
                           else toString(x),
