@@ -30,7 +30,8 @@ Description: Digital soil mapping methods beyond regression trees,
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
-URL: https://github.com/HugoMachadoRodrigues/edaphos
+URL: https://hugomachadorodrigues.github.io/edaphos/,
+    https://github.com/HugoMachadoRodrigues/edaphos
 BugReports: https://github.com/HugoMachadoRodrigues/edaphos/issues
 Roxygen: list(markdown = TRUE)
 Suggests:
