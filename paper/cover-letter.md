@@ -12,7 +12,7 @@ Elsevier
 
 Dear Editors,
 
-I submit the research article "edaphos: a reproducible R framework for frontier digital soil mapping methods with unified uncertainty calibration" for consideration in Environmental Modelling & Software.
+I submit the research article "A reproducible R package for comparing the accuracy and uncertainty of digital soil mapping methods" for consideration in Environmental Modelling & Software.
 
 Digital soil mapping now borrows causal inference, physics-informed and generative deep learning, graph networks and quantum kernels, but these methods are rarely compared under one protocol, their uncertainty is rarely checked, and their results are rarely reproducible. The paper presents an open-source R framework that implements ten such method families behind one predictive-posterior class, so that their accuracy and their uncertainty are scored with the same proper and diagnostic measures, and in which the tables and reported results are computed from result data distributed with the software.
 

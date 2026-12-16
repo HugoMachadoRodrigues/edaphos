@@ -1,5 +1,5 @@
 ---
-title: "edaphos: a reproducible R framework for frontier digital soil mapping methods with unified uncertainty calibration"
+title: "A reproducible R package for comparing the accuracy and uncertainty of digital soil mapping methods"
 author: "Hugo Machado Rodrigues^a,\\*^"
 date: |
   ^a^Range Cattle Research and Education Center, Institute of Food and
