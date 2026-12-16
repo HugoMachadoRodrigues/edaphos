@@ -1,14 +1,15 @@
 ---
 title: "edaphos: a reproducible R framework for frontier digital soil mapping methods with unified uncertainty calibration"
-author: "Hugo Machado Rodrigues^\\*^"
+author: "Hugo Machado Rodrigues^a,\\*^"
 date: |
-  Range Cattle Research and Education Center, Institute of Food and
-  Agricultural Sciences, University of Florida, Ona, Florida, USA  
-  ^\*^Corresponding author: rodrigues.h@ufl.edu
+  ^a^Range Cattle Research and Education Center, Institute of Food and
+  Agricultural Sciences, University of Florida, 3401 Experiment Station,
+  Ona, FL 33865, USA  
+  ^\\*^Corresponding author: rodrigues.h@ufl.edu
 output:
   word_document:
     reference_docx: assets/eds-reference.docx
-    number_sections: false
+    number_sections: true
     pandoc_args: ["--lua-filter=assets/strip-bookmarks.lua"]
 bibliography: references.bib
 csl: cambridge-a.csl
@@ -25,6 +26,15 @@ fmt <- function(x, d = 3) formatC(x, format = "f", digits = d)
 CAU <- ex("causal_cerrado_real_v2.rds")
 B6  <- ex("benchmark_wosis_6pillar.rds")
 .nword <- function(n) c("none","one","two","three","four","five","six","seven")[n + 1L]
+# Software-availability facts, read from the source tree rather than typed.
+.n_rfiles <- length(list.files("../R", pattern = "[.]R$"))
+.src_size <- local({
+  # the tarball of R CMD build for the version described, in EDAPHOS_TARBALL_DIR
+  tb <- file.path(Sys.getenv("EDAPHOS_TARBALL_DIR", "."),
+                  sprintf("edaphos_%s.tar.gz", utils::packageVersion("edaphos")))
+  if (!file.exists(tb)) stop("build the source package first: ", tb)
+  formatC(file.size(tb) / 1e6, format = "f", digits = 1)
+})
 .nword_any <- function(n) if (n <= 6) tools::toTitleCase(.nword(n)) else format(n)
 .nwl <- function(n) if (n <= 6) .nword(n) else format(n)
 .ft <- B6$cv_fold_table
@@ -82,15 +92,11 @@ LLX <- ex("llm_benchmark_v2_explore.rds")  # data-raw/llm_benchmark_v2_explore.R
 RON <- function(tag) if (missing(tag)) length(.ro) else sum(grepl(tag, .ro, fixed = TRUE))
 ```
 
-# Abstract
+# Abstract {-}
 
-Prediction intervals for soil carbon can reach their nominal coverage overall and still miss observations far from sampled sites. We developed edaphos, an R package for digital soil mapping that implements ten method families and represents the predictive distributions of seven in one common form. We compared `r .nword(nrow(B6$cv_aggregate))` methods in `r .nword(nrow(B6$cv_aggregate) + 1L)` configurations on `r format(B6$n_profiles, big.mark = ",")` topsoil profiles from the Brazilian Cerrado, using five spatially blocked folds and a `r EXTRA$buffer_km` km buffer. Averaged over folds, root mean squared error on the log scale was lowest for ordinary least squares on graph-selected covariates (`r fmt(B6$cv_aggregate$rmse_mean[grepl("^P1 ", B6$cv_aggregate$method)],3)`). A forest on encoder features learned without a soil carbon input was close (`r fmt(.p4v("nosoc","rmse_mean"),3)`) and had the highest mean Nash–Sutcliffe efficiency (`r fmt(.p4v("nosoc","nse_mean"),3)`). The linear model had the lower error in `r .nword(sum(.olsp4 > 0))` folds; the forest was lower in the fifth, by `r fmt(-min(.olsp4),3)`. A tuned graph attention network showed no clear advantage over a tuned quantile regression forest. For the default network, taking the 90% interval from the exact quantiles of its predictive mixture instead of eight simulated values raised pooled coverage from `r fmt(100*.exs("P10","picp90"),1)`% to `r fmt(100*.exs("P10mix","picp90"),1)`%. Mixture coverage was `r fmt(100*.bd$picp_P10mix[1],1)`% in the nearest quartile of distance to the training data and `r fmt(100*.bd$picp_P10mix[nrow(.bd)],1)`% in the farthest; for the Bayesian spatial model it was `r fmt(100*.bd$picp_P7[1],1)`% and `r fmt(100*.bd$picp_P7[nrow(.bd)],1)`%. Reporting coverage by distance beside prediction error shows where a soil map understates its uncertainty.
+Prediction intervals for soil carbon can reach nominal coverage overall yet miss observations far from sampled sites. We developed edaphos, an R package for digital soil mapping that implements ten method families and expresses the predictive distributions of seven in one common form. We compared `r .nword(nrow(B6$cv_aggregate))` methods on `r format(B6$n_profiles, big.mark = ",")` topsoil profiles from the Brazilian Cerrado, using five spatially blocked folds and a `r EXTRA$buffer_km` km buffer. Ordinary least squares on graph-selected covariates had the lowest mean log-scale root mean squared error (`r fmt(B6$cv_aggregate$rmse_mean[grepl("^P1 ", B6$cv_aggregate$method)],3)`), and a forest on encoder features learned without a carbon input was close (`r fmt(.p4v("nosoc","rmse_mean"),3)`). A tuned graph attention network did not outperform a tuned quantile regression forest. The network's 90% intervals covered `r fmt(100*.exs("P10mix","picp90"),1)`% of observations overall but `r fmt(100*.bd$picp_P10mix[nrow(.bd)],1)`% in the farthest quartile of distance to the training data. Reporting coverage by distance shows where a soil map understates its uncertainty.
 
-# Impact Statement
-
-Soil maps guide where carbon is measured and how carbon stocks are estimated over large areas, and a map's reliability can change with distance from the sites used to build it. We developed edaphos, an open R package that compares mapping methods under the same test conditions. In the Brazilian Cerrado, a simple linear model predicted topsoil carbon about as accurately as more complex alternatives. A neural network's 90% intervals contained `r round(100*.exs("P10mix","picp90"))`% of measured values overall but `r round(100*.bd$picp_P10mix[nrow(.bd)])`% at the most distant sites. Checking how often intervals contain measurements at different distances tells map users where estimates deserve closer scrutiny and where further sampling may be most useful.
-
-**Keywords:** causal inference; digital soil mapping; reproducibility; soil organic carbon; uncertainty calibration
+**Keywords:** digital soil mapping; soil organic carbon; uncertainty calibration; prediction intervals; benchmarking; reproducibility; causal inference
 
 ```{=openxml}
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
@@ -937,7 +943,7 @@ The causal pillar can propose graph edges from the literature: `causal_llm_extra
 
 *Corpus.* `r LLM$n_abstracts` abstracts retrieved from OpenAlex [@Priem2022openalex] with queries on the controls of organic carbon and related properties in Cerrado soils, restricted to works whose licence allows redistribution (CC BY, or public domain), de-duplicated by OpenAlex identifier and DOI.
 
-*Gold standard.* Candidate claims for every abstract were drafted by a general-purpose assistant (Claude, Anthropic), which is not one of the benchmarked models. The author, a soil scientist, read every abstract and decided every proposal: of 442, 270 were accepted, 38 edited and 134 rejected, and 42 claims were added, giving `r LLM$n_gold_claims` gold claims in `r LLM$n_gold_abstracts_with_claims` of the `r LLM$n_abstracts` abstracts. Each decision and its reason is shipped with the package (`cerrado_gold_v2_review_audit.csv`), and the gold standard is archived on Zenodo with the abstracts, the claims and an RDF version of the graph (DOI 10.5281/zenodo.25017084; version 2.1, which adds evidence positions, a frozen train/test split and the analysis below, DOI 10.5281/zenodo.25018184). One annotator labelled it, so its error rate is not known. A pre-declared sensitivity analysis asks instead how large an error would change the benchmark's conclusions: a share of the gold claims, chosen at random, is deleted and replaced by as many of the drafts the author rejected, and the comparison is rescored (`r format(GSENS$s2_noise$reps[1], big.mark = ",")` replicates per rate). With `r round(100*max(GSENS$s2_noise$rate))`% of the claims changed in each direction, the ranking of the three models held in `r round(100*GSENS$s2_noise$p_C1[which.max(GSENS$s2_noise$rate)])`% of replicates and the weighted vote beat majority voting in `r round(100*GSENS$s2_noise$p_C2[which.max(GSENS$s2_noise$rate)])`%; both also held with the `r GSENS$s1_flags$n_ignored[GSENS$s1_flags$scenario == 'S1_any_flag']` claims flagged by automatic checks (paraphrased evidence, a polarity at odds with the evidence's wording, or low confidence) set aside.
+*Gold standard.* Candidate claims for every abstract were drafted by a general-purpose language model that is not one of the benchmarked models. The author, a soil scientist, read every abstract and decided every proposal: of 442, 270 were accepted, 38 edited and 134 rejected, and 42 claims were added, giving `r LLM$n_gold_claims` gold claims in `r LLM$n_gold_abstracts_with_claims` of the `r LLM$n_abstracts` abstracts. Each decision and its reason is shipped with the package (`cerrado_gold_v2_review_audit.csv`), and the gold standard is archived on Zenodo with the abstracts, the claims and an RDF version of the graph (DOI 10.5281/zenodo.25017084; version 2.1, which adds evidence positions, a frozen train/test split and the analysis below, DOI 10.5281/zenodo.25018184). One annotator labelled it, so its error rate is not known. A pre-declared sensitivity analysis asks instead how large an error would change the benchmark's conclusions: a share of the gold claims, chosen at random, is deleted and replaced by as many of the drafts the author rejected, and the comparison is rescored (`r format(GSENS$s2_noise$reps[1], big.mark = ",")` replicates per rate). With `r round(100*max(GSENS$s2_noise$rate))`% of the claims changed in each direction, the ranking of the three models held in `r round(100*GSENS$s2_noise$p_C1[which.max(GSENS$s2_noise$rate)])`% of replicates and the weighted vote beat majority voting in `r round(100*GSENS$s2_noise$p_C2[which.max(GSENS$s2_noise$rate)])`%; both also held with the `r GSENS$s1_flags$n_ignored[GSENS$s1_flags$scenario == 'S1_any_flag']` claims flagged by automatic checks (paraphrased evidence, a polarity at odds with the evidence's wording, or low confidence) set aside.
 
 *Models and scoring.* Three open-weight models run locally through Ollama [@Ollama2026] — gemma4 [@GemmaTeam2026gemma4] (Ollama image c6eb396dbd59), llama3.1 8B [@Grattafiori2024llama3] (46e0c10c039e) and qwen3.6 35B-A3B [@Qwen2026qwen36], quantised to 4 bits (07d35212591f) — each received every abstract once, at temperature 0, with the package's own prompt. The images are fixed by their identifiers; the Ollama server is not entirely. All of gemma4's abstracts, all but one of llama3.1's and the first 58 of qwen3.6's ran on 11 November 2026 under an Ollama version that was not recorded; the remaining 202 of qwen3.6's, and one of llama3.1's, ran on 1 December 2026 under 0.40.19. Within an abstract, a predicted pair is a true positive if the gold contains the same (cause, effect) pair after label normalisation; matching is exact because both sides use the controlled vocabulary. We report micro-averaged precision, recall and F1 with 95% intervals from `r format(LLM$n_boot, big.mark = ",")` bootstrap resamples of abstracts, the share of true positives whose polarity agrees, and the share of predicted claims whose labels fall outside the vocabulary. A call that exceeded 600 s was not scored as an empty answer: it was set aside and run again, and one that failed twice is counted as a failure.
 
@@ -947,9 +953,17 @@ The article, the package and its data form one artefact. The manuscript is compi
 
 The pipeline consists of the `r RON()` scripts in the repository's `data-raw/` directory, which regenerate the soil-profile and covariate datasets from their public sources, train the foundation encoder and produce the result bundles. `data-raw/RUN-ORDER.md` lists them in an order derived from the scripts themselves — a script is placed after whatever produces the bundles it reads — with what each consumes, produces and requires: `r RON('network')` need network access to re-download from WoSIS, SoilData, WorldClim, SoilGrids or ESA WorldCover, `r RON('torch')` use `torch` and fall back to a pure-R reference path that announces itself, and `r RON('record cache')` read soil-profile records from the local cache, and `r RON('local outputs')` read intermediate results that another script left in `data-raw/build/`; a script can belong to more than one of these groups. The same file gives the sequence that rebuilds the three record-level samples from the WoSIS extract, and `data-raw/check_record_totals.R` counts each sample from its profiles and reports whether it is missing or differs from the published one. These scripts are in the repository, not in the installed package: `.Rbuildignore` excludes `data-raw` from the tarball. A condensed version of the analysis ships with the package as the vignette `edaphos-paper`, which recomputes the benchmark, calibration and causal results from the bundled data when it is built.
 
-## Software availability
+## Software and data availability
 
-This article describes edaphos `r as.character(utils::packageVersion("edaphos"))`, released under the MIT licence. The result bundles were built during its development; each records the script and package version that produced it. The source is at https://github.com/HugoMachadoRodrigues/edaphos, and this release (tag v2.1.5) is archived on Zenodo under the version DOI 10.5281/zenodo.25297790; the concept DOI 10.5281/zenodo.19683708 resolves to the latest release. The package runs on `r sub("^R \\(>= ([^)]+)\\)$", "R \\1", grep("^R ", trimws(strsplit(utils::packageDescription("edaphos")$Depends, ",")[[1]]), value = TRUE))` or later; `torch`, the optional dependency of the neural pillars, is resolved at run time as described under Backend resolution.
+- *Name of software:* edaphos, version `r as.character(utils::packageVersion("edaphos"))`.
+- *Developer and contact:* Hugo Machado Rodrigues, Range Cattle Research and Education Center, University of Florida, Ona, FL, USA; rodrigues.h@ufl.edu.
+- *Year first available:* 2026.
+- *Hardware required:* a desktop or laptop computer; the neural pillars run on a CPU and use a GPU when one is present.
+- *Software required:* `r sub("^R \\(>= ([^)]+)\\)$", "R \\1", grep("^R ", trimws(strsplit(utils::packageDescription("edaphos")$Depends, ",")[[1]]), value = TRUE))` or later; `torch`, the optional dependency of the neural pillars, is resolved at run time as described under Backend resolution.
+- *Program language:* R.
+- *Program size:* `r .src_size` MB as a source package, `r .n_rfiles` R source files.
+- *Availability and cost:* free and open source under the MIT licence, at https://github.com/HugoMachadoRodrigues/edaphos; this release (tag v2.1.5) is archived on Zenodo under the version DOI 10.5281/zenodo.25297790, and the concept DOI 10.5281/zenodo.19683708 resolves to the latest release.
+- *Data:* the result bundles from which the tables and reported results are computed are R data files (`.rds`) in the package's `inst/extdata` directory, and each records the script and package version that produced it. The gold standard of the extraction benchmark is archived on Zenodo under CC BY 4.0 (DOI 10.5281/zenodo.25018184). The soil-profile records are not redistributed (see Data availability).
 
 # Results
 
@@ -1328,31 +1342,31 @@ We have described a framework that reduces seven of ten families of digital soil
 
 The contribution we claim is therefore not a new best predictor. It is an apparatus, and a discipline, for finding out which method helps on a given problem, for reporting the uncertainty of that answer honestly, and for stating plainly when the answer is that none of the new methods helps at all.
 
-# Abbreviations
+# Abbreviations {-}
 
 CRPS, continuous ranked probability score; DAG, directed acyclic graph; ESS, effective sample size; GAT, graph attention network; MAE, mean absolute error; MCMC, Markov chain Monte Carlo; MLE, maximum-likelihood estimate; MPIW, mean prediction-interval width; NDVI, normalised difference vegetation index; NSE, Nash–Sutcliffe efficiency; ODE, ordinary differential equation; OLS, ordinary least squares; PICP, prediction-interval coverage probability; QRF, quantile regression forest; RMSE, root-mean-square error; RV, robustness value; WoSIS, World Soil Information Service.
 
-# Acknowledgments
+# Acknowledgments {-}
 
 The author thanks the International Soil Reference and Information Centre for maintaining the World Soil Information Service as an open resource, and the maintainers of WorldClim, SoilGrids and ESA WorldCover, without which the analyses reported here could not have been made reproducible from public sources.
 
-# Author Contributions
+# CRediT authorship contribution statement {-}
 
 Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Validation, Visualization, Writing – original draft, Writing – review and editing: H.M.R.
 
-# Competing Interests
+# Declaration of competing interest {-}
 
 The author is the developer of edaphos, the open-source R package (MIT licence) described in this article; the package is distributed free of charge, and the author receives no income or other financial benefit from it. The author declares no other competing interests.
 
-# Funding Statement
+# Funding {-}
 
-This work received no specific grant from any funding agency, commercial or not-for-profit sectors.
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-# Data Availability Statement
+# Data availability {-}
 
 All data analysed are from public sources. Soil-profile organic carbon is from the World Soil Information Service (WoSIS), `wosis_latest` layer, retrieved from the ISRIC web feature service at maps.isric.org; WoSIS records a licence for each profile, mostly CC BY 4.0 or CC BY-NC 4.0. The bulk-density calibration horizons are dataset ctb0017 of the SoilData repository (CC BY 4.0). Covariates are WorldClim 2.1, SoilGrids 2.0, the ESA WorldCover 2020 tree-cover fraction and MODIS NDVI; the space–time cube of Pillar 3 is MODIS MOD13Q1 vegetation index with NASA POWER precipitation and temperature. The scripts that retrieve every one of these from its source are in the repository's `data-raw/` directory, in the order given by `data-raw/RUN-ORDER.md`. Because the soil-profile records are third-party data under per-record licences, they are not redistributed with the package or this article; the aggregate results that every number in the text is computed from are distributed in the package's `inst/extdata` directory. The reviewed gold standard of the extraction benchmark, whose abstracts are all CC BY or public domain, is archived on Zenodo under CC BY 4.0 (DOI 10.5281/zenodo.25017084; version 2.1, DOI 10.5281/zenodo.25018184). The code is the R package edaphos, openly available at https://github.com/HugoMachadoRodrigues/edaphos under the MIT licence; the version described here is archived on Zenodo (version 2.1.5, DOI 10.5281/zenodo.25297790), and the scripts that retrieve the data and build every result bundle are in its `data-raw/` directory.
 
-# References
+# References {-}
 
 ::: {#refs}
 :::

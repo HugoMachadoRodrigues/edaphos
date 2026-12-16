@@ -1,7 +1,7 @@
 # =============================================================================
 # paper/assets/tables.R -- one table style for the manuscript.
 #
-# Sourced by eds-manuscript.Rmd. tab() takes the same data frame and `align`
+# Sourced by ems-manuscript.Rmd. tab() takes the same data frame and `align`
 # string the manuscript used to pass to knitr::kable(), and returns a flextable
 # in a single house style: booktabs rules, 9 pt Times New Roman to match the
 # body text, a bold header, numbers right-aligned, the table fitted to the text

@@ -60,7 +60,7 @@ GEO  <- local({
 FIGS <- c("fig01_overview", "fig02_area", "fig03_dag", "fig04_ode", "fig05_variograms",
           "fig06_temporal", "fig07_foundation", "fig08_active", "fig09_quantum",
           "fig10_kriging", "fig11_operator", "fig12_diffusion", "fig13_graph",
-          "fig14_benchmark", "fig15_causal")
+          "fig14_benchmark", "fig15_causal", "ga_graphical_abstract")
 if (exists("ONLY") && length(ONLY)) FIGS <- intersect(FIGS, ONLY)
 for (f in FIGS) {
   message("== ", f)

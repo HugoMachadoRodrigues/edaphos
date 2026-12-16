@@ -1,0 +1,27 @@
+---
+title: "Highlights"
+output:
+  word_document:
+    reference_docx: assets/eds-reference.docx
+---
+
+```{r, include = FALSE}
+suppressMessages(pkgload::load_all("..", quiet = TRUE))
+ex <- function(f) readRDS(system.file("extdata", f, package = "edaphos"))
+B6 <- ex("benchmark_wosis_6pillar.rds")
+EXTRA <- ex("interval_width_vs_extrapolation.rds")
+bd <- EXTRA$by_distance
+h <- c(
+  "edaphos gives seven soil mapping method families one predictive-distribution form",
+  sprintf("Six methods compared on %s Cerrado profiles with buffered spatial blocks",
+          format(B6$n_profiles, big.mark = ",")),
+  "Least squares on graph-selected covariates matched or beat deep learning methods",
+  sprintf("Graph network 90%% intervals covered %.0f%% of observations far from training data",
+          100 * bd$picp_P10mix[nrow(bd)]),
+  "Benchmark tables are computed from result data shipped with the R package")
+stopifnot(nchar(h) <= 85)
+```
+
+```{r, results = "asis", echo = FALSE}
+cat(paste0("- ", h, collapse = "\n"))
+```

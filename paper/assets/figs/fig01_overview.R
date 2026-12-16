@@ -138,7 +138,7 @@ fig_overview <- function() {
   # ---- bottom band: provenance ------------------------------------------------
   band <- list(
     box(0, 1, Wc, 10, fill = WASH),
-    txt(3, 5.5, "Every number in the paper is recomputed from result bundles shipped with the package. Each bundle records the script and package\nversion that built it, and a test fails if that script has changed since.",
+    txt(3, 5.5, "The tables and reported results are computed from result bundles shipped with the package. Each bundle records the script and\npackage version that built it, and a test fails if that script has changed since.",
         BASE - 0.5, INK, vjust = 0.5))
 
   ggplot() +

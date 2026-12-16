@@ -8,8 +8,8 @@ the methods, their equations and every result are in the body of the text.
 
 | File | What it is |
 | --- | --- |
-| `eds-manuscript.Rmd` | R Markdown source; every number in the text is computed at render time |
-| `eds-manuscript.docx` | the rendered Word manuscript |
+| `ems-manuscript.Rmd` | R Markdown source; every number in the text is computed at render time |
+| `ems-manuscript.docx` | the rendered Word manuscript |
 | `cover-letter.md`, `cover-letter.docx` | cover letter to the editor |
 | `references.bib`, `cambridge-a.csl` | bibliography and the journal's author-date style (Cambridge A) |
 | `figures/` | Fig1-Fig15, drawn at print size (174 mm wide), 600 dpi, `.png` for the Word build and `.tiff` for submission |
@@ -48,8 +48,8 @@ Rscript paper/assets/figures.R          # EDAPHOS_FIGS_FORCE=1 to redraw all
 Rscript tools/build_run_order.R
 
 # 4. the manuscript
-cd paper && Rscript -e 'rmarkdown::render("eds-manuscript.Rmd")'
-Rscript paper/assets/clean_docx.R paper/eds-manuscript.docx   # strip bookmarks
+cd paper && Rscript -e 'rmarkdown::render("ems-manuscript.Rmd")'
+Rscript paper/assets/clean_docx.R paper/ems-manuscript.docx   # strip bookmarks
 ```
 
 The record-level samples come from one WoSIS extract (April 2026, saved by
