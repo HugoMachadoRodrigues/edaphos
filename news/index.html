@@ -38,7 +38,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,9 +100,19 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/v2.1.4/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.5" id="edaphos-215">edaphos 2.1.5<a class="anchor" aria-label="anchor" href="#edaphos-215"></a></h2>
+<p>This is the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.4; three result bundles gain what the manuscript now reports.</p>
+<ul><li>
+<code>interval_width_vs_extrapolation.rds</code> scores the graph attention network’s 90% interval a second time, from the exact 5% and 95% quantiles of its predictive mixture (<code>P10mix</code> in <code>summary</code>, <code>width_P10mix</code> and <code>picp_P10mix</code> in <code>by_distance</code>), beside the interval read from eight draws.</li>
+<li>
+<code>piml_unvisited_site.rds</code> records, over the scored profiles, how many carry the covariates of their own site, the median, 95th percentile and maximum distance to the covariate source (<code>cov_match</code>), and Table 11’s mean errors re-scored on the profiles within that 95th percentile and at matching coordinates (<code>by_match</code>).</li>
+<li>
+<code>p4_encoder_variants.rds</code> keeps each encoder’s fold-level RMSE, NSE and CRPS (<code>by_fold</code>), so the encoder without the carbon channel can be compared with least squares fold by fold.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.4" id="edaphos-214">edaphos 2.1.4<a class="anchor" aria-label="anchor" href="#edaphos-214"></a></h2>
 <p>This is the version the manuscript submitted to Environmental Data Science describes. It renames <code>spatial_block_folds()</code> to <code><a href="../reference/edaphos_block_folds.html">edaphos_block_folds()</a></code>, names the diffusion step count <code>n_steps</code>, builds the vignettes without suggested packages, and applies the fixes from the rOpenSci package checks and the <code>goodpractice</code> and <code>jarl</code> lints. It also stops shipping the benchmark’s per-profile targets and changes how the forest intervals are read, which changes the coverage and width of Pillars 4 and 5 in Table 13 (point predictions are unchanged).</p>

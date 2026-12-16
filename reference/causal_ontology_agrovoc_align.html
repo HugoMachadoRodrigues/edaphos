@@ -56,7 +56,7 @@ so the next run retries it."><meta property="og:image" content="https://hugomach
 
     <a class="navbar-brand me-2" href="../index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,7 +118,7 @@ so the next run retries it."><meta property="og:image" content="https://hugomach
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Live AGROVOC alignment for a vector of free-text terms</h1>
-      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/v2.1.4/R/causal_ontology.R" class="external-link"><code>R/causal_ontology.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/R/causal_ontology.R" class="external-link"><code>R/causal_ontology.R</code></a></small>
       <div class="d-none name"><code>causal_ontology_agrovoc_align.Rd</code></div>
     </div>
 
@@ -198,18 +198,12 @@ term (AGROVOC query LIMIT). The best one is kept.</p></dd>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"soil organic carbon"</span>, <span class="st">"gibbsite"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  cache_path <span class="op">=</span> <span class="va">cache</span>, timeout_sec <span class="op">=</span> <span class="fl">10</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> [agrovoc] soil organic carbon            -&gt; soil organic carbon  (d=0)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [agrovoc] soil organic carbon            -&gt; &lt;none&gt;  (d=NA)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [agrovoc] gibbsite                       -&gt; &lt;none&gt;  (d=NA)</span>
 <span class="r-in"><span><span class="va">ag</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                    term</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon soil organic carbon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                              gibbsite</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                            uri</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon http://aims.fao.org/aos/agrovoc/c_389fe908</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                   label distance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon soil organic carbon        0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                  &lt;NA&gt;       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  term  uri label distance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 soil organic carbon &lt;NA&gt;  &lt;NA&gt;       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            gibbsite &lt;NA&gt;  &lt;NA&gt;       NA</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># `distance` is the Levenshtein distance between the AGROVOC pref</span></span></span>
 <span class="r-in"><span><span class="co"># label and the query, not a confidence. Zero means the label</span></span></span>
@@ -217,12 +211,8 @@ term (AGROVOC query LIMIT). The best one is kept.</p></dd>
 <span class="r-in"><span><span class="co"># a much longer label that merely contains the query as a</span></span></span>
 <span class="r-in"><span><span class="co"># substring. Filter on it before trusting the mapping.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">ag</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">uri</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">distance</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                    term</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon soil organic carbon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                            uri</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon http://aims.fao.org/aos/agrovoc/c_389fe908</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                   label distance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> soil organic carbon soil organic carbon        0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] term     uri      label    distance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A failed request (endpoint outage, timeout) returns an NA row but</span></span></span>
 <span class="r-in"><span><span class="co"># is not written to the cache, so the next run retries that term.</span></span></span>

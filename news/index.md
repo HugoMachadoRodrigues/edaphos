@@ -1,5 +1,25 @@
 # Changelog
 
+## edaphos 2.1.5
+
+This is the version the manuscript submitted to Environmental Data
+Science describes. It changes no result of 2.1.4; three result bundles
+gain what the manuscript now reports.
+
+- `interval_width_vs_extrapolation.rds` scores the graph attention
+  network’s 90% interval a second time, from the exact 5% and 95%
+  quantiles of its predictive mixture (`P10mix` in `summary`,
+  `width_P10mix` and `picp_P10mix` in `by_distance`), beside the
+  interval read from eight draws.
+- `piml_unvisited_site.rds` records, over the scored profiles, how many
+  carry the covariates of their own site, the median, 95th percentile
+  and maximum distance to the covariate source (`cov_match`), and Table
+  11’s mean errors re-scored on the profiles within that 95th percentile
+  and at matching coordinates (`by_match`).
+- `p4_encoder_variants.rds` keeps each encoder’s fold-level RMSE, NSE
+  and CRPS (`by_fold`), so the encoder without the carbon channel can be
+  compared with least squares fold by fold.
+
 ## edaphos 2.1.4
 
 This is the version the manuscript submitted to Environmental Data

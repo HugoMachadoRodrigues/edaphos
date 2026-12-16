@@ -62,7 +62,7 @@
 
     <a class="navbar-brand me-2" href="index.html">edaphos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -2281,7 +2281,7 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 </tr>
 <tr>
 <td align="left"><code>interval_width_vs_extrapolation.rds</code></td>
-<td align="right">~1 KB</td>
+<td align="right">~2 KB</td>
 <td align="left">Whether each method’s interval widens with distance to the nearest training profile</td>
 <td align="left">manuscript</td>
 </tr>
@@ -2561,7 +2561,8 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 <h2 id="releases-and-roadmap">Releases and roadmap<a class="anchor" aria-label="anchor" href="#releases-and-roadmap"></a>
 </h2>
 <p><strong>Published releases.</strong> Versions 0.1.0 to 1.6.0 were published on 2026-04-21–23 as <a href="https://github.com/HugoMachadoRodrigues/edaphos/releases" class="external-link">GitHub Releases</a>, each archived on Zenodo with its own DOI under the concept DOI <a href="https://doi.org/10.5281/zenodo.19683708" class="external-link">10.5281/zenodo.19683708</a>, which always resolves to the latest version. None was submitted to CRAN.</p>
-<p><strong>The current release is 2.1.4</strong> (2026-12-15), the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.3: it renames <code>spatial_block_folds()</code> to <code><a href="reference/edaphos_block_folds.html">edaphos_block_folds()</a></code>, names the diffusion step count <code>n_steps</code>, builds the vignettes without suggested packages and applies the fixes from the rOpenSci package checks, and <code>NEWS.md</code> lists the changes. It is archived on Zenodo under the concept DOI <a href="https://doi.org/10.5281/zenodo.19683708" class="external-link">10.5281/zenodo.19683708</a>.</p>
+<p><strong>The current release is 2.1.5</strong> (2026-12-16), the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.4: it adds to three result bundles what the manuscript now reports — the graph network’s interval read from its exact predictive mixture, by distance to the training data; the distance between each unvisited-site profile and the source of its covariates; and the fold-level scores of each foundation encoder — and <code>NEWS.md</code> lists the changes. It is archived on Zenodo under the concept DOI <a href="https://doi.org/10.5281/zenodo.19683708" class="external-link">10.5281/zenodo.19683708</a>.</p>
+<p><strong>2.1.4</strong> (2026-12-15, <a href="https://doi.org/10.5281/zenodo.25295538" class="external-link">10.5281/zenodo.25295538</a>). It stopped shipping the benchmark’s per-profile targets and read the forest intervals from the forests’ own quantiles.</p>
 <p><strong>2.1.3</strong> (2026-12-14, <a href="https://doi.org/10.5281/zenodo.25202437" class="external-link">10.5281/zenodo.25202437</a>). It completed the guide to rebuilding the benchmark and stated two results of the manuscript more exactly.</p>
 <p><strong>2.1.2</strong> (2026-12-12, <a href="https://doi.org/10.5281/zenodo.25143050" class="external-link">10.5281/zenodo.25143050</a>). It corrected the guide to rebuilding the record-level samples.</p>
 <p><strong>2.1.1</strong> (2026-12-12, <a href="https://doi.org/10.5281/zenodo.25114308" class="external-link">10.5281/zenodo.25114308</a>). It brought the manuscript and its reproduction guide in line with the 2.1.0 results.</p>
@@ -2650,16 +2651,16 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>The current release is 2.1.4. To cite it:</p>
+<p>The current release is 2.1.5. To cite it:</p>
 <blockquote>
-<p>Rodrigues, H. (2026). <em>edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods</em> (version 2.1.4) [Software]. <a href="https://github.com/HugoMachadoRodrigues/edaphos" class="external-link uri">https://github.com/HugoMachadoRodrigues/edaphos</a>. <a href="https://doi.org/10.5281/zenodo.19683708" class="external-link uri">https://doi.org/10.5281/zenodo.19683708</a></p>
+<p>Rodrigues, H. (2026). <em>edaphos: Digital Soil Mapping with Causal, Physics-Informed and Generative Methods</em> (version 2.1.5) [Software]. <a href="https://github.com/HugoMachadoRodrigues/edaphos" class="external-link uri">https://github.com/HugoMachadoRodrigues/edaphos</a>. <a href="https://doi.org/10.5281/zenodo.19683708" class="external-link uri">https://doi.org/10.5281/zenodo.19683708</a></p>
 </blockquote>
 <div class="sourceCode" id="cb29"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="co">@software{Rodrigues_edaphos_2026,</span></span>
 <span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="co">  author    = {Rodrigues, Hugo},</span></span>
 <span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co">  title     = {edaphos: Digital Soil Mapping with Causal, Physics-Informed</span></span>
 <span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">               and Generative Methods},</span></span>
 <span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">  year      = {2026},</span></span>
-<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">  version   = {2.1.4},</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">  version   = {2.1.5},</span></span>
 <span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">  doi       = {10.5281/zenodo.19683708},</span></span>
 <span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">  url       = {https://github.com/HugoMachadoRodrigues/edaphos}</span></span>
 <span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">}</span></span></code></pre></div>
