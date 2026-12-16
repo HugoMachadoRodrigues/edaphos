@@ -61,7 +61,10 @@ pc <- ggplot(agg, aes(mpiw90_mean, picp90_mean)) +
   geom_point(aes(fill = id, shape = id), size = 2.6, stroke = 0.4, colour = INK) +
   geom_point(data = ns, aes(mpiw, picp), inherit.aes = FALSE, shape = 23, size = 2.2,
              stroke = 0.5, fill = PAPER, colour = METHOD_COL[["P4"]]) +
-  ggrepel::geom_text_repel(aes(label = METHOD_SHORT[id]), size = pt(BASE - 1), colour = INK, seed = 3,
+  # P10's interval is read from eight values, one draw per member; the label
+  # says so, because the exact mixture covers differently (Table 15B).
+  ggrepel::geom_text_repel(aes(label = ifelse(id == "P10", paste0(METHOD_SHORT[id], "\n(8 draws)"),
+                                              METHOD_SHORT[id])), lineheight = 0.95, size = pt(BASE - 1), colour = INK, seed = 3,
                            box.padding = 0.7, point.padding = 0.4, min.segment.length = 0, force = 3,
                            nudge_y = ifelse(agg$id %in% c("P1", "P7"), 0.03, ifelse(agg$id %in% c("P5", "P4"), -0.035, 0)),
                            segment.colour = AXIS, segment.size = 0.25, family = FONT) +

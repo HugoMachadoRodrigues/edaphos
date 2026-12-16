@@ -61,12 +61,19 @@ tab <- do.call(rbind, lapply(names(RUNS), function(v) {
         better_than_qrf = sum(e < ref_qrf),
         n = length(e))
 }))
+# Fold-level scores of each encoder (aggregates over a fold's held-out
+# profiles), so a comparison with another method can be paired by fold.
+by_fold <- do.call(rbind, lapply(names(RUNS), function(v) {
+  f <- readRDS(RUNS[[v]])$cv_fold_table
+  f <- f[grepl("^P4", f$method), c("fold", "rmse", "nse", "crps")]
+  cbind(encoder = v, f[order(f$fold), ], row.names = NULL)
+}))
 qrf <- readRDS(RUNS[["v1"]])$cv_aggregate
 qrf <- qrf[grepl("^P5", qrf$method), c("rmse_mean", "nse_mean")]
 print(tab, row.names = FALSE, digits = 3); print(qrf)
 
 saveRDS(list(provenance = edaphos_provenance(), table = tab,
-             qrf_raw_covariates = qrf, encoders = names(RUNS),
+             qrf_raw_covariates = qrf, encoders = names(RUNS), by_fold = by_fold,
              built_by = "data-raw/p4_encoder_variants.R"),
         "inst/extdata/p4_encoder_variants.rds", version = 3, compress = "xz")
 message("wrote inst/extdata/p4_encoder_variants.rds")

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/LICENSE.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19683708.svg)](https://doi.org/10.5281/zenodo.19683708)
 [![GitHub release](https://img.shields.io/github/v/release/HugoMachadoRodrigues/edaphos?color=blue)](https://github.com/HugoMachadoRodrigues/edaphos/releases/latest)
-[![Version](https://img.shields.io/badge/version-2.1.4-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
+[![Version](https://img.shields.io/badge/version-2.1.5-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
 [![Pillars](https://img.shields.io/badge/pillars-10%2F10%20shipped-success)](#the-ten-pillars-at-a-glance)
 [![Vignettes](https://img.shields.io/badge/vignettes-20-9cf)](#vignettes)
 [![Tests](https://img.shields.io/badge/tests-4619%20pass-brightgreen)](#testing-and-continuous-integration)
@@ -2209,7 +2209,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `pillar10_gat_tuning.rds`              |   ~2 KB | Nested CV of the tuned Pillar 10 GAT against a tuned QRF on the six-method folds | `edaphos-paper`, `pillar10-graph-attention`, manuscript |
 | `p4_encoder_variants.rds`              |   ~1 KB | Pillar 4 with the published encoder, one trained without the SoilGrids carbon channel and one trained 10× longer, same buffered folds | `edaphos-paper`, manuscript     |
 | `p4_leakage_check.rds`                 |   ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript                      |
-| `interval_width_vs_extrapolation.rds`  |   ~1 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
+| `interval_width_vs_extrapolation.rds`  |   ~2 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
 | `p10_mixture_interval.rds`             |   ~2 KB | P10's eight-value interval against its full predictive mixture and against more draws per member, with a synthetic control | manuscript                      |
 | `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |
 | `pillar8_real_pedons.rds`              |   ~1 KB | Pillar 8 DeepONet fitted to measured WoSIS pedons with a masked loss, against node-mean and carry-down baselines | manuscript                      |
@@ -2318,7 +2318,9 @@ each archived on Zenodo with its own DOI under the concept DOI
 always resolves to the latest version. None was submitted to
 CRAN.
 
-**The current release is 2.1.4** (2026-12-15), the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.3: it renames `spatial_block_folds()` to `edaphos_block_folds()`, names the diffusion step count `n_steps`, builds the vignettes without suggested packages and applies the fixes from the rOpenSci package checks, and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+**The current release is 2.1.5** (2026-12-16), the version the manuscript submitted to Environmental Data Science describes. It changes no result of 2.1.4: it adds to three result bundles what the manuscript now reports — the graph network's interval read from its exact predictive mixture, by distance to the training data; the distance between each unvisited-site profile and the source of its covariates; and the fold-level scores of each foundation encoder — and `NEWS.md` lists the changes. It is archived on Zenodo under the concept DOI [10.5281/zenodo.19683708](https://doi.org/10.5281/zenodo.19683708).
+
+**2.1.4** (2026-12-15, [10.5281/zenodo.25295538](https://doi.org/10.5281/zenodo.25295538)). It stopped shipping the benchmark's per-profile targets and read the forest intervals from the forests' own quantiles.
 
 **2.1.3** (2026-12-14, [10.5281/zenodo.25202437](https://doi.org/10.5281/zenodo.25202437)). It completed the guide to rebuilding the benchmark and stated two results of the manuscript more exactly.
 
@@ -2365,10 +2367,10 @@ mistaken for a release:
 
 ## Citation
 
-The current release is 2.1.4. To cite it:
+The current release is 2.1.5. To cite it:
 
 > Rodrigues, H. (2026). *edaphos: Digital Soil Mapping with Causal,
-> Physics-Informed and Generative Methods* (version 2.1.4)
+> Physics-Informed and Generative Methods* (version 2.1.5)
 > [Software]. <https://github.com/HugoMachadoRodrigues/edaphos>.
 > <https://doi.org/10.5281/zenodo.19683708>
 
@@ -2378,7 +2380,7 @@ The current release is 2.1.4. To cite it:
   title     = {edaphos: Digital Soil Mapping with Causal, Physics-Informed
                and Generative Methods},
   year      = {2026},
-  version   = {2.1.4},
+  version   = {2.1.5},
   doi       = {10.5281/zenodo.19683708},
   url       = {https://github.com/HugoMachadoRodrigues/edaphos}
 }

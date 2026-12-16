@@ -25,7 +25,12 @@ test_that("the extrapolation bundle has the shape the manuscript reads", {
   E <- bundle_extra()
   expect_true(all(c("by_distance", "summary", "n_folds", "buffer_km") %in%
                     names(E)))
-  expect_setequal(E$summary$method, c("P7", "P5", "P10"))
+  expect_setequal(E$summary$method, c("P7", "P5", "P10", "P10mix"))
+  # P10mix re-reads P10's interval from its exact mixture: same profiles,
+  # coverage closer to nominal, and Table 15B carries both
+  expect_true(all(c("picp_P10mix", "width_P10mix") %in% names(E$by_distance)))
+  expect_gt(E$summary$picp90[E$summary$method == "P10mix"],
+            E$summary$picp90[E$summary$method == "P10"])
   expect_true(all(c("width_rho", "width_p", "width_rho_pc", "error_rho",
                     "error_p") %in% names(E$summary)))
 

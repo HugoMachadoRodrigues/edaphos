@@ -188,6 +188,27 @@ verdict <- if (!length(beats))
   paste("beats the population curve:", paste(beats, collapse = ", "))
 cat("\nverdict:", verdict, "\n")
 
+# where the covariates come from, over the profiles that were scored: the
+# distance to the causal-extract profile whose covariates they carry, and the
+# table re-scored on the profiles whose covariates were extracted at their own
+# coordinates or within the 95th percentile of that distance
+cm <- FP$cov_match_km[match(W$profile_id, FP$profile_id)]
+cm95 <- stats::quantile(cm, 0.95)
+cov_match <- list(n = length(cm), n_same_site = sum(cm == 0),
+                  quantiles = stats::quantile(cm, c(0.5, 0.95, 1)),
+                  n_above_p95 = sum(cm > cm95))
+by_match <- do.call(rbind, lapply(list(all = rep(TRUE, length(cm)),
+                                       within_p95 = cm <= cm95,
+                                       same_site = cm == 0), function(k)
+  data.frame(n = sum(k),
+             population = mean(W$mae_log.population[k]),
+             covariates = mean(W$mae_log.covariates[k]),
+             cov_knn    = mean(W[["mae_log.cov+knn"]][k]))))
+by_match$subset <- rownames(by_match); rownames(by_match) <- NULL
+by_match$gain_covariates <- by_match$population - by_match$covariates
+cat("\ncovariate match distance over scored profiles:\n"); print(cov_match)
+print(by_match, row.names = FALSE, digits = 4)
+
 cov_r2 <- vapply(COORDS, function(v) summary(stats::lm(stats::reformulate(COVS, v),
   data = FP[FP$fit_ok & FP$cov_ok, ]))$r.squared, numeric(1))
 
@@ -199,7 +220,8 @@ saveRDS(list(
   n_scored = nrow(W), k_nn = K_NN, covariates = COVS, buffer_km = SF$buffer_km,
   fold_sizes = vapply(SF$test, length, 0L),
   cov_r2 = cov_r2,
-  cov_match_km = stats::quantile(FP$cov_match_km, c(0.5, 0.95)),
+  cov_match_km = cov_match$quantiles, cov_match = cov_match,
+  by_match = by_match,
   d_nearest_km = stats::quantile(R$d_nearest_km[R$method == "population"],
                                  c(0, 0.5, 1)),
   built_by = "data-raw/piml_unvisited_site.R"),
