@@ -2234,7 +2234,7 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 </tr>
 <tr>
 <td align="left"><code>benchmark_wosis_6pillar.rds</code></td>
-<td align="right">~52 KB</td>
+<td align="right">~4 KB</td>
 <td align="left">Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores</td>
 <td align="left">
 <code>edaphos-paper</code>, <code>getting-started</code>, <code>pillar6-quantum</code>, <code>pillar4-pillar6-quantum</code>, <code>case-cerrado-end-to-end</code>, manuscript</td>
@@ -2283,6 +2283,12 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 <td align="left"><code>interval_width_vs_extrapolation.rds</code></td>
 <td align="right">~1 KB</td>
 <td align="left">Whether each method’s interval widens with distance to the nearest training profile</td>
+<td align="left">manuscript</td>
+</tr>
+<tr>
+<td align="left"><code>p10_mixture_interval.rds</code></td>
+<td align="right">~2 KB</td>
+<td align="left">P10’s eight-value interval against its full predictive mixture and against more draws per member, with a synthetic control</td>
 <td align="left">manuscript</td>
 </tr>
 <tr>
@@ -2540,7 +2546,7 @@ e_{ij} = \mathrm{LeakyReLU}\!\big(\mathbf{a}^\top[W h_i \Vert W h_j]\big),
 </h2>
 <ul>
 <li>
-<strong>4 603 passing expectations</strong> across 878 <code>test_that</code> blocks in 127 test files (<code>testthat</code>), measured on aarch64-apple-darwin23, R 4.6.2. 20 expectations are skipped here, because their optional dependencies are absent; every skip is an explicit <code>skip_if_not_installed()</code> gate.</li>
+<strong>4 619 passing expectations</strong> across 879 <code>test_that</code> blocks in 127 test files (<code>testthat</code>), measured on aarch64-apple-darwin23, R 4.6.2. 20 expectations are skipped here, because their optional dependencies are absent; every skip is an explicit <code>skip_if_not_installed()</code> gate.</li>
 <li>
 <strong>Gated dependencies:</strong> <code>torch</code>, <code>dagitty</code>, <code>bnlearn</code>, <code>dbarts</code>, <code>spBayes</code>, <code>reticulate</code>, <code>terra</code>, <code>geodata</code>, <code>igraph</code>.</li>
 <li>

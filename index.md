@@ -2327,7 +2327,7 @@ which also gives the commands to verify it.
 | `cerrado_claims.jsonl` | ~8 KB | Causal claims extracted from the 10 simulated abstracts | `pillar1-causal` |
 | `fixture_wosis_like.rds` | ~9 KB | SIMULATED WoSIS-shaped profiles/horizons for examples and tests | [`edaphos_example_profiles()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.md) |
 | `fixture_soildata_like.rds` | ~2 KB | SIMULATED SoilData-shaped PTF calibration set | [`edaphos_example_profiles()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_example_profiles.md) |
-| `benchmark_wosis_6pillar.rds` | ~52 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
+| `benchmark_wosis_6pillar.rds` | ~4 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `buffer_effect.rds` | ~2 KB | The same six-method harness on unbuffered folds, against the 68 km buffered run | manuscript |
 | `quantum_foundation_real_moco-v1.rds` | ~2 KB | Pillar 4 x Pillar 6 benchmark on the real 31-channel stack (1,095 profiles): quantum and RBF kernels on encoder PCs, against ranger | `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `quantum_foundation_real_moco-v2.rds` | ~2 KB | The same benchmark with the 200 k-step v2 encoder | `pillar4-pillar6-quantum`, manuscript |
@@ -2335,6 +2335,7 @@ which also gives the commands to verify it.
 | `p4_encoder_variants.rds` | ~1 KB | Pillar 4 with the published encoder, one trained without the SoilGrids carbon channel and one trained 10× longer, same buffered folds | `edaphos-paper`, manuscript |
 | `p4_leakage_check.rds` | ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript |
 | `interval_width_vs_extrapolation.rds` | ~1 KB | Whether each method’s interval widens with distance to the nearest training profile | manuscript |
+| `p10_mixture_interval.rds` | ~2 KB | P10’s eight-value interval against its full predictive mixture and against more draws per member, with a synthetic control | manuscript |
 | `al_policy_benchmark.rds` | ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript |
 | `pillar8_real_pedons.rds` | ~1 KB | Pillar 8 DeepONet fitted to measured WoSIS pedons with a masked loss, against node-mean and carry-down baselines | manuscript |
 | `pillar9_real_patches.rds` | ~1 KB | Pillar 9 conditional diffusion against geostatistical simulation and an analog on held-out SoilGrids carbon patches | manuscript |
@@ -2425,7 +2426,7 @@ bibliography (`vignettes/references.bib`).
 
 ## Testing and continuous integration
 
-- **4 603 passing expectations** across 878 `test_that` blocks in 127
+- **4 619 passing expectations** across 879 `test_that` blocks in 127
   test files (`testthat`), measured on aarch64-apple-darwin23, R 4.6.2.
   20 expectations are skipped here, because their optional dependencies
   are absent; every skip is an explicit `skip_if_not_installed()` gate.

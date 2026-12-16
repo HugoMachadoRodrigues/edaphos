@@ -165,7 +165,8 @@ tst
 ```
 
 Here the graph is the one that generated `br_cerrado`, so none of its
-implications should be rejected, and 0 of 2 are (Holm-adjusted). On real
+implications should be rejected after Holm’s adjustment;
+`n_rejected_holm` in the printed result counts those that are. On real
 profiles the same test is the one that matters: pass
 `coords = c("lon", "lat")` to repeat it after removing large-scale
 spatial structure, which would otherwise inflate the effective sample

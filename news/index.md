@@ -3,12 +3,47 @@
 ## edaphos 2.1.4
 
 This is the version the manuscript submitted to Environmental Data
-Science describes. It changes no result of 2.1.3. It renames
-`spatial_block_folds()` to
+Science describes. It renames `spatial_block_folds()` to
 [`edaphos_block_folds()`](https://hugomachadorodrigues.github.io/edaphos/reference/edaphos_block_folds.md),
 names the diffusion step count `n_steps`, builds the vignettes without
 suggested packages, and applies the fixes from the rOpenSci package
-checks and the `goodpractice` and `jarl` lints.
+checks and the `goodpractice` and `jarl` lints. It also stops shipping
+the benchmark’s per-profile targets and changes how the forest intervals
+are read, which changes the coverage and width of Pillars 4 and 5 in
+Table 13 (point predictions are unchanged).
+
+Changes to the benchmark bundles:
+
+- `benchmark_wosis_6pillar.rds` no longer ships `posterior_bank`, whose
+  `truth` vectors were the 1,095 log-transformed WoSIS topsoil values,
+  nor the per-profile fold assignment. Reruns of
+  `benchmark_wosis_6pillar.R` in December 2026 had written the complete
+  bundle to `inst/extdata`, undoing the strip of August 2026. The script
+  now writes the complete bundle to the record cache and ships the
+  aggregates with `fold_sizes`. The guard test in
+  `test-no-third-party-data.R` now also flags any numeric element named
+  `truth`, `obs`, `target` or similar with 20 or more values.
+- The 90% intervals of the quantile forests (P4 and P5) are the forest’s
+  own 5% and 95% conditional quantiles. They were the 5% and 95% sample
+  quantiles of the 99 forest quantiles used as draws, which fall near
+  the 0.059 and 0.941 levels. The draws, and so the point prediction and
+  CRPS, are unchanged. Table 13, Table 15 and Figure 14 use the same
+  intervals; the grid-based values are kept as `picp90_grid` and
+  `mpiw90_grid`.
+- [`benchmark_fit_p10_gat()`](https://hugomachadorodrigues.github.io/edaphos/reference/benchmark_fit_p10_gat.md)
+  returns the member predictions and residual scale in
+  `metadata$member_means` and `metadata$sigma_resid`, so the full
+  predictive mixture can be scored. The new `p10_mixture_interval.R`
+  writes `p10_mixture_interval.rds`, which compares P10’s eight-value
+  interval with the mixture’s exact quantiles and with more draws per
+  member.
+- `interval_width_vs_extrapolation.R` reads the intervals the benchmark
+  recorded instead of refitting, and adds the correlation between
+  interval width and absolute error.
+- The `pillar1-causal` vignette builds in CRAN mode: a sentence read a
+  value from a chunk that CRAN mode does not evaluate.
+- `p4_encoder_variants.rds` keeps R-squared, interval width and time for
+  every encoder, including the one trained without the carbon channel.
 
 Changes from the rOpenSci pre-submission check (`pkgcheck`):
 

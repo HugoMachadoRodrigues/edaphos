@@ -131,7 +131,7 @@
                         <h4 data-toc-skip class="author">Hugo
 Rodrigues</h4>
             
-            <h4 data-toc-skip class="date">2026-12-15</h4>
+            <h4 data-toc-skip class="date">2026-12-16</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/HugoMachadoRodrigues/edaphos/blob/main/vignettes/edaphos-paper.Rmd" class="external-link"><code>vignettes/edaphos-paper.Rmd</code></a></small>
       <div class="d-none name"><code>edaphos-paper.Rmd</code></div>
@@ -366,27 +366,27 @@ NSE, R2 and PICP near 0.90 better. Sorted by RMSE.</caption>
 <td align="right">0.882</td>
 <td align="right">1.843</td>
 <td align="right">0.323</td>
-<td align="left">2.2</td>
+<td align="left">2.7</td>
 </tr>
 <tr class="even">
 <td align="left">P5 QRF</td>
 <td align="right">0.592</td>
 <td align="right">0.176</td>
 <td align="right">0.043</td>
-<td align="right">0.872</td>
-<td align="right">1.864</td>
+<td align="right">0.887</td>
+<td align="right">1.975</td>
 <td align="right">0.323</td>
-<td align="left">2.2</td>
+<td align="left">2.1</td>
 </tr>
 <tr class="odd">
 <td align="left">P4 Foundation embeddings + QRF</td>
 <td align="right">0.593</td>
 <td align="right">0.182</td>
 <td align="right">0.062</td>
-<td align="right">0.895</td>
-<td align="right">2.109</td>
+<td align="right">0.913</td>
+<td align="right">2.239</td>
 <td align="right">0.330</td>
-<td align="left">142.2</td>
+<td align="left">128.0</td>
 </tr>
 <tr class="even">
 <td align="left">P7 BHS</td>
@@ -396,7 +396,7 @@ NSE, R2 and PICP near 0.90 better. Sorted by RMSE.</caption>
 <td align="right">0.922</td>
 <td align="right">2.157</td>
 <td align="right">0.341</td>
-<td align="left">392.8</td>
+<td align="left">420.0</td>
 </tr>
 <tr class="odd">
 <td align="left">P6 Quantum KRR</td>
@@ -406,7 +406,7 @@ NSE, R2 and PICP near 0.90 better. Sorted by RMSE.</caption>
 <td align="right">0.676</td>
 <td align="right">1.285</td>
 <td align="right">0.387</td>
-<td align="left">718.1</td>
+<td align="left">1203.3</td>
 </tr>
 <tr class="even">
 <td align="left">P10 GAT (trained attention)</td>
@@ -416,7 +416,7 @@ NSE, R2 and PICP near 0.90 better. Sorted by RMSE.</caption>
 <td align="right">0.790</td>
 <td align="right">1.846</td>
 <td align="right">0.413</td>
-<td align="left">184.4</td>
+<td align="left">253.8</td>
 </tr>
 </tbody>
 </table>
@@ -437,7 +437,7 @@ does not come from the leak. Graph attention and the quantum kernel rank
 last, and 2 of the six (P6 and P10) fall <strong>below the achievable
 null</strong>: on these spatially blocked folds they explain less than
 predicting the training mean. The least accurate method is P10; the most
-expensive is P6, at 718 s against 2.2 s for the baseline. The spread
+expensive is P6, at 1203 s against 2.7 s for the baseline. The spread
 among the top methods is small relative to the fold-to-fold standard
 deviation (≈ 0.06 RMSE), so we do not over-read the ordering beyond its
 headline: elaboration did not pay here.</p>

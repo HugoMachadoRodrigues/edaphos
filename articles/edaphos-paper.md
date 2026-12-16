@@ -173,12 +173,12 @@ lower is better), and wall-clock time.
 
 | Method | RMSE | NSE | R2 | PICP90 | MPIW90 | CRPS | Time (s) |
 |:---|---:|---:|---:|---:|---:|---:|:---|
-| P1 OLS (DAG-selected covariates) | 0.583 | 0.200 | 0.069 | 0.882 | 1.843 | 0.323 | 2.2 |
-| P5 QRF | 0.592 | 0.176 | 0.043 | 0.872 | 1.864 | 0.323 | 2.2 |
-| P4 Foundation embeddings + QRF | 0.593 | 0.182 | 0.062 | 0.895 | 2.109 | 0.330 | 142.2 |
-| P7 BHS | 0.608 | 0.137 | 0.004 | 0.922 | 2.157 | 0.341 | 392.8 |
-| P6 Quantum KRR | 0.659 | -0.011 | -0.169 | 0.676 | 1.285 | 0.387 | 718.1 |
-| P10 GAT (trained attention) | 0.680 | -0.131 | -0.346 | 0.790 | 1.846 | 0.413 | 184.4 |
+| P1 OLS (DAG-selected covariates) | 0.583 | 0.200 | 0.069 | 0.882 | 1.843 | 0.323 | 2.7 |
+| P5 QRF | 0.592 | 0.176 | 0.043 | 0.887 | 1.975 | 0.323 | 2.1 |
+| P4 Foundation embeddings + QRF | 0.593 | 0.182 | 0.062 | 0.913 | 2.239 | 0.330 | 128.0 |
+| P7 BHS | 0.608 | 0.137 | 0.004 | 0.922 | 2.157 | 0.341 | 420.0 |
+| P6 Quantum KRR | 0.659 | -0.011 | -0.169 | 0.676 | 1.285 | 0.387 | 1203.3 |
+| P10 GAT (trained attention) | 0.680 | -0.131 | -0.346 | 0.790 | 1.846 | 0.413 | 253.8 |
 
 Matched cross-pillar benchmark on 1095 WoSIS Cerrado profiles (5
 spatially blocked folds, log1p scale). RMSE and CRPS lower is better;
@@ -206,10 +206,10 @@ carbon, but an encoder trained without that channel scores no worse
 from the leak. Graph attention and the quantum kernel rank last, and 2
 of the six (P6 and P10) fall **below the achievable null**: on these
 spatially blocked folds they explain less than predicting the training
-mean. The least accurate method is P10; the most expensive is P6, at 718
-s against 2.2 s for the baseline. The spread among the top methods is
-small relative to the fold-to-fold standard deviation (≈ 0.06 RMSE), so
-we do not over-read the ordering beyond its headline: elaboration did
+mean. The least accurate method is P10; the most expensive is P6, at
+1203 s against 2.7 s for the baseline. The spread among the top methods
+is small relative to the fold-to-fold standard deviation (≈ 0.06 RMSE),
+so we do not over-read the ordering beyond its headline: elaboration did
 not pay here.
 
 ### When both are tuned, the graph network does not beat the forest

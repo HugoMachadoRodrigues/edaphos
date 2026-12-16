@@ -96,7 +96,7 @@ dir.create(other, showWarnings = FALSE)
 writeLines("not a release artefact", file.path(other, "keep_me.txt"))
 try(edaphos_zenodo_release(other, include_tarball = FALSE, zip = FALSE,
                            overwrite = TRUE))
-#> Error : `output_dir` (/tmp/Rtmp6iBvQI/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.
+#> Error : `output_dir` (/tmp/RtmpAHOtLh/edaphos-zenodo-other) exists and is not empty. It does not hold a previous release bundle, so it is never deleted; choose a new or empty directory.
 file.exists(file.path(other, "keep_me.txt"))   # TRUE
 #> [1] TRUE
 
@@ -111,7 +111,7 @@ shipped <- list.files(system.file("extdata", package = "edaphos"),
 c(shipped = length(shipped),
   copied  = length(list.files(file.path(out, "bundles"))))
 #> shipped  copied 
-#>      45      45 
+#>      46      46 
 
 # manifest.csv carries a size and a SHA-256 for every other file in the
 # bundle; a file cannot carry its own checksum, so it is the one file
@@ -119,7 +119,7 @@ c(shipped = length(shipped),
 man <- read.csv(file.path(out, "manifest.csv"))
 c(rows = nrow(man), files = length(list.files(out, recursive = TRUE)))
 #>  rows files 
-#>    49    50 
+#>    50    51 
 setdiff(list.files(out, recursive = TRUE), man$path)
 #> [1] "manifest.csv"
 

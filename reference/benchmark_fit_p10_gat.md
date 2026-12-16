@@ -75,6 +75,11 @@ benchmark_fit_p10_gat(
 ## Value
 
 An `edaphos_posterior` with `method = "ensemble"`, `query_type = "map"`.
+Its samples are the member predictions plus one draw of residual noise
+each, so an interval read off them rests on `n_ensemble` values.
+`metadata$member_means` keeps the member predictions before the noise
+and `metadata$sigma_resid` the noise scale; together they define the
+full predictive mixture \\M^{-1}\sum_m N(\mu_m, \sigma^2)\\.
 
 ## Examples
 

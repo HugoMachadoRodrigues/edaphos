@@ -160,10 +160,10 @@ of each concept's English <code>skos:prefLabel</code>.</p></dd>
 <span class="r-in"><span><span class="co"># A live query; try() keeps an unreachable endpoint from being an error.</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">causal_ontology_agrovoc</span><span class="op">(</span><span class="st">"soil organic carbon"</span>, limit <span class="op">=</span> <span class="fl">5</span>,</span></span>
 <span class="r-in"><span>                            timeout_sec <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error in httr2::req_perform(req) : Failed to perform HTTP request.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Caused by error in `curl::curl_fetch_memory()`:</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Timeout was reached [agrovoc.fao.org]:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Operation timed out after 10001 milliseconds with 0 bytes received</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          uri                term</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 http://aims.fao.org/aos/agrovoc/c_389fe908 soil_organic_carbon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 label</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 soil organic carbon</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

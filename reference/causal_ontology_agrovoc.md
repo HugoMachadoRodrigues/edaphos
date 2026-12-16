@@ -48,9 +48,9 @@ AGROVOC spells it).
 # A live query; try() keeps an unreachable endpoint from being an error.
 try(causal_ontology_agrovoc("soil organic carbon", limit = 5,
                             timeout_sec = 10))
-#> Error in httr2::req_perform(req) : Failed to perform HTTP request.
-#> Caused by error in `curl::curl_fetch_memory()`:
-#> ! Timeout was reached [agrovoc.fao.org]:
-#> Operation timed out after 10001 milliseconds with 0 bytes received
+#>                                          uri                term
+#> 1 http://aims.fao.org/aos/agrovoc/c_389fe908 soil_organic_carbon
+#>                 label
+#> 1 soil organic carbon
 # }
 ```

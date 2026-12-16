@@ -411,6 +411,8 @@ suggested solutions. *Earth-Science Reviews* **210**, 103359.
 
 Useful links:
 
+- <https://hugomachadorodrigues.github.io/edaphos/>
+
 - <https://github.com/HugoMachadoRodrigues/edaphos>
 
 - Report bugs at

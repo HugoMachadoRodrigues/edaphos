@@ -191,7 +191,12 @@ spatial regime it is applied in; an unbuffered outer run needs
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>edaphos_posterior</code> with
-<code>method = "ensemble"</code>, <code>query_type = "map"</code>.</p>
+<code>method = "ensemble"</code>, <code>query_type = "map"</code>. Its samples are the member
+predictions plus one draw of residual noise each, so an interval read off
+them rests on <code>n_ensemble</code> values. <code>metadata$member_means</code> keeps the
+member predictions before the noise and <code>metadata$sigma_resid</code> the noise
+scale; together they define the full predictive mixture
+\(M^{-1}\sum_m N(\mu_m, \sigma^2)\).</p>
     </div>
 
     <div class="section level2">
