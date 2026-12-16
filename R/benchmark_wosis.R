@@ -531,7 +531,12 @@ benchmark_fit_p6_quantum <- function(train, test, cov_cols,
 #'   spatial regime it is applied in; an unbuffered outer run needs
 #'   `buffer_km = 0`.
 #' @return An `edaphos_posterior` with
-#'   `method = "ensemble"`, `query_type = "map"`.
+#'   `method = "ensemble"`, `query_type = "map"`. Its samples are the member
+#'   predictions plus one draw of residual noise each, so an interval read off
+#'   them rests on `n_ensemble` values. `metadata$member_means` keeps the
+#'   member predictions before the noise and `metadata$sigma_resid` the noise
+#'   scale; together they define the full predictive mixture
+#'   \eqn{M^{-1}\sum_m N(\mu_m, \sigma^2)}.
 #' @examples
 #' \donttest{
 #' data(br_cerrado)
@@ -651,6 +656,7 @@ benchmark_fit_p10_gat <- function(train, test, cov_cols,
     train_pred_mat[b, ] <- pred_all[seq_len(n_tr)]
   }
   sigma_resid <- 0
+  member_means <- pred_mat
   if (isTRUE(calibrate)) {
     # Training residuals will not do here. A network with a few hundred
     # parameters absorbs much of the training response, so `sd(train$soc -
@@ -684,6 +690,7 @@ benchmark_fit_p10_gat <- function(train, test, cov_cols,
                                         n_ensemble = n_ensemble,
                                         calibrate = calibrate,
                                         sigma_resid = sigma_resid,
+                                        member_means = member_means,
                                         buffer_km = buffer_km,
                                         sigma_total = if (isTRUE(calibrate)) sigma_total else NA_real_,
                                         sigma_source = if (isTRUE(calibrate)) sigma_source else NA_character_))

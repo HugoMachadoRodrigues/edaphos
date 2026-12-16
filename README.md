@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/version-2.1.4-informational)](https://github.com/HugoMachadoRodrigues/edaphos/releases)
 [![Pillars](https://img.shields.io/badge/pillars-10%2F10%20shipped-success)](#the-ten-pillars-at-a-glance)
 [![Vignettes](https://img.shields.io/badge/vignettes-20-9cf)](#vignettes)
-[![Tests](https://img.shields.io/badge/tests-4603%20pass-brightgreen)](#testing-and-continuous-integration)
+[![Tests](https://img.shields.io/badge/tests-4619%20pass-brightgreen)](#testing-and-continuous-integration)
 [![Codecov](https://codecov.io/gh/HugoMachadoRodrigues/edaphos/branch/main/graph/badge.svg)](https://app.codecov.io/gh/HugoMachadoRodrigues/edaphos)
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--8070--8126-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-8070-8126)
@@ -2202,7 +2202,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `cerrado_claims.jsonl`                 |   ~8 KB | Causal claims extracted from the 10 simulated abstracts            | `pillar1-causal`                 |
 | `fixture_wosis_like.rds`               |   ~9 KB | SIMULATED WoSIS-shaped profiles/horizons for examples and tests    | `edaphos_example_profiles()`    |
 | `fixture_soildata_like.rds`            |   ~2 KB | SIMULATED SoilData-shaped PTF calibration set                      | `edaphos_example_profiles()`    |
-| `benchmark_wosis_6pillar.rds`          |  ~52 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
+| `benchmark_wosis_6pillar.rds`          |   ~4 KB | Six-method head-to-head (P1, P4, P5, P6, P7, P10) on 1,095 WoSIS Cerrado profiles, 5 buffered spatial folds: per-fold, fold-mean and pooled scores | `edaphos-paper`, `getting-started`, `pillar6-quantum`, `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `buffer_effect.rds`                    |   ~2 KB | The same six-method harness on unbuffered folds, against the 68 km buffered run | manuscript                      |
 | `quantum_foundation_real_moco-v1.rds`  |   ~2 KB | Pillar 4 x Pillar 6 benchmark on the real 31-channel stack (1,095 profiles): quantum and RBF kernels on encoder PCs, against ranger | `pillar4-pillar6-quantum`, `case-cerrado-end-to-end`, manuscript |
 | `quantum_foundation_real_moco-v2.rds`  |   ~2 KB | The same benchmark with the 200 k-step v2 encoder                                                                                   | `pillar4-pillar6-quantum`, manuscript                            |
@@ -2210,6 +2210,7 @@ in [`PROVENANCE.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/P
 | `p4_encoder_variants.rds`              |   ~1 KB | Pillar 4 with the published encoder, one trained without the SoilGrids carbon channel and one trained 10× longer, same buffered folds | `edaphos-paper`, manuscript     |
 | `p4_leakage_check.rds`                 |   ~1 KB | How much the SoilGrids topsoil-carbon channel in the Pillar 4 stack alone knows about the label | manuscript                      |
 | `interval_width_vs_extrapolation.rds`  |   ~1 KB | Whether each method's interval widens with distance to the nearest training profile | manuscript                      |
+| `p10_mixture_interval.rds`             |   ~2 KB | P10's eight-value interval against its full predictive mixture and against more draws per member, with a synthetic control | manuscript                      |
 | `al_policy_benchmark.rds`              |   ~3 KB | Active-learning arms (random, cLHS, uncertainty, hybrid, BatchBALD) on WoSIS Cerrado profiles, QRF refitted each round | manuscript                      |
 | `pillar8_real_pedons.rds`              |   ~1 KB | Pillar 8 DeepONet fitted to measured WoSIS pedons with a masked loss, against node-mean and carry-down baselines | manuscript                      |
 | `pillar9_real_patches.rds`             |   ~1 KB | Pillar 9 conditional diffusion against geostatistical simulation and an analog on held-out SoilGrids carbon patches | manuscript                      |
@@ -2298,7 +2299,7 @@ bibliography (`vignettes/references.bib`).
 
 ## Testing and continuous integration
 
-- **4 603 passing expectations** across 878 `test_that` blocks in 127 test files (`testthat`), measured on aarch64-apple-darwin23, R 4.6.2. 20 expectations are skipped here, because their optional dependencies are absent; every skip is an explicit `skip_if_not_installed()` gate.
+- **4 619 passing expectations** across 879 `test_that` blocks in 127 test files (`testthat`), measured on aarch64-apple-darwin23, R 4.6.2. 20 expectations are skipped here, because their optional dependencies are absent; every skip is an explicit `skip_if_not_installed()` gate.
 - **Gated dependencies:** `torch`, `dagitty`, `bnlearn`, `dbarts`, `spBayes`, `reticulate`, `terra`, `geodata`, `igraph`.
 - **`R CMD check --as-cran`:** `2 NOTEs` at commit `28d93b6`. The per-item breakdown, including which items are package defects and which are artefacts of the checking machine, is in [`cran-comments.md`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/cran-comments.md); the log itself is committed at [`tools/status/check.log`](https://github.com/HugoMachadoRodrigues/edaphos/blob/main/tools/status/check.log).
 - **CI:** GitHub Actions matrix on `macos-latest / R release`, `windows-latest / R release`, `ubuntu-latest / R devel`, `ubuntu-latest / R release`, `ubuntu-latest / R oldrel-1`, `ubuntu-latest / R release`. 1 of these 6 legs installs libtorch, so the torch-gated tests execute in CI rather than skipping.

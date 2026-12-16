@@ -14,7 +14,9 @@ NS <- P4V$table[P4V$table$encoder == "nosoc", ]
 ns_lab <- "Foundation + forest, no carbon channel †"
 lev2 <- c(lev[seq_len(which(lev == METHOD_LAB[["P4"]]) - 1)], ns_lab, lev[which(lev == METHOD_LAB[["P4"]]):length(lev)])
 agg$lab2 <- factor(as.character(agg$lab), levels = lev2); fold$lab2 <- factor(as.character(fold$lab), levels = lev2)
-ns <- data.frame(lab2 = factor(ns_lab, levels = lev2), rmse = NS$rmse_mean, nse = NS$nse_mean)
+ns <- data.frame(lab2 = factor(ns_lab, levels = lev2), rmse = NS$rmse_mean, nse = NS$nse_mean,
+                 r2 = NS$r2_mean, picp = NS$picp90_mean, mpiw = NS$mpiw90_mean,
+                 time = NS$elapsed_sum)
 mcol <- scale_colour_manual(values = METHOD_COL, guide = "none")
 mfill <- scale_fill_manual(values = METHOD_COL, guide = "none")
 units <- B6$response_units
@@ -42,6 +44,7 @@ pb <- ggplot(fold, aes(nse, lab2)) +
   geom_point(data = agg, aes(r2_mean, lab2), shape = 124, size = 3, colour = INK) +
   geom_point(data = ns, aes(nse, lab2), shape = 23, size = 2.2, stroke = 0.5, fill = PAPER,
              colour = METHOD_COL[["P4"]]) +
+  geom_point(data = ns, aes(r2, lab2), shape = 124, size = 3, colour = INK) +
   annotate("text", x = 0, y = Inf, label = "no better than\nthe training mean", hjust = 1.05, vjust = 1.1,
            size = pt(BASE - 1.5), colour = INK2, lineheight = 0.95) +
   mcol + mfill +
@@ -56,6 +59,8 @@ pc <- ggplot(agg, aes(mpiw90_mean, picp90_mean)) +
   annotate("text", x = -Inf, y = 0.94, label = "within 4 points\nof nominal 90%", hjust = -0.05, vjust = 1.2, lineheight = 0.95,
            size = pt(BASE - 1.5), colour = INK2) +
   geom_point(aes(fill = id, shape = id), size = 2.6, stroke = 0.4, colour = INK) +
+  geom_point(data = ns, aes(mpiw, picp), inherit.aes = FALSE, shape = 23, size = 2.2,
+             stroke = 0.5, fill = PAPER, colour = METHOD_COL[["P4"]]) +
   ggrepel::geom_text_repel(aes(label = METHOD_SHORT[id]), size = pt(BASE - 1), colour = INK, seed = 3,
                            box.padding = 0.7, point.padding = 0.4, min.segment.length = 0, force = 3,
                            nudge_y = ifelse(agg$id %in% c("P1", "P7"), 0.03, ifelse(agg$id %in% c("P5", "P4"), -0.035, 0)),
@@ -67,13 +72,19 @@ pc <- ggplot(agg, aes(mpiw90_mean, picp90_mean)) +
        x = sprintf("Mean width of the 90%% interval, %s", units), y = "Coverage") +
   theme_ed(grid = "both")
 
-pd <- ggplot(agg, aes(elapsed_sum, lab)) +
-  geom_segment(aes(x = 1, xend = elapsed_sum, yend = lab), colour = "#dadada", linewidth = 0.5) +
+pd <- ggplot(agg, aes(elapsed_sum, lab2)) +
+  geom_segment(aes(x = 1, xend = elapsed_sum, yend = lab2), colour = "#dadada", linewidth = 0.5) +
   geom_point(aes(fill = id), shape = 21, size = 2.6, stroke = 0.4, colour = INK) +
   geom_text(aes(label = ifelse(elapsed_sum >= 10, sprintf("%.0f s", elapsed_sum), sprintf("%.1f s", elapsed_sum))),
             hjust = -0.35, size = pt(BASE - 1), colour = INK) +
+  geom_segment(data = ns, aes(x = 1, xend = time, y = lab2, yend = lab2), colour = "#dadada",
+               linewidth = 0.5, inherit.aes = FALSE) +
+  geom_point(data = ns, aes(time, lab2), inherit.aes = FALSE, shape = 23, size = 2.2, stroke = 0.5,
+             fill = PAPER, colour = METHOD_COL[["P4"]]) +
+  geom_text(data = ns, aes(time, lab2, label = sprintf("%.0f s", time)), inherit.aes = FALSE,
+            hjust = -0.35, size = pt(BASE - 1), colour = INK) +
   mfill +
-  scale_x_log10(labels = label_number(accuracy = 1), expand = expansion(mult = c(0.02, 0.25))) +
+  scale_x_log10(labels = label_number(accuracy = 1), expand = expansion(mult = c(0.02, 0.4))) +
   labs(title = ptitle("D", "Cost spans more than two orders of magnitude"),
        subtitle = sprintf("Total over 5 folds, one CPU. The two least accurate\nmethods cost %.0f and %.0f times the most accurate",
                           agg$elapsed_sum[agg$id == "P6"] / agg$elapsed_sum[1],

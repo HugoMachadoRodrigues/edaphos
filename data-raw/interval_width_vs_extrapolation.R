@@ -35,6 +35,9 @@ set.seed(20260501L)
 
 B   <- readRDS("inst/extdata/benchmark_wosis_6pillar.rds")
 v28 <- readRDS("data-raw/build/benchmark_wosis_p4_p5_p7.rds")
+# The complete six-method bundle (held-out targets, P10 intervals) is in the
+# record cache; data-raw/benchmark_wosis_6pillar.R writes it there.
+B_rec <- read_records("benchmark_wosis_6pillar")
 
 # Rebuild the benchmark's own profile table and folds so this diagnostic is
 # scored on exactly the split the published numbers came from.
@@ -53,7 +56,6 @@ stopifnot(!is.null(SF))
 message(sprintf("%d profiles, %d buffered folds, %.0f km buffer",
                 nrow(prof), length(SF$train), SF$buffer_km))
 
-fml <- stats::as.formula(paste("soc ~", paste(cov_cols, collapse = " + ")))
 rows <- vector("list", length(SF$train))
 
 for (fd in seq_along(SF$train)) {
@@ -71,53 +73,36 @@ for (fd in seq_along(SF$train)) {
   d_maha <- sqrt(pmax(0, rowSums((sweep(Xte, 2L, ctr) %*% Sinv) *
                                    sweep(Xte, 2L, ctr))))
 
-  # --- P7 BHS: a geostatistical variance model -----------------------------
-  # named explicitly: bhs_fit()'s first formal is `data`, not `formula`
-  # Same sampler budget and the same predictive draws as the benchmark
-  # (data-raw/benchmark_wosis_p4_p5_p7.R): the full predictive, sigma^2 +
-  # tau^2, so the interval includes the nugget, i.e. residual noise.
-  b7 <- bhs_fit(data = train, formula = fml, coords = c("lon", "lat"),
-                backend = "rcpp", nmcmc = 300L, burn = 150L, seed = 1L,
-                verbose = FALSE)
-  pr7 <- stats::predict(b7, newdata = test,
-                        quantiles = seq(0.025, 0.975, length.out = 20L),
-                        n_draws = 200L, draws = TRUE)
-  S7 <- attr(pr7, "draws")
-
-  # --- P10 GAT -------------------------------------------------------------
-  p10 <- benchmark_fit_p10_gat(train, test, cov_cols, k = 8L, hidden = 12L,
-                               n_heads = 2L, n_layers = 2L, epochs = 80L,
-                               lr = 0.03, n_ensemble = 8L,
-                               # as in the benchmark: the residual scale is
-                               # tuned under the same buffer as the outer folds
-                               buffer_km = SF$buffer_km)
-  S10 <- p10$samples
-
-  # --- P5 QRF --------------------------------------------------------------
-  rf <- ranger::ranger(fml, data = train, num.trees = 500L,
-                       quantreg = TRUE, seed = 1L)
-  q5 <- stats::predict(rf, data = test, type = "quantiles",
-                       quantiles = c(0.05, 0.95))$predictions
-
-  # Central 90% intervals. All three include residual noise: P7's draws are
-  # from the full predictive, P10's ensemble carries a noise term scaled by
-  # inner blocked CV, and QRF quantiles are quantiles of the response.
-  q <- function(M, p) apply(M, 2L, stats::quantile, p)
-  lo7 <- q(S7, 0.05); hi7 <- q(S7, 0.95)
-  lo10 <- q(S10, 0.05); hi10 <- q(S10, 0.95)
+  # --- the three intervals, exactly as Table 13 scored them ----------------
+  # Until December 2026 this loop refitted P7, P10 and P5 here. P7 and P10
+  # reproduced the benchmark to the profile, but P5 did not: the benchmark
+  # forest had no seed of its own and was scored on its 99-quantile grid,
+  # while this one had `seed = 1L` and asked for 5% and 95% directly. Table
+  # 13 and Table 15B then described two different forests. Both now read the
+  # same per-profile limits and point predictions from the record caches the
+  # benchmark wrote, so the two tables differ only in how they pool.
+  b457 <- v28$posterior_bank[[fd]]
+  b6   <- B_rec$posterior_bank[[length(SF$train) + fd]]
+  stopifnot(length(b457$truth) == nrow(test), length(b6$truth) == nrow(test),
+            isTRUE(all.equal(b457$truth, test$soc)),
+            isTRUE(all.equal(b6$truth, test$soc)))
+  iv7 <- b457$p7_interval90; iv5 <- b457$p5_interval90
+  iv10 <- b6$p10_interval90
+  stopifnot(!is.null(iv7), !is.null(iv5), !is.null(iv10))
   rows[[fd]] <- data.frame(
     fold = fd, d_km = d_near, d_maha = d_maha, truth = test$soc,
-    w_p7  = hi7 - lo7,
-    w_p10 = hi10 - lo10,
-    w_p5  = q5[, 2] - q5[, 1],
-    c_p7  = test$soc >= lo7 & test$soc <= hi7,
-    c_p10 = test$soc >= lo10 & test$soc <= hi10,
-    c_p5  = test$soc >= q5[, 1] & test$soc <= q5[, 2],
-    e_p7  = abs(colMeans(S7) - test$soc),
-    e_p10 = abs(colMeans(S10) - test$soc),
-    e_p5  = abs(stats::predict(rf, data = test)$predictions - test$soc),
-    phi_hat = b7$phi_hat, phi_railed = isTRUE(b7$phi_railed),
-    phi_rail_edge = b7$phi_rail_edge %||% NA_character_,
+    w_p7  = iv7[, "hi"] - iv7[, "lo"],
+    w_p10 = iv10[, "hi"] - iv10[, "lo"],
+    w_p5  = iv5[, "hi"] - iv5[, "lo"],
+    c_p7  = test$soc >= iv7[, "lo"] & test$soc <= iv7[, "hi"],
+    c_p10 = test$soc >= iv10[, "lo"] & test$soc <= iv10[, "hi"],
+    c_p5  = test$soc >= iv5[, "lo"] & test$soc <= iv5[, "hi"],
+    e_p7  = abs(b457$p7 - test$soc),
+    e_p10 = abs(b6$p10 - test$soc),
+    e_p5  = abs(b457$p5 - test$soc),
+    phi_hat = b457$p7_phi$phi_hat %||% NA_real_,
+    phi_railed = isTRUE(b457$p7_phi$railed),
+    phi_rail_edge = b457$p7_phi$edge %||% NA_character_,
     stringsAsFactors = FALSE)
 }
 D <- do.call(rbind, rows)
@@ -145,6 +130,12 @@ tab <- do.call(rbind, lapply(names(methods), function(lab) {
     error_p      = suppressWarnings(
                      stats::cor.test(D$d_km, e, method = "spearman"))$p.value,
     mean_width   = mean(w),
+    # Does a wider interval go with a larger error, profile by profile? The
+    # two correlations above are each with distance; this one is direct.
+    width_error_rho = suppressWarnings(stats::cor(w, e, method = "spearman")),
+    width_error_p   = suppressWarnings(
+                        stats::cor.test(w, e, method = "spearman"))$p.value,
+    picp90       = mean(D[[paste0("c_", m)]]),
     stringsAsFactors = FALSE)
 }))
 

@@ -38,7 +38,11 @@ per_profile <- function(path, slot) {
 }
 agg <- function(path) {
   a <- readRDS(path)$cv_aggregate
-  a[grepl("^P4", a$method), c("rmse_mean", "nse_mean", "picp90_mean", "crps_mean")]
+  # R-squared against the test-fold mean, interval width and run time travel
+  # with the rest: Table 13 prints them for every other row.
+  a[grepl("^P4", a$method), c("rmse_mean", "nse_mean", "r2_mean",
+                              "picp90_mean", "mpiw90_mean", "crps_mean",
+                              "elapsed_sum")]
 }
 ref_v1  <- per_profile(RUNS[["v1"]], "p4")
 ref_qrf <- per_profile(RUNS[["v1"]], "p5")

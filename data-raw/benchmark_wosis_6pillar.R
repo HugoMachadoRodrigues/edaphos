@@ -20,7 +20,16 @@
 ## v2.8.0.  Posteriors are unified through `edaphos_posterior` and
 ## scored via `uncertainty_calibrate()`.
 ##
-## Output: inst/extdata/benchmark_wosis_6pillar.rds
+## Output: inst/extdata/benchmark_wosis_6pillar.rds (aggregate tables only)
+##   and the complete bundle, with the held-out targets and the per-profile
+##   predictions and intervals, in the local record cache
+##   data-raw/build/records/benchmark_wosis_6pillar.rds (not shipped).
+##
+## THE TARGETS DO NOT SHIP. The August 2026 strip removed $posterior_bank[[i]]
+## $truth and $folds from this bundle; the December re-runs wrote them back,
+## because this script saved its complete output straight to inst/extdata.
+## The per-fold and pooled statistics are now computed here, the complete
+## bundle goes to the record cache, and only the aggregates are shipped.
 
 if (!requireNamespace("devtools", quietly = TRUE)) install.packages("devtools")
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -249,8 +258,18 @@ for (fd in 1:5) {
   .point_of <- function(p) if (is.null(p)) NULL
                            else if (!is.null(p$samples)) colMeans(p$samples)
                            else as.numeric(p$mean)
+  # P10's interval as scored above (the 5% and 95% quantiles of its eight
+  # noisy draws), and what defines its full predictive mixture: the member
+  # means before the noise and the noise scale. Record cache only; read by
+  # data-raw/interval_width_vs_extrapolation.R and
+  # data-raw/p10_mixture_interval.R.
   post_bank_new[[fd]] <- list(
     p1 = .point_of(post1), p6 = .point_of(post6), p10 = .point_of(post10),
+    p10_interval90 = if (is.null(post10)) NULL else
+      cbind(lo = apply(post10$samples, 2L, stats::quantile, probs = 0.05),
+            hi = apply(post10$samples, 2L, stats::quantile, probs = 0.95)),
+    p10_member_means = post10$metadata$member_means,
+    p10_sigma_resid  = post10$metadata$sigma_resid,
     # achievable null for this fold
     train_mean = mean(train$soc, na.rm = TRUE),
     truth = truth)
@@ -401,7 +420,28 @@ R_out <- list(
   ),
   v280_bundle_path = V280_PATH
 )
-saveRDS(R_out, OUT_PATH, compress = "xz")
+# The complete bundle, held-out targets included, goes to the record cache.
+REC_PATH <- records_path("benchmark_wosis_6pillar")
+dir.create(dirname(REC_PATH), recursive = TRUE, showWarnings = FALSE)
+saveRDS(R_out, REC_PATH, compress = "xz")
+message(sprintf("  record cache: %s", REC_PATH))
+
+# The shipped bundle keeps the aggregates. $posterior_bank carries the
+# held-out targets (log1p of measured carbon, so invertible) and per-profile
+# predictions; $folds is a per-profile vector. Neither is needed by any
+# published number, which all come from cv_fold_table, cv_aggregate and
+# cv_pooled above.
+shipped <- R_out
+shipped$posterior_bank <- NULL
+shipped$fold_sizes <- as.data.frame(table(fold = folds),
+                                    stringsAsFactors = FALSE)
+shipped$folds <- NULL
+shipped$strip_note <- paste(
+  "Record-level elements ($posterior_bank, with the held-out targets, and",
+  "$folds) are kept outside the package in",
+  "data-raw/build/records/benchmark_wosis_6pillar.rds. The aggregate tables",
+  "that the published claims rest on are computed before they are removed.")
+saveRDS(shipped, OUT_PATH, compress = "xz")
 sz_kb <- file.size(OUT_PATH) / 1024
 message(sprintf("=== DONE | %s | %.1f KB ===", OUT_PATH, sz_kb))
-invisible(R_out)
+invisible(shipped)

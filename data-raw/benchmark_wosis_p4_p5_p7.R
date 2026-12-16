@@ -106,6 +106,23 @@ message(sprintf("  fold sizes: %s",
 # 3. Method wrappers  -- each returns a posterior of (n_test) preds
 # ─────────────────────────────────────────────────────────────────────────────
 
+# THE 90% INTERVAL OF A FOREST IS READ OFF THE FOREST, not off its grid.
+#
+# The posterior below is the 99-quantile grid 0.01, ..., 0.99. Scoring a 90%
+# interval by uncertainty_calibrate() takes the 5% and 95% sample quantiles of
+# those 99 values, and R's default (type 7) interpolation puts them at grid
+# positions 5.9 and 94.1, i.e. at conditional levels of about 0.059 and 0.941:
+# a narrower interval than the one the forest itself states. The grid already
+# holds the forest's own 5% and 95% quantiles (its 5th and 95th columns), so
+# they are carried alongside it and the coverage and width are scored on them.
+# The point prediction (the grid mean) and the CRPS (the grid) are unchanged,
+# and so is the random-number stream: no extra prediction call is made.
+.forest_interval90 <- function(pr, qs) {
+  i05 <- which.min(abs(qs - 0.05)); i95 <- which.min(abs(qs - 0.95))
+  stopifnot(abs(qs[i05] - 0.05) < 1e-9, abs(qs[i95] - 0.95) < 1e-9)
+  cbind(lo = pr[, i05], hi = pr[, i95])
+}
+
 # P5: QRF quantile regression forest -> quantile grid
 fit_p5_qrf <- function(train, test, cov_cols) {
   df_tr <- train[, c("soc", cov_cols), drop = FALSE]
@@ -115,8 +132,10 @@ fit_p5_qrf <- function(train, test, cov_cols) {
   qs <- seq(0.01, 0.99, length.out = 99L)
   pr <- predict(rf, data = test[, cov_cols, drop = FALSE],
                  type = "quantiles", quantiles = qs)$predictions
-  edaphos_posterior(samples = t(pr), method = "loo_cv",
-                      query_type = "map", units = "g/kg")
+  post <- edaphos_posterior(samples = t(pr), method = "loo_cv",
+                            query_type = "map", units = "g/kg")
+  attr(post, "interval90") <- .forest_interval90(pr, qs)
+  post
 }
 
 # P4 Foundation: MoCo v1 encoder + ranger head on embeddings
@@ -156,8 +175,10 @@ fit_p4_foundation <- function(train, test, cov_cols, moco, dataset_meta,
   qs <- seq(0.01, 0.99, length.out = 99L)
   pr <- predict(rf, data = df_te,
                  type = "quantiles", quantiles = qs)$predictions
-  edaphos_posterior(samples = t(pr), method = "ensemble",
-                      query_type = "map", units = "g/kg")
+  post <- edaphos_posterior(samples = t(pr), method = "ensemble",
+                            query_type = "map", units = "g/kg")
+  attr(post, "interval90") <- .forest_interval90(pr, qs)
+  post
 }
 
 # P7 BHS: Bayesian hierarchical spatial (Gibbs)
@@ -218,8 +239,14 @@ fit_p7_bhs <- function(train, test, cov_cols,
   # returns them under `draws = TRUE`.
   samps <- attr(pr, "draws")
   stopifnot(is.matrix(samps), ncol(samps) == nrow(test))
-  edaphos_posterior(samples = samps, method = "bayesian",
-                      query_type = "map", units = "g/kg")
+  post <- edaphos_posterior(samples = samps, method = "bayesian",
+                            query_type = "map", units = "g/kg")
+  # whether the profile-likelihood estimate of phi sat on its bracket; read
+  # by data-raw/interval_width_vs_extrapolation.R
+  attr(post, "phi") <- list(phi_hat = fit$phi_hat,
+                            railed = isTRUE(fit$phi_railed),
+                            edge = fit$phi_rail_edge %||% NA_character_)
+  post
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -387,12 +414,24 @@ for (fd in 1:5) {
                           n_ensemble = NA_integer_,
                           rmse = NA, mae = NA, r2 = NA, nse = NA,
                           crps = NA, picp90 = NA, mpiw90 = NA,
+                          picp90_grid = NA, mpiw90_grid = NA,
+                          interval90 = NA_character_,
                           elapsed_s = elapsed, stringsAsFactors = FALSE))
     }
     picp90 <- if ("0.90" %in% names(cal$picp)) cal$picp[["0.90"]] else
               if ("0.9"  %in% names(cal$picp)) cal$picp[["0.9"]]  else NA_real_
     mpiw90 <- if ("0.90" %in% names(cal$mpiw)) cal$mpiw[["0.90"]] else
               if ("0.9"  %in% names(cal$mpiw)) cal$mpiw[["0.9"]]  else NA_real_
+    # The forests' interval is their own 5% and 95% quantile (see
+    # .forest_interval90); the grid-based value is kept beside it.
+    picp90_grid <- picp90; mpiw90_grid <- mpiw90
+    iv <- attr(post, "interval90")
+    interval90 <- "5% and 95% quantiles of the posterior draws"
+    if (!is.null(iv)) {
+      picp90 <- mean(truth >= iv[, "lo"] & truth <= iv[, "hi"])
+      mpiw90 <- mean(iv[, "hi"] - iv[, "lo"])
+      interval90 <- "forest's own 5% and 95% quantiles"
+    }
     # Point predictions = posterior mean along axis 2
     point_pred <- if (!is.null(post$samples))
       colMeans(post$samples) else post$mean
@@ -426,6 +465,9 @@ for (fd in 1:5) {
       crps      = cal$crps,
       picp90    = picp90,
       mpiw90    = mpiw90,
+      picp90_grid = picp90_grid,
+      mpiw90_grid = mpiw90_grid,
+      interval90 = interval90,
       elapsed_s = elapsed,
       stringsAsFactors = FALSE
     )
@@ -446,8 +488,21 @@ for (fd in 1:5) {
   .point_of <- function(p) if (is.null(p)) NULL
                            else if (!is.null(p$samples)) colMeans(p$samples)
                            else as.numeric(p$mean)
+  # The per-profile 90% interval of each method, exactly as scored above, so
+  # that data-raw/interval_width_vs_extrapolation.R (Table 15B) reads the same
+  # limits instead of refitting the methods.
+  .iv_of <- function(p) {
+    if (is.null(p)) return(NULL)
+    iv <- attr(p, "interval90")
+    if (!is.null(iv)) return(iv)
+    cbind(lo = apply(p$samples, 2L, stats::quantile, probs = 0.05),
+          hi = apply(p$samples, 2L, stats::quantile, probs = 0.95))
+  }
   posterior_bank[[fd]] <- list(
     p5 = .point_of(post5), p4 = .point_of(post4), p7 = .point_of(post7),
+    p5_interval90 = .iv_of(post5), p4_interval90 = .iv_of(post4),
+    p7_interval90 = .iv_of(post7),
+    p7_phi = attr(post7, "phi"),
     # achievable null for this fold
     train_mean = mean(train$soc, na.rm = TRUE),
     truth = truth)

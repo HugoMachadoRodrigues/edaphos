@@ -17,9 +17,9 @@ ann <- do.call(rbind, lapply(seq_len(nrow(tb)), function(i) {
   k <- names(V$raw)[i]
   data.frame(par = k, ok = is.finite(tb$nugget_ratio[i]),
              txt = if (is.finite(tb$nugget_ratio[i]))
-               sprintf("sill reached: range %.0f km,\nnugget %.0f%% of the sill", tb$range_km[i],
-                       100 * tb$nugget_ratio[i])
-             else sprintf("not identified: fitted range %.0f km\nis below the %.0f km nearest lag",
+               sprintf("fitted scale %.0f km; sill beyond the %.0f km window,\nnugget %.0f%% of the fitted sill",
+                       tb$range_km[i], V$cutoff, 100 * tb$nugget_ratio[i])
+             else sprintf("not identified: fitted scale %.0f km is below\nthe %.0f km mean distance of the first lag class",
                           tb$range_km[i], tb$first_lag_km[i])) }))
 ann$lab <- factor(LAB[ann$par], levels = LAB)
 n_ok <- sum(ann$ok)
@@ -34,9 +34,9 @@ p <- ggplot(emp, aes(dist, gamma)) +
                         labels = label_comma()) +
   scale_linetype_manual(values = c(`TRUE` = 1, `FALSE` = 2), guide = "none") +
     scale_y_continuous(expand = expansion(mult = c(0.02, 0.32))) +
-  labs(title = sprintf("Only %s of the %s fitted parameters show spatial structure the survey can resolve",
+  labs(title = sprintf("Only %s of the %s fitted parameters vary over distances the survey samples",
                        c("none", "one", "two", "three", "four")[n_ok + 1], c("one", "two", "three", "four")[nrow(tb)]),
-       subtitle = sprintf("Empirical semivariograms of the equation's parameters, fitted at each of %s profiles (points, sized by pairs) with an\nexponential model (line; dashed where the model's range lies below the shortest separation the archive provides)",
+       subtitle = sprintf("Empirical semivariograms of the equation's parameters, fitted at %s distinct profile locations (points, sized by pairs) with an\nexponential model (line; dashed where the fitted scale lies below the mean distance of the first lag class)",
                           format(V$n_profiles, big.mark = ",")),
        x = "Separation distance (km)", y = "Semivariance") +
   theme_ed() + theme(legend.position = "bottom", legend.justification = "right")

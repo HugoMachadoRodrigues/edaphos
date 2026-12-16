@@ -30,6 +30,16 @@ ID_NAMES    <- c("profile_id", "pedon_key", "point_id", "profile_code",
 SERVICE_RX  <- paste0("https?://|\\.isric\\.org|\\.openalex\\.org|dataverse.*/",
                       "api|mapserv|/graphql")
 
+# Held-out targets travel under these names. A numeric vector this long under
+# one of them is the measured response of real profiles, whatever scale it is
+# on: log1p() and the other response transforms are invertible. This is how
+# benchmark_wosis_6pillar.rds came to ship its 1,095 targets again in
+# December 2026: the strip had removed $posterior_bank[[i]]$truth, a re-run
+# wrote it back, and nothing here looked for it by name.
+TARGET_NAMES <- c("truth", "obs", "observed", "y_obs", "y_true", "target",
+                  "truth_future")
+TARGET_MIN_LEN <- 20L
+
 # Upstream WoSIS ids are 6-8 digit integers. Fixture ids are strings like
 # "SYN_001", which is the point of giving them that shape.
 looks_like_upstream_id <- function(v) {
@@ -117,6 +127,10 @@ scan_object <- function(x, path = "$", depth = 0L, seen = 0L) {
     for (i in seq_along(x)) {
       lbl <- if (!is.null(nms) && nzchar(nms[i])) paste0(path, "$", nms[i])
              else sprintf("%s[[%d]]", path, i)
+      if (!is.null(nms) && tolower(nms[i]) %in% TARGET_NAMES &&
+          is.numeric(x[[i]]) && length(x[[i]]) >= TARGET_MIN_LEN)
+        out <- c(out, sprintf("%s : held-out targets under '%s' (%d values)",
+                              lbl, nms[i], length(x[[i]])))
       out <- c(out, scan_object(x[[i]], lbl, depth + 1L))
     }
   }
@@ -304,4 +318,14 @@ test_that("the scanner actually fires on a known-bad object", {
                       lon = seq(-50, -46, length.out = 5),
                       lat = seq(-15, -11, length.out = 5))
   expect_gt(length(scan_object(list(profiles = frame), "bad2")), 0L)
+
+  # And on the December 2026 defect: a benchmark bank whose folds carry the
+  # held-out targets, on the log1p scale, next to the predictions.
+  bank <- list(posterior_bank = list(
+    list(p5 = seq(1, 3, length.out = 30), train_mean = 2,
+         truth = log1p(seq(5, 60, length.out = 30)))))
+  hits <- scan_object(bank, "bad3")
+  expect_true(any(grepl("truth", hits)))
+  # A short summary under the same name (a handful of values) is not a record.
+  expect_length(scan_object(list(truth = c(0.1, 0.2)), "ok"), 0L)
 })

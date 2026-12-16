@@ -159,7 +159,7 @@ its `edaphos` pillar:
 
 ## Evaluation protocol
 
-All methods are evaluated on the same `r length(unique(B6$folds))` spatially blocked
+All methods are evaluated on the same `r nrow(B6$fold_sizes)` spatially blocked
 cross-validation folds (*k*-means on coordinates), on the
 `r B6$response_scale` scale of organic carbon, and scored against the
 *achievable* null — each fold's **training**-fold mean, never the global mean,
@@ -212,7 +212,7 @@ knitr::kable(show, align = "lrrrrrr",
       paste0("Matched cross-pillar benchmark on %s WoSIS Cerrado profiles (%s",
              " spatially blocked folds, %s scale). RMSE and CRPS lower is",
              " better; NSE, R2 and PICP near 0.90 better. Sorted by RMSE."),
-                    B6$n_profiles, length(unique(B6$folds)), B6$response_scale))
+                    B6$n_profiles, nrow(B6$fold_sizes), B6$response_scale))
 ```
 
 ```{r bench-plot, echo = FALSE, fig.height = 3.8, fig.cap = "Accuracy (RMSE, x, lower better) against skill over the achievable null (NSE vs the training-fold mean, y). The DAG-informed OLS (filled) is the most accurate; methods below the dotted line explain less than the training-fold mean."}

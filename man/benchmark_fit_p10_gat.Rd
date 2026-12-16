@@ -50,7 +50,12 @@ spatial regime it is applied in; an unbuffered outer run needs
 }
 \value{
 An \code{edaphos_posterior} with
-\code{method = "ensemble"}, \code{query_type = "map"}.
+\code{method = "ensemble"}, \code{query_type = "map"}. Its samples are the member
+predictions plus one draw of residual noise each, so an interval read off
+them rests on \code{n_ensemble} values. \code{metadata$member_means} keeps the
+member predictions before the noise and \code{metadata$sigma_resid} the noise
+scale; together they define the full predictive mixture
+\eqn{M^{-1}\sum_m N(\mu_m, \sigma^2)}.
 }
 \description{
 Builds a joint k-NN co-location graph on \code{rbind(train, test)}

@@ -32,7 +32,10 @@ test_that("the extrapolation bundle has the shape the manuscript reads", {
   # every held-out profile is still counted, and the buffer is honoured --
   # now through the distance bands rather than the per-profile rows
   expect_gt(sum(E$by_distance$n), 1000)
-  expect_gte(min(E$by_distance$d_km_mid), E$buffer_km)
+  # the nearest band's lower edge is the realised minimum distance
+  lower <- as.numeric(sub("^[[(]([0-9.]+),.*$", "\\1", E$by_distance$band))
+  expect_false(anyNA(lower))
+  expect_gte(min(lower), E$buffer_km)
 })
 
 test_that(
