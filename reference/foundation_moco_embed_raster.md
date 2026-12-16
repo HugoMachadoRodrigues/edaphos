@@ -172,7 +172,7 @@ print(range(round(sqrt(rowSums(terra::values(embp)^2)), 6)))
 #> na_in_output 
 #>            0 
 #>     blank_to_mean real_to_mean_mean  real_to_mean_max 
-#>            27.637            24.634            30.499 
+#>            27.074            24.626            30.536 
 #>   layers proj_dim 
 #>        4        4 
 #> [1] 1 1

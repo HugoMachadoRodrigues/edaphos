@@ -121,9 +121,9 @@ ag <- causal_ontology_agrovoc_align_batch(
 #> [agrovoc-batch] 0 cached, 2 to resolve (max_active=2, max_retries=0)
 #> [working] (0 + 0) -> 1 -> 1 | ■■■■■■■■■■■■■■■■                  50%
 #> [working] (0 + 0) -> 0 -> 2 | ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100%
-#> [agrovoc-batch] round 1: 1 / 2 resolved
+#> [agrovoc-batch] round 1: 0 / 2 resolved
 # Resolution rate:
 mean(!is.na(ag$uri))
-#> [1] 0.5
+#> [1] 0
 # }
 ```
